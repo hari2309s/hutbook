@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/tiles/builds.json",
+      "destination": "https://build-metadata.protomaps.dev/builds.json"
+    },
+    {
+      "source": "/tiles/basemap/:file",
+      "destination": "https://build.protomaps.com/:file"
+    }
+  ]
+}

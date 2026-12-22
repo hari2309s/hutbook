@@ -105,9 +105,15 @@ export function Areas({ device }: { device: Device }) {
             <li key={a.id} className="area-row">
               <span>
                 <span className="row-name">{a.name}</span>
-                <span className="row-sub">{a.complete ? `${MB(a.bytes)}, ${age(a.builtAt)}` : `Not finished, ${MB(a.stored)} of ${MB(a.bytes)}`}</span>
+                <span className="row-sub">
+                  {a.complete
+                    ? `${MB(a.tiles ? a.stored : a.bytes)}, ${age(a.builtAt)}`
+                    : a.tiles
+                      ? `Not finished, ${a.tiles.done} of ${a.tiles.total} parts. Open its trip to carry on.`
+                      : `Not finished, ${MB(a.stored)} of ${MB(a.bytes)}`}
+                </span>
               </span>
-              {a.complete ? (
+              {a.complete || a.tiles ? (
                 <button className="outline-button" onClick={() => void removeArea(device, a.id)}>
                   Remove
                 </button>

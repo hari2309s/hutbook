@@ -20,6 +20,11 @@ export type SavedArea = {
   builtAt: string
   source: string
   savedAt: string
+  /**
+   * Set for an area saved tile by tile around a trip (decision D14), instead
+   * of one prepared file. `bytes` is then unknown (0) until complete.
+   */
+  tiles?: { total: number; done: number; build: string; maxzoom: number }
 }
 
 function request<T>(req: IDBRequest<T>): Promise<T> {
@@ -98,6 +103,26 @@ export class MapStore {
       at += take
     }
     return out.buffer
+  }
+
+  /** Stores one map tile and the area's progress together. */
+  async putTile(area: SavedArea, z: number, x: number, y: number, bytes: ArrayBuffer): Promise<void> {
+    const db = await this.#open()
+    const tx = db.transaction(["chunks", "areas"], "readwrite")
+    tx.objectStore("chunks").put(bytes, `${area.id}:t:${z}/${x}/${y}`)
+    tx.objectStore("areas").put(area)
+    await done(tx)
+  }
+
+  /** A stored tile, an empty one if the map has nothing there, or undefined if not saved. */
+  async tile(id: string, z: number, x: number, y: number): Promise<ArrayBuffer | undefined> {
+    const db = await this.#open()
+    return request<ArrayBuffer | undefined>(db.transaction("chunks").objectStore("chunks").get(`${id}:t:${z}/${x}/${y}`))
+  }
+
+  async hasTile(id: string, z: number, x: number, y: number): Promise<boolean> {
+    const db = await this.#open()
+    return (await request(db.transaction("chunks").objectStore("chunks").count(`${id}:t:${z}/${x}/${y}`))) > 0
   }
 
   /** Removes an area and its pieces. Maps are a cache, not trip data. */

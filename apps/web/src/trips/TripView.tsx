@@ -47,7 +47,7 @@ function TripBody({ device, tripId, handle }: { device: Device; tripId: string; 
   return (
     <section aria-label={plan.name}>
       <p className="subtitle first">{formatRange(plan.dates)}</p>
-      <TripMap device={device} points={tripPoints(plan)} />
+      <TripMap device={device} tripId={tripId} name={plan.name} points={tripPoints(plan)} />
 
       {days.length > 0 && (
         <nav className="day-strip" aria-label="Days">

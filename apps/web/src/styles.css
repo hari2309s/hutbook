@@ -1608,3 +1608,13 @@ code {
   height: 100%;
   background: var(--green);
 }
+
+.no-map .button,
+.no-map .outline-button {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.no-map p {
+  margin: 0 0 6px;
+}
