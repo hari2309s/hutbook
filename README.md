@@ -6,25 +6,30 @@ A local-first trip planner for wilderness treks, family and friends' trips, road
 
 ## Status
 
-**Build order step 1: the sync test.** Only the project skeleton exists so far.
+**Build order step 1: the sync test.** The test app is built and online at **https://hutbook.vercel.app**. The phone test hasn't been run yet.
 
 The question it answers: can an iPhone and an Android phone sync a shared list directly, with no internet, from an installed web app? A clear "no" is as useful as a "yes". See [PROMPT.md](PROMPT.md) for the full brief.
 
-The test app will have one shared checklist and three ways to sync:
+One shared checklist (add, tick, rename, reorder, archive) and three ways to sync:
 
-1. **Side by side, no internet:** a hotspot, QR codes both ways, then a WebRTC data channel with no server.
-2. **Trip file:** export, share, import. Importing merges and never replaces.
-3. **Both online:** the same connection, introduced by a small signaling service.
+| Way to sync | State |
+| --- | --- |
+| **Side by side, no internet:** a hotspot, QR codes both ways, then a WebRTC data channel with no server | Built. Chromium syncs two devices end to end in CI. Real phones: not yet tested. |
+| **Trip file:** export, share, import; importing merges and never replaces | Built and tested in Chromium and WebKit |
+| **Both online:** the same connection, introduced by a small signaling service | Not started: waits on decision D5 in [docs/DECISIONS.md](docs/DECISIONS.md) |
+
+Also built: opening and editing with no network, installing to the home screen, a lasting device key and name, and a sync test page with a report to copy. The screens follow the designs in `design/`.
 
 ## Layout
 
 ```
-apps/web/          React + Vite PWA: the list, pairing, trip file and test page
+apps/web/          React + Vite PWA: list, sync, trip file, settings, install, sync test
 packages/core/     List model, trip-file format, Storage/Transport/Identity interfaces.
                    Pure TypeScript, no browser APIs.
 packages/webrtc/   Subduction network adapter over a WebRTC data channel,
                    compact connection details for QR codes, diagnostics
-docs/              ARCHITECTURE.md (the 24 decisions), DECISIONS.md (decided since)
+docs/              ARCHITECTURE.md (the 24 decisions), DECISIONS.md (decided since),
+                   PHONE-TEST.md (the real-phone checklist), HOSTING.md (Vercel, Supabase)
 design/            32 screen designs, as references rather than app code
 ```
 
@@ -55,7 +60,7 @@ pnpm --filter @hutbook/web exec playwright install chromium webkit
 
 ## Stack
 
-TypeScript (strict), React 19, Vite 8, Automerge Repo 3 with the Subduction backend and IndexedDB storage, Motion for animation. Versions are pinned exactly and the lockfile is committed.
+TypeScript (strict), React 19, Vite 8, Automerge Repo 3 with the Subduction backend and IndexedDB storage, Motion for animation, Overpass as the bundled font. Hosted on Vercel; CI runs on GitHub Actions. Versions are pinned exactly and the lockfile is committed.
 
 Automerge Repo 3.0.0 is new, and most tutorials describe version 2. Read the READMEs in `node_modules/@automerge/*` before writing code against it.
 
