@@ -24,19 +24,19 @@ async function pair(a: Page, b: Page) {
   await a.getByRole("button", { name: "Start" }).click()
   await expect(a.getByRole("img", { name: "Your code as a QR code" })).toBeVisible({ timeout: 15_000 })
   await a.getByText("Can't scan? Copy the code").click()
-  const offer = await a.getByLabel("Your code").inputValue()
+  const offer = await a.getByRole("textbox", { name: "Your code", exact: true }).inputValue()
   expect(offer.length).toBeGreaterThan(40)
 
   await b.getByRole("button", { name: "Join" }).click()
   await b.getByText("Can't scan? Paste the code").click()
-  await b.getByLabel("Code from the other device").fill(offer)
+  await b.getByRole("textbox", { name: "Code from the other device", exact: true }).fill(offer)
   await b.getByRole("button", { name: "Make reply code" }).click()
   await expect(b.getByRole("img", { name: "Your reply code as a QR code" })).toBeVisible({ timeout: 15_000 })
   await b.getByText("Can't scan? Copy the code").click()
-  const answer = await b.getByLabel("Reply code to show").inputValue()
+  const answer = await b.getByRole("textbox", { name: "Reply code to show", exact: true }).inputValue()
 
   await a.getByText("Can't scan? Paste the code").click()
-  await a.getByLabel("Reply code").fill(answer)
+  await a.getByRole("textbox", { name: "Reply code", exact: true }).fill(answer)
   await a.getByRole("button", { name: "Connect" }).click()
 
   for (const page of [a, b]) {
@@ -82,7 +82,7 @@ test("a damaged code gives a clear error", async ({ browser }) => {
   const b = await device(browser)
   await b.getByRole("button", { name: "Join" }).click()
   await b.getByText("Can't scan? Paste the code").click()
-  await b.getByLabel("Code from the other device").fill("this is not a code")
+  await b.getByRole("textbox", { name: "Code from the other device", exact: true }).fill("this is not a code")
   await b.getByRole("button", { name: "Make reply code" }).click()
   await expect(b.getByRole("alert").filter({ hasText: "damaged" })).toBeVisible()
 })
