@@ -1,5 +1,7 @@
 import { APP_NAME, versionLabel, visibleItems } from "@hutbook/core"
+import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useReducer, useState } from "react"
+import { appear } from "../motion.js"
 import { isInstalled, storageUsedMb, worksOffline } from "../platform/environment.js"
 import { useAttempts, type Attempt } from "../sync/attempts.js"
 import type { Device } from "../sync/device.js"
@@ -98,63 +100,85 @@ export function TestPage({ device }: { device: Device }) {
 
   return (
     <section aria-label="Test page">
-      <h2>Sync test</h2>
-      <p>
-        <a href="#">Back to the list</a>
+      <p className="subtitle" style={{ marginTop: 0 }}>
+        What happened on each try, in plain words. Nothing here leaves this phone unless you copy it.
       </p>
-      <p>
-        <button onClick={() => void copy()}>Copy report</button> <button onClick={refresh}>Update numbers</button>
-      </p>
-      {copied && <p role="status">{copied}</p>}
+      <div className="button-row">
+        <button className="button" onClick={() => void copy()}>
+          Copy report
+        </button>
+        <button className="button secondary" onClick={refresh}>
+          Update numbers
+        </button>
+      </div>
+      <AnimatePresence mode="wait">
+        {copied && (
+          <motion.p key={copied} role="status" className="notice" {...appear}>
+            {copied}
+          </motion.p>
+        )}
+      </AnimatePresence>
 
-      <h3>Both phones</h3>
-      <p aria-label="Same version">{sameVersion(input)}</p>
-      <p>
+      <h3 className="heading" style={{ marginTop: 28 }}>
+        Both phones
+      </h3>
+      <p aria-label="Same version" className="status">
+        {sameVersion(input)}
+      </p>
+      <p className="meta">
         This phone: list {input.listVersion}, {input.itemCount} items, app build {input.build}
       </p>
 
-      <h3>Connection attempts</h3>
-      {input.attempts.length === 0 && <p>None yet. Use Start or Join on the list page.</p>}
-      {[...input.attempts].reverse().map((a) => (
-        <article key={a.number} aria-label={`Attempt ${a.number}`}>
-          <h4>
-            #{a.number} {a.role === "start" ? "Started here" : "Joined"}: {a.status}
-          </h4>
-          <ol>
-            {a.steps.map((s, i) => (
-              <li key={i}>
-                {STEP_WORDS[s.step]} <small>+{(s.afterMs / 1000).toFixed(2)} s</small>
-              </li>
-            ))}
-          </ol>
-          <dl>
-            <dt>Camera on while finding addresses</dt>
-            <dd>{a.cameraFirst ? "Yes" : "No"}</dd>
-            <dt>Addresses found here</dt>
-            <dd aria-label="Addresses found here">{formatCounts(a.local)}</dd>
-            <dt>Addresses from the other phone</dt>
-            <dd>{formatCounts(a.remote)}</dd>
-            <dt>Time to connect</dt>
-            <dd>
-              {a.linkMs !== undefined ? `${(a.linkMs / 1000).toFixed(1)} s to a direct link` : "Not linked"}
-              {a.syncMs !== undefined ? `, ${(a.syncMs / 1000).toFixed(1)} s until syncing` : ""}
-            </dd>
-            <dt>Bytes</dt>
-            <dd>
-              {a.bytesSent} sent, {a.bytesReceived} received
-            </dd>
-            {a.error && (
-              <>
-                <dt>Last error</dt>
-                <dd role="alert">{redact(a.error)}</dd>
-              </>
-            )}
-          </dl>
-        </article>
-      ))}
+      <h3 className="heading" style={{ marginTop: 28 }}>
+        Connection attempts
+      </h3>
+      {input.attempts.length === 0 && <p className="muted">None yet. Use Start or Join on the list page.</p>}
+      <AnimatePresence initial={false}>
+        {[...input.attempts].reverse().map((a) => (
+          <motion.article key={a.number} aria-label={`Attempt ${a.number}`} className="attempt" layout="position" {...appear}>
+            <h4>
+              #{a.number} {a.role === "start" ? "Started here" : "Joined"}: {a.status}
+            </h4>
+            <ol>
+              {a.steps.map((s, i) => (
+                <li key={i}>
+                  {STEP_WORDS[s.step]} <small className="muted">+{(s.afterMs / 1000).toFixed(2)} s</small>
+                </li>
+              ))}
+            </ol>
+            <dl>
+              <dt>Camera on while finding addresses</dt>
+              <dd>{a.cameraFirst ? "Yes" : "No"}</dd>
+              <dt>Addresses found here</dt>
+              <dd aria-label="Addresses found here">{formatCounts(a.local)}</dd>
+              <dt>Addresses from the other phone</dt>
+              <dd>{formatCounts(a.remote)}</dd>
+              <dt>Time to connect</dt>
+              <dd>
+                {a.linkMs !== undefined ? `${(a.linkMs / 1000).toFixed(1)} s to a direct link` : "Not linked"}
+                {a.syncMs !== undefined ? `, ${(a.syncMs / 1000).toFixed(1)} s until syncing` : ""}
+              </dd>
+              <dt>Bytes</dt>
+              <dd>
+                {a.bytesSent} sent, {a.bytesReceived} received
+              </dd>
+              {a.error && (
+                <>
+                  <dt>Last error</dt>
+                  <dd role="alert" style={{ color: "var(--red)", fontWeight: 700 }}>
+                    {redact(a.error)}
+                  </dd>
+                </>
+              )}
+            </dl>
+          </motion.article>
+        ))}
+      </AnimatePresence>
 
-      <h3>Report</h3>
-      <pre aria-label="Report" style={{ whiteSpace: "pre-wrap", userSelect: "all" }}>
+      <h3 className="heading" style={{ marginTop: 28 }}>
+        Report
+      </h3>
+      <pre aria-label="Report" className="report">
         {report}
       </pre>
     </section>

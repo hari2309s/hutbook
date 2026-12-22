@@ -1,5 +1,7 @@
 import { TripFileError } from "@hutbook/core"
+import { AnimatePresence, motion } from "motion/react"
 import { useRef, useState } from "react"
+import { appear } from "./motion.js"
 import { getDevice } from "./sync/device.js"
 import { importTripFile, makeTripFile, sendFile, type ImportResult } from "./sync/tripFile.js"
 
@@ -46,21 +48,33 @@ export function TripFilePanel() {
   }
 
   return (
-    <section aria-label="Trip file">
-      <h2>Send a trip file instead</h2>
-      <p>For when the phones can't connect. Opening a trip file adds its changes and never removes yours.</p>
-      <button onClick={() => void send()}>Save or share trip file</button>{" "}
-      <label>
-        Open a trip file{" "}
+    <section aria-label="Trip file" className="section">
+      <h2 className="title">Send a trip file instead</h2>
+      <p className="subtitle">For when the phones can't connect. Opening a trip file adds its changes and never removes yours.</p>
+      <div className="button-row">
+        <button className="button secondary" onClick={() => void send()}>
+          Save or share trip file
+        </button>
+      </div>
+      <label className="file-pick">
+        Open a trip file
         {/* No `accept` filter: iPhones grey out file types they don't know. */}
         <input ref={input} type="file" onChange={(e) => void open(e.target.files?.[0])} />
       </label>
-      {message && (
-        <p role="status" aria-label="Trip file status">
-          {message}
-        </p>
-      )}
-      {error && <p role="alert">{error}</p>}
+      <AnimatePresence mode="wait">
+        {message && (
+          <motion.p key={message} role="status" aria-label="Trip file status" className="notice" {...appear}>
+            {message}
+          </motion.p>
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {error && (
+          <motion.p role="alert" className="alert" {...appear}>
+            {error}
+          </motion.p>
+        )}
+      </AnimatePresence>
     </section>
   )
 }

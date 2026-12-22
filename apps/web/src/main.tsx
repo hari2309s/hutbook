@@ -1,3 +1,4 @@
+import { MotionConfig } from "motion/react"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import "@fontsource/atkinson-hyperlegible/400.css"
@@ -10,6 +11,9 @@ if (!root) throw new Error("Missing #root element")
 
 createRoot(root).render(
   <StrictMode>
-    <App />
+    {/* Every animation follows the phone's "reduce motion" setting. */}
+    <MotionConfig reducedMotion="user">
+      <App />
+    </MotionConfig>
   </StrictMode>,
 )
