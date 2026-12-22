@@ -112,3 +112,14 @@ Trips export as one plain web page: no script, no network, system fonts, readabl
 - **One trip:** "Open as a page to read or print" opens it in a new tab, where the phone's own share or print menu works.
 - **All trips:** "Save all trips as a readable page" on Your trips, archived trips last.
 - It is a copy: the page says changes there don't go back into the app. A trip file or recovery file is still the way to move or restore trips.
+
+## D13. Offline maps
+
+*22 December 2026. Agreed by the owner: Vercel Blob via our domain, maplibre-gl 6.23.1 and pmtiles 4.5.0.*
+
+- **Data:** areas are PMTiles files cut from Protomaps' daily OpenStreetMap build with `scripts/map-area.sh`. Lines are drawn exactly as the data has them. No contours yet: the build has no elevation data (open question in ARCHITECTURE.md).
+- **Hosting:** Vercel Blob, reached only through `hutbook.vercel.app/maps/` (a rewrite). Steps in docs/HOSTING.md.
+- **On the phone:** each area is stored as 4 MB pieces in IndexedDB (`hutbook-maps`), with progress written in the same step as each piece, so "136 of 340 MB" never runs ahead of what's stored. A stopped download carries on with a range request. Downloads stop when the app goes to the background, and the screen says so. Areas are a cache: "Remove" deletes them.
+- **Drawing:** our own style, in the app's colours only. Water is a pale grey-green with a darker edge, never blue. Rivers have their own grey line and italic labels. Paths are dashed. The saved area's edge is a dashed outline. The source and build date show under every map.
+- **Labels** use Noto Sans glyphs (OFL) bundled from Protomaps' assets: Latin, Greek and Cyrillic. This departs from "Overpass for everything": MapLibre needs glyphs in its own format, and building them from Overpass needs a separate tool. Labels in other scripts don't draw.
+- **Where am I:** one GPS reading per tap (`Location` interface), never a watch. It shows the source, time and accuracy, and warns when the position is outside the saved map. No distances: the architecture asks for distance along the trail, which needs trails we don't route yet.

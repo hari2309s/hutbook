@@ -1,0 +1,155 @@
+import type { Position } from "@hutbook/core"
+import { addProtocol, Map as MapLibre, setWorkerUrl, type GeoJSONSource } from "maplibre-gl"
+// MapLibre 6 runs its tile work in a separate file; Vite bundles it and gives its address.
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
+import "maplibre-gl/dist/maplibre-gl.css"
+import { Protocol } from "pmtiles"
+import { useEffect, useRef, useState } from "react"
+import { LocationError, phoneLocation } from "../platform/location.js"
+import type { SavedArea } from "../platform/mapStore.js"
+import type { Device } from "../sync/device.js"
+import { areaTiles, covers } from "./areas.js"
+import { MAP_COLOURS, mapStyle } from "./style.js"
+
+// A map drawn only from an area saved on this phone (decision D13). Points
+// sit exactly where their source put them. "Where am I" asks the GPS once,
+// when tapped, and shows the answer with its accuracy and time.
+
+export type MapPoint = { lat: number; lon: number; label: string }
+
+setWorkerUrl(workerUrl)
+
+let protocol: Protocol | undefined
+function pmtilesProtocol(): Protocol {
+  if (!protocol) {
+    protocol = new Protocol()
+    // pmtiles 4.5 types lag MapLibre 6 slightly; the runtime contract is the same.
+    addProtocol("pmtiles", protocol.tilev4 as unknown as Parameters<typeof addProtocol>[1])
+  }
+  return protocol
+}
+
+const builtLabel = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })
+
+/** A circle of `metres` around a point, as a polygon: for showing accuracy, never a position. */
+function circle(lat: number, lon: number, metres: number): { type: "Polygon"; coordinates: [number, number][][] } {
+  const points: [number, number][] = []
+  const dLat = metres / 111_320
+  const dLon = metres / (111_320 * Math.cos((lat * Math.PI) / 180))
+  for (let i = 0; i <= 64; i++) {
+    const a = (i / 64) * 2 * Math.PI
+    points.push([lon + dLon * Math.cos(a), lat + dLat * Math.sin(a)])
+  }
+  return { type: "Polygon", coordinates: [points] }
+}
+
+export default function MapView({ device, area, points }: { device: Device; area: SavedArea; points: MapPoint[] }) {
+  const box = useRef<HTMLDivElement>(null)
+  const map = useRef<MapLibre>(undefined)
+  const [here, setHere] = useState<{ state: "idle" } | { state: "looking" } | { state: "found"; p: Position } | { state: "failed"; message: string }>({
+    state: "idle",
+  })
+
+  useEffect(() => {
+    if (!box.current) return
+    const tiles = areaTiles(device, area.id)
+    pmtilesProtocol().add(tiles)
+    const [w, s, e, n] = area.bounds
+    const m = new MapLibre({
+      container: box.current,
+      style: mapStyle(`pmtiles://${tiles.source.getKey()}`),
+      bounds: points.length ? undefined : [w, s, e, n],
+      center: points.length ? [points[0]!.lon, points[0]!.lat] : undefined,
+      zoom: points.length ? 11 : undefined,
+      maxBounds: [w - 0.5, s - 0.5, e + 0.5, n + 0.5],
+      attributionControl: false,
+      dragRotate: false,
+      pitchWithRotate: false,
+    })
+    m.touchZoomRotate.disableRotation()
+    map.current = m
+    m.on("load", () => {
+      m.addSource("outline", {
+        type: "geojson",
+        data: { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] } },
+      })
+      m.addLayer({ id: "outline", type: "line", source: "outline", paint: { "line-color": MAP_COLOURS.muted, "line-width": 1.5, "line-dasharray": [4, 3] } })
+      m.addSource("points", {
+        type: "geojson",
+        data: {
+          type: "FeatureCollection",
+          features: points.map((p) => ({ type: "Feature", properties: { label: p.label }, geometry: { type: "Point", coordinates: [p.lon, p.lat] } })),
+        },
+      })
+      m.addLayer({
+        id: "points",
+        type: "circle",
+        source: "points",
+        paint: { "circle-radius": 7, "circle-color": MAP_COLOURS.green, "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 2 },
+      })
+      m.addLayer({
+        id: "point-labels",
+        type: "symbol",
+        source: "points",
+        layout: { "text-field": ["get", "label"], "text-font": ["Noto Sans Medium"], "text-size": 13, "text-offset": [0, 1.3], "text-anchor": "top" },
+        paint: { "text-color": MAP_COLOURS.ink, "text-halo-color": "#FFFFFF", "text-halo-width": 2 },
+      })
+      m.addSource("here", { type: "geojson", data: { type: "FeatureCollection", features: [] } })
+      m.addLayer({ id: "here-accuracy", type: "fill", source: "here", filter: ["==", ["geometry-type"], "Polygon"], paint: { "fill-color": MAP_COLOURS.ink, "fill-opacity": 0.12 } })
+      m.addLayer({
+        id: "here-dot",
+        type: "circle",
+        source: "here",
+        filter: ["==", ["geometry-type"], "Point"],
+        paint: { "circle-radius": 6, "circle-color": MAP_COLOURS.ink, "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 2.5 },
+      })
+    })
+    return () => {
+      m.remove()
+      map.current = undefined
+    }
+  }, [device, area, points])
+
+  const findMe = async () => {
+    setHere({ state: "looking" })
+    try {
+      const p = await phoneLocation.current()
+      setHere({ state: "found", p })
+      const m = map.current
+      const src = m?.getSource("here") as GeoJSONSource | undefined
+      src?.setData({
+        type: "FeatureCollection",
+        features: [
+          { type: "Feature", properties: {}, geometry: circle(p.lat, p.lon, p.accuracy) },
+          { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [p.lon, p.lat] } },
+        ],
+      })
+      if (covers(area, p.lat, p.lon)) m?.flyTo({ center: [p.lon, p.lat], zoom: Math.max(m.getZoom(), 13) })
+    } catch (e) {
+      setHere({ state: "failed", message: e instanceof LocationError ? e.message : "The phone couldn’t find its position." })
+    }
+  }
+
+  return (
+    <figure className="map">
+      <div ref={box} className="map-canvas" role="img" aria-label={`Map of ${area.name}`} />
+      <figcaption className="map-caption">
+        Map from {area.source}, built {builtLabel(area.builtAt)}. Saved on this phone. © OpenStreetMap contributors.
+      </figcaption>
+      <div className="map-here">
+        <button type="button" className="outline-button" disabled={here.state === "looking"} onClick={() => void findMe()}>
+          {here.state === "looking" ? "Looking for satellites…" : "Where am I"}
+        </button>
+        <p className="hint" role="status" aria-label="Position">
+          {here.state === "looking"
+            ? "Stand in the open, away from cliffs. With no phone signal this can take a few minutes."
+            : here.state === "found"
+              ? `Position from ${here.p.source} at ${new Date(here.p.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}, accurate to about ${Math.round(here.p.accuracy)} m.${covers(area, here.p.lat, here.p.lon) ? "" : " You’re outside this saved map."}`
+              : here.state === "failed"
+                ? here.message
+                : "Uses GPS once, only when you tap."}
+        </p>
+      </div>
+    </figure>
+  )
+}

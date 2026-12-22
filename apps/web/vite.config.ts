@@ -54,11 +54,11 @@ export default defineConfig({
       workbox: {
         // Everything the app needs to open in airplane mode: scripts, styles,
         // fonts, icons and both WASM files (about 7 MB in all).
-        globPatterns: ["**/*.{html,js,css,wasm,woff,woff2,svg,png,webmanifest,txt}"],
+        globPatterns: ["**/*.{html,js,css,wasm,woff,woff2,svg,png,webmanifest,txt,pbf}"],
         maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
         navigateFallback: "/index.html",
         // Place search (D9) is a server answer, never the app page.
-        navigateFallbackDenylist: [/^\/api\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/maps\//],
         cleanupOutdatedCaches: true,
         // No runtime caching: the only other request is place search, which is live only.
         runtimeCaching: [],

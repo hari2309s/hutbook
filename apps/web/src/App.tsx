@@ -23,6 +23,7 @@ import { goTo } from "./nav.js"
 import { NewTrip } from "./trips/NewTrip.js"
 import { TripView } from "./trips/TripView.js"
 import { TicketView } from "./trips/TicketView.js"
+import { Areas } from "./maps/AreasScreen.js"
 
 const TITLES: Record<Screen, string> = {
   welcome: APP_NAME,
@@ -34,6 +35,7 @@ const TITLES: Record<Screen, string> = {
   trip: "Trip",
   day: "Day",
   ticket: "Ticket",
+  maps: "Offline maps",
   list: "Sync test list",
   sync: "Sync",
   file: "Trip file",
@@ -158,6 +160,11 @@ export function App() {
                 <TicketView device={opening.value} tripId={route.tripId} itemId={route.itemId} />
               </motion.div>
             )}
+            {screen === "maps" && (
+              <motion.div key="maps" {...appear}>
+                <Areas device={opening.value} />
+              </motion.div>
+            )}
             {screen === "install" && (
               <motion.div key="install" {...appear}>
                 <Install />
@@ -192,6 +199,7 @@ function backFor(route: ReturnType<typeof useRoute>, setupDone: boolean): { href
   if (route.screen === "day" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "name" || route.screen === "restore") return { href: hrefFor("welcome"), label: "Back" }
   if (route.screen === "recovery") return setupDone ? { href: hrefFor("settings"), label: "Back to settings" } : { href: hrefFor("name"), label: "Back" }
+  if (route.screen === "maps") return { href: hrefFor("settings"), label: "Back to settings" }
   if (route.screen === "file") return { href: hrefFor("sync"), label: "Back to sync" }
   return null
 }
