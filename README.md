@@ -59,7 +59,7 @@ TypeScript (strict), React 19, Vite 8, Automerge Repo 3 with the Subduction back
 
 Automerge Repo 3.0.0 is new, and most tutorials describe version 2. Read the READMEs in `node_modules/@automerge/*` before writing code against it.
 
-Browser tests can't prove that real phones work. The phone test (`docs/PHONE-TEST.md`, coming) covers that.
+Browser tests can't prove that real phones work. [docs/PHONE-TEST.md](docs/PHONE-TEST.md) is the checklist for two real phones.
 
 ## Working on it
 
