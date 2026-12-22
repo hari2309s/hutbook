@@ -1,15 +1,17 @@
 import { joinPairing, startPairing, type PeerLink } from "@hutbook/webrtc"
+import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useRef, useState } from "react"
+import { appear, expand } from "./motion.js"
 import { withCameraOn } from "./platform/camera.js"
 import { QrCode } from "./qr/QrCode.js"
 import { Scanner } from "./qr/Scanner.js"
-import { addAttempt, updateAttempt, useAttempts, type Attempt } from "./sync/attempts.js"
+import { addAttempt, checkLinksWhenVisible, updateAttempt, useAttempts, type Attempt } from "./sync/attempts.js"
 import { syncOver } from "./sync/device.js"
 import { announce } from "./sync/peerStatus.js"
 
 // Sync side by side, no internet: this phone shows a code, the other scans it
 // and shows one back, and this phone scans that. Pasting works too.
-// Still unstyled: styling comes in its own step.
+// Layout follows design/05-Sync.
 
 type Phase =
   | { kind: "idle" }
@@ -27,6 +29,7 @@ export function PairPanel() {
   const links = useRef(new Set<PeerLink>())
 
   useEffect(() => () => links.current.forEach((l) => l.close()), [])
+  useEffect(checkLinksWhenVisible, [])
 
   function track(role: Attempt["role"], link: PeerLink) {
     for (const old of links.current) old.close()
@@ -88,92 +91,152 @@ export function PairPanel() {
       setPhase({ kind: "joined", code: reply })
     }, () => setPhase({ kind: "joining", scanning: false }))
 
+  const shown = error ?? current?.error
+  const connected = current?.status === "connected"
+
   return (
-    <section aria-label="Sync">
-      <h2>Sync side by side</h2>
-      <p>Both phones join the same hotspot or Wi-Fi. No internet needed.</p>
-      <p>
-        <button onClick={start}>Start</button>{" "}
-        <button onClick={() => (setError(undefined), setPhase({ kind: "joining", scanning: true }))}>Join</button>
-      </p>
-      <label>
-        <input type="checkbox" checked={cameraFirst} onChange={(e) => setCameraFirst(e.target.checked)} /> Camera on
-        while finding addresses (for the test)
+    <section aria-label="Sync" className="section">
+      <h2 className="title">Sync side by side</h2>
+      <p className="subtitle">Both phones join the same hotspot or Wi-Fi. No internet needed.</p>
+
+      <div className="button-row">
+        <button className="button" onClick={start}>
+          Start
+        </button>
+        <button className="button secondary" onClick={() => (setError(undefined), setPhase({ kind: "joining", scanning: true }))}>
+          Join
+        </button>
+      </div>
+      <label className="check-option">
+        <input type="checkbox" checked={cameraFirst} onChange={(e) => setCameraFirst(e.target.checked)} />
+        Camera on while finding addresses (for the test)
       </label>
 
-      {phase.kind === "working" && <p>{phase.text}</p>}
+      <AnimatePresence mode="wait" initial={false}>
+        {phase.kind === "working" && (
+          <motion.p key="working" className="step muted" {...appear}>
+            {phase.text}
+          </motion.p>
+        )}
 
-      {phase.kind === "started" && (
-        <>
-          <p>1. Let the other phone scan this code.</p>
-          <QrCode code={phase.code} label="Your code as a QR code" />
-          <CopyFallback label="Your code" code={phase.code} />
-          <p>2. Then scan the code it shows.</p>
-          {phase.scanning ? (
-            <Scanner onCode={acceptReply} onCancel={() => setPhase({ ...phase, scanning: false })} />
-          ) : (
-            <button onClick={() => setPhase({ ...phase, scanning: true })}>Scan their code</button>
-          )}
-          <PasteFallback label="Reply code" button="Connect" onCode={acceptReply} />
-        </>
-      )}
+        {phase.kind === "started" && (
+          <motion.div key="started" {...appear}>
+            <p className="step">1. Let the other phone scan this code.</p>
+            <QrCode code={phase.code} label="Your code as a QR code" />
+            <CopyFallback label="Your code" code={phase.code} />
+            <p className="step">2. Then scan the code it shows.</p>
+            {phase.scanning ? (
+              <Scanner onCode={acceptReply} onCancel={() => setPhase({ ...phase, scanning: false })} />
+            ) : (
+              <button className="button secondary" style={{ marginTop: 12 }} onClick={() => setPhase({ ...phase, scanning: true })}>
+                Scan their code
+              </button>
+            )}
+            <PasteFallback label="Reply code" button="Connect" onCode={acceptReply} />
+          </motion.div>
+        )}
 
-      {phase.kind === "joining" && (
-        <>
-          <p>Scan the code on the other phone.</p>
-          {phase.scanning ? (
-            <Scanner onCode={join} onCancel={() => setPhase({ kind: "joining", scanning: false })} />
-          ) : (
-            <button onClick={() => setPhase({ kind: "joining", scanning: true })}>Scan their code</button>
-          )}
-          <PasteFallback label="Code from the other device" button="Make reply code" onCode={join} />
-        </>
-      )}
+        {phase.kind === "joining" && (
+          <motion.div key="joining" {...appear}>
+            <p className="step">Scan the code on the other phone.</p>
+            {phase.scanning ? (
+              <Scanner onCode={join} onCancel={() => setPhase({ kind: "joining", scanning: false })} />
+            ) : (
+              <button className="button secondary" style={{ marginTop: 12 }} onClick={() => setPhase({ kind: "joining", scanning: true })}>
+                Scan their code
+              </button>
+            )}
+            <PasteFallback label="Code from the other device" button="Make reply code" onCode={join} />
+          </motion.div>
+        )}
 
-      {phase.kind === "joined" && (
-        <>
-          <p>Now let the other phone scan this code.</p>
-          <QrCode code={phase.code} label="Your reply code as a QR code" />
-          <CopyFallback label="Reply code to show" code={phase.code} />
-        </>
-      )}
+        {phase.kind === "joined" && (
+          <motion.div key="joined" {...appear}>
+            <p className="step">Now let the other phone scan this code.</p>
+            <QrCode code={phase.code} label="Your reply code as a QR code" />
+            <CopyFallback label="Reply code to show" code={phase.code} />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      <p role="status" aria-label="Sync status">
+      <motion.p
+        role="status"
+        aria-label="Sync status"
+        className={`status${connected ? " connected" : ""}`}
+        key={current?.status ?? "none"}
+        initial={{ opacity: 0.4 }}
+        animate={{ opacity: 1 }}
+        transition={appear.transition}
+      >
         {statusText(current)}
-      </p>
-      {(error ?? current?.error) && <p role="alert">{error ?? current?.error}</p>}
+      </motion.p>
+      <AnimatePresence>
+        {shown && (
+          <motion.p role="alert" className="alert" {...appear}>
+            {shown}
+          </motion.p>
+        )}
+      </AnimatePresence>
     </section>
   )
 }
 
-function CopyFallback({ label, code }: { label: string; code: string }) {
+function Fallback({ summary, children }: { summary: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false)
   return (
-    <details>
-      <summary>Can't scan? Copy the code</summary>
-      <label>
-        {label}
-        <br />
-        <textarea rows={3} cols={40} readOnly value={code} onFocus={(e) => e.currentTarget.select()} />
-      </label>
-      <br />
-      <button onClick={() => void navigator.clipboard.writeText(code)}>Copy</button>
+    <details className="fallback" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>{summary}</summary>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div {...expand} style={{ overflow: "hidden" }}>
+            {children}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </details>
+  )
+}
+
+function CopyFallback({ label, code }: { label: string; code: string }) {
+  const [copied, setCopied] = useState<string>()
+  return (
+    <Fallback summary="Can't scan? Copy the code">
+      <label className="field">
+        {label}
+        <textarea className="textarea" rows={3} readOnly value={code} onFocus={(e) => e.currentTarget.select()} />
+      </label>
+      <div className="button-row" style={{ marginTop: 8, alignItems: "center" }}>
+        <button
+          className="small-button"
+          onClick={() =>
+            void navigator.clipboard.writeText(code).then(
+              () => setCopied("Copied"),
+              () => setCopied("Couldn't copy. Select the code and copy it by hand."),
+            )
+          }
+        >
+          Copy
+        </button>
+        <span className="muted small" role="status" aria-label={`${label} copy status`}>
+          {copied ?? ""}
+        </span>
+      </div>
+    </Fallback>
   )
 }
 
 function PasteFallback(props: { label: string; button: string; onCode: (code: string) => void }) {
   const [text, setText] = useState("")
   return (
-    <details>
-      <summary>Can't scan? Paste the code</summary>
-      <label>
+    <Fallback summary="Can't scan? Paste the code">
+      <label className="field">
         {props.label}
-        <br />
-        <textarea rows={3} cols={40} value={text} onChange={(e) => setText(e.target.value)} />
+        <textarea className="textarea" rows={3} value={text} onChange={(e) => setText(e.target.value)} />
       </label>
-      <br />
-      <button onClick={() => props.onCode(text)}>{props.button}</button>
-    </details>
+      <button className="small-button" style={{ marginTop: 8 }} onClick={() => props.onCode(text)}>
+        {props.button}
+      </button>
+    </Fallback>
   )
 }
 

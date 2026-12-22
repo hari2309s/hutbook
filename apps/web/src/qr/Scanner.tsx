@@ -1,6 +1,8 @@
 import { APP_NAME } from "@hutbook/core"
 import jsQR from "jsqr"
+import { motion } from "motion/react"
 import { useEffect, useRef, useState } from "react"
+import { appear } from "../motion.js"
 import { closeCamera, openCamera } from "../platform/camera.js"
 import { codeFromQrBytes } from "./qrMatrix.js"
 
@@ -70,16 +72,22 @@ export function Scanner({ onCode, onCancel }: { onCode: (code: string) => void; 
   }, [])
 
   return (
-    <div aria-label="Scanner">
+    <motion.div aria-label="Scanner" className="scanner" {...appear}>
       {error ? (
-        <p role="alert">{error}</p>
+        <p role="alert" className="alert">
+          {error}
+        </p>
       ) : (
         <>
-          <video ref={video} muted playsInline width={280} height={280} style={{ objectFit: "cover" }} />
-          <p>{hint}</p>
+          <video ref={video} muted playsInline width={280} height={280} />
+          <p className="muted" style={{ textAlign: "center", margin: 0 }}>
+            {hint}
+          </p>
         </>
       )}
-      <button onClick={onCancel}>Stop scanning</button>
-    </div>
+      <button className="button secondary" style={{ marginTop: 12 }} onClick={onCancel}>
+        Stop scanning
+      </button>
+    </motion.div>
   )
 }

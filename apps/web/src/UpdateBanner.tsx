@@ -12,15 +12,21 @@ export function UpdateBanner() {
 
   if (needRefresh) {
     return (
-      <p role="status" aria-label="App update">
-        A new version of the app is ready. <button onClick={() => void updateServiceWorker(true)}>Reload</button>
+      <p role="status" aria-label="App update" className="notice banner">
+        <span>A new version of the app is ready.</span>
+        <button className="small-button" onClick={() => void updateServiceWorker(true)}>
+          Reload
+        </button>
       </p>
     )
   }
   if (offlineReady) {
     return (
-      <p role="status" aria-label="App update">
-        Ready to open without internet. <button onClick={() => setOfflineReady(false)}>OK</button>
+      <p role="status" aria-label="App update" className="notice banner">
+        <span>Ready to open without internet.</span>
+        <button className="small-button" onClick={() => setOfflineReady(false)}>
+          OK
+        </button>
       </p>
     )
   }

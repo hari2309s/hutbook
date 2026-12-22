@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test"
 
-const deviceId = async (page: Page) => (await page.getByText(/^This device: /).textContent())?.replace("This device: ", "")
+const deviceId = async (page: Page) => page.getByLabel("Device ID").textContent()
 
 async function add(page: Page, text: string) {
   await page.getByLabel("New item").fill(text)

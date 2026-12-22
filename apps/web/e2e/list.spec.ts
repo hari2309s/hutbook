@@ -16,11 +16,15 @@ test("add, tick, rename, reorder, archive and restore", async ({ page }) => {
   await page.getByRole("checkbox", { name: "Stove" }).check()
   await expect(page.getByRole("checkbox", { name: "Stove" })).toBeChecked()
 
+  // Rename, move and archive sit behind each row's "More" button.
+  await page.getByRole("button", { name: "More for Tent" }).click()
   await page.getByRole("button", { name: "Rename Tent" }).click()
   await page.getByLabel("New name for Tent").fill("Two-person tent")
   await page.getByRole("button", { name: "Save", exact: true }).click()
   await expect(items(page).first()).toContainText("Two-person tent")
 
+  await page.getByRole("button", { name: "More for Map" }).click()
+  await expect(page.getByRole("button", { name: "More for Map" })).toHaveAttribute("aria-expanded", "true")
   await page.getByRole("button", { name: "Move Map up" }).click()
   await expect(items(page)).toHaveText([/Two-person tent/, /Map/, /Stove/])
 

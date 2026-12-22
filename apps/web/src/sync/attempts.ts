@@ -41,6 +41,27 @@ export function updateAttempt(id: number, patch: Partial<Attempt>) {
   emit()
 }
 
+export const DROPPED_IN_BACKGROUND = "The link dropped while the app was in the background. Start again to sync."
+
+/**
+ * Phones can drop a direct link while the app is in the background without
+ * telling the page. When the app is back on screen, look once: if the link is
+ * gone, say so instead of still showing "Connected". No timers.
+ */
+export function checkLinksWhenVisible(): () => void {
+  const check = () => {
+    if (document.visibilityState !== "visible") return
+    for (const a of attempts) {
+      if (a.status !== "linked" && a.status !== "connected") continue
+      const { pc, channel } = a.link
+      const gone = channel.readyState !== "open" || pc.connectionState === "failed" || pc.connectionState === "closed"
+      if (gone) updateAttempt(a.id, { status: "closed", error: DROPPED_IN_BACKGROUND })
+    }
+  }
+  document.addEventListener("visibilitychange", check)
+  return () => document.removeEventListener("visibilitychange", check)
+}
+
 export function useAttempts(): readonly Attempt[] {
   return useSyncExternalStore(
     (cb) => {
