@@ -66,3 +66,15 @@ The solo app (build order step 2) starts now, before the real-phone sync test, w
 - Day titles are plain values keyed by date, so two people titling the same day never lose a whole day record.
 - Your trip list (the personal document) starts from one shared first change, as the sync test list does, so two of your phones merge into one list.
 - Tests for the new screens are deferred at the owner's request.
+
+## D9. Place suggestions: towns on the phone, more places online
+
+*22 December 2026. Agreed by the owner.*
+
+Typing a place suggests matches. Towns come from a list bundled with the app, so they work with no signal. While online, the app also asks our own Vercel function (`apps/web/api/places.ts`), which asks Photon for streets and smaller places.
+
+- **Exception to rule 5 (no third-party requests):** only while someone types in a place field, online, after a pause in typing. The phone talks only to our own address; Photon sees our server, not the phone. Nothing is stored or logged.
+- **What leaves the phone:** the typed text and the phone's language. Nothing about the trip.
+- **Data:** towns from GeoNames `cities15000` (CC BY 4.0, 34,304 places, about 600 KB compressed, in the offline cache), rebuilt by `apps/web/scripts/places.py`. Online places are OpenStreetMap data (ODbL) through komoot's public Photon server, which is free under fair use and can be slow or refuse. Both are credited under the suggestions.
+- **True positions:** coordinates are stored exactly as the source gives them, with the source's name, and shown as "Position from …". A picked place is stored once (`where` on a trip, `place` on an item); typing after a pick drops it.
+- **If Photon stops being suitable:** swap the function's upstream. The phone doesn't change.

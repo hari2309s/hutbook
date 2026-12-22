@@ -1,8 +1,9 @@
-import { TRIP_KINDS, type TripKind } from "@hutbook/core"
+import { TRIP_KINDS, type Place, type TripKind } from "@hutbook/core"
 import { useState } from "react"
 import { goToTrip } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { createTrip } from "../sync/trips.js"
+import { PlaceInput } from "../places/PlaceInput.js"
 
 // Design 08-New. "When" is two date fields, so the phone's own date picker
 // does the work and the days can be listed.
@@ -15,7 +16,20 @@ export const KIND_LABELS: Record<TripKind, string> = {
   celebration: "A celebration",
 }
 
-export type TripFields = { name: string; start: string; end: string; kinds: TripKind[] }
+export type TripFields = { name: string; start: string; end: string; kinds: TripKind[]; where: Place | null }
+
+/** "Where", with place suggestions. Typing after a pick drops the picked place. */
+export function WhereField({ f, set }: { f: TripFields; set: (f: TripFields) => void }) {
+  return (
+    <PlaceInput
+      label="Where"
+      value={f.name}
+      picked={f.where}
+      onChange={(name) => set({ ...f, name, where: null })}
+      onPick={(hit) => set({ ...f, name: hit.name, where: hit })}
+    />
+  )
+}
 
 /** Checks the fields. Returns words for the person, or the dates to store. */
 export function checkFields(f: TripFields): { error: string } | { dates: { start: string; end: string } | null } {
@@ -68,7 +82,7 @@ export function KindChoices({ f, set }: { f: TripFields; set: (f: TripFields) =>
 }
 
 export function NewTrip({ device }: { device: Device }) {
-  const [f, set] = useState<TripFields>({ name: "", start: "", end: "", kinds: [] })
+  const [f, set] = useState<TripFields>({ name: "", start: "", end: "", kinds: [], where: null })
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
 
@@ -79,7 +93,7 @@ export function NewTrip({ device }: { device: Device }) {
     setError("")
     setBusy(true)
     try {
-      const id = await createTrip(device, { name: f.name.trim(), dates: checked.dates, kinds: f.kinds })
+      const id = await createTrip(device, { name: f.name.trim(), dates: checked.dates, kinds: f.kinds, ...(f.where ? { where: f.where } : {}) })
       goToTrip(id)
     } catch {
       setError("This phone couldn’t store the trip. Nothing was saved. Try again.")
@@ -90,10 +104,7 @@ export function NewTrip({ device }: { device: Device }) {
 
   return (
     <form aria-label="Plan a trip" onSubmit={submit} noValidate>
-      <label className="field">
-        <span className="field-label">Where</span>
-        <input className="input" value={f.name} onChange={(e) => set({ ...f, name: e.target.value })} enterKeyHint="next" />
-      </label>
+      <WhereField f={f} set={set} />
       <p className="group-label spaced-top">When (you can leave this for later)</p>
       <DateFields f={f} set={set} />
       <KindChoices f={f} set={set} />

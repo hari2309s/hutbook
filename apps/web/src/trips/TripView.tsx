@@ -4,6 +4,7 @@ import {
   itemsOutsideDates,
   setPlanDates,
   setPlanName,
+  setPlanWhere,
   setTripArchived,
   setTripKind,
   TRIP_KINDS,
@@ -20,7 +21,7 @@ import { changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
 import { trackSave } from "../sync/saving.js"
 import { countLabel, formatDay, formatDayNumber, formatRange, formatWeekday, whoAdded } from "./format.js"
 import { ShareTrip } from "./TripFiles.js"
-import { checkFields, DateFields, KindChoices, type TripFields } from "./NewTrip.js"
+import { checkFields, DateFields, KindChoices, WhereField, type TripFields } from "./NewTrip.js"
 
 // Design 02-Trip: a strip of days, then a card per day. The design's map and
 // distances wait for real maps (build step 3): nothing here is made up.
@@ -132,6 +133,7 @@ function TripDetails({ device, tripId, handle, plan }: { device: Device; tripId:
     void changePlan(handle, (d) => {
       setPlanName(f.name.trim())(d)
       setPlanDates(checked.dates)(d)
+      setPlanWhere(f.where)(d)
       for (const k of TRIP_KINDS) setTripKind(k, f.kinds.includes(k))(d)
     })
     setOpen(false)
@@ -142,10 +144,7 @@ function TripDetails({ device, tripId, handle, plan }: { device: Device; tripId:
       <summary className="outline-button">Change trip details</summary>
       {open && (
         <form onSubmit={save} noValidate>
-          <label className="field">
-            <span className="field-label">Where</span>
-            <input className="input" value={f.name} onChange={(e) => set({ ...f, name: e.target.value })} />
-          </label>
+          <WhereField f={f} set={set} />
           <p className="group-label spaced-top">When</p>
           <DateFields f={f} set={set} />
           <KindChoices f={f} set={set} />
@@ -175,5 +174,5 @@ function TripDetails({ device, tripId, handle, plan }: { device: Device; tripId:
 }
 
 function fromPlan(plan: PlanDoc): TripFields {
-  return { name: plan.name, start: plan.dates?.start ?? "", end: plan.dates?.end ?? "", kinds: activeKinds(plan) }
+  return { name: plan.name, start: plan.dates?.start ?? "", end: plan.dates?.end ?? "", kinds: activeKinds(plan), where: plan.where ?? null }
 }

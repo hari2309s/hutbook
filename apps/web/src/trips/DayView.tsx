@@ -10,6 +10,7 @@ import {
   setItemTime,
   tripDays,
   type ItemKind,
+  type Place,
   type PlanDoc,
   type PlanItem,
 } from "@hutbook/core"
@@ -21,6 +22,7 @@ import type { Device } from "../sync/device.js"
 import { useSavesPending } from "../sync/saving.js"
 import { changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
 import { formatDay, KIND_WORDS, whoAdded } from "./format.js"
+import { PlaceInput } from "../places/PlaceInput.js"
 
 // Design 03-Day: one day's plan, in order. Times are what people planned,
 // never a live timetable. Votes (the design's "two ideas") come with groups
@@ -103,10 +105,18 @@ function DayBody({ device, handle, day }: { device: Device; handle: DocHandle<Pl
       )}
 
       <AddPlanItem
-        onAdd={(text, kind) =>
+        onAdd={(text, kind, place) =>
           changePlan(
             handle,
-            addPlanItem({ id: crypto.randomUUID(), kind, text, day, by: me, at: new Date().toISOString() }),
+            addPlanItem({
+              id: crypto.randomUUID(),
+              kind,
+              text,
+              day,
+              by: me,
+              at: new Date().toISOString(),
+              ...(place ? { place } : {}),
+            }),
           )
         }
       />
@@ -218,6 +228,11 @@ function ItemTools({
         <span className="field-label">Planned time (optional)</span>
         <input className="input" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
       </label>
+      {item.place && (
+        <p className="hint">
+          Position from {item.place.source}: {item.place.lat}, {item.place.lon}
+        </p>
+      )}
       <p className="hint">Times are in this phone’s time zone when first set ({tz.replaceAll("_", " ")}).</p>
       <div className="button-row">
         <button className="button">Save</button>
@@ -263,8 +278,9 @@ function ItemTools({
   )
 }
 
-function AddPlanItem({ onAdd }: { onAdd: (text: string, kind: ItemKind) => Promise<unknown> }) {
+function AddPlanItem({ onAdd }: { onAdd: (text: string, kind: ItemKind, place: Place | null) => Promise<unknown> }) {
   const [text, setText] = useState("")
+  const [place, setPlace] = useState<Place | null>(null)
   const [kind, setKind] = useState<ItemKind>("note")
   const [error, setError] = useState("")
   return (
@@ -274,20 +290,40 @@ function AddPlanItem({ onAdd }: { onAdd: (text: string, kind: ItemKind) => Promi
         e.preventDefault()
         if (!text.trim()) return
         const keep = text
+        const keepPlace = place
         setText("")
+        setPlace(null)
         setError("")
         try {
-          await onAdd(keep, kind)
+          await onAdd(keep, kind, keepPlace)
         } catch {
           setText(keep)
+          setPlace(keepPlace)
           setError("This phone couldn’t store that. It wasn’t added.")
         }
       }}
     >
-      <label className="field">
-        <span className="field-label">Add to this day</span>
-        <input id="new-plan-item" className="input" value={text} onChange={(e) => setText(e.target.value)} enterKeyHint="done" />
-      </label>
+      {kind === "place" || kind === "stay" ? (
+        <PlaceInput
+          id="new-plan-item"
+          label="Add to this day"
+          value={text}
+          picked={place}
+          onChange={(t) => {
+            setText(t)
+            setPlace(null)
+          }}
+          onPick={(hit) => {
+            setText(hit.name)
+            setPlace({ name: hit.name, lat: hit.lat, lon: hit.lon, source: hit.source })
+          }}
+        />
+      ) : (
+        <label className="field">
+          <span className="field-label">Add to this day</span>
+          <input id="new-plan-item" className="input" value={text} onChange={(e) => setText(e.target.value)} enterKeyHint="done" />
+        </label>
+      )}
       <div className="kind-pick" role="group" aria-label="What is it?">
         {ITEM_KINDS.map((k) => (
           <button key={k} type="button" className="kind-chip" aria-pressed={kind === k} onClick={() => setKind(k)}>
