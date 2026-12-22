@@ -4,8 +4,14 @@ export type Place = "List" | "Sync" | "Trip file" | "Settings"
 
 /** Moves to a screen with the menu at the bottom, as a person would. */
 export async function go(page: Page, place: Place) {
-  await page.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name: place, exact: true }).click()
-  await expect(page.getByRole("heading", { level: 1, name: place === "List" ? "Hutbook" : place })).toBeVisible()
+  if (place === "Trip file") {
+    // Not in the menu: it opens from the Sync screen.
+    await go(page, "Sync")
+    await page.getByRole("link", { name: "Send a trip file instead" }).click()
+  } else {
+    await page.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name: place, exact: true }).click()
+  }
+  await expect(page.getByRole("heading", { level: 1, name: place === "List" ? "Sync test list" : place })).toBeVisible()
 }
 
 /** Adds an item on the list screen and waits until it is written to storage. */
@@ -18,7 +24,7 @@ export async function addItem(page: Page, text: string) {
 }
 
 export async function startAndOpenTestPage(page: Page, cameraFirst: boolean) {
-  await page.goto("/")
+  await page.goto("/#list")
   await expect(page.getByRole("textbox", { name: "New item" })).toBeVisible()
   await go(page, "Sync")
   if (cameraFirst) await page.getByRole("switch", { name: /Camera on while finding addresses/ }).check()

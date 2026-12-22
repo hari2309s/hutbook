@@ -51,7 +51,7 @@ test.use({
 })
 
 test("joining by scanning a QR code makes a reply code", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#list")
   await go(page, "Sync")
   await page.getByRole("button", { name: "Join" }).click()
   await expect(page.getByRole("img", { name: "Your reply code as a QR code" })).toBeVisible({ timeout: 20_000 })

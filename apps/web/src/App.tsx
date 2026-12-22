@@ -1,21 +1,31 @@
-import { APP_NAME } from "@hutbook/core"
+import { type PlanDoc } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useLayoutEffect, useRef } from "react"
 import { BottomNav } from "./BottomNav.js"
 import { ListView } from "./ListView.js"
 import { appear } from "./motion.js"
 import { Install } from "./Install.js"
-import { hrefFor, useScreen, type Screen } from "./nav.js"
+import { hrefFor, tripHref, useRoute, type Screen } from "./nav.js"
 import { Opening } from "./Opening.js"
 import { PairPanel } from "./PairPanel.js"
 import { Settings } from "./Settings.js"
 import { TestPage } from "./testPage/TestPage.js"
 import { TripFilePanel } from "./TripFilePanel.js"
 import { UpdateBanner } from "./UpdateBanner.js"
-import { useDevice } from "./sync/device.js"
+import { useDevice, type Device } from "./sync/device.js"
+import { useDoc, usePlan } from "./sync/trips.js"
+import { DayView } from "./trips/DayView.js"
+import { formatDay } from "./trips/format.js"
+import { Home } from "./trips/Home.js"
+import { NewTrip } from "./trips/NewTrip.js"
+import { TripView } from "./trips/TripView.js"
 
 const TITLES: Record<Screen, string> = {
-  list: APP_NAME,
+  trips: "Your trips",
+  new: "Plan a trip",
+  trip: "Trip",
+  day: "Day",
+  list: "Sync test list",
   sync: "Sync",
   file: "Trip file",
   settings: "Settings",
@@ -37,20 +47,28 @@ function useScrollPerScreen(screen: Screen) {
 
 export function App() {
   const opening = useDevice()
-  const screen = useScreen()
+  const route = useRoute()
+  const { screen } = route
   useScrollPerScreen(screen)
+  const back = backFor(route)
 
   return (
     <div className="app">
       <header className="app-header">
-        {(screen === "test" || screen === "install") && (
-          <a className="icon-button" href={hrefFor("settings")} aria-label="Back to settings">
+        {back && (
+          <a className="icon-button" href={back.href} aria-label={back.label}>
             <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
               <path d="M14 4L7 11L14 18" />
             </svg>
           </a>
         )}
-        <h1>{TITLES[screen]}</h1>
+        <h1>
+          {route.tripId && opening.state === "open" ? (
+            <TripTitle device={opening.value} tripId={route.tripId} day={route.day} />
+          ) : (
+            TITLES[screen]
+          )}
+        </h1>
       </header>
 
       <main className="page">
@@ -78,6 +96,26 @@ export function App() {
             <Shown when={screen === "settings"}>
               <Settings device={opening.value} visible={screen === "settings"} />
             </Shown>
+            {screen === "trips" && (
+              <motion.div key="trips" {...appear}>
+                <Home device={opening.value} />
+              </motion.div>
+            )}
+            {screen === "new" && (
+              <motion.div key="new" {...appear}>
+                <NewTrip device={opening.value} />
+              </motion.div>
+            )}
+            {screen === "trip" && route.tripId && (
+              <motion.div key={`trip-${route.tripId}`} {...appear}>
+                <TripView device={opening.value} tripId={route.tripId} />
+              </motion.div>
+            )}
+            {screen === "day" && route.tripId && route.day && (
+              <motion.div key={`day-${route.tripId}-${route.day}`} {...appear}>
+                <DayView device={opening.value} tripId={route.tripId} day={route.day} />
+              </motion.div>
+            )}
             {screen === "install" && (
               <motion.div key="install" {...appear}>
                 <Install />
@@ -103,4 +141,20 @@ function Shown({ when, children }: { when: boolean; children: React.ReactNode })
       {children}
     </motion.div>
   )
+}
+
+function backFor(route: ReturnType<typeof useRoute>): { href: string; label: string } | null {
+  if (route.screen === "test" || route.screen === "install") return { href: hrefFor("settings"), label: "Back to settings" }
+  if (route.screen === "new" || route.screen === "trip") return { href: hrefFor("trips"), label: "Back to your trips" }
+  if (route.screen === "day" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
+  if (route.screen === "file") return { href: hrefFor("sync"), label: "Back to sync" }
+  return null
+}
+
+/** The trip's name, or the day, as the header title. */
+function TripTitle({ device, tripId, day }: { device: Device; tripId: string; day?: string }) {
+  const opening = usePlan(device, tripId)
+  const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
+  if (day) return <>{day === "none" ? "Not on a day yet" : formatDay(day)}</>
+  return <>{plan?.name ?? "Trip"}</>
 }

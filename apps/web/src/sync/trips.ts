@@ -1,0 +1,131 @@
+import { binaryToDocumentId, type DocHandle, type DocumentId, type Repo } from "@automerge/automerge-repo"
+import {
+  addTrip,
+  archivedTrips,
+  myTrips,
+  newPlan,
+  personalGenesis,
+  setPlanMemberName,
+  type NewPlan,
+  type PersonalDoc,
+  type PlanChange,
+  type PlanDoc,
+} from "@hutbook/core"
+import { useEffect, useState } from "react"
+import type { Device, Opening } from "./device.js"
+import { trackSave } from "./saving.js"
+
+// Your trip list (the personal document) and the trips in it. Each trip is
+// its own plan document; the list only says which plans are yours.
+
+// The personal document has a fixed ID, so a second phone of yours (or a
+// restore) merges into the same list. "hutbook-personal" then zero bytes.
+const PERSONAL_BYTES = new Uint8Array(32)
+PERSONAL_BYTES.set(new TextEncoder().encode("hutbook-personal"))
+type BinaryDocumentId = Parameters<typeof binaryToDocumentId>[0]
+export const PERSONAL_ID: DocumentId = binaryToDocumentId(PERSONAL_BYTES as BinaryDocumentId)
+
+export function openPersonal<R extends Repo<any>>(repo: R) {
+  return repo.import<PersonalDoc>(personalGenesis(), { docId: PERSONAL_ID })
+}
+
+/** Follows a document handle's contents. */
+export function useDoc<T>(handle: DocHandle<T, any> | undefined): T | undefined {
+  const [doc, setDoc] = useState<T | undefined>(() => handle?.doc())
+  useEffect(() => {
+    if (!handle) return
+    const update = () => setDoc(handle.doc())
+    update()
+    handle.on("change", update)
+    return () => {
+      handle.off("change", update)
+    }
+  }, [handle])
+  return doc
+}
+
+// Open plan handles, shared by every screen that shows the same trip.
+const plans = new Map<string, Promise<DocHandle<PlanDoc, any>>>()
+
+export function openPlan(device: Device, id: string): Promise<DocHandle<PlanDoc, any>> {
+  let p = plans.get(id)
+  if (!p) {
+    p = device.repo.find<PlanDoc>(id as DocumentId) as Promise<DocHandle<PlanDoc, any>>
+    // A failed open may succeed later (a peer brings it): don't keep the failure.
+    p.catch(() => plans.delete(id))
+    plans.set(id, p)
+  }
+  return p
+}
+
+export function usePlan(device: Device, id: string | undefined): Opening<DocHandle<PlanDoc, any>> {
+  const [result, setResult] = useState<Opening<DocHandle<PlanDoc, any>>>({ state: "opening" })
+  useEffect(() => {
+    if (!id) return
+    let cancelled = false
+    setResult({ state: "opening" })
+    openPlan(device, id).then(
+      (value) => !cancelled && setResult({ state: "open", value }),
+      () => !cancelled && setResult({ state: "failed", error: "This trip isn’t on this phone." }),
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [device, id])
+  return result
+}
+
+/** Makes a new trip on this phone and adds it to your list. Resolves with its ID. */
+export async function createTrip(device: Device, fields: Omit<NewPlan, "by" | "byName">): Promise<string> {
+  const { identity } = device
+  const handle = await trackSave(
+    device.repo.create<PlanDoc>(newPlan({ ...fields, by: identity.deviceId, byName: identity.displayName ?? "" })),
+  )
+  plans.set(handle.documentId, Promise.resolve(handle as DocHandle<PlanDoc, any>))
+  await trackSave(device.personal.change(addTrip(handle.documentId, new Date().toISOString())))
+  return handle.documentId
+}
+
+export function changePlan(handle: DocHandle<PlanDoc, any>, fn: PlanChange): Promise<unknown> {
+  return trackSave(handle.change(fn))
+}
+
+/** Your trips with their plans, for the home screen. Trips not yet on this phone are left out. */
+export type TripSummary = { id: string; plan: PlanDoc; archived: boolean }
+
+export function useMyTrips(device: Device): Opening<TripSummary[]> {
+  const personal = useDoc<PersonalDoc>(device.personal)
+  const [result, setResult] = useState<Opening<TripSummary[]>>({ state: "opening" })
+
+  useEffect(() => {
+    if (!personal) return
+    let cancelled = false
+    const handles: DocHandle<PlanDoc, any>[] = []
+    const refs = [...myTrips(personal), ...archivedTrips(personal)]
+    const archived = new Set(archivedTrips(personal).map((t) => t.id))
+    const read = () => {
+      if (cancelled) return
+      const trips = handles.map((h) => ({ id: h.documentId as string, plan: h.doc(), archived: archived.has(h.documentId) }))
+      setResult({ state: "open", value: trips })
+    }
+    Promise.allSettled(refs.map((r) => openPlan(device, r.id))).then((settled) => {
+      for (const s of settled) if (s.status === "fulfilled") handles.push(s.value)
+      for (const h of handles) h.on("change", read)
+      read()
+    })
+    return () => {
+      cancelled = true
+      for (const h of handles) h.off("change", read)
+    }
+  }, [device, personal])
+
+  return result
+}
+
+/** Records this phone's name in a trip it has open, if it changed. */
+export function noteMyName(device: Device, handle: DocHandle<PlanDoc, any>) {
+  const name = device.identity.displayName
+  if (name && handle.doc().members[device.identity.deviceId]?.name !== name) {
+    void changePlan(handle, setPlanMemberName(device.identity.deviceId, name))
+  }
+}

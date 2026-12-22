@@ -989,3 +989,325 @@ code {
 .hint.spaced {
   margin-top: 24px;
 }
+
+/* ---------------------------------------------------------------- trips */
+/* Designs 01-Home, 21-Empty, 08-New, 02-Trip and 03-Day, without their map
+   areas: maps come with real map data (build step 3). */
+
+.spaced-top {
+  margin-top: 20px;
+}
+
+.plain-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plain-list a {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.empty-trips {
+  padding-top: 24px;
+}
+
+.trip-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trip-row {
+  display: block;
+  padding: 14px 0 13px;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.trip-rows li:first-child .trip-row {
+  border-top: 1px solid var(--line-soft);
+}
+
+.trip-when,
+.trip-who {
+  display: block;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.trip-name {
+  display: block;
+  margin: 2px 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.date-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.date-pair .input {
+  padding: 0 10px;
+  font-size: 16px;
+}
+
+.kinds {
+  margin: 24px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.kinds legend {
+  padding: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.kinds .rows {
+  margin-top: 12px;
+}
+
+.row.choice {
+  position: relative;
+  min-height: 52px;
+  cursor: pointer;
+}
+
+.row.choice input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.check-box {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--green);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.row.choice input:checked + .check-box {
+  background: var(--green)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M7 13.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 22px no-repeat;
+}
+
+.row.choice input:focus-visible + .check-box {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.day-strip {
+  display: flex;
+  gap: 8px;
+  margin: 16px -16px 0;
+  padding: 0 16px 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.day-chip {
+  flex: none;
+  min-width: 52px;
+  min-height: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: var(--nudge);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.day-chip-week {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.day-chip-num {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.day-cards {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+
+.day-card {
+  display: block;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.day-card-date {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.day-card-title {
+  display: block;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.day-card-sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.day-card-note {
+  display: block;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.day-card-open {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--green);
+  font-weight: 700;
+}
+
+.trip-details {
+  margin-top: 24px;
+}
+
+.trip-details > summary {
+  list-style: none;
+  width: 100%;
+}
+
+.trip-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.trip-details form {
+  margin-top: 16px;
+}
+
+.day-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.plan-items {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-item {
+  border-top: 1px solid var(--line-soft);
+}
+
+.plan-item:last-child {
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.plan-item-row {
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.plan-item-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.plan-item-text {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.plan-item-meta {
+  display: block;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.item-tools {
+  display: grid;
+  gap: 12px;
+  padding: 4px 0 16px;
+}
+
+.item-tools .hint {
+  margin: -4px 0 0;
+  font-size: 14px;
+}
+
+.archived-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--touch);
+}
+
+.kind-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+
+.kind-chip {
+  min-height: var(--touch);
+  padding: var(--nudge) 14px 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.kind-chip[aria-pressed="true"] {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff;
+  font-weight: 700;
+}
+
+.trip-row,
+.day-card {
+  font-weight: 400;
+}

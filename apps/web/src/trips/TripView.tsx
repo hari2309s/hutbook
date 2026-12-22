@@ -1,0 +1,176 @@
+import {
+  activeKinds,
+  itemsOn,
+  itemsOutsideDates,
+  setPlanDates,
+  setPlanName,
+  setTripArchived,
+  setTripKind,
+  TRIP_KINDS,
+  tripDays,
+  type PlanDoc,
+} from "@hutbook/core"
+import type { DocHandle } from "@automerge/automerge-repo"
+import { motion } from "motion/react"
+import { useEffect, useState } from "react"
+import { appear } from "../motion.js"
+import { goTo, tripHref } from "../nav.js"
+import type { Device } from "../sync/device.js"
+import { changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
+import { trackSave } from "../sync/saving.js"
+import { countLabel, formatDay, formatDayNumber, formatRange, formatWeekday, whoAdded } from "./format.js"
+import { checkFields, DateFields, KindChoices, type TripFields } from "./NewTrip.js"
+
+// Design 02-Trip: a strip of days, then a card per day. The design's map and
+// distances wait for real maps (build step 3): nothing here is made up.
+
+export function TripView({ device, tripId }: { device: Device; tripId: string }) {
+  const opening = usePlan(device, tripId)
+  if (opening.state === "opening") return null
+  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  return <TripBody device={device} tripId={tripId} handle={opening.value} />
+}
+
+function TripBody({ device, tripId, handle }: { device: Device; tripId: string; handle: DocHandle<PlanDoc, any> }) {
+  const plan = useDoc<PlanDoc>(handle)
+  useEffect(() => noteMyName(device, handle), [device, handle])
+  if (!plan) return null
+
+  const days = tripDays(plan)
+  const loose = itemsOn(plan, null)
+  const outside = itemsOutsideDates(plan)
+  const me = device.identity.deviceId
+
+  return (
+    <section aria-label={plan.name}>
+      <p className="subtitle first">{formatRange(plan.dates)}</p>
+
+      {days.length > 0 && (
+        <nav className="day-strip" aria-label="Days">
+          {days.map((d) => (
+            <a key={d} className="day-chip" href={tripHref(tripId, d)} aria-label={formatDay(d)}>
+              <span className="day-chip-week">{formatWeekday(d)}</span>
+              <span className="day-chip-num">{formatDayNumber(d)}</span>
+            </a>
+          ))}
+        </nav>
+      )}
+
+      <ul className="day-cards">
+        {days.map((d) => {
+          const items = itemsOn(plan, d)
+          const first = items[0]
+          return (
+            <motion.li key={d} {...appear}>
+              <a className="day-card" href={tripHref(tripId, d)}>
+                {plan.dayTitles[d] && <span className="day-card-date">{formatDay(d)}</span>}
+                <span className="day-card-title">{plan.dayTitles[d] || formatDay(d)}</span>
+                <span className="day-card-sub">{countLabel(items.length)}</span>
+                {first && (
+                  <span className="day-card-note">
+                    <b>{whoAdded(plan, first, me)}</b> {first.text}
+                  </span>
+                )}
+                <span className="day-card-open">Open day</span>
+              </a>
+            </motion.li>
+          )
+        })}
+        {(loose.length > 0 || days.length === 0) && (
+          <li>
+            <a className="day-card" href={tripHref(tripId, "none")}>
+              <span className="day-card-title">Not on a day yet</span>
+              <span className="day-card-sub">{countLabel(loose.length)}</span>
+              <span className="day-card-open">Open</span>
+            </a>
+          </li>
+        )}
+      </ul>
+
+      {outside.length > 0 && (
+        <div className="notice" role="note">
+          <p className="row-name">Outside the trip dates</p>
+          <p>
+            {outside.length === 1 ? "1 thing is" : `${outside.length} things are`} on days no longer in this trip. They’re kept. Open one to move it.
+          </p>
+          <ul className="plain-list">
+            {outside.map((i) => (
+              <li key={i.id}>
+                <a href={tripHref(tripId, i.slot.day!)}>
+                  {formatDay(i.slot.day!)}: {i.text || "(no words)"}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <TripDetails device={device} tripId={tripId} handle={handle} plan={plan} />
+    </section>
+  )
+}
+
+function TripDetails({ device, tripId, handle, plan }: { device: Device; tripId: string; handle: DocHandle<PlanDoc, any>; plan: PlanDoc }) {
+  const [open, setOpen] = useState(false)
+  const [f, set] = useState<TripFields>(() => fromPlan(plan))
+  const [error, setError] = useState("")
+
+  useEffect(() => {
+    if (open) set(fromPlan(plan))
+    // Fill the form when it opens, not on every remote change while typing.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open])
+
+  const save = (e: React.FormEvent) => {
+    e.preventDefault()
+    const checked = checkFields(f)
+    if ("error" in checked) return setError(checked.error)
+    setError("")
+    void changePlan(handle, (d) => {
+      setPlanName(f.name.trim())(d)
+      setPlanDates(checked.dates)(d)
+      for (const k of TRIP_KINDS) setTripKind(k, f.kinds.includes(k))(d)
+    })
+    setOpen(false)
+  }
+
+  return (
+    <details className="trip-details" open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
+      <summary className="outline-button">Change trip details</summary>
+      {open && (
+        <form onSubmit={save} noValidate>
+          <label className="field">
+            <span className="field-label">Where</span>
+            <input className="input" value={f.name} onChange={(e) => set({ ...f, name: e.target.value })} />
+          </label>
+          <p className="group-label spaced-top">When</p>
+          <DateFields f={f} set={set} />
+          <KindChoices f={f} set={set} />
+          {error && (
+            <p className="error-text" role="alert">
+              {error}
+            </p>
+          )}
+          <div className="stack">
+            <button className="button">Save changes</button>
+          </div>
+          <button
+            type="button"
+            className="text-button wide underline"
+            onClick={async () => {
+              await trackSave(device.personal.change(setTripArchived(tripId, true)))
+              goTo("trips")
+            }}
+          >
+            Archive this trip
+          </button>
+          <p className="hint">Archiving hides it from your trips. Nothing is deleted.</p>
+        </form>
+      )}
+    </details>
+  )
+}
+
+function fromPlan(plan: PlanDoc): TripFields {
+  return { name: plan.name, start: plan.dates?.start ?? "", end: plan.dates?.end ?? "", kinds: activeKinds(plan) }
+}

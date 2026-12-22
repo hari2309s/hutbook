@@ -12,7 +12,7 @@ async function device(browser: Browser): Promise<Page> {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "canShare", { value: undefined, configurable: true })
   })
-  await page.goto("/")
+  await page.goto("/#list")
   await expect(page.getByRole("textbox", { name: "New item" })).toBeVisible()
   return page
 }

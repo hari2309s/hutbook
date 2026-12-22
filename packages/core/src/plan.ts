@@ -1,0 +1,299 @@
+import { orderKeyBetween } from "./list.js"
+
+// The plan document: one per trip, shared with everyone planning it.
+// docs/ARCHITECTURE.md, "Data and conflict rules". Rules kept here:
+// - An item's day and position are one value (`slot`), replaced together.
+// - Items are archived, never removed.
+// - Text is kept exactly as the person wrote it.
+// - Changes to this shape only add fields; `schemaVersion` says which.
+
+export const PLAN_SCHEMA_VERSION = 1
+
+/** Device ID of whoever made a change. */
+export type PersonId = string
+
+/** The trip kinds on design 08-New. Each switches on its own tools later. */
+export const TRIP_KINDS = ["remote", "train", "car", "family", "celebration"] as const
+export type TripKind = (typeof TRIP_KINDS)[number]
+
+export const ITEM_KINDS = ["note", "place", "stay", "transit"] as const
+export type ItemKind = (typeof ITEM_KINDS)[number]
+
+/** A calendar date, "YYYY-MM-DD", with no time zone. */
+export type DateString = string
+
+/** Where an item sits: a day (or none yet) and its place in that day. Replaced as one value. */
+export type Slot = { day: DateString | null; order: string }
+
+/** A planned time, as the person typed it, in the place's own time zone. */
+export type PlannedTime = { local: string; tz: string; checkedAt?: string }
+
+export type PlanItem = {
+  id: string
+  kind: ItemKind
+  /** Always kept as the person wrote it. */
+  text: string
+  place?: { name: string; lat: number; lon: number; source: string }
+  slot: Slot
+  time?: PlannedTime
+  votes: Record<PersonId, 1 | -1>
+  claims: Record<PersonId, "booking" | "booked">
+  pinned?: { source: string; fetchedAt: string; value: string }
+  archived?: boolean
+  /** Who added it, and when (their phone's clock, ISO). Added by D8. */
+  by: PersonId
+  addedAt: string
+}
+
+export type PlanDoc = {
+  schemaVersion: number
+  name: string
+  /** First and last day, replaced as one value. Null until someone picks dates. */
+  dates: { start: DateString; end: DateString } | null
+  kinds: Partial<Record<TripKind, boolean>>
+  /** A short title per day ("Ljubljana to Trieste"). Keyed by date, one plain value each. */
+  dayTitles: Record<DateString, string>
+  items: Record<string, PlanItem>
+  /** Keyed by device ID. Each device writes only its own entry. */
+  members: Record<PersonId, { name: string }>
+}
+
+export type PlanChange = (d: PlanDoc) => void
+
+/** Longest trip the day list will show. Longer ranges are refused. */
+export const MAX_TRIP_DAYS = 366
+
+// ---------------------------------------------------------------- creating
+
+export type NewPlan = {
+  name: string
+  dates: { start: DateString; end: DateString } | null
+  kinds: readonly TripKind[]
+  by: PersonId
+  byName: string
+}
+
+/** The first contents of a new plan document, for `repo.create(...)`. */
+export function newPlan(p: NewPlan): PlanDoc {
+  if (p.dates) checkDates(p.dates)
+  const kinds: Partial<Record<TripKind, boolean>> = {}
+  for (const k of p.kinds) kinds[k] = true
+  return {
+    schemaVersion: PLAN_SCHEMA_VERSION,
+    name: p.name,
+    dates: p.dates ? { start: p.dates.start, end: p.dates.end } : null,
+    kinds,
+    dayTitles: {},
+    items: {},
+    members: p.byName ? { [p.by]: { name: p.byName } } : {},
+  }
+}
+
+// ---------------------------------------------------------------- dates
+
+const DATE = /^(\d{4})-(\d{2})-(\d{2})$/
+
+export function isDateString(s: string): boolean {
+  const m = DATE.exec(s)
+  if (!m) return false
+  const d = new Date(Date.UTC(+m[1]!, +m[2]! - 1, +m[3]!))
+  return d.toISOString().slice(0, 10) === s
+}
+
+function checkDates(dates: { start: string; end: string }) {
+  if (!isDateString(dates.start) || !isDateString(dates.end)) throw new RangeError("Dates must be YYYY-MM-DD")
+  if (dates.end < dates.start) throw new RangeError("The trip ends before it starts")
+  if (daysBetween(dates.start, dates.end) + 1 > MAX_TRIP_DAYS) throw new RangeError("The trip is too long")
+}
+
+function daysBetween(a: DateString, b: DateString): number {
+  return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000)
+}
+
+export function addDays(date: DateString, n: number): DateString {
+  const t = Date.parse(`${date}T00:00:00Z`) + n * 86_400_000
+  return new Date(t).toISOString().slice(0, 10)
+}
+
+/** Every day of the trip, in order. Empty until it has dates. */
+export function tripDays(doc: PlanDoc): DateString[] {
+  if (!doc.dates) return []
+  const { start, end } = doc.dates
+  const n = Math.min(daysBetween(start, end) + 1, MAX_TRIP_DAYS)
+  return Array.from({ length: Math.max(n, 0) }, (_, i) => addDays(start, i))
+}
+
+// ---------------------------------------------------------------- reading
+
+function bySlot(a: PlanItem, b: PlanItem): number {
+  if (a.slot.order !== b.slot.order) return a.slot.order < b.slot.order ? -1 : 1
+  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0
+}
+
+/** Items not archived, on `day` (null: not on a day yet), in order. */
+export function itemsOn(doc: PlanDoc, day: DateString | null): PlanItem[] {
+  return Object.values(doc.items)
+    .filter((i) => !i.archived && i.slot.day === day)
+    .sort(bySlot)
+}
+
+/**
+ * Items on a day that is no longer part of the trip, because its dates
+ * changed. They are kept, and shown so someone can move them.
+ */
+export function itemsOutsideDates(doc: PlanDoc): PlanItem[] {
+  const days = new Set(tripDays(doc))
+  return Object.values(doc.items)
+    .filter((i) => !i.archived && i.slot.day !== null && !days.has(i.slot.day))
+    .sort((a, b) => (a.slot.day! < b.slot.day! ? -1 : a.slot.day! > b.slot.day! ? 1 : bySlot(a, b)))
+}
+
+export function archivedPlanItems(doc: PlanDoc): PlanItem[] {
+  return Object.values(doc.items)
+    .filter((i) => i.archived)
+    .sort((a, b) => (a.addedAt < b.addedAt ? -1 : a.addedAt > b.addedAt ? 1 : a.id < b.id ? -1 : 1))
+}
+
+export function activeKinds(doc: PlanDoc): TripKind[] {
+  return TRIP_KINDS.filter((k) => doc.kinds[k])
+}
+
+// ---------------------------------------------------------------- changes
+// For `handle.change(fn)` or `A.change(doc, fn)`. The caller supplies ids and
+// times, so tests can be exact. A change to a missing item does nothing, so a
+// stale tap never throws.
+
+export type NewItem = {
+  id: string
+  kind: ItemKind
+  text: string
+  day: DateString | null
+  by: PersonId
+  at: string
+  time?: PlannedTime
+}
+
+/** Adds an item at the end of its day. */
+export function addPlanItem(n: NewItem): PlanChange {
+  return (d) => {
+    if (d.items[n.id]) return
+    const last = itemsOn(d, n.day).at(-1)
+    const item: PlanItem = {
+      id: n.id,
+      kind: n.kind,
+      text: n.text,
+      slot: { day: n.day, order: orderKeyBetween(last?.slot.order ?? null, null, n.id) },
+      votes: {},
+      claims: {},
+      by: n.by,
+      addedAt: n.at,
+    }
+    if (n.time) item.time = copyTime(n.time)
+    d.items[n.id] = item
+  }
+}
+
+/** Replaces the whole text. Two people editing at once: one text wins everywhere. */
+export function setItemText(id: string, text: string): PlanChange {
+  return (d) => {
+    const item = d.items[id]
+    if (item && item.text !== text) item.text = text
+  }
+}
+
+export function setItemKind(id: string, kind: ItemKind): PlanChange {
+  return (d) => {
+    const item = d.items[id]
+    if (item && item.kind !== kind) item.kind = kind
+  }
+}
+
+/** Sets or clears the planned time, as one value. */
+export function setItemTime(id: string, time: PlannedTime | null): PlanChange {
+  return (d) => {
+    const item = d.items[id]
+    if (!item) return
+    if (time === null) {
+      if (item.time) delete item.time
+    } else if (!sameTime(item.time, time)) {
+      item.time = copyTime(time)
+    }
+  }
+}
+
+export function setItemArchived(id: string, archived: boolean): PlanChange {
+  return (d) => {
+    const item = d.items[id]
+    if (!item || !!item.archived === archived) return
+    item.archived = archived
+  }
+}
+
+/**
+ * Moves an item to `day` (null: off the days), at `toIndex` among that day's
+ * items after the move. Day and position are written as one value, so two
+ * people moving the same item end up with one of their moves, everywhere.
+ */
+export function moveToSlot(id: string, day: DateString | null, toIndex: number): PlanChange {
+  return (d) => {
+    const item = d.items[id]
+    if (!item || item.archived) return
+    const current = itemsOn(d, day)
+    if (item.slot.day === day && current.findIndex((i) => i.id === id) === toIndex) return
+    const others = current.filter((i) => i.id !== id)
+    const index = Math.max(0, Math.min(toIndex, others.length))
+    const before = others[index - 1]?.slot.order ?? null
+    const after = others[index]?.slot.order ?? null
+    item.slot = { day, order: orderKeyBetween(before, after, id) }
+  }
+}
+
+export function setPlanName(name: string): PlanChange {
+  return (d) => {
+    if (d.name !== name) d.name = name
+  }
+}
+
+/** Replaces both dates at once. Items on days that drop out are kept. */
+export function setPlanDates(dates: { start: DateString; end: DateString } | null): PlanChange {
+  if (dates) checkDates(dates)
+  return (d) => {
+    if (d.dates?.start === dates?.start && d.dates?.end === dates?.end) return
+    d.dates = dates ? { start: dates.start, end: dates.end } : null
+  }
+}
+
+export function setTripKind(kind: TripKind, on: boolean): PlanChange {
+  return (d) => {
+    if (!!d.kinds[kind] !== on) d.kinds[kind] = on
+  }
+}
+
+/** An empty title removes it. */
+export function setDayTitle(day: DateString, title: string): PlanChange {
+  return (d) => {
+    if (title === "") {
+      if (day in d.dayTitles) delete d.dayTitles[day]
+    } else if (d.dayTitles[day] !== title) {
+      d.dayTitles[day] = title
+    }
+  }
+}
+
+export function setPlanMemberName(person: PersonId, name: string): PlanChange {
+  return (d) => {
+    const member = d.members[person]
+    if (!member) d.members[person] = { name }
+    else if (member.name !== name) member.name = name
+  }
+}
+
+function copyTime(t: PlannedTime): PlannedTime {
+  const out: PlannedTime = { local: t.local, tz: t.tz }
+  if (t.checkedAt) out.checkedAt = t.checkedAt
+  return out
+}
+
+function sameTime(a: PlannedTime | undefined, b: PlannedTime): boolean {
+  return !!a && a.local === b.local && a.tz === b.tz && a.checkedAt === b.checkedAt
+}

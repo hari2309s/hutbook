@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test"
 import { go } from "./helpers.js"
 
 test("Settings leads to install steps for either phone", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#list")
   await go(page, "Settings")
   await page.getByRole("link", { name: /On the home screen/ }).click()
   await expect(page.getByRole("heading", { name: "Put it on your home screen" })).toBeVisible()
