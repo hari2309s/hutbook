@@ -1,0 +1,85 @@
+import { setTripArchived, tripDays } from "@hutbook/core"
+import { motion } from "motion/react"
+import { appear } from "../motion.js"
+import { goTo, tripHref } from "../nav.js"
+import type { Device } from "../sync/device.js"
+import { trackSave } from "../sync/saving.js"
+import { useMyTrips } from "../sync/trips.js"
+import { formatRange } from "./format.js"
+
+// Your trips: design 01-Home, or 21-Empty when there are none. The designs'
+// map areas wait for real maps (build step 3).
+
+export function Home({ device }: { device: Device }) {
+  const trips = useMyTrips(device)
+
+  if (trips.state === "opening") return null
+  if (trips.state === "failed") return <p className="alert">{trips.error}</p>
+
+  const active = trips.value.filter((t) => !t.archived)
+  const archived = trips.value.filter((t) => t.archived)
+  const restore = (id: string) => void trackSave(device.personal.change(setTripArchived(id, false)))
+  const archivedList = archived.length > 0 && (
+    <details className="archived">
+      <summary>Archived trips ({archived.length})</summary>
+      <ul className="plain-list">
+        {archived.map(({ id, plan }) => (
+          <li key={id} className="archived-row">
+            <span>{plan.name}</span>
+            <button type="button" className="outline-button" onClick={() => restore(id)}>
+              Bring back
+            </button>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+
+  if (active.length === 0) {
+    return (
+      <motion.section aria-label="Your trips" className="empty-trips" {...appear}>
+        <h2 className="title large">No trips yet</h2>
+        <p className="lead">Start with a place, or just a month and an idea. You can fill in the rest later.</p>
+        <div className="stack">
+          <button className="button" onClick={() => goTo("new")}>
+            Plan a trip
+          </button>
+        </div>
+        {archivedList}
+      </motion.section>
+    )
+  }
+
+  return (
+    <section aria-label="Your trips">
+      <ul className="trip-rows">
+        {active.map(({ id, plan }) => {
+          const others = Object.entries(plan.members)
+            .filter(([person]) => person !== device.identity.deviceId)
+            .map(([, m]) => m.name)
+            .filter(Boolean)
+          const days = tripDays(plan).length
+          return (
+            <motion.li key={id} layout {...appear}>
+              <a className="trip-row" href={tripHref(id)}>
+                <span className="trip-when">{formatRange(plan.dates)}</span>
+                <span className="trip-name">{plan.name}</span>
+                <span className="trip-who">
+                  {others.length ? `With ${others.join(", ")}` : "Just you"}
+                  {days ? ` · ${days} ${days === 1 ? "day" : "days"}` : ""}
+                </span>
+              </a>
+            </motion.li>
+          )
+        })}
+      </ul>
+      <p className="hint">These trips are on this phone only, for now.</p>
+      <div className="stack">
+        <button className="button" onClick={() => goTo("new")}>
+          Plan a trip
+        </button>
+      </div>
+      {archivedList}
+    </section>
+  )
+}

@@ -7,7 +7,7 @@ async function deviceId(page: Page) {
 }
 
 test("the list, the device key and the name survive a reload", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#list")
   await add(page, "Tent")
   await go(page, "Settings")
   await page.getByLabel("Your name", { exact: true }).fill("Asha")
@@ -27,11 +27,11 @@ test("the list, the device key and the name survive a reload", async ({ page }) 
 })
 
 test("a device slot is a separate device in the same browser", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#list")
   await add(page, "Only on the main device")
   const main = await deviceId(page)
 
-  await page.goto("/?device=b")
+  await page.goto("/?device=b#list")
   await expect(page.getByRole("textbox", { name: "New item" })).toBeVisible()
   await go(page, "List")
   await expect(page.getByRole("list", { name: "Items" })).not.toContainText("Only on the main device")

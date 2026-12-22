@@ -9,7 +9,7 @@ async function add(page: Page, text: string) {
 }
 
 test("add, tick, rename, reorder, archive and restore", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#list")
   for (const t of ["Tent", "Stove", "Map"]) await add(page, t)
   await expect(items(page)).toHaveText([/Tent/, /Stove/, /Map/])
 

@@ -66,7 +66,7 @@ export function Install() {
           I’ve done this
         </button>
       </div>
-      <button className="text-button wide underline" onClick={() => goTo("list")}>
+      <button className="text-button wide underline" onClick={() => goTo("trips")}>
         Continue in the browser
       </button>
     </section>

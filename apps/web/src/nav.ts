@@ -1,12 +1,17 @@
 import { useSyncExternalStore } from "react"
 
 // Screens are addressed by the URL hash, so the browser's back button works
-// and nothing needs a server to route.
+// and nothing needs a server to route. Trip screens carry the trip's ID and,
+// for one day, its date: #trip/<id> and #trip/<id>/<YYYY-MM-DD>.
 
-export type Screen = "list" | "sync" | "file" | "settings" | "test" | "install"
+export type Screen = "trips" | "new" | "trip" | "day" | "list" | "sync" | "file" | "settings" | "test" | "install"
 
-const HASHES: Record<Screen, string> = {
-  list: "",
+export type Route = { screen: Screen; tripId?: string; day?: string }
+
+const HASHES: Record<Exclude<Screen, "trip" | "day">, string> = {
+  trips: "",
+  new: "#new",
+  list: "#list",
   sync: "#sync",
   file: "#file",
   settings: "#settings",
@@ -14,28 +19,60 @@ const HASHES: Record<Screen, string> = {
   install: "#install",
 }
 
-export function hrefFor(screen: Screen): string {
+export function hrefFor(screen: Exclude<Screen, "trip" | "day">): string {
   return HASHES[screen] || "#"
 }
 
-function screenFromHash(hash: string): Screen {
-  for (const [screen, h] of Object.entries(HASHES) as [Screen, string][]) {
-    if (h && h === hash) return screen
-  }
-  return "list"
+export function tripHref(tripId: string, day?: string): string {
+  return `#trip/${encodeURIComponent(tripId)}${day ? `/${day}` : ""}`
 }
 
-export function useScreen(): Screen {
-  const hash = useSyncExternalStore(
+function routeFromHash(hash: string): Route {
+  const trip = /^#trip\/([^/]+)(?:\/(\d{4}-\d{2}-\d{2}|none))?$/.exec(hash)
+  if (trip) {
+    const tripId = decodeURIComponent(trip[1]!)
+    return trip[2] ? { screen: "day", tripId, day: trip[2] } : { screen: "trip", tripId }
+  }
+  for (const [screen, h] of Object.entries(HASHES) as [Screen, string][]) {
+    if (h && h === hash) return { screen }
+  }
+  return { screen: "trips" }
+}
+
+function useHash(): string {
+  return useSyncExternalStore(
     (cb) => {
       addEventListener("hashchange", cb)
       return () => removeEventListener("hashchange", cb)
     },
     () => location.hash,
   )
-  return screenFromHash(hash)
 }
 
-export function goTo(screen: Screen) {
+export function useRoute(): Route {
+  const hash = useHash()
+  // Same hash, same object, so effects keyed on the route don't rerun.
+  return cachedRoute(hash)
+}
+
+let lastHash: string | undefined
+let lastRoute: Route = { screen: "trips" }
+function cachedRoute(hash: string): Route {
+  if (hash !== lastHash) {
+    lastHash = hash
+    lastRoute = routeFromHash(hash)
+  }
+  return lastRoute
+}
+
+export function useScreen(): Screen {
+  return useRoute().screen
+}
+
+export function goTo(screen: Exclude<Screen, "trip" | "day">) {
   location.hash = HASHES[screen]
+}
+
+export function goToTrip(tripId: string, day?: string) {
+  location.hash = tripHref(tripId, day)
 }

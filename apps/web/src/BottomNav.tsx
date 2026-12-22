@@ -12,7 +12,8 @@ const ICON = {
   strokeLinejoin: "round",
 } as const
 
-const icons: Record<"list" | "sync" | "file" | "settings", React.ReactNode> = {
+const icons: Record<"trips" | "list" | "sync" | "settings", React.ReactNode> = {
+  trips: <path d="M4 20L9.5 6L13 14L15.5 10L20 20ZM9 3.5V2M4 20H20" />,
   list: (
     <>
       <rect x="3" y="4" width="5" height="5" rx="1" />
@@ -20,7 +21,6 @@ const icons: Record<"list" | "sync" | "file" | "settings", React.ReactNode> = {
     </>
   ),
   sync: <path d="M4 9A8.5 8.5 0 0 1 19 7M20 3V8H15M20 15A8.5 8.5 0 0 1 5 17M4 21V16H9" />,
-  file: <path d="M6 3H14L19 8V21H6ZM14 3V8H19M9 13H16M9 17H14" />,
   settings: (
     <>
       <path d="M3 7H12M18 7H21M3 17H6M12 17H21" />
@@ -31,15 +31,19 @@ const icons: Record<"list" | "sync" | "file" | "settings", React.ReactNode> = {
 }
 
 const places: { screen: keyof typeof icons; label: string }[] = [
+  { screen: "trips", label: "Trips" },
   { screen: "list", label: "List" },
   { screen: "sync", label: "Sync" },
-  { screen: "file", label: "Trip file" },
   { screen: "settings", label: "Settings" },
 ]
 
 export function BottomNav({ current }: { current: Screen }) {
   const link = ({ screen, label }: (typeof places)[number]) => {
-    const here = current === screen || (screen === "settings" && (current === "test" || current === "install"))
+    const here =
+      current === screen ||
+      (screen === "settings" && (current === "test" || current === "install")) ||
+      (screen === "trips" && (current === "new" || current === "trip" || current === "day")) ||
+      (screen === "sync" && current === "file")
     return (
       <a key={screen} href={hrefFor(screen)} className={`nav-item${here ? " here" : ""}`} aria-current={here ? "page" : undefined}>
         {here && <motion.span className="nav-bar" layoutId="nav-bar" transition={settle} />}
@@ -57,12 +61,14 @@ export function BottomNav({ current }: { current: Screen }) {
       <button
         type="button"
         className="nav-add"
-        aria-label="Add to the list"
+        aria-label={current === "list" ? "Add to the list" : current === "day" ? "Add to this day" : "Plan a trip"}
         onClick={() => {
-          goTo("list")
-          // Wait one frame for the list to show, then put the cursor in the box.
+          // On a day or the list, add there. Anywhere else, plan a new trip.
+          const field = current === "list" ? "new-item" : current === "day" ? "new-plan-item" : null
+          if (!field) return goTo("new")
+          // Wait one frame for the screen to show, then put the cursor in the box.
           requestAnimationFrame(() => {
-            const input = document.getElementById("new-item")
+            const input = document.getElementById(field)
             const still = matchMedia("(prefers-reduced-motion: reduce)").matches
             input?.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" })
             input?.focus({ preventScroll: true })

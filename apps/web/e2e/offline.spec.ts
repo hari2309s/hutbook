@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test"
 import { addItem as add, go } from "./helpers.js"
 
 test("after one visit, the app opens with no network", async ({ page, context }) => {
-  await page.goto("/")
+  await page.goto("/#list")
   await add(page, "Tent")
   // Wait until the offline cache is installed and active.
   await page.evaluate(async () => {
@@ -27,7 +27,7 @@ test("the app never asks another site for anything", async ({ page, baseURL }) =
     const url = r.url()
     if (!url.startsWith(baseURL!) && !url.startsWith("data:") && !url.startsWith("blob:")) elsewhere.push(url)
   })
-  await page.goto("/")
+  await page.goto("/#list")
   await add(page, "Tent")
   await go(page, "Sync")
   await page.getByRole("button", { name: "Start" }).click()

@@ -1,0 +1,306 @@
+import {
+  addPlanItem,
+  archivedPlanItems,
+  ITEM_KINDS,
+  itemsOn,
+  moveToSlot,
+  setDayTitle,
+  setItemArchived,
+  setItemText,
+  setItemTime,
+  tripDays,
+  type ItemKind,
+  type PlanDoc,
+  type PlanItem,
+} from "@hutbook/core"
+import type { DocHandle } from "@automerge/automerge-repo"
+import { AnimatePresence, motion } from "motion/react"
+import { useEffect, useState } from "react"
+import { appear } from "../motion.js"
+import type { Device } from "../sync/device.js"
+import { useSavesPending } from "../sync/saving.js"
+import { changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
+import { formatDay, KIND_WORDS, whoAdded } from "./format.js"
+
+// Design 03-Day: one day's plan, in order. Times are what people planned,
+// never a live timetable. Votes (the design's "two ideas") come with groups
+// in build step 4; tickets come next.
+
+export function DayView({ device, tripId, day }: { device: Device; tripId: string; day: string }) {
+  const opening = usePlan(device, tripId)
+  if (opening.state === "opening") return null
+  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  return <DayBody device={device} handle={opening.value} day={day === "none" ? null : day} />
+}
+
+function DayBody({ device, handle, day }: { device: Device; handle: DocHandle<PlanDoc, any>; day: string | null }) {
+  const plan = useDoc<PlanDoc>(handle)
+  useEffect(() => noteMyName(device, handle), [device, handle])
+  const [openId, setOpenId] = useState<string | null>(null)
+  const saving = useSavesPending()
+  if (!plan) return null
+
+  const items = itemsOn(plan, day)
+  const archived = archivedPlanItems(plan).filter((i) => i.slot.day === day)
+  const me = device.identity.deviceId
+  const change = (fn: (d: PlanDoc) => void) => void changePlan(handle, fn)
+  const outside = day !== null && !tripDays(plan).includes(day)
+
+  return (
+    <section aria-label={day ? formatDay(day) : "Not on a day yet"}>
+      {day && <DayTitle title={plan.dayTitles[day] ?? ""} onSave={(t) => change(setDayTitle(day, t))} />}
+      <p className="subtitle">Times are your plan, not a live timetable</p>
+      {outside && (
+        <p className="notice" role="note">
+          This day is no longer part of the trip. Everything on it is kept. Move it to another day.
+        </p>
+      )}
+
+      {items.length === 0 ? (
+        <p className="empty">Nothing planned for this day yet.</p>
+      ) : (
+        <motion.ul className="plan-items" layout aria-label="Planned">
+          <AnimatePresence initial={false}>
+            {items.map((item, i) => (
+              <motion.li key={item.id} layout {...appear} className="plan-item">
+                <div className="plan-item-row">
+                  <span className="plan-item-main">
+                    <span className="plan-item-text">{item.text || "(no words)"}</span>
+                    <span className="plan-item-meta">
+                      {[item.time?.local, item.kind !== "note" ? KIND_WORDS[item.kind] : "", whoAdded(plan, item, me)]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    className="icon-button more"
+                    aria-label={`More for ${item.text || "this item"}`}
+                    aria-expanded={openId === item.id}
+                    onClick={() => setOpenId(openId === item.id ? null : item.id)}
+                  >
+                    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="currentColor">
+                      <circle cx="5" cy="11" r="1.8" />
+                      <circle cx="11" cy="11" r="1.8" />
+                      <circle cx="17" cy="11" r="1.8" />
+                    </svg>
+                  </button>
+                </div>
+                {openId === item.id && (
+                  <ItemTools
+                    plan={plan}
+                    item={item}
+                    index={i}
+                    count={items.length}
+                    change={change}
+                    done={() => setOpenId(null)}
+                  />
+                )}
+              </motion.li>
+            ))}
+          </AnimatePresence>
+        </motion.ul>
+      )}
+
+      <AddPlanItem
+        onAdd={(text, kind) =>
+          changePlan(
+            handle,
+            addPlanItem({ id: crypto.randomUUID(), kind, text, day, by: me, at: new Date().toISOString() }),
+          )
+        }
+      />
+      <p className="saving" aria-live="polite">
+        {saving ? "Saving on this phone…" : ""}
+      </p>
+
+      {archived.length > 0 && (
+        <details className="archived">
+          <summary>Archived ({archived.length})</summary>
+          <ul className="plain-list">
+            {archived.map((item) => (
+              <li key={item.id} className="archived-row">
+                <span>{item.text || "(no words)"}</span>
+                <button type="button" className="outline-button" onClick={() => change(setItemArchived(item.id, false))}>
+                  Bring back
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </section>
+  )
+}
+
+function DayTitle({ title, onSave }: { title: string; onSave: (t: string) => void }) {
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState(title)
+  if (!editing) {
+    return (
+      <div className="day-title-row">
+        <h2 className="title">{title || "No title yet"}</h2>
+        <button
+          type="button"
+          className="outline-button"
+          onClick={() => {
+            setDraft(title)
+            setEditing(true)
+          }}
+        >
+          {title ? "Change" : "Add a title"}
+        </button>
+      </div>
+    )
+  }
+  return (
+    <form
+      className="inline-form"
+      onSubmit={(e) => {
+        e.preventDefault()
+        onSave(draft.trim())
+        setEditing(false)
+      }}
+    >
+      <label className="field">
+        <span className="field-label">Title for this day</span>
+        <input className="input" autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Ljubljana to Trieste" />
+      </label>
+      <div className="button-row">
+        <button className="button">Save title</button>
+        <button type="button" className="outline-button" onClick={() => setEditing(false)}>
+          Cancel
+        </button>
+      </div>
+    </form>
+  )
+}
+
+function ItemTools({
+  plan,
+  item,
+  index,
+  count,
+  change,
+  done,
+}: {
+  plan: PlanDoc
+  item: PlanItem
+  index: number
+  count: number
+  change: (fn: (d: PlanDoc) => void) => void
+  done: () => void
+}) {
+  const [text, setText] = useState(item.text)
+  const [time, setTime] = useState(item.time?.local ?? "")
+  const day = item.slot.day
+  const days = tripDays(plan)
+  const tz = item.time?.tz ?? Intl.DateTimeFormat().resolvedOptions().timeZone
+
+  return (
+    <motion.form
+      className="item-tools"
+      {...appear}
+      onSubmit={(e) => {
+        e.preventDefault()
+        change((d) => {
+          setItemText(item.id, text)(d)
+          setItemTime(item.id, time ? { local: time, tz } : null)(d)
+        })
+        done()
+      }}
+    >
+      <label className="field">
+        <span className="field-label">Words</span>
+        <input className="input" value={text} onChange={(e) => setText(e.target.value)} />
+      </label>
+      <label className="field">
+        <span className="field-label">Planned time (optional)</span>
+        <input className="input" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+      </label>
+      <p className="hint">Times are in this phone’s time zone when first set ({tz.replaceAll("_", " ")}).</p>
+      <div className="button-row">
+        <button className="button">Save</button>
+        <button type="button" className="outline-button" disabled={index === 0} onClick={() => change(moveToSlot(item.id, day, index - 1))}>
+          Up
+        </button>
+        <button type="button" className="outline-button" disabled={index === count - 1} onClick={() => change(moveToSlot(item.id, day, index + 1))}>
+          Down
+        </button>
+      </div>
+      <label className="field">
+        <span className="field-label">Move to</span>
+        <select
+          className="input"
+          value={day ?? "none"}
+          onChange={(e) => {
+            const to = e.target.value === "none" ? null : e.target.value
+            change(moveToSlot(item.id, to, Number.MAX_SAFE_INTEGER))
+            done()
+          }}
+        >
+          {days.map((d) => (
+            <option key={d} value={d}>
+              {formatDay(d)}
+              {plan.dayTitles[d] ? `: ${plan.dayTitles[d]}` : ""}
+            </option>
+          ))}
+          {day && !days.includes(day) && <option value={day}>{formatDay(day)} (no longer in the trip)</option>}
+          <option value="none">Not on a day yet</option>
+        </select>
+      </label>
+      <button
+        type="button"
+        className="outline-button"
+        onClick={() => {
+          change(setItemArchived(item.id, true))
+          done()
+        }}
+      >
+        Archive
+      </button>
+    </motion.form>
+  )
+}
+
+function AddPlanItem({ onAdd }: { onAdd: (text: string, kind: ItemKind) => Promise<unknown> }) {
+  const [text, setText] = useState("")
+  const [kind, setKind] = useState<ItemKind>("note")
+  const [error, setError] = useState("")
+  return (
+    <form
+      className="add-form"
+      onSubmit={async (e) => {
+        e.preventDefault()
+        if (!text.trim()) return
+        const keep = text
+        setText("")
+        setError("")
+        try {
+          await onAdd(keep, kind)
+        } catch {
+          setText(keep)
+          setError("This phone couldn’t store that. It wasn’t added.")
+        }
+      }}
+    >
+      <label className="field">
+        <span className="field-label">Add to this day</span>
+        <input id="new-plan-item" className="input" value={text} onChange={(e) => setText(e.target.value)} enterKeyHint="done" />
+      </label>
+      <div className="kind-pick" role="group" aria-label="What is it?">
+        {ITEM_KINDS.map((k) => (
+          <button key={k} type="button" className="kind-chip" aria-pressed={kind === k} onClick={() => setKind(k)}>
+            {KIND_WORDS[k]}
+          </button>
+        ))}
+      </div>
+      <button className="button">Add</button>
+      {error && (
+        <p className="error-text" role="alert">
+          {error}
+        </p>
+      )}
+    </form>
+  )
+}

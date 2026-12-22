@@ -21,6 +21,7 @@ import { documentStorage, requestPersistence } from "../platform/storage.js"
 import { startStatusExchange } from "./peerStatus.js"
 import { trackSave } from "./saving.js"
 import { openSharedList } from "./sharedList.js"
+import { openPersonal } from "./trips.js"
 
 // One device per browser profile (or per `?device=` slot while testing):
 // documents in IndexedDB, and a persistent key that is this device's identity.
@@ -31,6 +32,7 @@ async function openDevice() {
   const backend = new SubductionBackend({ storage: documentStorage(slot), signer: identity.signer })
   const repo = new Repo({ backend })
   const list = await openSharedList(repo)
+  const personal = await openPersonal(repo)
   if (identity.displayName) await list.change(setMemberName(identity.deviceId, identity.displayName))
   const persistence = await requestPersistence()
   // When the app goes to the background (or the page is closing), push any
@@ -38,7 +40,7 @@ async function openDevice() {
   const flush = () => void repo.flush().catch(() => undefined)
   document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && flush())
   addEventListener("pagehide", flush)
-  const device = { slot, identity, backend, repo, list, persistence }
+  const device = { slot, identity, backend, repo, list, personal, persistence }
   startStatusExchange(device)
   return device
 }
