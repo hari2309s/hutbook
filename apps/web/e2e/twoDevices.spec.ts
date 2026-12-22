@@ -24,19 +24,19 @@ async function pair(a: Page, b: Page) {
   await a.getByRole("button", { name: "Start" }).click()
   await expect(a.getByRole("img", { name: "Your code as a QR code" })).toBeVisible({ timeout: 15_000 })
   await a.getByText("Can't scan? Copy the code").click()
-  const offer = await a.getByLabel("Your code").inputValue()
+  const offer = await a.getByRole("textbox", { name: "Your code", exact: true }).inputValue()
   expect(offer.length).toBeGreaterThan(40)
 
   await b.getByRole("button", { name: "Join" }).click()
   await b.getByText("Can't scan? Paste the code").click()
-  await b.getByLabel("Code from the other device").fill(offer)
+  await b.getByRole("textbox", { name: "Code from the other device", exact: true }).fill(offer)
   await b.getByRole("button", { name: "Make reply code" }).click()
   await expect(b.getByRole("img", { name: "Your reply code as a QR code" })).toBeVisible({ timeout: 15_000 })
   await b.getByText("Can't scan? Copy the code").click()
-  const answer = await b.getByLabel("Reply code to show").inputValue()
+  const answer = await b.getByRole("textbox", { name: "Reply code to show", exact: true }).inputValue()
 
   await a.getByText("Can't scan? Paste the code").click()
-  await a.getByLabel("Reply code").fill(answer)
+  await a.getByRole("textbox", { name: "Reply code", exact: true }).fill(answer)
   await a.getByRole("button", { name: "Connect" }).click()
 
   for (const page of [a, b]) {
@@ -46,12 +46,17 @@ async function pair(a: Page, b: Page) {
 
 const version = (page: Page) => page.getByLabel("List version").textContent()
 
-// FIXME: on the development Mac, no WebRTC connection opens between two
-// Playwright browser contexts, not even with untouched browser descriptions,
-// in Chromium, Chrome or WebKit. UDP to the Mac's own address works from
-// Node, so the suspect is macOS Local Network privacy blocking the headless
-// browsers. Re-enable once the browsers are allowed or this runs on Linux CI.
-test.fixme("two devices sync a list by copying connection codes", async ({ browser }) => {
+test("two devices sync a list by copying connection codes", async ({ browser, browserName }) => {
+  // On the development Mac no WebRTC connection opens between two Playwright
+  // browser contexts, not even with untouched browser descriptions, in
+  // Chromium, Chrome or WebKit. UDP to the Mac's own address works from Node,
+  // so the suspect is macOS Local Network privacy blocking the headless
+  // browsers. It runs on Linux, in CI, where Chromium passes.
+  test.fixme(process.platform === "darwin", "WebRTC between headless browsers is blocked on macOS")
+  // Playwright's Linux WebKit (the GTK build, not Safari) never gets past
+  // "Waiting for the other phone". It says nothing about iPhones either way;
+  // docs/PHONE-TEST.md covers them.
+  test.fixme(browserName === "webkit" && process.platform === "linux", "Linux WebKit never links; iPhones need the phone test")
   const a = await device(browser)
   const b = await device(browser)
 
@@ -81,7 +86,7 @@ test("a damaged code gives a clear error", async ({ browser }) => {
   const b = await device(browser)
   await b.getByRole("button", { name: "Join" }).click()
   await b.getByText("Can't scan? Paste the code").click()
-  await b.getByLabel("Code from the other device").fill("this is not a code")
+  await b.getByRole("textbox", { name: "Code from the other device", exact: true }).fill("this is not a code")
   await b.getByRole("button", { name: "Make reply code" }).click()
   await expect(b.getByRole("alert").filter({ hasText: "damaged" })).toBeVisible()
 })

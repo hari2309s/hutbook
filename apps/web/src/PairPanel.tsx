@@ -217,7 +217,7 @@ function CopyFallback({ label, code }: { label: string; code: string }) {
         >
           Copy
         </button>
-        <span className="muted small" role="status" aria-label={`${label} copy status`}>
+        <span className="muted small" role="status" aria-label="Copy status">
           {copied ?? ""}
         </span>
       </div>
