@@ -8,7 +8,7 @@ import { useSetup } from "../platform/setup.js"
 import { hrefFor } from "../nav.js"
 import { useMyTrips } from "../sync/trips.js"
 import { formatRange } from "./format.js"
-import { OpenTripFile } from "./TripFiles.js"
+import { OpenTripFile, SaveAllTrips } from "./TripFiles.js"
 
 // Your trips: design 01-Home, or 21-Empty when there are none. The designs'
 // map areas wait for real maps (build step 3).
@@ -90,6 +90,7 @@ export function Home({ device }: { device: Device }) {
         </button>
         <OpenTripFile device={device} />
       </div>
+      <SaveAllTrips device={device} />
       {archivedList}
     </section>
   )

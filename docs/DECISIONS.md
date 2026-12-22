@@ -102,3 +102,13 @@ Design 27-Ticket. Any plan item can hold files: a ticket PDF, or a photo of one.
 - **Honest facts:** Planned (the time people typed, with its time zone), Checked (never, until someone checks), Added by, and On this phone ("Yes. It opens with no internet." only if the file is really here).
 - **Between phones:** the recovery file carries tickets. A trip file does not yet, so another phone sees the ticket is listed but not on it, and says whose phone it is on. Sending files between phones comes with syncing (step 4).
 - Files are archived, never deleted.
+
+## D12. Export as a readable page
+
+*22 December 2026. Proposed.*
+
+Trips export as one plain web page: no script, no network, system fonts, readable in any browser and printable. It holds every day, item, time and time zone, who added what, positions with their source, and the names of saved tickets (not the files). Archived items are counted, not shown.
+
+- **One trip:** "Open as a page to read or print" opens it in a new tab, where the phone's own share or print menu works.
+- **All trips:** "Save all trips as a readable page" on Your trips, archived trips last.
+- It is a copy: the page says changes there don't go back into the app. A trip file or recovery file is still the way to move or restore trips.
