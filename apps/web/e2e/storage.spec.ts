@@ -6,6 +6,7 @@ async function add(page: Page, text: string) {
   await page.getByLabel("New item").fill(text)
   await page.getByRole("button", { name: "Add" }).click()
   await expect(page.getByRole("list", { name: "Items" })).toContainText(text)
+  await expect(page.getByRole("status", { name: "Save status" })).toHaveText("")
 }
 
 test("the list, the device key and the name survive a reload", async ({ page }) => {

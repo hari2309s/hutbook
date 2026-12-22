@@ -1,11 +1,13 @@
 import type { ListItem } from "@hutbook/core"
 import { useState } from "react"
 import { useSharedList, type Device, type ListState } from "./sync/device.js"
+import { useSavesPending } from "./sync/saving.js"
 
 // Unstyled for now. Styling and Motion animations come in their own step.
 
 export function ListView({ device }: { device: Device }) {
   const list = useSharedList(device)
+  const saving = useSavesPending()
   const [error, setError] = useState<string>()
 
   // Every edit is saved before it resolves. A failed save rejects: say so,
@@ -26,6 +28,9 @@ export function ListView({ device }: { device: Device }) {
     <section aria-label="Shared list">
       <h2>Shared list</h2>
       <AddForm onAdd={(text) => save(list.add(text))} />
+      <p role="status" aria-label="Save status">
+        {saving > 0 ? "Saving…" : ""}
+      </p>
       {error && <p role="alert">{error}</p>}
       <ul aria-label="Items">
         {list.items.map((item, index) => (
