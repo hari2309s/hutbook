@@ -114,6 +114,9 @@ code {
   font-size: 20px;
   font-weight: 700;
   white-space: nowrap;
+  /* Long trip names give way to the internet badge instead of pushing it off. */
+  min-width: 0;
+  overflow: hidden;
 }
 
 /* Alone, the title lines up with the page text (16 px in). */
@@ -1746,4 +1749,49 @@ code {
 
 .emergency .lead {
   margin-top: 6px;
+}
+
+/* ---------------------------------------------------------------- internet badge (top bar) */
+
+.net-badge {
+  flex: none;
+  min-height: var(--touch);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  padding: var(--nudge) 12px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.net-badge:disabled {
+  cursor: default;
+}
+
+.net-badge.on {
+  color: var(--ink);
+}
+
+.net-dot {
+  width: 10px;
+  height: 10px;
+  margin-top: calc(var(--nudge) * -1);
+  border: 2px solid var(--muted);
+  border-radius: 50%;
+}
+
+.net-badge.on .net-dot {
+  border-color: var(--green);
+  background: var(--green);
+}
+
+.net-badge:disabled .net-dot {
+  opacity: 0.5;
 }
