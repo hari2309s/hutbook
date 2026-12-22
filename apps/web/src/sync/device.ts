@@ -1,6 +1,17 @@
 import { Repo } from "@automerge/automerge-repo"
 import { SubductionBackend } from "@automerge/automerge-repo-subduction"
-import { addItem, setDone, versionLabel, visibleItems, type ListDoc, type ListItem } from "@hutbook/core"
+import {
+  addItem,
+  archivedItems,
+  moveItem,
+  rename,
+  setArchived,
+  setDone,
+  versionLabel,
+  visibleItems,
+  type ListDoc,
+  type ListItem,
+} from "@hutbook/core"
 import { DataChannelNetworkAdapter } from "@hutbook/webrtc"
 import { useEffect, useState } from "react"
 import { openSharedList } from "./sharedList.js"
@@ -34,9 +45,14 @@ export async function syncOver(channel: RTCDataChannel): Promise<DataChannelNetw
 
 export type ListState = {
   items: ListItem[]
+  archived: ListItem[]
   version: string
   add(text: string): Promise<void>
   toggle(id: string, done: boolean): Promise<void>
+  rename(id: string, text: string): Promise<void>
+  move(id: string, toIndex: number): Promise<void>
+  archive(id: string): Promise<void>
+  restore(id: string): Promise<void>
 }
 
 export function useSharedList(): ListState | undefined {
@@ -62,8 +78,13 @@ export function useSharedList(): ListState | undefined {
   const { list } = snapshot.device
   return {
     items: visibleItems(snapshot.doc),
+    archived: archivedItems(snapshot.doc),
     version: snapshot.version,
     add: (text) => list.change(addItem(text, crypto.randomUUID())),
     toggle: (id, done) => list.change(setDone(id, done)),
+    rename: (id, text) => list.change(rename(id, text)),
+    move: (id, toIndex) => list.change(moveItem(id, toIndex)),
+    archive: (id) => list.change(setArchived(id, true)),
+    restore: (id) => list.change(setArchived(id, false)),
   }
 }
