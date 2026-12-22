@@ -19,8 +19,16 @@ export type AreaInfo = {
 }
 
 export async function fetchCatalogue(): Promise<AreaInfo[]> {
-  const r = await fetch("/maps/areas.json", { cache: "no-cache" })
-  if (!r.ok || !r.headers.get("content-type")?.includes("json")) throw new Error("The list of map areas can’t be reached")
+  // Say what actually went wrong: no internet, nothing offered yet, or a server problem.
+  if (!navigator.onLine) throw new Error("No internet. Map areas need internet to download.")
+  let r: Response
+  try {
+    r = await fetch("/maps/areas.json", { cache: "no-cache" })
+  } catch {
+    throw new Error("The list of map areas can’t be reached. Check the connection and try again.")
+  }
+  if (r.status === 404) throw new Error("No map areas are offered yet.")
+  if (!r.ok || !r.headers.get("content-type")?.includes("json")) throw new Error("The list of map areas can’t be reached right now. Try again later.")
   const body = (await r.json()) as { areas?: AreaInfo[] }
   return (body.areas ?? []).filter((a) => a.id && a.file && Array.isArray(a.bounds) && a.bytes > 0)
 }

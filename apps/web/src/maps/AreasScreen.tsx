@@ -140,7 +140,7 @@ export function Areas({ device }: { device: Device }) {
 
       {catalogue && typeof catalogue === "object" && "error" in catalogue && (
         <p className="alert" role="alert">
-          {catalogue.error}. Map areas need internet to download.
+          {catalogue.error}
         </p>
       )}
       {Array.isArray(catalogue) && !info && (
