@@ -1,0 +1,144 @@
+import { itemFiles, setFileArchived, type Attachment, type PlanDoc, type PlanItem } from "@hutbook/core"
+import type { DocHandle } from "@automerge/automerge-repo"
+import { motion } from "motion/react"
+import { useState } from "react"
+import { appear } from "../motion.js"
+import type { Device } from "../sync/device.js"
+import { useStoredFile } from "../sync/tickets.js"
+import { changePlan, useDoc, usePlan } from "../sync/trips.js"
+import { formatDay } from "./format.js"
+
+// Design 27-Ticket: a saved ticket, readable with no signal. Every fact says
+// where it came from. The app never reads codes out of a PDF, so it shows
+// the original: a photo in the page, a PDF in the phone's own viewer.
+
+export function TicketView({ device, tripId, itemId }: { device: Device; tripId: string; itemId: string }) {
+  const opening = usePlan(device, tripId)
+  if (opening.state === "opening") return null
+  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  return <TicketBody device={device} handle={opening.value} itemId={itemId} />
+}
+
+function TicketBody({ device, handle, itemId }: { device: Device; handle: DocHandle<PlanDoc, any>; itemId: string }) {
+  const plan = useDoc<PlanDoc>(handle)
+  if (!plan) return null
+  const item = plan.items[itemId]
+  if (!item) return <p className="alert">This ticket isn’t in the trip.</p>
+  const files = itemFiles(item)
+  const archived = Object.values(item.files ?? {}).filter((f) => f.archived)
+  const me = device.identity.deviceId
+
+  return (
+    <section aria-label="Ticket">
+      <h2 className="title">{item.text || "Ticket"}</h2>
+      <p className="subtitle">
+        {item.slot.day ? formatDay(item.slot.day) : "Not on a day yet"}
+        {item.time ? `, ${item.time.local}` : ""}
+      </p>
+      {files.length === 0 && <p className="empty">No ticket saved on this item.</p>}
+      {files.map((f) => (
+        <TicketFile key={f.id} device={device} plan={plan} item={item} file={f} me={me} onArchive={() => void changePlan(handle, setFileArchived(item.id, f.id, true))} />
+      ))}
+      {archived.length > 0 && (
+        <details className="archived">
+          <summary>Archived files ({archived.length})</summary>
+          <ul className="plain-list">
+            {archived.map((f) => (
+              <li key={f.id} className="archived-row">
+                <span>{f.name}</span>
+                <button type="button" className="outline-button" onClick={() => void changePlan(handle, setFileArchived(item.id, f.id, false))}>
+                  Bring back
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </section>
+  )
+}
+
+function from(file: Attachment): string {
+  if (file.type === "application/pdf") return "from a PDF"
+  if (file.type.startsWith("image/")) return "from a photo"
+  return "from a file"
+}
+
+function TicketFile({
+  device,
+  plan,
+  item,
+  file,
+  me,
+  onArchive,
+}: {
+  device: Device
+  plan: PlanDoc
+  item: PlanItem
+  file: Attachment
+  me: string
+  onArchive: () => void
+}) {
+  const stored = useStoredFile(device, file.id)
+  const [big, setBig] = useState(false)
+  const who = file.by === me ? "You" : plan.members[file.by]?.name || "Someone"
+  const isImage = file.type.startsWith("image/")
+
+  return (
+    <motion.div className="ticket" {...appear}>
+      {stored.state === "here" && isImage && (
+        <button type="button" className={`ticket-image${big ? " big" : ""}`} onClick={() => setBig(!big)} aria-label={big ? "Make the code smaller" : "Make the code bigger"}>
+          <img src={stored.url} alt={`Ticket: ${file.name}`} />
+        </button>
+      )}
+
+      <dl className="facts">
+        <div>
+          <dt>Planned</dt>
+          <dd>{item.time ? `${item.time.local} (${item.time.tz.replaceAll("_", " ")})` : "No time set"}</dd>
+        </div>
+        <div>
+          <dt>Checked</dt>
+          <dd>
+            {item.time?.checkedAt
+              ? new Date(item.time.checkedAt).toLocaleString()
+              : "Not since it was added. Look again before you leave."}
+          </dd>
+        </div>
+        <div>
+          <dt>Added by</dt>
+          <dd>
+            {who}, {from(file)}, {new Date(file.addedAt).toLocaleDateString()}
+          </dd>
+        </div>
+        <div>
+          <dt>On this phone</dt>
+          <dd>
+            {stored.state === "looking"
+              ? "Looking…"
+              : stored.state === "here"
+                ? "Yes. It opens with no internet."
+                : `No. It was saved on ${who === "You" ? "another of your phones" : `${who}’s phone`}. Ask for it to be sent.`}
+          </dd>
+        </div>
+      </dl>
+
+      <div className="stack">
+        {stored.state === "here" && isImage && (
+          <button type="button" className="button" onClick={() => setBig(!big)}>
+            {big ? "Make the code smaller" : "Make the code bigger"}
+          </button>
+        )}
+        {stored.state === "here" && (
+          <a className={isImage ? "text-button wide underline" : "button"} href={stored.url} target="_blank" rel="noopener" download={isImage ? undefined : file.name}>
+            {file.type === "application/pdf" ? "Open the original PDF" : "Open the original file"}
+          </a>
+        )}
+        <button type="button" className="text-button wide underline" onClick={onArchive}>
+          Archive this file
+        </button>
+      </div>
+      <p className="hint">Times are your plan, not a live timetable.</p>
+    </motion.div>
+  )
+}

@@ -1,6 +1,7 @@
 import {
   addPlanItem,
   archivedPlanItems,
+  itemFiles,
   ITEM_KINDS,
   itemsOn,
   moveToSlot,
@@ -23,6 +24,8 @@ import { useSavesPending } from "../sync/saving.js"
 import { changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
 import { formatDay, KIND_WORDS, whoAdded } from "./format.js"
 import { PlaceInput } from "../places/PlaceInput.js"
+import { ticketHref } from "../nav.js"
+import { addTicket, FileTooBig } from "../sync/tickets.js"
 
 // Design 03-Day: one day's plan, in order. Times are what people planned,
 // never a live timetable. Votes (the design's "two ideas") come with groups
@@ -32,10 +35,10 @@ export function DayView({ device, tripId, day }: { device: Device; tripId: strin
   const opening = usePlan(device, tripId)
   if (opening.state === "opening") return null
   if (opening.state === "failed") return <p className="alert">{opening.error}</p>
-  return <DayBody device={device} handle={opening.value} day={day === "none" ? null : day} />
+  return <DayBody device={device} tripId={tripId} handle={opening.value} day={day === "none" ? null : day} />
 }
 
-function DayBody({ device, handle, day }: { device: Device; handle: DocHandle<PlanDoc, any>; day: string | null }) {
+function DayBody({ device, tripId, handle, day }: { device: Device; tripId: string; handle: DocHandle<PlanDoc, any>; day: string | null }) {
   const plan = useDoc<PlanDoc>(handle)
   useEffect(() => noteMyName(device, handle), [device, handle])
   const [openId, setOpenId] = useState<string | null>(null)
@@ -73,6 +76,11 @@ function DayBody({ device, handle, day }: { device: Device; handle: DocHandle<Pl
                         .filter(Boolean)
                         .join(" · ")}
                     </span>
+                    {itemFiles(item).length > 0 && (
+                      <a className="ticket-link" href={ticketHref(tripId, item.id)}>
+                        Open ticket
+                      </a>
+                    )}
                   </span>
                   <button
                     type="button"
@@ -95,6 +103,7 @@ function DayBody({ device, handle, day }: { device: Device; handle: DocHandle<Pl
                     index={i}
                     count={items.length}
                     change={change}
+                    attach={(file) => addTicket(device, handle, item.id, file)}
                     done={() => setOpenId(null)}
                   />
                 )}
@@ -192,6 +201,7 @@ function ItemTools({
   index,
   count,
   change,
+  attach,
   done,
 }: {
   plan: PlanDoc
@@ -199,8 +209,10 @@ function ItemTools({
   index: number
   count: number
   change: (fn: (d: PlanDoc) => void) => void
+  attach: (file: File) => Promise<void>
   done: () => void
 }) {
+  const [fileState, setFileState] = useState<"idle" | "saving" | "saved" | "too big" | "failed">("idle")
   const [text, setText] = useState(item.text)
   const [time, setTime] = useState(item.time?.local ?? "")
   const day = item.slot.day
@@ -264,6 +276,35 @@ function ItemTools({
           <option value="none">Not on a day yet</option>
         </select>
       </label>
+      <label className="file-pick outline">
+        {fileState === "saving" ? "Saving the file on this phone…" : "Save a ticket or photo"}
+        {/* No `accept` filter: iPhones grey out file types they don't know. */}
+        <input
+          type="file"
+          disabled={fileState === "saving"}
+          onChange={async (e) => {
+            const f = e.target.files?.[0]
+            e.target.value = ""
+            if (!f) return
+            setFileState("saving")
+            try {
+              await attach(f)
+              setFileState("saved")
+            } catch (err) {
+              setFileState(err instanceof FileTooBig ? "too big" : "failed")
+            }
+          }}
+        />
+      </label>
+      <p className={fileState === "too big" || fileState === "failed" ? "error-text" : "hint"} role="status">
+        {fileState === "saved"
+          ? "Saved on this phone. It opens with no internet."
+          : fileState === "too big"
+            ? "That file is over 20 MB. Nothing was saved."
+            : fileState === "failed"
+              ? "This phone couldn’t store the file. Nothing was saved."
+              : "Stays on this phone. Not passports or card details."}
+      </p>
       <button
         type="button"
         className="outline-button"

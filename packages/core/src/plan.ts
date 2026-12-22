@@ -31,6 +31,22 @@ export type PlannedTime = { local: string; tz: string; checkedAt?: string }
 /** A place someone picked from a search, with where the position came from. Never moved or rounded. */
 export type Place = { name: string; lat: number; lon: number; source: string }
 
+/**
+ * A file linked from an item: a ticket PDF or a photo. The file itself stays
+ * in phone storage, never in this document; this only names it. Added by D11.
+ */
+export type Attachment = {
+  id: string
+  name: string
+  /** MIME type as the phone reported it. */
+  type: string
+  size: number
+  by: PersonId
+  addedAt: string
+  /** Archive, never delete. */
+  archived?: boolean
+}
+
 export type PlanItem = {
   id: string
   kind: ItemKind
@@ -43,6 +59,8 @@ export type PlanItem = {
   claims: Record<PersonId, "booking" | "booked">
   pinned?: { source: string; fetchedAt: string; value: string }
   archived?: boolean
+  /** Files linked from this item, keyed by attachment id. Added by D11. */
+  files?: Record<string, Attachment>
   /** Who added it, and when (their phone's clock, ISO). Added by D8. */
   by: PersonId
   addedAt: string
@@ -253,6 +271,31 @@ export function setPlanWhere(place: Place | null): PlanChange {
       d.where = copyPlace(place)
     }
   }
+}
+
+/** Links a file to an item. Adding the same attachment again changes nothing. */
+export function attachFile(itemId: string, a: Attachment): PlanChange {
+  return (d) => {
+    const item = d.items[itemId]
+    if (!item) return
+    if (!item.files) item.files = {}
+    if (item.files[a.id]) return
+    item.files[a.id] = { id: a.id, name: a.name, type: a.type, size: a.size, by: a.by, addedAt: a.addedAt }
+  }
+}
+
+export function setFileArchived(itemId: string, fileId: string, archived: boolean): PlanChange {
+  return (d) => {
+    const f = d.items[itemId]?.files?.[fileId]
+    if (f && !!f.archived !== archived) f.archived = archived
+  }
+}
+
+/** Files on an item that are not archived, oldest first. */
+export function itemFiles(item: PlanItem): Attachment[] {
+  return Object.values(item.files ?? {})
+    .filter((f) => !f.archived)
+    .sort((a, b) => (a.addedAt < b.addedAt ? -1 : a.addedAt > b.addedAt ? 1 : a.id < b.id ? -1 : 1))
 }
 
 export function setItemArchived(id: string, archived: boolean): PlanChange {
