@@ -12,7 +12,7 @@ test("after one visit, the app opens with no network", async ({ page, context })
 
   await context.setOffline(true)
   await page.reload()
-  await expect(page.getByRole("heading", { name: "Shared list" })).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByRole("textbox", { name: "New item" })).toBeVisible({ timeout: 15_000 })
   await expect(page.getByRole("list", { name: "Items" })).toContainText("Tent")
 
   // Editing still works offline, and is kept.

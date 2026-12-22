@@ -34,10 +34,9 @@ export function ListView({ device }: { device: Device }) {
 
   return (
     <section aria-label="Shared list">
-      <h2 className="title">Shared list</h2>
-      <p className="subtitle">
-        {list.items.length === 0 ? "Nothing on it yet" : `${done} of ${list.items.length} ticked`}
-      </p>
+      {/* As in design/12-Packing: the count is the title, the list's name below it. */}
+      <h2 className="title">{list.items.length === 0 ? "Nothing on the list yet" : `${done} of ${list.items.length} ticked`}</h2>
+      <p className="subtitle">Shared list</p>
 
       <Items list={list} save={save} open={open} setOpen={setOpen} />
       {list.items.length === 0 && <p className="empty">Add the first thing below. It works without internet.</p>}

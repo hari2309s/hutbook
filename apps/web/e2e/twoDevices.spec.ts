@@ -11,7 +11,7 @@ async function device(browser: Browser): Promise<Page> {
   const page = await context.newPage()
   page.on("pageerror", (e) => console.log(`[page error] ${e.message}`))
   await page.goto("/")
-  await expect(page.getByRole("heading", { name: "Shared list" })).toBeVisible()
+  await expect(page.getByRole("textbox", { name: "New item" })).toBeVisible()
   return page
 }
 

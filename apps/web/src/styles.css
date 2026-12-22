@@ -446,10 +446,6 @@ code {
   background: #fff;
 }
 
-.item:last-child {
-  border-bottom: 1px solid var(--line-soft);
-}
-
 .item-row {
   min-height: 54px;
   display: grid;
@@ -651,7 +647,7 @@ code {
 
 .qr {
   display: block;
-  margin: 24px auto 0;
+  margin: 14px auto 0;
   border: 1.5px solid var(--ink);
   border-radius: var(--radius);
 }
@@ -844,7 +840,7 @@ code {
 /* ---------------------------------------------------------------- spacing helpers */
 
 .group-label.later {
-  margin-top: 28px;
+  margin-top: 20px;
 }
 
 .after-step {

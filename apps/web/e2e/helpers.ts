@@ -19,7 +19,7 @@ export async function addItem(page: Page, text: string) {
 
 export async function startAndOpenTestPage(page: Page, cameraFirst: boolean) {
   await page.goto("/")
-  await expect(page.getByRole("heading", { name: "Shared list" })).toBeVisible()
+  await expect(page.getByRole("textbox", { name: "New item" })).toBeVisible()
   await go(page, "Sync")
   if (cameraFirst) await page.getByRole("switch", { name: /Camera on while finding addresses/ }).check()
   await page.getByRole("button", { name: "Start" }).click()

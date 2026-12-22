@@ -32,7 +32,7 @@ test("a device slot is a separate device in the same browser", async ({ page }) 
   const main = await deviceId(page)
 
   await page.goto("/?device=b")
-  await expect(page.getByRole("heading", { name: "Shared list" })).toBeVisible()
+  await expect(page.getByRole("textbox", { name: "New item" })).toBeVisible()
   await go(page, "List")
   await expect(page.getByRole("list", { name: "Items" })).not.toContainText("Only on the main device")
   expect(await deviceId(page)).not.toBe(main)
