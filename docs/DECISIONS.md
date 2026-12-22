@@ -153,3 +153,20 @@ The design also checks a satellite beacon, emergency numbers, a trusted contact 
 Open points for the owner:
 - "There is no phone signal on this trail" is the design's sentence, but the app doesn't know that. It needs a wording that doesn't claim it.
 - Should the page give local numbers per country?
+
+## D16. Emergency numbers looked up while planning
+
+*22 December 2026. Agreed by the owner: live lookup while the trip is planned.*
+
+While a trip is open and the phone has internet, the app finds the countries of the trip's places. It uses the town list already on the phone, so this step works offline. For each country it asks our server, `/api/emergency?country=XX`. The server asks Wikidata for that country's "emergency phone number" entries and what each is for (police, ambulance, fire, or other). The answer is saved in the trip document as one value per country, with the source and date. Every phone in the trip then has it, and it works with no signal.
+
+- **Privacy:** like D9, Wikidata sees our server, not the phone, and nothing is stored or logged on the server.
+- **When:** once per country per app session. Numbers are looked up again after 30 days. No timers.
+- **Shown:** on the emergency page, one call button per number, with "From Wikidata, looked up <date>. Public data, not checked by a rescue organisation". It also appears as a line in the offline check.
+- **Draft:** like D15, all of this only runs where `__SHOW_DRAFTS__` is true. Nothing is looked up or shown in the released app.
+- **Data quality:** Wikidata is edited by the public, and gaps were found on 22 December 2026:
+  - Japan lists 119 as fire only, but it is also the ambulance number.
+  - Greenland lists only 112.
+  - Belgium lists 102 with no purpose given.
+
+  Review it before release: either check a list ourselves, or keep showing the source next to every number.

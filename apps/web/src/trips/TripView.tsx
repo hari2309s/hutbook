@@ -24,6 +24,7 @@ import { ShareTrip } from "./TripFiles.js"
 import { TripMap } from "../maps/TripMap.js"
 import { OfflineCheck } from "./OfflineCheck.js"
 import { tripPoints } from "./points.js"
+import { useEmergencyLookup } from "../safety/numbers.js"
 import { checkFields, DateFields, KindChoices, WhereField, type TripFields } from "./NewTrip.js"
 
 // Design 02-Trip: a strip of days, then a card per day. The design's map and
@@ -40,6 +41,11 @@ function TripBody({ device, tripId, handle }: { device: Device; tripId: string; 
   const plan = useDoc<PlanDoc>(handle)
   useEffect(() => noteMyName(device, handle), [device, handle])
   if (!plan) return null
+  return <TripContent device={device} tripId={tripId} handle={handle} plan={plan} />
+}
+
+function TripContent({ device, tripId, handle, plan }: { device: Device; tripId: string; handle: DocHandle<PlanDoc, any>; plan: PlanDoc }) {
+  useEmergencyLookup(tripId, handle, plan)
 
   const days = tripDays(plan)
   const loose = itemsOn(plan, null)

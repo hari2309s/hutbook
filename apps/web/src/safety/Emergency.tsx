@@ -1,5 +1,10 @@
-import type { Position } from "@hutbook/core"
+import type { CountryNumbers, PlanDoc, Position } from "@hutbook/core"
+import type { DocHandle } from "@automerge/automerge-repo"
 import { useState } from "react"
+import { countryName } from "../places/search.js"
+import type { Device } from "../sync/device.js"
+import { useDoc, usePlan } from "../sync/trips.js"
+import { USE_LABEL, useTripCountries } from "./numbers.js"
 import { LocationError, phoneLocation } from "../platform/location.js"
 import { recheckNetwork, useNetwork, type NetworkState } from "../platform/network.js"
 
@@ -20,7 +25,7 @@ const STEPS: [string, string][] = [
 
 const deg = (v: number, pos: string, neg: string) => `${Math.abs(v).toFixed(4)}° ${v >= 0 ? pos : neg}`
 
-export function Emergency() {
+export function Emergency({ device, tripId }: { device: Device; tripId?: string }) {
   const [p, setP] = useState<{ state: "idle" } | { state: "looking" } | { state: "found"; at: Position } | { state: "failed"; message: string }>({ state: "idle" })
   const [copied, setCopied] = useState(false)
   const net = useNetwork()
@@ -88,6 +93,7 @@ export function Emergency() {
           Call 112
         </a>
       </div>
+      {tripId && <TripNumbers device={device} tripId={tripId} />}
       <div className="button-row">
         <button type="button" className="outline-button" disabled={p.state === "looking"} onClick={() => void update()}>
           Update position
@@ -113,4 +119,60 @@ function netLine(n: NetworkState): string {
   return n.why === "no-network"
     ? `This phone has no network, checked ${time(n.at)}.`
     : `This phone has no internet, checked ${time(n.at)}. A network is connected, but nothing answers.`
+}
+
+// ---------------------------------------------------------------- local numbers (D16)
+
+function TripNumbers({ device, tripId }: { device: Device; tripId: string }) {
+  const opening = usePlan(device, tripId)
+  if (opening.state !== "open") return null
+  return <SavedNumbers handle={opening.value} />
+}
+
+function SavedNumbers({ handle }: { handle: DocHandle<PlanDoc, any> }) {
+  const plan = useDoc<PlanDoc>(handle)
+  const countries = useTripCountries(plan ?? EMPTY)
+  if (!plan || !countries || countries.length === 0) return null
+  return (
+    <div className="local-numbers">
+      {countries.map((c) => (
+        <CountryBlock key={c} country={c} saved={plan.emergency?.[c]} />
+      ))}
+    </div>
+  )
+}
+
+const EMPTY = { items: {} } as unknown as PlanDoc
+
+function CountryBlock({ country, saved }: { country: string; saved?: CountryNumbers }) {
+  const name = countryName(country)
+  if (!saved) {
+    return (
+      <p className="hint">
+        No numbers for {name} saved yet. Open this trip with internet and they’re looked up.
+      </p>
+    )
+  }
+  // One button per number, naming everything it is for.
+  const byNumber = new Map<string, string[]>()
+  // 112 has its own button above.
+  for (const n of saved.numbers) if (n.number !== "112") byNumber.set(n.number, [...(byNumber.get(n.number) ?? []), USE_LABEL[n.use]])
+  return (
+    <section className="country-numbers" aria-label={`Numbers in ${name}`}>
+      <p className="row-name">{name}</p>
+      <ul className="number-list">
+        {[...byNumber].map(([number, uses]) => (
+          <li key={number}>
+            <a className="outline-button number-call" href={`tel:${number.replace(/ /g, "")}`}>
+              <span>{uses.map((u, i) => (i ? u.toLowerCase() : u)).join(" and ")}</span>
+              <span className="number-digits">{number}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="hint">
+        From {saved.source}, looked up {new Date(saved.checkedAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}. Public data, not checked by a rescue organisation.
+      </p>
+    </section>
+  )
 }

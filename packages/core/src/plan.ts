@@ -79,6 +79,22 @@ export type PlanDoc = {
   items: Record<string, PlanItem>
   /** Keyed by device ID. Each device writes only its own entry. */
   members: Record<PersonId, { name: string }>
+  /**
+   * Emergency phone numbers per country the trip visits (ISO code), looked
+   * up while planning with internet. Each country is one value, replaced
+   * whole. Added by D16.
+   */
+  emergency?: Record<string, CountryNumbers>
+}
+
+export type NumberUse = "police" | "ambulance" | "fire" | "general"
+
+export type CountryNumbers = {
+  numbers: { number: string; use: NumberUse }[]
+  /** Where the numbers came from, shown with them. */
+  source: string
+  /** When they were looked up (ISO). */
+  checkedAt: string
 }
 
 export type PlanChange = (d: PlanDoc) => void
@@ -258,6 +274,18 @@ export function setItemPlace(id: string, place: Place | null): PlanChange {
       if (item.place) delete item.place
     } else if (!samePlace(item.place, place)) {
       item.place = copyPlace(place)
+    }
+  }
+}
+
+/** Stores a country's emergency numbers, replacing what was there as one value. */
+export function setEmergencyNumbers(country: string, c: CountryNumbers): PlanChange {
+  return (d) => {
+    if (!d.emergency) d.emergency = {}
+    d.emergency[country] = {
+      numbers: c.numbers.map((n) => ({ number: n.number, use: n.use })),
+      source: c.source,
+      checkedAt: c.checkedAt,
     }
   }
 }
