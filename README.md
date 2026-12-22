@@ -45,6 +45,8 @@ pnpm dev          # web app at http://localhost:5173
 | `pnpm test` | Unit and property tests (Vitest) |
 | `pnpm test:e2e` | Browser tests in Chromium and WebKit (Playwright) |
 
+All tabs of one browser profile are the same device, as on a phone. To try two devices in one browser, open the second with `?device=b` (any short name works): it gets its own storage and its own key.
+
 Before the first browser test run, install the browsers once:
 
 ```sh

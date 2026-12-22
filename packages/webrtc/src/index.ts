@@ -3,4 +3,7 @@
 // format carried in QR codes, and connection diagnostics for the test page.
 // This is the piece a native shell would replace, behind the Transport interface.
 
-export {}
+export * from "./connectionCode.js"
+export * from "./dataChannelTransport.js"
+export * from "./DataChannelNetworkAdapter.js"
+export * from "./pairing.js"

@@ -1,0 +1,117 @@
+import { Repo } from "@automerge/automerge-repo"
+import { SubductionBackend } from "@automerge/automerge-repo-subduction"
+import {
+  addItem,
+  archivedItems,
+  moveItem,
+  rename,
+  setArchived,
+  setDone,
+  setMemberName,
+  versionLabel,
+  visibleItems,
+  type ListDoc,
+  type ListItem,
+} from "@hutbook/core"
+import { DataChannelNetworkAdapter } from "@hutbook/webrtc"
+import { useEffect, useState } from "react"
+import { loadIdentity } from "../platform/identity.js"
+import { deviceSlot } from "../platform/slot.js"
+import { documentStorage, requestPersistence } from "../platform/storage.js"
+import { openSharedList } from "./sharedList.js"
+
+// One device per browser profile (or per `?device=` slot while testing):
+// documents in IndexedDB, and a persistent key that is this device's identity.
+
+async function openDevice() {
+  const slot = deviceSlot()
+  const identity = await loadIdentity(slot)
+  const backend = new SubductionBackend({ storage: documentStorage(slot), signer: identity.signer })
+  const repo = new Repo({ backend })
+  const list = await openSharedList(repo)
+  if (identity.displayName) await list.change(setMemberName(identity.deviceId, identity.displayName))
+  const persistence = await requestPersistence()
+  return { slot, identity, backend, repo, list, persistence }
+}
+
+/** Stores the name on this device, then records it in the shared list. */
+export async function setDisplayName(name: string): Promise<void> {
+  const { identity, list } = await getDevice()
+  await identity.setDisplayName(name)
+  await list.change(setMemberName(identity.deviceId, name))
+}
+
+export type Device = Awaited<ReturnType<typeof openDevice>>
+
+let device: Promise<Device> | undefined
+export function getDevice(): Promise<Device> {
+  device ??= openDevice()
+  return device
+}
+
+/** Hands an open data channel to the sync backend. */
+export async function syncOver(channel: RTCDataChannel): Promise<DataChannelNetworkAdapter> {
+  const { backend } = await getDevice()
+  const adapter = new DataChannelNetworkAdapter(channel)
+  backend.addNetworkAdapter(adapter)
+  return adapter
+}
+
+export type ListState = {
+  items: ListItem[]
+  archived: ListItem[]
+  members: ListDoc["members"]
+  version: string
+  add(text: string): Promise<void>
+  toggle(id: string, done: boolean): Promise<void>
+  rename(id: string, text: string): Promise<void>
+  move(id: string, toIndex: number): Promise<void>
+  archive(id: string): Promise<void>
+  restore(id: string): Promise<void>
+}
+
+export type Opening<T> = { state: "opening" } | { state: "open"; value: T } | { state: "failed"; error: string }
+
+/** The device, once open. Opening can fail (storage refused, damaged key): say so. */
+export function useDevice(): Opening<Device> {
+  const [result, setResult] = useState<Opening<Device>>({ state: "opening" })
+  useEffect(() => {
+    let cancelled = false
+    getDevice().then(
+      (value) => !cancelled && setResult({ state: "open", value }),
+      (e: unknown) => !cancelled && setResult({ state: "failed", error: e instanceof Error ? e.message : String(e) }),
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [])
+  return result
+}
+
+export function useSharedList(device: Device): ListState {
+  const { list } = device
+  const read = () => ({ doc: list.doc(), version: versionLabel(list.heads()) })
+  const [snapshot, setSnapshot] = useState(read)
+
+  useEffect(() => {
+    const update = () => setSnapshot(read())
+    update()
+    list.on("change", update)
+    return () => {
+      list.off("change", update)
+    }
+  }, [list])
+
+  return {
+    items: visibleItems(snapshot.doc),
+    archived: archivedItems(snapshot.doc),
+    members: snapshot.doc.members,
+    version: snapshot.version,
+    add: (text) => list.change(addItem(text, crypto.randomUUID())),
+    toggle: (id, done) => list.change(setDone(id, done)),
+    rename: (id, text) => list.change(rename(id, text)),
+    move: (id, toIndex) => list.change(moveItem(id, toIndex)),
+    archive: (id) => list.change(setArchived(id, true)),
+    restore: (id) => list.change(setArchived(id, false)),
+  }
+}
