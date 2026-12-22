@@ -36,7 +36,7 @@ export default defineConfig({
       // under someone mid-edit. Updates are checked on open, never polled.
       registerType: "prompt",
       injectRegister: false,
-      includeAssets: ["icons/favicon.svg", "icons/apple-touch-icon.png"],
+      includeAssets: ["icons/favicon-32.png", "icons/favicon-16.png", "icons/apple-touch-icon.png"],
       manifest: {
         name: APP_NAME,
         short_name: APP_NAME,
@@ -49,8 +49,11 @@ export default defineConfig({
         background_color: "#ffffff",
         theme_color: BAND,
         icons: [
-          { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any maskable" },
-          { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" },
+          // The picture on its own, and a padded copy on white for phones
+          // that cut icons into circles or rounded squares.
+          { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+          { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
         ],
       },
       workbox: {
