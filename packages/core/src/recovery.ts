@@ -14,9 +14,11 @@ export type RecoveryContents = {
   /** The device's 32-byte key seed. Never logged. */
   seed: Uint8Array
   documents: { id: string; bytes: Uint8Array }[]
+  /** Saved tickets and photos, which live beside the documents. */
+  files?: { id: string; type: string; bytes: Uint8Array }[]
 }
 
-type Index = { format: number; seed: string; docs: { id: string; length: number }[] }
+type Index = { format: number; seed: string; docs: { id: string; length: number }[]; files?: { id: string; type: string; length: number }[] }
 
 const hex = (b: Uint8Array) => [...b].map((x) => x.toString(16).padStart(2, "0")).join("")
 
@@ -26,16 +28,18 @@ export function encodeRecoveryFile(c: RecoveryContents, meta: { exportedAt: stri
     format: RECOVERY_FORMAT,
     seed: hex(c.seed),
     docs: c.documents.map((d) => ({ id: d.id, length: d.bytes.length })),
+    files: (c.files ?? []).map((f) => ({ id: f.id, type: f.type, length: f.bytes.length })),
   }
+  const parts = [...c.documents.map((d) => d.bytes), ...(c.files ?? []).map((f) => f.bytes)]
   const indexBytes = new TextEncoder().encode(JSON.stringify(index))
-  const total = 4 + indexBytes.length + c.documents.reduce((n, d) => n + d.bytes.length, 0)
+  const total = 4 + indexBytes.length + parts.reduce((n, b) => n + b.length, 0)
   const payload = new Uint8Array(total)
   new DataView(payload.buffer).setUint32(0, indexBytes.length)
   payload.set(indexBytes, 4)
   let at = 4 + indexBytes.length
-  for (const d of c.documents) {
-    payload.set(d.bytes, at)
-    at += d.bytes.length
+  for (const b of parts) {
+    payload.set(b, at)
+    at += b.length
   }
   return encodeTripFile({ documentId: "recovery", exportedAt: meta.exportedAt, from: meta.from, kind: "recovery" }, payload)
 }
@@ -65,6 +69,12 @@ export function decodeRecoveryFile(file: Uint8Array): RecoveryContents & { expor
     at += d.length
     return { id: d.id, bytes }
   })
+  const files = (Array.isArray(index.files) ? index.files : []).map((f) => {
+    if (typeof f.id !== "string" || typeof f.type !== "string" || !Number.isInteger(f.length) || f.length < 0 || at + f.length > payload.length) throw damaged()
+    const bytes = payload.slice(at, at + f.length)
+    at += f.length
+    return { id: f.id, type: f.type, bytes }
+  })
   if (at !== payload.length) throw damaged()
-  return { seed, documents, exportedAt: header.exportedAt, from: header.from }
+  return { seed, documents, files, exportedAt: header.exportedAt, from: header.from }
 }

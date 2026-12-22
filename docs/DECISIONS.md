@@ -89,3 +89,16 @@ Follows architecture decision 10. A new phone opens on Welcome, then the name, t
 - **Restoring** happens only from Welcome ("I already use it on another phone"). It merges the documents and replaces this phone's key with the file's, then reopens, so the phone carries on as the one that saved the file. Two phones should not use the same key at once; with a second phone (step 4) each will have its own.
 - **"Saved"** only means the file was handed to the share sheet or download. Settings shows when that last happened. Your trips shows a warning until it has happened once.
 - **Not built yet:** "Add a second phone" and "My other phone" show as not ready. They need syncing trips between phones, which comes with small groups (build step 4). "I have an invite" is left out until invites exist.
+
+## D11. Saved tickets
+
+*22 December 2026. Proposed.*
+
+Design 27-Ticket. Any plan item can hold files: a ticket PDF, or a photo of one.
+
+- **Where files live:** in phone storage (IndexedDB, `hutbook-files`), as the data rules ask. The plan only names each file (`files` on an item: name, type, size, who, when). The file is stored first; only then does the plan name it, so a plan never names a file this phone failed to store.
+- **Size:** at most 20 MB a file. The screen says "Not passports or card details."
+- **Showing it:** a photo shows in the page, with "Make the code bigger" filling the screen on white for a scanner. A PDF opens in the phone's own viewer ("Open the original PDF"). The app never reads codes out of files.
+- **Honest facts:** Planned (the time people typed, with its time zone), Checked (never, until someone checks), Added by, and On this phone ("Yes. It opens with no internet." only if the file is really here).
+- **Between phones:** the recovery file carries tickets. A trip file does not yet, so another phone sees the ticket is listed but not on it, and says whose phone it is on. Sending files between phones comes with syncing (step 4).
+- Files are archived, never deleted.

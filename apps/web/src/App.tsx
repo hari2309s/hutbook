@@ -22,6 +22,7 @@ import { useSetup } from "./platform/setup.js"
 import { goTo } from "./nav.js"
 import { NewTrip } from "./trips/NewTrip.js"
 import { TripView } from "./trips/TripView.js"
+import { TicketView } from "./trips/TicketView.js"
 
 const TITLES: Record<Screen, string> = {
   welcome: APP_NAME,
@@ -32,6 +33,7 @@ const TITLES: Record<Screen, string> = {
   new: "Plan a trip",
   trip: "Trip",
   day: "Day",
+  ticket: "Ticket",
   list: "Sync test list",
   sync: "Sync",
   file: "Trip file",
@@ -78,7 +80,7 @@ export function App() {
           </a>
         )}
         <h1>
-          {route.tripId && opening.state === "open" ? (
+          {route.tripId && route.screen !== "ticket" && opening.state === "open" ? (
             <TripTitle device={opening.value} tripId={route.tripId} day={route.day} />
           ) : (
             TITLES[screen]
@@ -151,6 +153,11 @@ export function App() {
                 <DayView device={opening.value} tripId={route.tripId} day={route.day} />
               </motion.div>
             )}
+            {screen === "ticket" && route.tripId && route.itemId && (
+              <motion.div key={`ticket-${route.itemId}`} {...appear}>
+                <TicketView device={opening.value} tripId={route.tripId} itemId={route.itemId} />
+              </motion.div>
+            )}
             {screen === "install" && (
               <motion.div key="install" {...appear}>
                 <Install />
@@ -181,6 +188,7 @@ function Shown({ when, children }: { when: boolean; children: React.ReactNode })
 function backFor(route: ReturnType<typeof useRoute>, setupDone: boolean): { href: string; label: string } | null {
   if (route.screen === "test" || route.screen === "install") return { href: hrefFor("settings"), label: "Back to settings" }
   if (route.screen === "new" || route.screen === "trip") return { href: hrefFor("trips"), label: "Back to your trips" }
+  if (route.screen === "ticket" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "day" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "name" || route.screen === "restore") return { href: hrefFor("welcome"), label: "Back" }
   if (route.screen === "recovery") return setupDone ? { href: hrefFor("settings"), label: "Back to settings" } : { href: hrefFor("name"), label: "Back" }

@@ -4,11 +4,11 @@ import { useSyncExternalStore } from "react"
 // and nothing needs a server to route. Trip screens carry the trip's ID and,
 // for one day, its date: #trip/<id> and #trip/<id>/<YYYY-MM-DD>.
 
-export type Screen = "welcome" | "name" | "recovery" | "restore" | "trips" | "new" | "trip" | "day" | "list" | "sync" | "file" | "settings" | "test" | "install"
+export type Screen = "welcome" | "name" | "recovery" | "restore" | "trips" | "new" | "trip" | "day" | "ticket" | "list" | "sync" | "file" | "settings" | "test" | "install"
 
-export type Route = { screen: Screen; tripId?: string; day?: string }
+export type Route = { screen: Screen; tripId?: string; day?: string; itemId?: string }
 
-const HASHES: Record<Exclude<Screen, "trip" | "day">, string> = {
+const HASHES: Record<Exclude<Screen, "trip" | "day" | "ticket">, string> = {
   trips: "",
   welcome: "#welcome",
   name: "#name",
@@ -23,7 +23,7 @@ const HASHES: Record<Exclude<Screen, "trip" | "day">, string> = {
   install: "#install",
 }
 
-export function hrefFor(screen: Exclude<Screen, "trip" | "day">): string {
+export function hrefFor(screen: Exclude<Screen, "trip" | "day" | "ticket">): string {
   return HASHES[screen] || "#"
 }
 
@@ -31,7 +31,13 @@ export function tripHref(tripId: string, day?: string): string {
   return `#trip/${encodeURIComponent(tripId)}${day ? `/${day}` : ""}`
 }
 
+export function ticketHref(tripId: string, itemId: string): string {
+  return `#ticket/${encodeURIComponent(tripId)}/${encodeURIComponent(itemId)}`
+}
+
 function routeFromHash(hash: string): Route {
+  const ticket = /^#ticket\/([^/]+)\/([^/]+)$/.exec(hash)
+  if (ticket) return { screen: "ticket", tripId: decodeURIComponent(ticket[1]!), itemId: decodeURIComponent(ticket[2]!) }
   const trip = /^#trip\/([^/]+)(?:\/(\d{4}-\d{2}-\d{2}|none))?$/.exec(hash)
   if (trip) {
     const tripId = decodeURIComponent(trip[1]!)
@@ -73,7 +79,7 @@ export function useScreen(): Screen {
   return useRoute().screen
 }
 
-export function goTo(screen: Exclude<Screen, "trip" | "day">) {
+export function goTo(screen: Exclude<Screen, "trip" | "day" | "ticket">) {
   location.hash = HASHES[screen]
 }
 
