@@ -156,6 +156,36 @@ code {
   border-top: 1px solid var(--line);
 }
 
+/* Frosted bars: the page shows through, blurred. Solid where the browser
+   can't blur, or when the phone is set to reduce transparency. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .app-header,
+  .bottom-nav {
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+    backdrop-filter: saturate(180%) blur(18px);
+  }
+  .app-header {
+    background: rgb(248 249 247 / 0.8);
+  }
+  .bottom-nav {
+    background: rgb(255 255 255 / 0.8);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .app-header,
+  .bottom-nav {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .app-header {
+    background: var(--band);
+  }
+  .bottom-nav {
+    background: #fff;
+  }
+}
+
 .nav-item {
   position: relative;
   display: flex;
