@@ -94,11 +94,9 @@ export function PlaceInput({
           }}
         />
       </label>
-      {picked && !show && (
-        <p className="hint place-picked">
-          {picked.detail ? `${picked.detail}. ` : ""}Position from {picked.source}.
-        </p>
-      )}
+      {/* After picking, only which place it is (its country or area). The
+          source was shown with each suggestion while choosing. */}
+      {picked && !show && picked.detail && <p className="hint place-picked">{picked.detail}</p>}
       {show && (
         <div id={listId} className="suggestions">
           {hits.length > 0 && (
