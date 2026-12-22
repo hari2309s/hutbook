@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef } from "react"
 import { BottomNav } from "./BottomNav.js"
 import { ListView } from "./ListView.js"
 import { appear } from "./motion.js"
+import { Install } from "./Install.js"
 import { hrefFor, useScreen, type Screen } from "./nav.js"
 import { Opening } from "./Opening.js"
 import { PairPanel } from "./PairPanel.js"
@@ -19,6 +20,7 @@ const TITLES: Record<Screen, string> = {
   file: "Trip file",
   settings: "Settings",
   test: "Sync test",
+  install: "Install",
 }
 
 /** Each screen keeps its own place when you come back to it. */
@@ -41,7 +43,7 @@ export function App() {
   return (
     <div className="app">
       <header className="app-header">
-        {screen === "test" && (
+        {(screen === "test" || screen === "install") && (
           <a className="icon-button" href={hrefFor("settings")} aria-label="Back to settings">
             <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
               <path d="M14 4L7 11L14 18" />
@@ -76,6 +78,11 @@ export function App() {
             <Shown when={screen === "settings"}>
               <Settings device={opening.value} visible={screen === "settings"} />
             </Shown>
+            {screen === "install" && (
+              <motion.div key="install" {...appear}>
+                <Install />
+              </motion.div>
+            )}
             {screen === "test" && (
               <motion.div key="test" {...appear}>
                 <TestPage device={opening.value} />

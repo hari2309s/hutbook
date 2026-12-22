@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react"
 // Screens are addressed by the URL hash, so the browser's back button works
 // and nothing needs a server to route.
 
-export type Screen = "list" | "sync" | "file" | "settings" | "test"
+export type Screen = "list" | "sync" | "file" | "settings" | "test" | "install"
 
 const HASHES: Record<Screen, string> = {
   list: "",
@@ -11,6 +11,7 @@ const HASHES: Record<Screen, string> = {
   file: "#file",
   settings: "#settings",
   test: "#test",
+  install: "#install",
 }
 
 export function hrefFor(screen: Screen): string {

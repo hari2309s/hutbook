@@ -39,7 +39,7 @@ const places: { screen: keyof typeof icons; label: string }[] = [
 
 export function BottomNav({ current }: { current: Screen }) {
   const link = ({ screen, label }: (typeof places)[number]) => {
-    const here = current === screen || (screen === "settings" && current === "test")
+    const here = current === screen || (screen === "settings" && (current === "test" || current === "install"))
     return (
       <a key={screen} href={hrefFor(screen)} className={`nav-item${here ? " here" : ""}`} aria-current={here ? "page" : undefined}>
         {here && <motion.span className="nav-bar" layoutId="nav-bar" transition={settle} />}

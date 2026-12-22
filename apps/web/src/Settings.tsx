@@ -44,15 +44,16 @@ function PhoneFacts({ device }: { device: Device }) {
   const facts: [string, string][] = [
     ["This device", device.identity.deviceId.slice(0, 8)],
     ["Opens without internet", worksOffline() ? "Yes" : "Not yet"],
-    ["On the home screen", isInstalled() ? "Yes" : "No"],
     [
       "Storage kept",
       device.persistence === "granted" ? "Yes" : device.persistence === "unsupported" ? "Not offered" : "Not promised",
     ],
   ]
+  const installed = isInstalled()
   return (
-    <dl className="rows">
-      {facts.map(([name, value]) => (
+    <>
+      <dl className="rows">
+        {facts.map(([name, value]) => (
         <div className="row" key={name}>
           <dt className="row-name">{name}</dt>
           {name === "This device" ? (
@@ -63,8 +64,25 @@ function PhoneFacts({ device }: { device: Device }) {
             <dd className="row-value">{value}</dd>
           )}
         </div>
-      ))}
-    </dl>
+        ))}
+      </dl>
+      <div className="rows">
+        {installed ? (
+          <div className="row">
+            <span className="row-name">On the home screen</span>
+            <span className="row-value">Yes</span>
+          </div>
+        ) : (
+          <a className="row link" href={hrefFor("install")}>
+            <span className="row-name">On the home screen</span>
+            <span className="row-value">Not yet. How to</span>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M7 4L12 9L7 14" />
+            </svg>
+          </a>
+        )}
+      </div>
+    </>
   )
 }
 
