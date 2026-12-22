@@ -7,13 +7,17 @@ import { APP_NAME, BRAND_GREEN, TAGLINE } from "../../packages/core/src/brand.ts
 
 // Which build this is, shown on the test page so two phones can confirm they
 // run the same app. The git commit when available, plus the build time.
-function buildStamp(): string {
-  let commit = "dev"
+function gitCommit(): string {
   try {
-    commit = execSync("git rev-parse --short HEAD", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim()
+    return execSync("git rev-parse --short HEAD", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim()
   } catch {
-    // Not a git checkout: keep "dev".
+    return "dev" // Not a git checkout.
   }
+}
+
+function buildStamp(): string {
+  // Vercel builds without git history but names the commit in its environment.
+  const commit = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? gitCommit()
   return `${commit} ${new Date().toISOString().slice(0, 16).replace("T", " ")}Z`
 }
 

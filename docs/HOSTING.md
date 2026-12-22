@@ -1,0 +1,76 @@
+# Hosting: Vercel now, Supabase later
+
+Steps to put the app on a public HTTPS address, so it can be opened and installed on real phones. Nothing here is set up yet.
+
+## Why Vercel is needed
+
+On phones, the camera (for QR codes) and installing to the home screen only work over HTTPS. `localhost` is HTTPS-exempt only on the computer running it. Phone tests need a real address.
+
+## Vercel
+
+### 1. Create the project
+
+1. On vercel.com, go to **Add New → Project** and import the GitHub repo `hari2309s/hutbook`.
+2. In the import screen, set:
+
+   | Setting | Value |
+   | --- | --- |
+   | Root Directory | `apps/web` |
+   | Include files outside the root directory | On (the default). The app imports `packages/core` and `packages/webrtc`. |
+   | Framework Preset | Vite |
+   | Build Command | `pnpm build` (the default) |
+   | Output Directory | `dist` (the default) |
+   | Install Command | the default. Vercel picks pnpm from `pnpm-lock.yaml`. |
+
+3. Leave environment variables empty. The app needs none.
+4. Click **Deploy**.
+
+### 2. Set Node to version 22
+
+Go to **Settings → Build and Deployment → Node.js Version** and choose **22.x**. The repo's `engines` field asks for Node 22 or newer.
+
+### 3. Pick what to look at
+
+`main` holds only the scaffold until the stacked pull requests are merged. Two ways to see the current app:
+
+- **Preview deployments.** Vercel builds every pushed branch. Under **Deployments**, open the newest one for the top branch of the stack, the one with the highest PR number. Each preview has its own address.
+- **Merge the stack** into `main`, oldest PR first. The production address then shows it.
+
+### 4. Let phones open preview addresses
+
+Previews are behind Vercel login by default. Either sign in to Vercel on each phone, or switch off **Settings → Deployment Protection → Vercel Authentication** for previews. The production address is public either way.
+
+### 5. Check it
+
+On the phone, open the address and confirm:
+
+- The list opens and an item can be added.
+- **Start** shows a QR code, and **Join** asks for the camera.
+- After one visit, it opens again with airplane mode on. Then install it to the home screen; `docs/PHONE-TEST.md` has the full checklist.
+
+### 6. Afterwards
+
+Put the address in `docs/PHONE-TEST.md`, where it says the address is still to come. The app reads Vercel's commit ID for its build stamp, so the "Same version" check on the test page works on deployed builds.
+
+## Supabase (not used yet)
+
+Nothing in the app talks to Supabase today. It is only for sync path 3, **Both online**: two phones far apart, both with internet.
+
+It waits on decision **D5** in `docs/DECISIONS.md`, because it breaks the "no third-party requests" rule. While two phones find each other, it would also carry their network addresses through Supabase. The plan is to contact Supabase only when someone taps "Connect online", and never otherwise.
+
+When D5 is agreed:
+
+1. On supabase.com, create a **New project**. Pick the region closest to where you test. Note the database password, although the app won't use the database.
+2. Nothing else is needed in Supabase. Realtime broadcast channels are on by default, and no tables are needed.
+3. From **Project Settings → API**, copy:
+   - the **Project URL**
+   - the **anon / publishable** key. It is safe in a web app; never use the `service_role` key.
+4. In Vercel, under **Settings → Environment Variables**, add both for Production and Preview:
+
+   | Name | Value |
+   | --- | --- |
+   | `VITE_SUPABASE_URL` | the Project URL |
+   | `VITE_SUPABASE_ANON_KEY` | the anon key |
+
+5. Redeploy, since Vite reads these at build time.
+6. Free projects pause after about a week without use. Open the Supabase dashboard and restore the project before a phone test.
