@@ -2,7 +2,7 @@
 
 A local-first trip planner for solo wilderness treks, family and friends' trips, road trips and weddings. It must open, show and edit a trip with no network.
 
-The name comes from the logbook hikers sign in mountain huts: shared, readable without power, and useful for finding people who are late. The trademark isn't registered yet, so keep the display name in one constant.
+The name comes from the logbook hikers sign in mountain huts: shared, readable without power, and useful for finding people who are late. The trademark isn't registered yet, so keep the display name in one constant. The tagline, "From hut to hut, page by page.", lives in one constant beside it (`TAGLINE` in `packages/core`).
 
 ## Read first
 

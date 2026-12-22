@@ -1,5 +1,7 @@
 # Hutbook
 
+*From hut to hut, page by page.*
+
 A local-first trip planner for wilderness treks, family and friends' trips, road trips and weddings. Every phone holds the whole trip and can open and edit it with no network. Phones sync directly with each other.
 
 ## Status
