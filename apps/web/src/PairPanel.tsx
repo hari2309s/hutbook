@@ -130,7 +130,7 @@ export function PairPanel() {
             {phase.scanning ? (
               <Scanner onCode={acceptReply} onCancel={() => setPhase({ ...phase, scanning: false })} />
             ) : (
-              <button className="button" style={{ marginTop: 12 }} onClick={() => setPhase({ ...phase, scanning: true })}>
+              <button className="button after-step" onClick={() => setPhase({ ...phase, scanning: true })}>
                 Scan their code
               </button>
             )}
@@ -144,7 +144,7 @@ export function PairPanel() {
             {phase.scanning ? (
               <Scanner onCode={join} onCancel={() => setPhase({ kind: "joining", scanning: false })} />
             ) : (
-              <button className="button" style={{ marginTop: 12 }} onClick={() => setPhase({ kind: "joining", scanning: true })}>
+              <button className="button after-step" onClick={() => setPhase({ kind: "joining", scanning: true })}>
                 Scan their code
               </button>
             )}
@@ -184,7 +184,7 @@ export function PairPanel() {
         Send a trip file instead
       </a>
 
-      <p className="group-label" style={{ marginTop: 28 }}>
+      <p className="group-label later">
         For the sync test
       </p>
       <label className="toggle-row">
@@ -250,7 +250,7 @@ function Fallback({ summary, children }: { summary: string; children: React.Reac
       <summary>{summary}</summary>
       <AnimatePresence initial={false}>
         {open && (
-          <motion.div {...expand} style={{ overflow: "hidden" }}>
+          <motion.div {...expand} className="clip">
             {children}
           </motion.div>
         )}
@@ -295,7 +295,7 @@ function PasteFallback(props: { label: string; button: string; onCode: (code: st
         <span className="field-label">{props.label}</span>
         <textarea className="textarea" rows={3} value={text} onChange={(e) => setText(e.target.value)} />
       </label>
-      <button className="outline-button" style={{ marginTop: 8 }} onClick={() => props.onCode(text)}>
+      <button className="outline-button after-field" onClick={() => props.onCode(text)}>
         {props.button}
       </button>
     </Fallback>

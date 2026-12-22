@@ -3,7 +3,7 @@ import { defineConfig } from "vite"
 import react from "@vitejs/plugin-react"
 import { VitePWA } from "vite-plugin-pwa"
 import wasm from "vite-plugin-wasm"
-import { APP_NAME, BRAND_GREEN, TAGLINE } from "../../packages/core/src/brand.ts"
+import { APP_NAME, BAND, TAGLINE } from "../../packages/core/src/brand.ts"
 
 // Which build this is, shown on the test page so two phones can confirm they
 // run the same app. The git commit when available, plus the build time.
@@ -45,7 +45,7 @@ export default defineConfig({
         display: "standalone",
         orientation: "portrait",
         background_color: "#ffffff",
-        theme_color: BRAND_GREEN,
+        theme_color: BAND,
         icons: [
           { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any maskable" },
           { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" },

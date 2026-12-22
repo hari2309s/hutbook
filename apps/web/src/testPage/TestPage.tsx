@@ -100,7 +100,7 @@ export function TestPage({ device }: { device: Device }) {
 
   return (
     <section aria-label="Test page">
-      <p className="subtitle" style={{ marginTop: 0 }}>
+      <p className="subtitle first">
         What happened on each try, in plain words. Nothing here leaves this phone unless you copy it.
       </p>
       <div className="button-row">
@@ -142,7 +142,7 @@ export function TestPage({ device }: { device: Device }) {
             <ol>
               {a.steps.map((s, i) => (
                 <li key={i}>
-                  {STEP_WORDS[s.step]} <small className="muted">+{(s.afterMs / 1000).toFixed(2)} s</small>
+                  {STEP_WORDS[s.step]} <span className="step-time">+{(s.afterMs / 1000).toFixed(2)} s</span>
                 </li>
               ))}
             </ol>
@@ -165,7 +165,7 @@ export function TestPage({ device }: { device: Device }) {
               {a.error && (
                 <>
                   <dt>Last error</dt>
-                  <dd role="alert" style={{ color: "var(--red)", fontWeight: 700 }}>
+                  <dd role="alert" className="error-text">
                     {redact(a.error)}
                   </dd>
                 </>

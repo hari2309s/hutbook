@@ -840,3 +840,40 @@ code {
   margin-top: 8px;
   font-size: 15px;
 }
+
+/* ---------------------------------------------------------------- spacing helpers */
+
+.group-label.later {
+  margin-top: 28px;
+}
+
+.after-step {
+  margin-top: 12px;
+}
+
+.after-field {
+  margin-top: 8px;
+}
+
+.subtitle.first {
+  margin-top: 0;
+}
+
+.clip {
+  overflow: hidden;
+}
+
+.scanner-hint {
+  color: var(--muted);
+  text-align: center;
+}
+
+.error-text {
+  color: var(--red);
+  font-weight: 700;
+}
+
+.step-time {
+  color: var(--muted);
+  font-size: 14px;
+}

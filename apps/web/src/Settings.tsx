@@ -14,13 +14,13 @@ export function Settings({ device, visible }: { device: Device; visible: boolean
     <section aria-label="Settings">
       <NameField device={device} />
 
-      <p className="group-label" style={{ marginTop: 28 }}>
+      <p className="group-label later">
         On this phone
       </p>
       {/* Read again each time the screen shows; nothing is polled. */}
       {visible && <PhoneFacts device={device} />}
 
-      <p className="group-label" style={{ marginTop: 28 }}>
+      <p className="group-label later">
         For testing
       </p>
       <div className="rows">
