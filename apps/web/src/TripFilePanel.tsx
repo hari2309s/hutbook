@@ -1,0 +1,76 @@
+import { TripFileError } from "@hutbook/core"
+import { useRef, useState } from "react"
+import { getDevice } from "./sync/device.js"
+import { importTripFile, makeTripFile, sendFile, type ImportResult } from "./sync/tripFile.js"
+
+// When no connection can be made: send the list as a file by AirDrop, Nearby
+// Share, a message or a memory card. Opening one merges and never replaces.
+
+export function TripFilePanel() {
+  const input = useRef<HTMLInputElement>(null)
+  const [message, setMessage] = useState<string>()
+  const [error, setError] = useState<string>()
+
+  const send = async () => {
+    setError(undefined)
+    setMessage(undefined)
+    try {
+      const device = await getDevice()
+      const file = await makeTripFile(device, device.identity.displayName)
+      const result = await sendFile(file)
+      // We can't know the file arrived, so don't say it did.
+      setMessage(
+        result === "shared"
+          ? "Trip file passed on. Check that it arrived on the other phone."
+          : result === "downloading"
+            ? `Saving ${file.name}. Send it to the other phone.`
+            : "Not sent.",
+      )
+    } catch (e) {
+      setError(`No trip file made: ${e instanceof Error ? e.message : String(e)}`)
+    }
+  }
+
+  const open = async (file: File | undefined) => {
+    if (!file) return
+    setError(undefined)
+    setMessage(undefined)
+    try {
+      const result = await importTripFile(await getDevice(), file)
+      setMessage(describe(result))
+    } catch (e) {
+      setError(e instanceof TripFileError ? `${e.message} Nothing was changed.` : `Not opened: ${String(e)}`)
+    } finally {
+      if (input.current) input.current.value = ""
+    }
+  }
+
+  return (
+    <section aria-label="Trip file">
+      <h2>Send a trip file instead</h2>
+      <p>For when the phones can't connect. Opening a trip file adds its changes and never removes yours.</p>
+      <button onClick={() => void send()}>Save or share trip file</button>{" "}
+      <label>
+        Open a trip file{" "}
+        {/* No `accept` filter: iPhones grey out file types they don't know. */}
+        <input ref={input} type="file" onChange={(e) => void open(e.target.files?.[0])} />
+      </label>
+      {message && (
+        <p role="status" aria-label="Trip file status">
+          {message}
+        </p>
+      )}
+      {error && <p role="alert">{error}</p>}
+    </section>
+  )
+}
+
+function describe(r: ImportResult): string {
+  const who = r.from ? ` from ${r.from}` : ""
+  if (r.nothingNew) return `Nothing new in this trip file${who}. Your list already has all of it.`
+  const parts = [
+    r.newItems ? `${r.newItems} new ${r.newItems === 1 ? "item" : "items"}` : "",
+    r.changedItems ? `${r.changedItems} ${r.changedItems === 1 ? "item" : "items"} updated` : "",
+  ].filter(Boolean)
+  return `Added the trip file${who}: ${parts.join(", ") || "changes merged"}. Nothing was overwritten.`
+}
