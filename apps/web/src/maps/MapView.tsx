@@ -9,6 +9,7 @@ import { LocationError, phoneLocation } from "../platform/location.js"
 import type { SavedArea } from "../platform/mapStore.js"
 import type { Device } from "../sync/device.js"
 import { areaTiles, covers } from "./areas.js"
+import { readTile } from "./tripArea.js"
 import { MAP_COLOURS, mapStyle } from "./style.js"
 
 // A map drawn only from an area saved on this phone (decision D13). Points
@@ -18,6 +19,20 @@ import { MAP_COLOURS, mapStyle } from "./style.js"
 export type MapPoint = { lat: number; lon: number; label: string }
 
 setWorkerUrl(workerUrl)
+
+// Tiles saved around a trip are read from this phone: hutbook://<area>/<z>/<x>/<y>.
+const tileAreas = new Map<string, { device: Device; area: SavedArea }>()
+let tileProtocol = false
+function savedTileProtocol() {
+  if (tileProtocol) return
+  tileProtocol = true
+  addProtocol("hutbook", async (params) => {
+    const m = /^hutbook:\/\/([^/]+)\/(\d+)\/(\d+)\/(\d+)$/.exec(params.url)
+    const entry = m && tileAreas.get(decodeURIComponent(m[1]!))
+    if (!m || !entry) return { data: new ArrayBuffer(0) }
+    return { data: await readTile(entry.device, entry.area, Number(m[2]), Number(m[3]), Number(m[4])) }
+  })
+}
 
 let protocol: Protocol | undefined
 function pmtilesProtocol(): Protocol {
@@ -52,12 +67,20 @@ export default function MapView({ device, area, points }: { device: Device; area
 
   useEffect(() => {
     if (!box.current) return
-    const tiles = areaTiles(device, area.id)
-    pmtilesProtocol().add(tiles)
     const [w, s, e, n] = area.bounds
+    let style
+    if (area.tiles) {
+      savedTileProtocol()
+      tileAreas.set(area.id, { device, area })
+      style = mapStyle({ type: "vector", tiles: [`hutbook://${encodeURIComponent(area.id)}/{z}/{x}/{y}`], minzoom: 0, maxzoom: area.tiles.maxzoom, bounds: [w, s, e, n] })
+    } else {
+      const tiles = areaTiles(device, area.id)
+      pmtilesProtocol().add(tiles)
+      style = mapStyle({ type: "vector", url: `pmtiles://${tiles.source.getKey()}` })
+    }
     const m = new MapLibre({
       container: box.current,
-      style: mapStyle(`pmtiles://${tiles.source.getKey()}`),
+      style,
       bounds: points.length ? undefined : [w, s, e, n],
       center: points.length ? [points[0]!.lon, points[0]!.lat] : undefined,
       zoom: points.length ? 11 : undefined,

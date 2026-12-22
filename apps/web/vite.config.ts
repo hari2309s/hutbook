@@ -66,6 +66,9 @@ export default defineConfig({
     }),
   ],
   build: { target: "esnext" },
+  // Locally, do what the Vercel rewrites in vercel.json do (decision D14).
+  server: { proxy: tileProxy() },
+  preview: { proxy: tileProxy() },
   worker: {
     format: "es",
     plugins: () => [wasm()],
@@ -76,3 +79,10 @@ export default defineConfig({
     exclude: ["@automerge/automerge", "@automerge/subduction"],
   },
 })
+
+function tileProxy() {
+  return {
+    "/tiles/builds.json": { target: "https://build-metadata.protomaps.dev", changeOrigin: true, rewrite: () => "/builds.json" },
+    "/tiles/basemap": { target: "https://build.protomaps.com", changeOrigin: true, rewrite: (p: string) => p.replace(/^\/tiles\/basemap/, "") },
+  }
+}

@@ -45,6 +45,9 @@ export function mapStore(device: Device): MapStore {
 
 let version = 0
 const listeners = new Set<() => void>()
+export function markChanged() {
+  changed()
+}
 function changed() {
   version++
   for (const l of [...listeners]) l()
@@ -79,8 +82,28 @@ export async function removeArea(device: Device, id: string) {
 
 // ---------------------------------------------------------------- downloads
 
-export type DownloadState = { state: "running" | "stopped" | "failed"; stored: number; bytes: number; error?: string }
+export type DownloadState = {
+  state: "running" | "stopped" | "failed"
+  stored: number
+  bytes: number
+  error?: string
+  /** For areas saved tile by tile: tiles stored, and how many in all. */
+  done?: number
+  total?: number
+}
 const downloads = new Map<string, DownloadState & { abort: AbortController }>()
+
+export function setDownload(id: string, s: DownloadState, abort: AbortController) {
+  downloads.set(id, { ...s, abort })
+  changed()
+}
+export function clearDownload(id: string) {
+  downloads.delete(id)
+  changed()
+}
+export function downloadOf(id: string): DownloadState | undefined {
+  return downloads.get(id)
+}
 
 export function useDownload(id: string): DownloadState | undefined {
   useSyncExternalStore(

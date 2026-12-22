@@ -1,4 +1,4 @@
-import type { StyleSpecification } from "maplibre-gl"
+import type { StyleSpecification, VectorSourceSpecification } from "maplibre-gl"
 
 // The map's look, in the app's colours only (no blue, orange or yellow).
 // Water must never be mistaken for anything else: lakes and sea have a pale
@@ -21,12 +21,12 @@ const FONT = ["Noto Sans Regular"]
 const FONT_ITALIC = ["Noto Sans Italic"]
 const FONT_BOLD = ["Noto Sans Medium"]
 
-export function mapStyle(sourceUrl: string): StyleSpecification {
+export function mapStyle(source: VectorSourceSpecification): StyleSpecification {
   return {
     version: 8,
     glyphs: "/fonts/{fontstack}/{range}.pbf",
     sources: {
-      area: { type: "vector", url: sourceUrl, attribution: "© OpenStreetMap contributors" },
+      area: { ...source, attribution: "© OpenStreetMap contributors" },
     },
     layers: [
       { id: "background", type: "background", paint: { "background-color": "#FFFFFF" } },

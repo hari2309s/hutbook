@@ -123,3 +123,15 @@ Trips export as one plain web page: no script, no network, system fonts, readabl
 - **Drawing:** our own style, in the app's colours only. Water is a pale grey-green with a darker edge, never blue. Rivers have their own grey line and italic labels. Paths are dashed. The saved area's edge is a dashed outline. The source and build date show under every map.
 - **Labels** use Noto Sans glyphs (OFL) bundled from Protomaps' assets: Latin, Greek and Cyrillic. This departs from "Overpass for everything": MapLibre needs glyphs in its own format, and building them from Overpass needs a separate tool. Labels in other scripts don't draw.
 - **Where am I:** one GPS reading per tap (`Location` interface), never a watch. It shows the source, time and accuracy, and warns when the position is outside the saved map. No distances: the architecture asks for distance along the trail, which needs trails we don't route yet.
+
+## D14. Save the map around any trip
+
+*22 December 2026. Agreed by the owner: any area, on demand.*
+
+A trip with places offers "Save the map for this trip". The app takes a box around the trip's places (at least about 6 km across, plus a margin) and saves every map tile in it, from world view down to street level (zoom 14). Bigger zooms enlarge zoom 14.
+
+- **Source:** Protomaps' daily OpenStreetMap build (build.protomaps.com), read with range requests. Phones only ask our own address: `vercel.json` rewrites `/tiles/…` to Protomaps; Vite's proxy does the same locally. This adds to the D9 exception: map data passes through our server, and Protomaps sees our server, not the phone.
+- **Risk:** Protomaps' public builds are free but not promised for app traffic, and old builds are removed. If that becomes a problem, point the rewrite at our own copy (Vercel Blob, D13); the phone doesn't change.
+- **On the phone:** each tile is stored with the area's progress in one step, so "N of M parts" never runs ahead of what's stored. Before calling the map complete, the app checks every tile is really stored. Saving carries on from what's stored, and starts again if the box or the build changed, so one map never mixes two dates.
+- **Limits:** at most 6,000 tiles (about 150 km² at street level). Larger trips are refused, not trimmed. Saving stops when the app goes to the background.
+- **Drawing:** a missing tile draws as empty, never invented. Places outside the saved box are counted under the map.

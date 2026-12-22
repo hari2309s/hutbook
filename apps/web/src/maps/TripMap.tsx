@@ -1,31 +1,97 @@
-import { lazy, Suspense } from "react"
+import { lazy, Suspense, useState } from "react"
 import { hrefFor } from "../nav.js"
 import type { Device } from "../sync/device.js"
-import { covers, useSavedAreas } from "./areas.js"
+import { covers, stopDownload, useDownload, useSavedAreas } from "./areas.js"
 import type { MapPoint } from "./MapView.js"
+import { AreaTooBig, saveTripArea } from "./tripArea.js"
 
-// The map on a trip: drawn from a saved area that covers the trip's places,
-// or a plain line saying there's none. The map code loads only when needed.
+// The map on a trip: drawn from a saved area that covers the trip's places.
+// If there is none, offer to save the map around them (decision D14). The
+// map code loads only when a map is shown.
 
 const MapView = lazy(() => import("./MapView.js"))
 
-export function TripMap({ device, points }: { device: Device; points: MapPoint[] }) {
+const MB = (b: number) => `${(b / 1e6).toFixed(b < 1e7 ? 1 : 0)} MB`
+
+export function TripMap({ device, tripId, name, points }: { device: Device; tripId: string; name: string; points: MapPoint[] }) {
   const areas = useSavedAreas(device)
+  const id = `trip-${tripId}`
+  const d = useDownload(id)
+  const [error, setError] = useState<string>()
   if (!areas) return null
+
   const ready = areas.filter((a) => a.complete)
-  const area = ready.find((a) => points.some((p) => covers(a, p.lat, p.lon))) ?? (points.length === 0 ? ready[0] : undefined)
-  if (!area) {
+  const area = ready.find((a) => points.some((p) => covers(a, p.lat, p.lon)))
+  if (area) {
+    const inside = points.filter((p) => covers(area, p.lat, p.lon))
+    const outside = points.length - inside.length
+    return (
+      <>
+        <Suspense fallback={<div className="map-canvas loading" aria-label="Opening the map" />}>
+          <MapView device={device} area={area} points={inside} />
+        </Suspense>
+        {outside > 0 && (
+          <p className="hint">
+            {outside} {outside === 1 ? "place is" : "places are"} outside this saved map.
+          </p>
+        )}
+      </>
+    )
+  }
+
+  if (points.length === 0) {
     return (
       <p className="no-map">
-        {points.length ? "No offline map covers this trip’s places." : "No places with positions yet, and no offline map."}{" "}
+        Pick a place from the suggestions for Where, or add a Place to a day, and the trip can have an offline map.{" "}
         <a href={hrefFor("maps")}>Offline maps</a>
       </p>
     )
   }
-  const inside = points.filter((p) => covers(area, p.lat, p.lon))
+
+  const started = areas.find((a) => a.id === id)
+  const done = d?.done ?? started?.tiles?.done ?? 0
+  const total = d?.total ?? started?.tiles?.total ?? 0
+  const stored = d?.stored ?? started?.stored ?? 0
+
+  const save = async () => {
+    setError(undefined)
+    try {
+      await saveTripArea(device, id, name, points)
+    } catch (e) {
+      setError(e instanceof AreaTooBig ? "This trip’s places are too far apart for one map. Save an area from Offline maps instead." : e instanceof Error ? e.message : String(e))
+    }
+  }
+
   return (
-    <Suspense fallback={<div className="map-canvas loading" aria-label="Opening the map" />}>
-      <MapView device={device} area={area} points={inside} />
-    </Suspense>
+    <div className="no-map">
+      {d?.state === "running" ? (
+        <>
+          <p className="row-name" role="status" aria-label="Map download">
+            Saving the map: {done} of {total} parts, {MB(stored)}
+          </p>
+          <div className="bar" aria-hidden="true">
+            <span style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
+          </div>
+          <p className="hint">Keep the app open. Downloads stop when your phone locks.</p>
+          <button type="button" className="outline-button" onClick={() => stopDownload(id)}>
+            Stop
+          </button>
+        </>
+      ) : (
+        <>
+          <p>
+            {started && !started.complete
+              ? `Map not finished: ${done} of ${total} parts saved. It can’t be used offline yet.`
+              : "No offline map for this trip yet."}
+          </p>
+          {d?.state === "failed" && <p className="error-text">{d.error} What’s saved is kept.</p>}
+          {error && <p className="error-text">{error}</p>}
+          <button type="button" className="button" onClick={() => void save()}>
+            {started && !started.complete ? "Carry on saving the map" : "Save the map for this trip"}
+          </button>
+          <p className="hint">Roads, paths, water and places around this trip, from OpenStreetMap. Needs internet once.</p>
+        </>
+      )}
+    </div>
   )
 }
