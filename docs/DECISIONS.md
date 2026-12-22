@@ -50,3 +50,19 @@ The designs in `design/` and the type rules in `CLAUDE.md` were replaced from th
 - Codes people may type by hand use the phone's own monospace font, where capital I and small l look different. That needs no second bundled font.
 - **Layout:** the sync test app now follows the design's screens, with a bottom menu: List (12-Packing), Sync (05-Sync), Trip file, and Settings (22-Settings, with the name field from 18-Name). The sync test page opens from Settings. Every screen stays mounted while hidden, so moving between them never drops a live connection.
 - **One departure:** the QR code is 216 px as designed, but codes with many addresses (QR version 7 and above) grow to 264 px, so each square stays big enough for a phone camera.
+
+## D7. Step 2 starts before the phone test
+
+*22 December 2026. Agreed by the owner.*
+
+The solo app (build order step 2) starts now, before the real-phone sync test, which the brief asked to come first. Risk: if the phone test fails, the sync paths under the trip screens may change. The trip model does not depend on how phones connect.
+
+## D8. Trip model details
+
+*22 December 2026. Proposed.*
+
+- Each item also records `id`, `by` (device ID) and `addedAt`, so screens can show who added what. Fields are only added, per the data rules.
+- A trip's first and last day are one value; the days are worked out from them. Items on days that drop out are kept and shown apart.
+- Day titles are plain values keyed by date, so two people titling the same day never lose a whole day record.
+- Your trip list (the personal document) starts from one shared first change, as the sync test list does, so two of your phones merge into one list.
+- Tests for the new screens are deferred at the owner's request.
