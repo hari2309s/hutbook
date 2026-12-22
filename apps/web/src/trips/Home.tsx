@@ -4,6 +4,8 @@ import { appear } from "../motion.js"
 import { goTo, tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { trackSave } from "../sync/saving.js"
+import { useSetup } from "../platform/setup.js"
+import { hrefFor } from "../nav.js"
 import { useMyTrips } from "../sync/trips.js"
 import { formatRange } from "./format.js"
 import { OpenTripFile } from "./TripFiles.js"
@@ -13,6 +15,7 @@ import { OpenTripFile } from "./TripFiles.js"
 
 export function Home({ device }: { device: Device }) {
   const trips = useMyTrips(device)
+  const setup = useSetup()
 
   if (trips.state === "opening") return null
   if (trips.state === "failed") return <p className="alert">{trips.error}</p>
@@ -75,6 +78,11 @@ export function Home({ device }: { device: Device }) {
           )
         })}
       </ul>
+      {!setup.recoverySavedAt && (
+        <p className="notice warning-notice" role="note">
+          If you lose this phone, these trips are gone. <a href={hrefFor("recovery")}>Save a recovery file</a>
+        </p>
+      )}
       <p className="hint">Trips are kept on this phone. Save a trip file from a trip to keep a copy elsewhere.</p>
       <div className="stack">
         <button className="button" onClick={() => goTo("new")}>

@@ -1376,3 +1376,59 @@ code {
   margin-top: 6px;
   font-size: 14px;
 }
+
+/* ---------------------------------------------------------------- setup */
+/* Designs 17-Welcome to 20-Restore. */
+
+.setup {
+  padding-top: 12px;
+}
+
+.title.welcome {
+  font-size: 28px;
+  line-height: 1.25;
+}
+
+.setup .rows {
+  margin-top: 20px;
+}
+
+.row.tall {
+  min-height: 72px;
+  padding: 10px 0;
+}
+
+.row.not-ready {
+  opacity: 0.55;
+}
+
+.check-box.round {
+  border-radius: 50%;
+}
+
+.row.choice input:checked + .check-box.round {
+  background: #fff;
+  box-shadow: inset 0 0 0 5px #fff, inset 0 0 0 13px var(--green);
+}
+
+.file-row {
+  position: relative;
+  cursor: pointer;
+}
+
+.file-row input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.warning-text {
+  margin-top: 12px;
+  color: var(--red);
+}
+
+.warning-notice a {
+  color: var(--green);
+  font-weight: 700;
+}

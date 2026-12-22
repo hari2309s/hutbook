@@ -16,6 +16,7 @@ import {
 import { DataChannelNetworkAdapter } from "@hutbook/webrtc"
 import { useEffect, useState } from "react"
 import { loadIdentity } from "../platform/identity.js"
+import { loadSetup } from "../platform/setup.js"
 import { deviceSlot } from "../platform/slot.js"
 import { documentStorage, requestPersistence } from "../platform/storage.js"
 import { startStatusExchange } from "./peerStatus.js"
@@ -35,12 +36,13 @@ async function openDevice() {
   const personal = await openPersonal(repo)
   if (identity.displayName) await list.change(setMemberName(identity.deviceId, identity.displayName))
   const persistence = await requestPersistence()
+  const setup = await loadSetup(slot)
   // When the app goes to the background (or the page is closing), push any
   // pending writes to storage now. Best effort: the browser may not wait.
   const flush = () => void repo.flush().catch(() => undefined)
   document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && flush())
   addEventListener("pagehide", flush)
-  const device = { slot, identity, backend, repo, list, personal, persistence }
+  const device = { slot, identity, backend, repo, list, personal, persistence, firstSetup: setup }
   startStatusExchange(device)
   return device
 }

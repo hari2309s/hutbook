@@ -4,12 +4,16 @@ import { useSyncExternalStore } from "react"
 // and nothing needs a server to route. Trip screens carry the trip's ID and,
 // for one day, its date: #trip/<id> and #trip/<id>/<YYYY-MM-DD>.
 
-export type Screen = "trips" | "new" | "trip" | "day" | "list" | "sync" | "file" | "settings" | "test" | "install"
+export type Screen = "welcome" | "name" | "recovery" | "restore" | "trips" | "new" | "trip" | "day" | "list" | "sync" | "file" | "settings" | "test" | "install"
 
 export type Route = { screen: Screen; tripId?: string; day?: string }
 
 const HASHES: Record<Exclude<Screen, "trip" | "day">, string> = {
   trips: "",
+  welcome: "#welcome",
+  name: "#name",
+  recovery: "#recovery",
+  restore: "#restore",
   new: "#new",
   list: "#list",
   sync: "#sync",
