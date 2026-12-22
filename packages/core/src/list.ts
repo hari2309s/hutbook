@@ -48,6 +48,19 @@ function compareItems(a: ListItem, b: ListItem): number {
   return a.id < b.id ? -1 : a.id > b.id ? 1 : 0
 }
 
+/**
+ * A short label for a document version (its heads), so two devices can check
+ * they hold the same thing. Not a security check: FNV-1a over the sorted heads.
+ */
+export function versionLabel(heads: readonly string[]): string {
+  let h = 0x811c9dc5
+  for (const ch of [...heads].sort().join(",")) {
+    h ^= ch.charCodeAt(0)
+    h = Math.imul(h, 0x01000193) >>> 0
+  }
+  return h.toString(16).padStart(8, "0")
+}
+
 /** Change functions, for `handle.change(fn)` or `A.change(doc, fn)`.
  * The caller supplies ids (crypto.randomUUID in the app, fixed ids in tests). */
 export function addItem(text: string, id: string) {
