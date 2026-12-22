@@ -1929,3 +1929,55 @@ code {
   gap: 8px;
   margin-top: 20px;
 }
+
+/* ---------------------------------------------------------------- overview map (designs 01, 02, 21; D17) */
+/* Full width, from the very top: the frosted top bar floats over it. */
+
+.overview {
+  position: relative;
+  height: calc(404px + env(safe-area-inset-top));
+  margin: calc(-16px - var(--header) - env(safe-area-inset-top)) -16px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--band);
+}
+
+.overview-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.overview-source,
+.overview-note {
+  position: absolute;
+  bottom: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff;
+  pointer-events: none;
+}
+
+.overview-source {
+  right: 8px;
+  margin: 0;
+}
+
+.overview-note {
+  bottom: 28px;
+  right: 8px;
+  color: var(--ink);
+}
+
+.overview .maplibregl-ctrl-scale {
+  margin: 0 0 8px 16px;
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  border-left: 2px solid var(--ink);
+  background: none;
+  color: var(--ink);
+  font: 13px Overpass, sans-serif;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff;
+}
+
+.trip-dates {
+  margin-top: 16px;
+}

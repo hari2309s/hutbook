@@ -4,7 +4,6 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 
 | Design | What the design shows | What the app does now |
 | --- | --- | --- |
-| 01 Your trips, 02 Trip, 21 No trips yet | An overview map of every trip at the top (Natural Earth), with each trip's places | No overview map. **In progress next.** |
 | 02 Trip | One selected day under the day buttons: its title, a summary and rows such as "Stay: Two bookings, pick one", with Open day, Money and People links | Every day as a card, each linking to its day |
 | 02 Trip | Day buttons with a grey fill and a dark edge | White day buttons with a light edge |
 | 08 Plan a trip | One "When" field ("Fri 15 to Sun 17 October") | Two date pickers, First day and Last day |

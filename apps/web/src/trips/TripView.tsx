@@ -23,7 +23,7 @@ import { countLabel, formatDay, formatDayNumber, formatRange, formatWeekday, who
 import { ShareTrip } from "./TripFiles.js"
 import { TripMap } from "../maps/TripMap.js"
 import { OfflineCheck } from "./OfflineCheck.js"
-import { tripPoints } from "./points.js"
+import { tripPoints, tripStops } from "./points.js"
 import { useEmergencyLookup } from "../safety/numbers.js"
 import { checkFields, DateFields, KindChoices, WhereField, type TripFields } from "./NewTrip.js"
 
@@ -54,10 +54,10 @@ function TripContent({ device, tripId, handle, plan }: { device: Device; tripId:
 
   return (
     <section aria-label={plan.name}>
-      <p className="subtitle first">{formatRange(plan.dates)}</p>
       <div id="trip-map">
-        <TripMap device={device} tripId={tripId} name={plan.name} points={tripPoints(plan)} />
+        <TripMap device={device} tripId={tripId} name={plan.name} points={tripPoints(plan)} stops={tripStops(plan)} />
       </div>
+      <p className="subtitle trip-dates">{formatRange(plan.dates)}</p>
 
       {days.length > 0 && (
         <nav className="day-strip" aria-label="Days">
