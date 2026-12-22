@@ -96,11 +96,9 @@ export function PlaceInput({
           }}
         />
       </label>
-      {picked && !show && (
-        <p className="hint place-picked">
-          {picked.detail ? `${picked.detail}. ` : ""}Position from {picked.source}.
-        </p>
-      )}
+      {/* After picking, only which place it is (its country or area). The
+          source was shown with each suggestion while choosing. */}
+      {picked && !show && picked.detail && <p className="hint place-picked">{picked.detail}</p>}
       <AnimatePresence>
       {show && (
         <motion.div id={listId} className="suggestions" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={quick}>
