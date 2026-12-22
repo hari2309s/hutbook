@@ -25,7 +25,7 @@ import { TripMap } from "../maps/TripMap.js"
 import { OfflineCheck } from "./OfflineCheck.js"
 import { tripPoints, tripStops } from "./points.js"
 import { useEmergencyLookup } from "../safety/numbers.js"
-import { checkFields, DateFields, KindChoices, WhereField, type TripFields } from "./NewTrip.js"
+import { checkFields, DateFields, KindChoices, NameField, tripName, WhereField, type TripFields } from "./NewTrip.js"
 
 // Design 02-Trip: a strip of days, then a card per day. The design's map and
 // distances wait for real maps (build step 3): nothing here is made up.
@@ -145,7 +145,7 @@ function TripDetails({ device, tripId, handle, plan }: { device: Device; tripId:
     if ("error" in checked) return setError(checked.error)
     setError("")
     void changePlan(handle, (d) => {
-      setPlanName(f.name.trim())(d)
+      setPlanName(tripName(f))(d)
       setPlanDates(checked.dates)(d)
       setPlanWhere(f.where)(d)
       for (const k of TRIP_KINDS) setTripKind(k, f.kinds.includes(k))(d)
@@ -158,6 +158,7 @@ function TripDetails({ device, tripId, handle, plan }: { device: Device; tripId:
       <summary className="outline-button">Change trip details</summary>
       {open && (
         <motion.form onSubmit={save} noValidate {...expand} style={{ overflow: "hidden" }}>
+          <NameField f={f} set={set} />
           <WhereField f={f} set={set} />
           <p className="group-label spaced-top">When</p>
           <DateFields f={f} set={set} />
@@ -187,8 +188,9 @@ function TripDetails({ device, tripId, handle, plan }: { device: Device; tripId:
   )
 }
 
+/** A trip named after its place starts with an empty name, so it follows a new place. */
 function fromPlan(plan: PlanDoc): TripFields {
-  return { name: plan.name, start: plan.dates?.start ?? "", end: plan.dates?.end ?? "", kinds: activeKinds(plan), where: plan.where ?? null }
+  return { name: plan.name === plan.where?.name ? "" : plan.name, place: plan.where?.name ?? "", start: plan.dates?.start ?? "", end: plan.dates?.end ?? "", kinds: activeKinds(plan), where: plan.where ?? null }
 }
 
 /** The trip's place and every item's place, exactly as picked. */

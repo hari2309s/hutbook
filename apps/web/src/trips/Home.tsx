@@ -1,4 +1,4 @@
-import { setTripArchived, tripDays, type PlanDoc } from "@hutbook/core"
+import { setTripArchived, TRIP_KINDS, tripDays, type PlanDoc } from "@hutbook/core"
 import { motion } from "motion/react"
 import { appear, stagger } from "../motion.js"
 import { goTo, tripHref } from "../nav.js"
@@ -7,7 +7,8 @@ import { trackSave } from "../sync/saving.js"
 import { useSetup } from "../platform/setup.js"
 import { hrefFor } from "../nav.js"
 import { useMyTrips } from "../sync/trips.js"
-import { formatDay, formatRange } from "./format.js"
+import { formatDay, formatRange, todayString, tripWhen, type TripWhen } from "./format.js"
+import { KIND_TAGS } from "./NewTrip.js"
 import { OpenTripFile, SaveAllTrips } from "./TripFiles.js"
 import { Overview } from "../maps/Overview.js"
 import type { OverviewPlace } from "../maps/OverviewMap.js"
@@ -25,6 +26,14 @@ export function Home({ device }: { device: Device }) {
 
   const active = trips.value.filter((t) => !t.archived)
   const archived = trips.value.filter((t) => t.archived)
+  // Now and coming up first, the soonest on top; past trips last, the latest on top.
+  const today = todayString()
+  const grouped = active
+    .map((t) => ({ ...t, timing: tripWhen(t.plan.dates, today) }))
+    .sort((a, b) => {
+      const s = (t: typeof a) => t.plan.dates?.start ?? ""
+      return a.timing.when === "past" ? s(b).localeCompare(s(a)) : s(a).localeCompare(s(b))
+    })
   const restore = (id: string) => void trackSave(device.personal.change(setTripArchived(id, false)))
   const archivedList = archived.length > 0 && (
     <details className="archived">
@@ -62,31 +71,20 @@ export function Home({ device }: { device: Device }) {
   return (
     <section aria-label="Your trips">
       <Overview places={overviewPlaces(active)} label="World map with your trips" />
-      <ul className="trip-rows">
-        {active.map(({ id, plan }, n) => {
-          const others = Object.entries(plan.members)
-            .filter(([person]) => person !== device.identity.deviceId)
-            .map(([, m]) => m.name)
-            .filter(Boolean)
-          const days = tripDays(plan).length
-          return (
-            <motion.li key={id} layout {...stagger(n)}>
-              <a className="trip-row" href={tripHref(id)}>
-                <span className="trip-when" aria-label={formatRange(plan.dates)}>
-                  {plan.dates ? formatDay(plan.dates.start) : "No dates"}
-                </span>
-                <span>
-                  <span className="trip-name">{plan.name}</span>
-                  <span className="trip-who">
-                    {others.length ? `With ${others.join(", ")}` : "Just you"}
-                    {days ? ` · ${days} ${days === 1 ? "day" : "days"}` : ""}
-                  </span>
-                </span>
-              </a>
-            </motion.li>
-          )
-        })}
-      </ul>
+      {GROUPS.map(({ when, title }) => {
+        const rows = grouped.filter((t) => t.timing.when === when)
+        if (!rows.length) return null
+        return (
+          <div key={when} className="trip-group">
+            <h2 className="trip-group-title">{title}</h2>
+            <ul className="trip-rows">
+              {rows.map(({ id, plan, timing }, n) => (
+                <TripRow key={id} id={id} plan={plan} label={timing.label} when={when} me={device.identity.deviceId} n={n} />
+              ))}
+            </ul>
+          </div>
+        )
+      })}
       {!setup.recoverySavedAt && (
         <p className="notice warning-notice" role="note">
           If you lose this phone, these trips are gone. <a href={hrefFor("recovery")}>Save a recovery file</a>
@@ -102,6 +100,46 @@ export function Home({ device }: { device: Device }) {
       <SaveAllTrips device={device} />
       {archivedList}
     </section>
+  )
+}
+
+const GROUPS: { when: TripWhen; title: string }[] = [
+  { when: "now", title: "On the way" },
+  { when: "coming", title: "Coming up" },
+  { when: "undated", title: "No dates yet" },
+  { when: "past", title: "Past trips" },
+]
+
+function TripRow({ id, plan, label, when, me, n }: { id: string; plan: PlanDoc; label: string; when: TripWhen; me: string; n: number }) {
+  const others = Object.entries(plan.members)
+    .filter(([person]) => person !== me)
+    .map(([, m]) => m.name)
+    .filter(Boolean)
+  const days = tripDays(plan).length
+  const kinds = TRIP_KINDS.filter((k) => plan.kinds[k])
+  return (
+    <motion.li layout {...stagger(n)}>
+      <a className={`trip-row ${when}`} href={tripHref(id)}>
+        <span className="trip-when" aria-label={formatRange(plan.dates)}>
+          {plan.dates ? formatDay(plan.dates.start) : "No dates"}
+        </span>
+        <span>
+          <span className="trip-name">{plan.name}</span>
+          <span className="trip-who">
+            {others.length ? `With ${others.join(", ")}` : "Just you"}
+            {days ? ` · ${days} ${days === 1 ? "day" : "days"}` : ""}
+          </span>
+          <span className="trip-tags">
+            {when !== "undated" && <span className={`trip-tag when ${when}`}>{label}</span>}
+            {kinds.map((k) => (
+              <span key={k} className="trip-tag">
+                {KIND_TAGS[k]}
+              </span>
+            ))}
+          </span>
+        </span>
+      </a>
+    </motion.li>
   )
 }
 
