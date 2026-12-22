@@ -1,3 +1,0 @@
-# The screen designs are reference HTML, not the app: keep them out of
-# GitHub's language bar so the repo shows as TypeScript.
-design/** linguist-documentation

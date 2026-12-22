@@ -12,3 +12,6 @@ node_modules
 
 # Local test map areas; real ones live in Vercel Blob (D13)
 apps/web/public/maps/
+
+# Screen designs: reference HTML kept on this computer, not in the repo.
+design/
