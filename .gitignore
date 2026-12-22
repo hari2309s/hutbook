@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.vercel/
+test-results/
+playwright-report/
+*.local
+.DS_Store
+
+# Original starter download, kept locally only
+hutbook-starter.zip
