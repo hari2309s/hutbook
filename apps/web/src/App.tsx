@@ -25,6 +25,7 @@ import { TripView } from "./trips/TripView.js"
 import { TicketView } from "./trips/TicketView.js"
 import { Areas } from "./maps/AreasScreen.js"
 import { Emergency } from "./safety/Emergency.js"
+import { NetworkBadge } from "./NetworkBadge.js"
 
 const TITLES: Record<Screen, string> = {
   welcome: APP_NAME,
@@ -90,6 +91,7 @@ export function App() {
             TITLES[screen]
           )}
         </h1>
+        <NetworkBadge />
       </header>
 
       <main className="page">
