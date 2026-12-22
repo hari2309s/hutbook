@@ -4,6 +4,7 @@ import { writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { qrMatrix, qrPixels } from "../src/qr/qrMatrix.js"
+import { go } from "./helpers.js"
 
 // Chromium can use a video file as its camera. This one shows a start code as
 // a QR code, so the whole scanning path runs: camera, frame capture, decoding,
@@ -51,6 +52,7 @@ test.use({
 
 test("joining by scanning a QR code makes a reply code", async ({ page }) => {
   await page.goto("/")
+  await go(page, "Sync")
   await page.getByRole("button", { name: "Join" }).click()
   await expect(page.getByRole("img", { name: "Your reply code as a QR code" })).toBeVisible({ timeout: 20_000 })
   await expect(page.getByLabel("Scanner")).toHaveCount(0) // camera closed after reading

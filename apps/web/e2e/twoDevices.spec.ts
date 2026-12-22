@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test"
+import { addItem, go } from "./helpers.js"
 
 // Two separate browser contexts stand in for two phones. They share nothing:
 // no storage, no server. The connection codes pass between them as text, as
@@ -14,13 +15,10 @@ async function device(browser: Browser): Promise<Page> {
   return page
 }
 
-async function addItem(page: Page, text: string) {
-  await page.getByLabel("New item").fill(text)
-  await page.getByRole("button", { name: "Add" }).click()
-  await expect(page.getByRole("list", { name: "Items" })).toContainText(text)
-}
 
 async function pair(a: Page, b: Page) {
+  await go(a, "Sync")
+  await go(b, "Sync")
   await a.getByRole("button", { name: "Start" }).click()
   await expect(a.getByRole("img", { name: "Your code as a QR code" })).toBeVisible({ timeout: 15_000 })
   await a.getByText("Can't scan? Copy the code").click()
@@ -68,6 +66,7 @@ test("two devices sync a list by copying connection codes", async ({ browser, br
   await pair(a, b)
 
   for (const page of [a, b]) {
+    await go(page, "List")
     const items = page.getByRole("list", { name: "Items" })
     await expect(items).toContainText("Tent")
     await expect(items).toContainText("Stove")
@@ -84,6 +83,7 @@ test("two devices sync a list by copying connection codes", async ({ browser, br
 
 test("a damaged code gives a clear error", async ({ browser }) => {
   const b = await device(browser)
+  await go(b, "Sync")
   await b.getByRole("button", { name: "Join" }).click()
   await b.getByText("Can't scan? Paste the code").click()
   await b.getByRole("textbox", { name: "Code from the other device", exact: true }).fill("this is not a code")
@@ -93,6 +93,7 @@ test("a damaged code gives a clear error", async ({ browser }) => {
 
 test("starting shows a QR code that holds the connection code", async ({ browser }) => {
   const a = await device(browser)
+  await go(a, "Sync")
   await a.getByRole("button", { name: "Start" }).click()
   const qr = a.getByRole("img", { name: "Your code as a QR code" })
   await expect(qr).toBeVisible({ timeout: 15_000 })

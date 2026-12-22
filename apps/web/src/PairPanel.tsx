@@ -1,7 +1,8 @@
 import { joinPairing, startPairing, type PeerLink } from "@hutbook/webrtc"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useRef, useState } from "react"
-import { appear, expand } from "./motion.js"
+import { appear, expand, quick, settle } from "./motion.js"
+import { hrefFor } from "./nav.js"
 import { withCameraOn } from "./platform/camera.js"
 import { QrCode } from "./qr/QrCode.js"
 import { Scanner } from "./qr/Scanner.js"
@@ -92,43 +93,44 @@ export function PairPanel() {
     }, () => setPhase({ kind: "joining", scanning: false }))
 
   const shown = error ?? current?.error
-  const connected = current?.status === "connected"
+  const idle = phase.kind === "idle"
 
   return (
-    <section aria-label="Sync" className="section">
-      <h2 className="title">Sync side by side</h2>
-      <p className="subtitle">Both phones join the same hotspot or Wi-Fi. No internet needed.</p>
-
-      <div className="button-row">
-        <button className="button" onClick={start}>
-          Start
-        </button>
-        <button className="button secondary" onClick={() => (setError(undefined), setPhase({ kind: "joining", scanning: true }))}>
-          Join
-        </button>
-      </div>
-      <label className="check-option">
-        <input type="checkbox" checked={cameraFirst} onChange={(e) => setCameraFirst(e.target.checked)} />
-        Camera on while finding addresses (for the test)
-      </label>
+    <section aria-label="Sync">
+      <h2 className="title">No internet needed</h2>
+      <p className="subtitle">Join the same hotspot or Wi-Fi. The other phone scans your code, then you scan theirs.</p>
 
       <AnimatePresence mode="wait" initial={false}>
+        {idle && (
+          <motion.div key="idle" {...appear}>
+            <div className="stack">
+              <button className="button" onClick={start}>
+                Start
+              </button>
+              <button className="button secondary" onClick={() => (setError(undefined), setPhase({ kind: "joining", scanning: true }))}>
+                Join
+              </button>
+            </div>
+            <p className="hint">One phone taps Start and shows a code. The other taps Join.</p>
+          </motion.div>
+        )}
+
         {phase.kind === "working" && (
-          <motion.p key="working" className="step muted" {...appear}>
+          <motion.p key="working" className="step" {...appear}>
             {phase.text}
           </motion.p>
         )}
 
         {phase.kind === "started" && (
           <motion.div key="started" {...appear}>
-            <p className="step">1. Let the other phone scan this code.</p>
             <QrCode code={phase.code} label="Your code as a QR code" />
+            <p className="step">1. Let the other phone scan this code.</p>
             <CopyFallback label="Your code" code={phase.code} />
             <p className="step">2. Then scan the code it shows.</p>
             {phase.scanning ? (
               <Scanner onCode={acceptReply} onCancel={() => setPhase({ ...phase, scanning: false })} />
             ) : (
-              <button className="button secondary" style={{ marginTop: 12 }} onClick={() => setPhase({ ...phase, scanning: true })}>
+              <button className="button" style={{ marginTop: 12 }} onClick={() => setPhase({ ...phase, scanning: true })}>
                 Scan their code
               </button>
             )}
@@ -142,7 +144,7 @@ export function PairPanel() {
             {phase.scanning ? (
               <Scanner onCode={join} onCancel={() => setPhase({ kind: "joining", scanning: false })} />
             ) : (
-              <button className="button secondary" style={{ marginTop: 12 }} onClick={() => setPhase({ kind: "joining", scanning: true })}>
+              <button className="button" style={{ marginTop: 12 }} onClick={() => setPhase({ kind: "joining", scanning: true })}>
                 Scan their code
               </button>
             )}
@@ -152,24 +154,19 @@ export function PairPanel() {
 
         {phase.kind === "joined" && (
           <motion.div key="joined" {...appear}>
-            <p className="step">Now let the other phone scan this code.</p>
             <QrCode code={phase.code} label="Your reply code as a QR code" />
+            <p className="step">Now let the other phone scan this code.</p>
             <CopyFallback label="Reply code to show" code={phase.code} />
           </motion.div>
         )}
       </AnimatePresence>
 
-      <motion.p
-        role="status"
-        aria-label="Sync status"
-        className={`status${connected ? " connected" : ""}`}
-        key={current?.status ?? "none"}
-        initial={{ opacity: 0.4 }}
-        animate={{ opacity: 1 }}
-        transition={appear.transition}
-      >
-        {statusText(current)}
-      </motion.p>
+      <div className="status-row">
+        <StatusIcon status={current?.status} />
+        <p role="status" aria-label="Sync status">
+          {statusText(current)}
+        </p>
+      </div>
       <AnimatePresence>
         {shown && (
           <motion.p role="alert" className="alert" {...appear}>
@@ -177,7 +174,72 @@ export function PairPanel() {
           </motion.p>
         )}
       </AnimatePresence>
+
+      {!idle && phase.kind !== "working" && (
+        <button className="text-button wide" onClick={() => setPhase({ kind: "idle" })}>
+          Start over
+        </button>
+      )}
+      <a className="text-button wide underline" href={hrefFor("file")}>
+        Send a trip file instead
+      </a>
+
+      <p className="group-label" style={{ marginTop: 28 }}>
+        For the sync test
+      </p>
+      <label className="toggle-row">
+        <span>
+          <span className="row-name">Camera on while finding addresses</span>
+          <span className="row-sub">Some phones find more addresses this way</span>
+        </span>
+        <input type="checkbox" role="switch" checked={cameraFirst} onChange={(e) => setCameraFirst(e.target.checked)} />
+        <Switch on={cameraFirst} />
+      </label>
     </section>
+  )
+}
+
+/** The switch from design/18-Name and 22-Settings. */
+function Switch({ on }: { on: boolean }) {
+  return (
+    <svg aria-hidden="true" width="52" height="30" viewBox="0 0 52 30" className="switch">
+      <motion.rect
+        x="1"
+        y="1"
+        width="50"
+        height="28"
+        rx="14"
+        strokeWidth="2"
+        initial={false}
+        animate={{ fill: on ? "#0A6244" : "#FFFFFF", stroke: on ? "#0A6244" : "#4A5F59" }}
+        transition={quick}
+      />
+      <motion.circle cy="15" r="9" initial={false} animate={{ cx: on ? 36 : 16, fill: on ? "#FFFFFF" : "#4A5F59" }} transition={settle} />
+    </svg>
+  )
+}
+
+/** Done, in progress and waiting marks from design/24-Receiving. */
+function StatusIcon({ status }: { status: Attempt["status"] | undefined }) {
+  if (status === "connected") {
+    return (
+      <motion.svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" initial={{ scale: 0.6 }} animate={{ scale: 1 }} transition={settle}>
+        <circle cx="12" cy="12" r="10" fill="#0A6244" />
+        <motion.path d="M7 12.5L10.5 16L17 8.5" fill="none" stroke="#FFFFFF" strokeWidth="2.4" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={quick} />
+      </motion.svg>
+    )
+  }
+  if (status === "pairing" || status === "linked") {
+    return (
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" fill="none" stroke="#0A6244" strokeWidth="2.5" strokeDasharray="28 60" />
+      </svg>
+    )
+  }
+  return (
+    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="#8C9A92" strokeWidth="2.5" />
+    </svg>
   )
 }
 
@@ -202,12 +264,12 @@ function CopyFallback({ label, code }: { label: string; code: string }) {
   return (
     <Fallback summary="Can't scan? Copy the code">
       <label className="field">
-        {label}
+        <span className="field-label">{label}</span>
         <textarea className="textarea" rows={3} readOnly value={code} onFocus={(e) => e.currentTarget.select()} />
       </label>
-      <div className="button-row" style={{ marginTop: 8, alignItems: "center" }}>
+      <div className="copy-row">
         <button
-          className="small-button"
+          className="outline-button"
           onClick={() =>
             void navigator.clipboard.writeText(code).then(
               () => setCopied("Copied"),
@@ -217,7 +279,7 @@ function CopyFallback({ label, code }: { label: string; code: string }) {
         >
           Copy
         </button>
-        <span className="muted small" role="status" aria-label="Copy status">
+        <span className="muted" role="status" aria-label="Copy status">
           {copied ?? ""}
         </span>
       </div>
@@ -230,10 +292,10 @@ function PasteFallback(props: { label: string; button: string; onCode: (code: st
   return (
     <Fallback summary="Can't scan? Paste the code">
       <label className="field">
-        {props.label}
+        <span className="field-label">{props.label}</span>
         <textarea className="textarea" rows={3} value={text} onChange={(e) => setText(e.target.value)} />
       </label>
-      <button className="small-button" style={{ marginTop: 8 }} onClick={() => props.onCode(text)}>
+      <button className="outline-button" style={{ marginTop: 8 }} onClick={() => props.onCode(text)}>
         {props.button}
       </button>
     </Fallback>

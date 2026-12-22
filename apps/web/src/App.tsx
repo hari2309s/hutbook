@@ -1,74 +1,60 @@
-import { APP_NAME, TAGLINE } from "@hutbook/core"
+import { APP_NAME } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
-import { useEffect, useRef, useSyncExternalStore } from "react"
+import { useLayoutEffect, useRef } from "react"
+import { BottomNav } from "./BottomNav.js"
 import { ListView } from "./ListView.js"
 import { appear } from "./motion.js"
-import { NameField } from "./NameField.js"
+import { hrefFor, useScreen, type Screen } from "./nav.js"
+import { Opening } from "./Opening.js"
 import { PairPanel } from "./PairPanel.js"
+import { Settings } from "./Settings.js"
 import { TestPage } from "./testPage/TestPage.js"
 import { TripFilePanel } from "./TripFilePanel.js"
 import { UpdateBanner } from "./UpdateBanner.js"
 import { useDevice } from "./sync/device.js"
 
-function useHash(): string {
-  return useSyncExternalStore(
-    (cb) => {
-      addEventListener("hashchange", cb)
-      return () => removeEventListener("hashchange", cb)
-    },
-    () => location.hash,
-  )
+const TITLES: Record<Screen, string> = {
+  list: APP_NAME,
+  sync: "Sync",
+  file: "Trip file",
+  settings: "Settings",
+  test: "Sync test",
+}
+
+/** Each screen keeps its own place when you come back to it. */
+function useScrollPerScreen(screen: Screen) {
+  const positions = useRef(new Map<Screen, number>())
+  const shown = useRef(screen)
+  useLayoutEffect(() => {
+    if (shown.current === screen) return
+    positions.current.set(shown.current, scrollY)
+    shown.current = screen
+    scrollTo(0, positions.current.get(screen) ?? 0)
+  }, [screen])
 }
 
 export function App() {
   const opening = useDevice()
-  const onTestPage = useHash() === "#test"
-
-  // The test page opens at its top; going back returns to the same place in the list.
-  const listScroll = useRef(0)
-  const first = useRef(true)
-  useEffect(() => {
-    if (first.current) {
-      first.current = false
-      return
-    }
-    if (onTestPage) scrollTo(0, 0)
-    else scrollTo(0, listScroll.current)
-  }, [onTestPage])
-  useEffect(() => {
-    if (onTestPage) return
-    const remember = () => (listScroll.current = scrollY)
-    addEventListener("scroll", remember, { passive: true })
-    return () => removeEventListener("scroll", remember)
-  }, [onTestPage])
+  const screen = useScreen()
+  useScrollPerScreen(screen)
 
   return (
     <div className="app">
       <header className="app-header">
-        {onTestPage && (
-          <a className="icon-button" href="#" aria-label="Back to the list">
+        {screen === "test" && (
+          <a className="icon-button" href={hrefFor("settings")} aria-label="Back to settings">
             <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
               <path d="M14 4L7 11L14 18" />
             </svg>
           </a>
         )}
-        <h1>{onTestPage ? "Sync test" : APP_NAME}</h1>
-        <span className="spacer" />
-        {!onTestPage && (
-          <a className="icon-button text" href="#test">
-            Test page
-          </a>
-        )}
+        <h1>{TITLES[screen]}</h1>
       </header>
 
-      <div className="page">
+      <main className="page">
         <UpdateBanner />
-        <AnimatePresence mode="wait">
-          {opening.state === "opening" && (
-            <motion.p key="opening" className="muted" {...appear}>
-              Opening the list…
-            </motion.p>
-          )}
+        <AnimatePresence mode="wait" initial={false}>
+          {opening.state === "opening" && <Opening key="opening" />}
         </AnimatePresence>
         {opening.state === "failed" && (
           <p role="alert" className="alert">
@@ -77,24 +63,37 @@ export function App() {
         )}
         {opening.state === "open" && (
           <>
-            {/* Hidden, not unmounted: leaving would otherwise close a live connection. */}
-            <div hidden={onTestPage}>
-              <p className="tagline">{TAGLINE}</p>
+            {/* Hidden, not unmounted: leaving a screen must not drop a live connection. */}
+            <Shown when={screen === "list"}>
               <ListView device={opening.value} />
+            </Shown>
+            <Shown when={screen === "sync"}>
               <PairPanel />
+            </Shown>
+            <Shown when={screen === "file"}>
               <TripFilePanel />
-              <NameField device={opening.value} />
-            </div>
-            <AnimatePresence>
-              {onTestPage && (
-                <motion.div key="test" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 24 }} transition={appear.transition}>
-                  <TestPage device={opening.value} />
-                </motion.div>
-              )}
-            </AnimatePresence>
+            </Shown>
+            <Shown when={screen === "settings"}>
+              <Settings device={opening.value} visible={screen === "settings"} />
+            </Shown>
+            {screen === "test" && (
+              <motion.div key="test" {...appear}>
+                <TestPage device={opening.value} />
+              </motion.div>
+            )}
           </>
         )}
-      </div>
+      </main>
+
+      <BottomNav current={screen} />
     </div>
+  )
+}
+
+function Shown({ when, children }: { when: boolean; children: React.ReactNode }) {
+  return (
+    <motion.div hidden={!when} initial={false} animate={when ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }} transition={appear.transition}>
+      {children}
+    </motion.div>
   )
 }

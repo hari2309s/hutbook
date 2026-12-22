@@ -1,12 +1,5 @@
-import { expect, test, type Page } from "@playwright/test"
-
-async function add(page: Page, text: string) {
-  await page.getByLabel("New item").fill(text)
-  await page.getByRole("button", { name: "Add" }).click()
-  await expect(page.getByRole("list", { name: "Items" })).toContainText(text)
-  // The edit shows at once; wait until it is written to storage.
-  await expect(page.getByRole("status", { name: "Save status" })).toHaveText("")
-}
+import { expect, test } from "@playwright/test"
+import { addItem as add, go } from "./helpers.js"
 
 test("after one visit, the app opens with no network", async ({ page, context }) => {
   await page.goto("/")
@@ -36,6 +29,7 @@ test("the app never asks another site for anything", async ({ page, baseURL }) =
   })
   await page.goto("/")
   await add(page, "Tent")
+  await go(page, "Sync")
   await page.getByRole("button", { name: "Start" }).click()
   await expect(page.getByRole("img", { name: "Your code as a QR code" })).toBeVisible({ timeout: 15_000 })
   expect(elsewhere).toEqual([])

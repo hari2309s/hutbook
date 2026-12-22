@@ -32,7 +32,7 @@ importers:
       '@automerge/subduction':
         specifier: 0.29.0-automerge-repo-niceties.3
         version: 0.29.0-automerge-repo-niceties.3
-      '@fontsource/atkinson-hyperlegible':
+      '@fontsource/overpass':
         specifier: 5.3.1
         version: 5.3.1
       '@hutbook/core':
@@ -676,8 +676,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@fontsource/atkinson-hyperlegible@5.3.1':
-    resolution: {integrity: sha512-esxZKkqE3WrZbMCaOnuFD4wJQZAfB53M2q9KRgAKrE1lQl6ZOyLwfK7sl6Jw/ZWwRnCOF65SY4NksVCAhRXA9Q==}
+  '@fontsource/overpass@5.3.1':
+    resolution: {integrity: sha512-W8j64YvNxG5M+jl6WTTpzdsdHdwDVV1EIdn0tNFdkqBjgNtjz84O1AfWdnA1IsdHHTr32m4OqTJSksBR81fn4A==}
 
   '@isaacs/cliui@9.0.0':
     resolution: {integrity: sha512-AokJm4tuBHillT+FpMtxQ60n8ObyXBatq7jD2/JA9dxbDDokKQm8KMht5ibGzLVU9IJDIKK4TPKgMHEYMn3lMg==}
@@ -3094,7 +3094,7 @@ snapshots:
   '@cbor-extract/cbor-extract-win32-x64@2.2.3':
     optional: true
 
-  '@fontsource/atkinson-hyperlegible@5.3.1': {}
+  '@fontsource/overpass@5.3.1': {}
 
   '@isaacs/cliui@9.0.0': {}
 

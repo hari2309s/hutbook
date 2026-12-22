@@ -48,19 +48,20 @@ export function TripFilePanel() {
   }
 
   return (
-    <section aria-label="Trip file" className="section">
-      <h2 className="title">Send a trip file instead</h2>
-      <p className="subtitle">For when the phones can't connect. Opening a trip file adds its changes and never removes yours.</p>
-      <div className="button-row">
-        <button className="button secondary" onClick={() => void send()}>
+    <section aria-label="Trip file">
+      <h2 className="title">Send a trip file</h2>
+      <p className="subtitle">For when the phones can't connect. Send it by AirDrop, Nearby Share or a message.</p>
+      <div className="stack">
+        <button className="button" onClick={() => void send()}>
           Save or share trip file
         </button>
+        <label className="file-pick">
+          Open a trip file
+          {/* No `accept` filter: iPhones grey out file types they don't know. */}
+          <input ref={input} type="file" onChange={(e) => void open(e.target.files?.[0])} />
+        </label>
       </div>
-      <label className="file-pick">
-        Open a trip file
-        {/* No `accept` filter: iPhones grey out file types they don't know. */}
-        <input ref={input} type="file" onChange={(e) => void open(e.target.files?.[0])} />
-      </label>
+      <p className="hint">Opening a trip file adds its changes and never removes yours. Opening the same file twice changes nothing.</p>
       <AnimatePresence mode="wait">
         {message && (
           <motion.p key={message} role="status" aria-label="Trip file status" className="notice" {...appear}>

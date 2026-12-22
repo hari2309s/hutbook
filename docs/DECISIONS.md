@@ -39,3 +39,14 @@ Vercel functions cannot hold a WebSocket open, so Supabase Realtime broadcast wo
 - **Conflict:** rule 5 says no third-party requests at runtime. This would be an exception, used only on the "Both online" path and only when someone taps it.
 - **What it sees:** that two phones met, the same as our own server would.
 - **Cost:** free projects pause after a week without use, so the online path can fail until someone wakes the project. The hotspot and trip-file paths do not depend on it.
+
+## D6. New designs and the Overpass font
+
+*22 December 2026. Agreed.*
+
+The designs in `design/` and the type rules in `CLAUDE.md` were replaced from the updated `hutbook-starter`. Overpass 400 and 700 replace Atkinson Hyperlegible and are bundled through `@fontsource/overpass`.
+
+- Button and title labels get 3 px of top padding, because Overpass sits high in its line.
+- Codes people may type by hand use the phone's own monospace font, where capital I and small l look different. That needs no second bundled font.
+- **Layout:** the sync test app now follows the design's screens, with a bottom menu: List (12-Packing), Sync (05-Sync), Trip file, and Settings (22-Settings, with the name field from 18-Name). The sync test page opens from Settings. Every screen stays mounted while hidden, so moving between them never drops a live connection.
+- **One departure:** the QR code is 216 px as designed, but codes with many addresses (QR version 7 and above) grow to 264 px, so each square stays big enough for a phone camera.

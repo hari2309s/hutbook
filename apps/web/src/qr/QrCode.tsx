@@ -1,9 +1,14 @@
 import { useMemo } from "react"
 import { qrMatrix } from "./qrMatrix.js"
 
-/** A connection code as a QR code. Dark ink on white, with the required quiet border. */
-export function QrCode({ code, label, size = 280 }: { code: string; label: string; size?: number }) {
+/**
+ * A connection code as a QR code. Dark ink on white, with the required quiet
+ * border. 216 px as in design/05-Sync; codes with many addresses grow, so
+ * each square stays big enough for a phone camera.
+ */
+export function QrCode({ code, label }: { code: string; label: string }) {
   const matrix = useMemo(() => qrMatrix(code), [code])
+  const size = matrix.version <= 6 ? 216 : 264
   const path = useMemo(() => {
     let d = ""
     for (let y = 0; y < matrix.size; y++) {
@@ -17,6 +22,7 @@ export function QrCode({ code, label, size = 280 }: { code: string; label: strin
   return (
     <svg
       role="img"
+      className="qr"
       aria-label={label}
       data-qr-version={matrix.version}
       width={size}

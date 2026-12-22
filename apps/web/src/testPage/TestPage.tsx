@@ -119,7 +119,7 @@ export function TestPage({ device }: { device: Device }) {
         )}
       </AnimatePresence>
 
-      <h3 className="heading" style={{ marginTop: 28 }}>
+      <h3 className="heading">
         Both phones
       </h3>
       <p aria-label="Same version" className="status">
@@ -129,7 +129,7 @@ export function TestPage({ device }: { device: Device }) {
         This phone: list {input.listVersion}, {input.itemCount} items, app build {input.build}
       </p>
 
-      <h3 className="heading" style={{ marginTop: 28 }}>
+      <h3 className="heading">
         Connection attempts
       </h3>
       {input.attempts.length === 0 && <p className="muted">None yet. Use Start or Join on the list page.</p>}
@@ -175,7 +175,7 @@ export function TestPage({ device }: { device: Device }) {
         ))}
       </AnimatePresence>
 
-      <h3 className="heading" style={{ marginTop: 28 }}>
+      <h3 className="heading">
         Report
       </h3>
       <pre aria-label="Report" className="report">

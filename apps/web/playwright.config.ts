@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test"
 
-const port = 4173
+// Not the usual preview port, so a preview started by hand is never mistaken
+// for this build.
+const port = 4317
 
 export default defineConfig({
   testDir: "./e2e",
@@ -9,7 +11,7 @@ export default defineConfig({
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: { baseURL: `http://localhost:${port}`, trace: "retain-on-failure" },
   webServer: {
-    command: `pnpm build && pnpm preview --port ${port} --strictPort`,
+    command: `pnpm build && pnpm preview --port ${port} --strictPort --bypass-lock`,
     port,
     reuseExistingServer: !process.env.CI,
   },

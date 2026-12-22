@@ -14,7 +14,7 @@ export function UpdateBanner() {
     return (
       <p role="status" aria-label="App update" className="notice banner">
         <span>A new version of the app is ready.</span>
-        <button className="small-button" onClick={() => void updateServiceWorker(true)}>
+        <button className="outline-button" onClick={() => void updateServiceWorker(true)}>
           Reload
         </button>
       </p>
@@ -24,7 +24,7 @@ export function UpdateBanner() {
     return (
       <p role="status" aria-label="App update" className="notice banner">
         <span>Ready to open without internet.</span>
-        <button className="small-button" onClick={() => setOfflineReady(false)}>
+        <button className="outline-button" onClick={() => setOfflineReady(false)}>
           OK
         </button>
       </p>
