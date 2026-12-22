@@ -9,3 +9,6 @@ playwright-report/
 # Original starter download, kept locally only
 hutbook-starter.zip
 node_modules
+
+# Local test map areas; real ones live in Vercel Blob (D13)
+apps/web/public/maps/

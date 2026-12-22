@@ -74,3 +74,27 @@ When D5 is agreed:
 
 5. Redeploy, since Vite reads these at build time.
 6. Free projects pause after about a week without use. Open the Supabase dashboard and restore the project before a phone test.
+
+## Offline map areas (Vercel Blob, decision D13)
+
+Phones download map areas from `https://hutbook.vercel.app/maps/…`. A rewrite passes those requests to Vercel Blob, so phones never contact another site. Until these steps are done, the app says "The list of map areas can’t be reached".
+
+1. In Vercel, open the project, then **Storage → Create → Blob**. Connect it to the project. Note the store's public address, like `https://abc123.public.blob.vercel-storage.com`.
+2. Build an area (needs the `pmtiles` tool from https://github.com/protomaps/go-pmtiles/releases):
+   ```sh
+   cd apps/web && scripts/map-area.sh rugen "Rügen" "Roads, paths, water and places" 13.05,54.2,13.75,54.7
+   ```
+   It writes `rugen.pmtiles` and prints its catalogue entry.
+3. Make `areas.json` as `{"areas": [ …entries… ]}`.
+4. Upload both under `maps/`, keeping the names exactly (no random suffix):
+   ```sh
+   vercel blob put rugen.pmtiles --pathname maps/rugen.pmtiles --add-random-suffix=false
+   vercel blob put areas.json --pathname maps/areas.json --add-random-suffix=false
+   ```
+5. Add `apps/web/vercel.json` with your store's address, then deploy:
+   ```json
+   { "rewrites": [{ "source": "/maps/:path*", "destination": "https://abc123.public.blob.vercel-storage.com/maps/:path*" }] }
+   ```
+6. Check: `https://hutbook.vercel.app/maps/areas.json` shows the list.
+
+Downloads use HTTP range requests to carry on after a stop; Vercel Blob supports them. Bandwidth beyond the free allowance is billed.

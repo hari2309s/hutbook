@@ -1513,3 +1513,98 @@ code {
 .facts dd {
   margin: 0;
 }
+
+/* ---------------------------------------------------------------- maps */
+/* Designs 02, 07, 26 and 30. The map draws only saved, real geography. */
+
+.map {
+  margin: 16px 0 0;
+}
+
+.map-canvas {
+  height: 280px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--band);
+}
+
+.map-caption {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.map-here {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.map-here .hint {
+  margin: 0;
+  font-size: 14px;
+}
+
+.no-map {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.no-map a {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.area-rows {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.area-row {
+  width: 100%;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+
+.area-row.pick {
+  cursor: pointer;
+}
+
+.download {
+  margin-top: 24px;
+}
+
+.download-count {
+  margin: 16px 0 8px;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--soft, #dfe5e1);
+  overflow: hidden;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--green);
+}

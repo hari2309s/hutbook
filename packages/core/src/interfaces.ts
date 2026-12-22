@@ -18,3 +18,11 @@ export interface Identity {
   /** Resolves once the new name is stored on this device. */
   setDisplayName(name: string): Promise<void>
 }
+
+/** A position with its accuracy, time and source. Never moved or smoothed. */
+export type Position = { lat: number; lon: number; accuracy: number; at: string; source: string }
+
+/** Where the phone is. Asked once per tap: no tracking, no polling. */
+export interface Location {
+  current(): Promise<Position>
+}
