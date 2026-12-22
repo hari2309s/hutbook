@@ -1,5 +1,7 @@
 import { itemFiles, type PlanDoc } from "@hutbook/core"
+import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useState } from "react"
+import { stagger } from "../motion.js"
 import { covers, useSavedAreas } from "../maps/areas.js"
 import { emergencyHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
@@ -88,14 +90,24 @@ export function OfflineCheck({ device, tripId, plan }: { device: Device; tripId:
       </h2>
       <p className="subtitle">Checked just now, from this phone’s storage only.</p>
       <ul className="check-lines">
-        {lines.map((l) => (
-          <li key={l.name}>
-            {l.ok ? <Done /> : <Warn />}
+        {lines.map((l, n) => (
+          <motion.li key={l.name} {...stagger(n)}>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={l.ok ? "ok" : "warn"}
+                initial={{ scale: 0.6, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.6, opacity: 0 }}
+                transition={{ type: "spring", stiffness: 500, damping: 30 }}
+              >
+                {l.ok ? <Done /> : <Warn />}
+              </motion.span>
+            </AnimatePresence>
             <span>
               <span className="row-name">{l.name}</span>
               <span className={l.ok ? "row-sub" : "row-sub warn"}>{l.detail}</span>
             </span>
-          </li>
+          </motion.li>
         ))}
         {__SHOW_DRAFTS__ && (
           <li>

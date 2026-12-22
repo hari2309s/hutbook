@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState } from "react"
 import type { Place } from "@hutbook/core"
 import { searchOnline, searchTowns, warmTowns, type PlaceHit } from "./search.js"
+import { AnimatePresence, motion } from "motion/react"
+import { quick } from "../motion.js"
 
 // A text field that suggests places as you type. The text stays exactly as
 // typed unless a suggestion is picked. Towns come from the phone; other
@@ -99,15 +101,17 @@ export function PlaceInput({
           {picked.detail ? `${picked.detail}. ` : ""}Position from {picked.source}.
         </p>
       )}
+      <AnimatePresence>
       {show && (
-        <div id={listId} className="suggestions">
+        <motion.div id={listId} className="suggestions" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={quick}>
           {hits.length > 0 && (
             <ul aria-label="Suggestions">
               {hits.map((h) => (
                 <li key={`${h.source}-${h.name}-${h.lat}-${h.lon}`}>
-                  <button
+                  <motion.button
                     type="button"
                     className="suggestion"
+                    layout="position"
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => {
                       typed.current = false
@@ -120,7 +124,7 @@ export function PlaceInput({
                       {h.detail ? `${h.detail} · ` : ""}
                       {h.source}
                     </span>
-                  </button>
+                  </motion.button>
                 </li>
               ))}
             </ul>
@@ -136,8 +140,9 @@ export function PlaceInput({
                     ? "No suggestions. You can keep what you typed."
                     : "Places: GeoNames, © OpenStreetMap contributors"}
           </p>
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </div>
   )
 }

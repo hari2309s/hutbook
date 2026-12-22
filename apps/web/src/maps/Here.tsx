@@ -1,4 +1,6 @@
+import { AnimatePresence, motion } from "motion/react"
 import { lazy, Suspense } from "react"
+import { appear } from "../motion.js"
 import { emergencyHref } from "../nav.js"
 import { useNetwork } from "../platform/network.js"
 import type { Device } from "../sync/device.js"
@@ -25,8 +27,9 @@ export function Here({ device }: { device: Device }) {
 
   return (
     <section aria-label="Here" className="here">
+      <AnimatePresence mode="wait" initial={false}>
       {p ? (
-        <>
+        <motion.div key="found" {...appear}>
           <p className="position-big">{deg(p.lat, "North", "South")}</p>
           <p className="position-big">{deg(p.lon, "East", "West")}</p>
           <p className="subtitle" role="status" aria-label="Position">
@@ -42,9 +45,9 @@ export function Here({ device }: { device: Device }) {
               <LiveMap p={p} />
             </Suspense>
           ) : null}
-        </>
+        </motion.div>
       ) : (
-        <>
+        <motion.div key="ask" {...appear}>
           <h2 className="title large">{me.state === "looking" ? "Looking for satellites" : "Where am I?"}</h2>
           <p className="lead" role="status" aria-label="Position">
             {me.state === "looking"
@@ -53,8 +56,9 @@ export function Here({ device }: { device: Device }) {
                 ? me.message
                 : "Uses GPS once, only when you tap."}
           </p>
-        </>
+        </motion.div>
       )}
+      </AnimatePresence>
       <div className="here-actions">
         <button type="button" className="button" disabled={me.state === "looking"} onClick={() => void locate()}>
           {me.state === "looking" ? "Looking…" : p ? "Update position" : "Find my position"}

@@ -21,3 +21,18 @@ export const expand = {
   exit: { height: 0, opacity: 0 },
   transition: quick,
 }
+
+/** Screens: rise in, and leave quickly so the next one isn't kept waiting. */
+export const screen = {
+  initial: { opacity: 0, y: 10 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.22, ease: [0.2, 0, 0, 1] } },
+  exit: { opacity: 0, y: -6, transition: { duration: 0.12, ease: [0.4, 0, 1, 1] } },
+} as const
+
+/** Rows that arrive together come in one after another, briefly. */
+export function stagger(i: number) {
+  return { ...appear, transition: { ...quick, delay: Math.min(i, 8) * 0.035 } }
+}
+
+/** A small press, for things you tap. */
+export const press = { whileTap: { scale: 0.97 }, transition: quick }

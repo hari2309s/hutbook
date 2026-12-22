@@ -1,6 +1,6 @@
 import { setTripArchived, tripDays, type PlanDoc } from "@hutbook/core"
 import { motion } from "motion/react"
-import { appear } from "../motion.js"
+import { appear, stagger } from "../motion.js"
 import { goTo, tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { trackSave } from "../sync/saving.js"
@@ -63,14 +63,14 @@ export function Home({ device }: { device: Device }) {
     <section aria-label="Your trips">
       <Overview places={overviewPlaces(active)} label="World map with your trips" />
       <ul className="trip-rows">
-        {active.map(({ id, plan }) => {
+        {active.map(({ id, plan }, n) => {
           const others = Object.entries(plan.members)
             .filter(([person]) => person !== device.identity.deviceId)
             .map(([, m]) => m.name)
             .filter(Boolean)
           const days = tripDays(plan).length
           return (
-            <motion.li key={id} layout {...appear}>
+            <motion.li key={id} layout {...stagger(n)}>
               <a className="trip-row" href={tripHref(id)}>
                 <span className="trip-when" aria-label={formatRange(plan.dates)}>
                   {plan.dates ? formatDay(plan.dates.start) : "No dates"}
