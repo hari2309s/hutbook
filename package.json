@@ -1,0 +1,20 @@
+{
+  "name": "hutbook",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.25.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @hutbook/web dev",
+    "build": "pnpm --filter @hutbook/web build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "test:e2e": "pnpm --filter @hutbook/web test:e2e"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}
