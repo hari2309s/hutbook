@@ -1754,46 +1754,17 @@ code {
 /* ---------------------------------------------------------------- internet badge (top bar) */
 
 .net-badge {
-  flex: none;
-  min-height: var(--touch);
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
   margin-left: auto;
-  padding: var(--nudge) 12px 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: #fff;
   color: var(--muted);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
+}
+
+.net-badge.on {
+  color: var(--green);
 }
 
 .net-badge:disabled {
   cursor: default;
-}
-
-.net-badge.on {
-  color: var(--ink);
-}
-
-.net-dot {
-  width: 10px;
-  height: 10px;
-  margin-top: calc(var(--nudge) * -1);
-  border: 2px solid var(--muted);
-  border-radius: 50%;
-}
-
-.net-badge.on .net-dot {
-  border-color: var(--green);
-  background: var(--green);
-}
-
-.net-badge:disabled .net-dot {
-  opacity: 0.5;
+  opacity: 0.6;
 }
 
 /* Local emergency numbers (D16, draft) */
@@ -1980,4 +1951,26 @@ code {
 
 .trip-dates {
   margin-top: 16px;
+}
+
+/* Where am I, on the overview map: below the frosted top bar, on the right. */
+.overview-locate {
+  position: absolute;
+  top: calc(var(--header) + env(safe-area-inset-top) + 12px);
+  right: 16px;
+}
+
+.overview-locate:disabled {
+  color: var(--muted);
+}
+
+.overview-status {
+  position: absolute;
+  top: calc(var(--header) + env(safe-area-inset-top) + 18px);
+  right: 70px;
+  left: 16px;
+  color: var(--ink);
+  font-size: 14px;
+  text-align: right;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff;
 }

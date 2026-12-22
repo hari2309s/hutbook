@@ -181,3 +181,11 @@ Your trips, a trip without a saved map, and the empty trips screen all open with
 - **Lines:** a trip's stops, in day order, are joined by dashed straight lines labelled "Straight lines, not the route". Real routes would need routing data we don't have (rule 3).
 - **Zoom:** it stops at zoom 7, where 1:50m runs out of detail. A trip with a saved map (D13, D14) shows that map instead.
 - **On screen:** the caption reads "Map: Natural Earth", with a scale bar.
+
+## D18. Your position on every map, and an online map on Here
+
+*23 December 2026. Asked for by the owner.*
+
+- **Position:** the GPS is asked only when someone taps "Where am I", on the overview map or on Here (rule 6). The position is kept in memory for this visit and shown on every map as "You, 14:20" (rule 2). It is never stored or sent.
+- **Here:** if a map saved on this phone covers the position, that map is used. If not, and the phone has internet, an online map is read from Protomaps' build through our own address (D14), labelled "Needs internet, not saved on this phone". With no internet, only the coordinates are shown.
+- **Internet indicator:** the top bar shows a globe, green with internet and grey and struck through without. Screen readers hear the full words and the time of the check.

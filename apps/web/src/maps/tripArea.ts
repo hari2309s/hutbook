@@ -49,7 +49,7 @@ export function boundsAround(points: MapPoint[]): Bounds {
   return [Math.max(-180, w), Math.max(-85, s), Math.min(180, e), Math.min(85, n)]
 }
 
-async function latestBuild(): Promise<string> {
+export async function latestBuild(): Promise<string> {
   const r = await fetch("/tiles/builds.json", { cache: "no-cache" })
   if (!r.ok) throw new Error("The map service isn’t answering. Try again later.")
   const builds = (await r.json()) as { key: string }[]
