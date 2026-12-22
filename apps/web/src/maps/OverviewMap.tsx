@@ -4,6 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css"
 import { useEffect, useRef } from "react"
 import { goToTrip } from "../nav.js"
 import { MAP_COLOURS as C } from "./style.js"
+import { clock, lastPosition, locate, useMyPosition } from "./myPosition.js"
 
 // The world map at the top of Your trips and a trip (designs 01, 02, 21,
 // decision D17). Drawn from Natural Earth 1:50m, bundled with the app, so it
@@ -99,6 +100,20 @@ export default function OverviewMap({ places, stops = [], label }: { places: Ove
         layout: { "text-field": ["get", "label"], "text-font": ["Noto Sans Medium"], "text-size": 14, "text-anchor": "bottom-left", "text-offset": [0.4, -0.4] },
         paint: { "text-color": C.ink, "text-halo-color": "#FFFFFF", "text-halo-width": 2 },
       })
+      m.addSource("me", { type: "geojson", data: empty as never })
+      m.addLayer({
+        id: "me",
+        type: "circle",
+        source: "me",
+        paint: { "circle-radius": 6, "circle-color": C.ink, "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 2.5 },
+      })
+      m.addLayer({
+        id: "me-label",
+        type: "symbol",
+        source: "me",
+        layout: { "text-field": ["get", "label"], "text-font": ["Noto Sans Medium"], "text-size": 13, "text-anchor": "top-left", "text-offset": [0.5, 0.3] },
+        paint: { "text-color": C.ink, "text-halo-color": "#FFFFFF", "text-halo-width": 2 },
+      })
       m.on("click", "places", (e) => {
         const id = e.features?.[0]?.properties?.tripId as string | undefined
         if (id) goToTrip(id)
@@ -114,8 +129,11 @@ export default function OverviewMap({ places, stops = [], label }: { places: Ove
     }
   }, [])
 
-  // Places and lines change without redrawing the map.
-  const key = JSON.stringify([places, stops])
+  const me = useMyPosition()
+  const here = lastPosition(me)
+
+  // Places, lines and your position change without redrawing the map.
+  const key = JSON.stringify([places, stops, here])
   useEffect(() => {
     const m = map.current
     if (!m) return
@@ -128,7 +146,11 @@ export default function OverviewMap({ places, stops = [], label }: { places: Ove
         type: "FeatureCollection",
         features: stops.length > 1 ? [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: stops } }] : [],
       })
-      const all = [...places.map((p) => [p.lon, p.lat] as [number, number]), ...stops]
+      ;(m.getSource("me") as GeoJSONSource | undefined)?.setData({
+        type: "FeatureCollection",
+        features: here ? [{ type: "Feature", properties: { label: `You, ${clock(here.at)}` }, geometry: { type: "Point", coordinates: [here.lon, here.lat] } }] : [],
+      })
+      const all = [...places.map((p) => [p.lon, p.lat] as [number, number]), ...stops, ...(here ? [[here.lon, here.lat] as [number, number]] : [])]
       if (all.length) {
         const lons = all.map((c) => c[0])
         const lats = all.map((c) => c[1])
@@ -152,6 +174,22 @@ export default function OverviewMap({ places, stops = [], label }: { places: Ove
       <div ref={box} className="overview-canvas" role="img" aria-label={label} />
       <figcaption className="overview-source">Map: Natural Earth</figcaption>
       {stops.length > 1 && <span className="overview-note">Straight lines, not the route</span>}
+      <button
+        type="button"
+        className="icon-button overview-locate"
+        aria-label={me.state === "looking" ? "Looking for your position" : here ? `You, found at ${clock(here.at)}. Tap to find again.` : "Where am I"}
+        title={me.state === "failed" ? me.message : undefined}
+        disabled={me.state === "looking"}
+        onClick={() => void locate()}
+      >
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <circle cx="12" cy="12" r="6" />
+          <path d="M12 2V6M12 18V22M2 12H6M18 12H22" />
+          {here && <circle cx="12" cy="12" r="2" fill="currentColor" />}
+        </svg>
+      </button>
+      {me.state === "looking" && <span className="overview-status" role="status">Looking for satellites…</span>}
+      {me.state === "failed" && <span className="overview-status" role="status">{me.message}</span>}
     </figure>
   )
 }

@@ -3,7 +3,7 @@ import { addProtocol, Map as MapLibre, setWorkerUrl, type GeoJSONSource } from "
 // MapLibre 6 runs its tile work in a separate file; Vite bundles it and gives its address.
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
 import "maplibre-gl/dist/maplibre-gl.css"
-import { Protocol } from "pmtiles"
+import { pmtilesProtocol } from "./protocol.js"
 import { useEffect, useRef, useState } from "react"
 import { LocationError, phoneLocation } from "../platform/location.js"
 import type { SavedArea } from "../platform/mapStore.js"
@@ -34,15 +34,6 @@ function savedTileProtocol() {
   })
 }
 
-let protocol: Protocol | undefined
-function pmtilesProtocol(): Protocol {
-  if (!protocol) {
-    protocol = new Protocol()
-    // pmtiles 4.5 types lag MapLibre 6 slightly; the runtime contract is the same.
-    addProtocol("pmtiles", protocol.tilev4 as unknown as Parameters<typeof addProtocol>[1])
-  }
-  return protocol
-}
 
 const builtLabel = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })
 
