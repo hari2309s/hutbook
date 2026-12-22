@@ -8,3 +8,4 @@ playwright-report/
 
 # Original starter download, kept locally only
 hutbook-starter.zip
+node_modules

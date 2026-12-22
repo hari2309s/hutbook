@@ -32,7 +32,7 @@ The PWA is a static site on Vercel. Phones need HTTPS for the camera and the ser
 
 ## D5. Supabase Realtime for "Both online" connection setup
 
-*22 December 2026. Proposed, waiting for a yes.*
+*22 December 2026. Proposed, waiting for a yes. On hold: the phone test (docs/PHONE-TEST.md) comes first, as the brief asks.*
 
 Vercel functions cannot hold a WebSocket open, so Supabase Realtime broadcast would introduce two online phones instead of a signaling server we run. It would carry only the compact connection details (about 150 bytes): no database, no login, no trip data.
 
