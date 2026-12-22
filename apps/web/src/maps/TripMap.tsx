@@ -63,33 +63,35 @@ export function TripMap({ device, tripId, name, points }: { device: Device; trip
   }
 
   return (
-    <div className="no-map">
+    <div className="no-map map-offer">
       {d?.state === "running" ? (
         <>
-          <p className="row-name" role="status" aria-label="Map download">
+          <p className="map-offer-lead" role="status" aria-label="Map download">
             Saving the map: {done} of {total} parts, {MB(stored)}
           </p>
           <div className="bar" aria-hidden="true">
             <span style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
           </div>
-          <p className="hint">Keep the app open. Downloads stop when your phone locks.</p>
+          <p>Keep the app open. Saving stops when your phone locks.</p>
           <button type="button" className="outline-button" onClick={() => stopDownload(id)}>
             Stop
           </button>
         </>
       ) : (
         <>
+          <p className="map-offer-lead">
+            {started && !started.complete ? `Map not finished: ${done} of ${total} parts saved` : "No offline map for this trip yet"}
+          </p>
           <p>
             {started && !started.complete
-              ? `Map not finished: ${done} of ${total} parts saved. It can’t be used offline yet.`
-              : "No offline map for this trip yet."}
+              ? "It can’t be used offline yet."
+              : "Roads, paths, water and places around this trip, from OpenStreetMap. Needs internet once."}
           </p>
           {d?.state === "failed" && <p className="error-text">{d.error} What’s saved is kept.</p>}
           {error && <p className="error-text">{error}</p>}
           <button type="button" className="button" onClick={() => void save()}>
             {started && !started.complete ? "Carry on saving the map" : "Save the map for this trip"}
           </button>
-          <p className="hint">Roads, paths, water and places around this trip, from OpenStreetMap. Needs internet once.</p>
         </>
       )}
     </div>

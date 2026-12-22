@@ -1548,7 +1548,7 @@ code {
 
 .no-map {
   margin: 16px 0 0;
-  padding: 12px 14px;
+  padding: 16px;
   border: 1px dashed var(--line);
   border-radius: var(--radius);
   color: var(--muted);
@@ -1609,12 +1609,29 @@ code {
   background: var(--green);
 }
 
-.no-map .button,
-.no-map .outline-button {
-  width: 100%;
-  margin-top: 10px;
+/* The offer to save a trip's map: one even gap between every part, and a
+   little more above the button so it reads as the end of the box. */
+.map-offer {
+  display: grid;
+  gap: 8px;
+  line-height: 1.4;
 }
 
-.no-map p {
-  margin: 0 0 6px;
+.map-offer > * {
+  margin: 0;
+}
+
+.map-offer-lead {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.map-offer .bar {
+  margin: 4px 0;
+}
+
+.map-offer .button,
+.map-offer .outline-button {
+  width: 100%;
+  margin-top: 8px;
 }
