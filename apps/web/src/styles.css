@@ -1205,9 +1205,19 @@ code {
   margin-top: 24px;
 }
 
+/* A summary isn't a button: give it the same centred label as "Save or share this trip". */
 .trip-details > summary {
   list-style: none;
   width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.trip-details[open] > summary {
+  border-color: var(--line);
+  color: var(--muted);
 }
 
 .trip-details > summary::-webkit-details-marker {
