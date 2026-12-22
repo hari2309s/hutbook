@@ -13,9 +13,16 @@ export type ListItem = {
   archived: boolean
 }
 
+export type Member = {
+  /** The name this person chose for themselves, as they typed it. */
+  name: string
+}
+
 export type ListDoc = {
   schemaVersion: number
   items: Record<string, ListItem>
+  /** Keyed by device ID. Each device writes only its own entry. */
+  members: Record<string, Member>
 }
 
 export type ChangeFn = (d: ListDoc) => void
@@ -33,6 +40,7 @@ export function listGenesis(): Uint8Array {
     (d) => {
       d.schemaVersion = LIST_SCHEMA_VERSION
       d.items = {}
+      d.members = {}
     },
   )
   return A.save(doc)
@@ -133,6 +141,15 @@ export function rename(id: string, text: string): ChangeFn {
   return (d) => {
     const item = d.items[id]
     if (item && item.text !== text) item.text = text
+  }
+}
+
+/** Records this device's display name in the shared list, if it changed. */
+export function setMemberName(deviceId: string, name: string): ChangeFn {
+  return (d) => {
+    const member = d.members[deviceId]
+    if (!member) d.members[deviceId] = { name }
+    else if (member.name !== name) member.name = name
   }
 }
 

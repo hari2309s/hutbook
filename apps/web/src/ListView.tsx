@@ -1,21 +1,25 @@
 import type { ListItem } from "@hutbook/core"
 import { useState } from "react"
-import { useSharedList, type ListState } from "./sync/device.js"
+import { useSharedList, type Device, type ListState } from "./sync/device.js"
 
 // Unstyled for now. Styling and Motion animations come in their own step.
 
-export function ListView() {
-  const list = useSharedList()
+export function ListView({ device }: { device: Device }) {
+  const list = useSharedList(device)
   const [error, setError] = useState<string>()
-
-  if (!list) return <p>Opening the list…</p>
 
   // Every edit is saved before it resolves. A failed save rejects: say so,
   // never pretend it was kept.
-  const save = (action: Promise<void>) =>
+  const save = (action: Promise<void>): Promise<boolean> =>
     action.then(
-      () => setError(undefined),
-      (err: unknown) => setError(`Not saved: ${err instanceof Error ? err.message : String(err)}`),
+      () => {
+        setError(undefined)
+        return true
+      },
+      (err: unknown) => {
+        setError(`Not saved: ${err instanceof Error ? err.message : String(err)}`)
+        return false
+      },
     )
 
   return (
@@ -46,6 +50,12 @@ export function ListView() {
         </details>
       )}
 
+      <p aria-label="People on this list">
+        On this list:{" "}
+        {Object.entries(list.members)
+          .map(([id, m]) => (id === device.identity.deviceId ? `${m.name} (you)` : m.name))
+          .join(", ") || "only you so far"}
+      </p>
       <p>
         Version <code aria-label="List version">{list.version}</code>
       </p>
@@ -53,7 +63,7 @@ export function ListView() {
   )
 }
 
-function AddForm({ onAdd }: { onAdd: (text: string) => Promise<void> }) {
+function AddForm({ onAdd }: { onAdd: (text: string) => Promise<boolean> }) {
   const [text, setText] = useState("")
   return (
     <form
@@ -61,7 +71,9 @@ function AddForm({ onAdd }: { onAdd: (text: string) => Promise<void> }) {
         e.preventDefault()
         const value = text.trim()
         if (!value) return
-        void onAdd(value).then(() => setText(""))
+        // Clear at once so the next item can be typed; put it back if the save fails.
+        setText("")
+        void onAdd(value).then((ok) => ok || setText((current) => current || value))
       }}
     >
       <label>
@@ -77,7 +89,7 @@ function Row(props: {
   index: number
   count: number
   list: ListState
-  save: (action: Promise<void>) => Promise<void>
+  save: (action: Promise<void>) => Promise<boolean>
 }) {
   const { item, index, count, list, save } = props
   const [editing, setEditing] = useState(false)

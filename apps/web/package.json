@@ -16,6 +16,7 @@
     "@automerge/automerge-repo": "3.0.0",
     "@automerge/automerge-repo-subduction": "3.0.0",
     "@automerge/automerge-repo-subduction-storage-indexeddb": "3.0.0",
+    "@automerge/subduction": "0.29.0-automerge-repo-niceties.3",
     "@fontsource/atkinson-hyperlegible": "5.3.1",
     "@hutbook/core": "workspace:*",
     "@hutbook/webrtc": "workspace:*",

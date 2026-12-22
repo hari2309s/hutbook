@@ -18,7 +18,7 @@ test("add, tick, rename, reorder, archive and restore", async ({ page }) => {
 
   await page.getByRole("button", { name: "Rename Tent" }).click()
   await page.getByLabel("New name for Tent").fill("Two-person tent")
-  await page.getByRole("button", { name: "Save" }).click()
+  await page.getByRole("button", { name: "Save", exact: true }).click()
   await expect(items(page).first()).toContainText("Two-person tent")
 
   await page.getByRole("button", { name: "Move Map up" }).click()

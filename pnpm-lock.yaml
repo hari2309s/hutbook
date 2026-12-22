@@ -29,6 +29,9 @@ importers:
       '@automerge/automerge-repo-subduction-storage-indexeddb':
         specifier: 3.0.0
         version: 3.0.0(@automerge/automerge-repo-subduction@3.0.0)
+      '@automerge/subduction':
+        specifier: 0.29.0-automerge-repo-niceties.3
+        version: 0.29.0-automerge-repo-niceties.3
       '@fontsource/atkinson-hyperlegible':
         specifier: 5.3.1
         version: 5.3.1
