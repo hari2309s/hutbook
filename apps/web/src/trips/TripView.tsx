@@ -107,7 +107,7 @@ function TripBody({ device, tripId, handle }: { device: Device; tripId: string; 
         </div>
       )}
 
-      <ShareTrip device={device} tripId={tripId} />
+      <ShareTrip device={device} tripId={tripId} plan={plan} />
 
       <TripDetails device={device} tripId={tripId} handle={handle} plan={plan} />
     </section>

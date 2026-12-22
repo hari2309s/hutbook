@@ -6,7 +6,14 @@ A local-first trip planner for wilderness treks, family and friends' trips, road
 
 ## Status
 
-**Build order step 1: the sync test.** The test app is built and online at **https://hutbook.vercel.app**. The phone test hasn't been run yet.
+**Build order step 2: the solo app** is built, ahead of the phone test (decision D7). Online at **https://hutbook.vercel.app**.
+
+- First run: welcome, your name, and a recovery file (key, trips and tickets) with restore on a new phone.
+- Trips: plan a trip, its days, and what happens each day, with planned times, place suggestions (towns offline, more online) and saved tickets.
+- Trip files to back up or hand over one trip, and a readable page to print or keep.
+- Not yet: syncing trips between phones (step 4), maps (step 3), and automated tests for the step 2 screens.
+
+**Step 1, the sync test**, is still in the app under List and Sync. The phone test hasn't been run yet.
 
 The question it answers: can an iPhone and an Android phone sync a shared list directly, with no internet, from an installed web app? A clear "no" is as useful as a "yes". See [PROMPT.md](PROMPT.md) for the full brief.
 

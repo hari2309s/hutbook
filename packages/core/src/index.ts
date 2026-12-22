@@ -2,6 +2,7 @@
 // interfaces. Pure TypeScript: no browser APIs, no React, so it runs in Node tests.
 
 export * from "./brand.js"
+export * from "./exportPage.js"
 export * from "./interfaces.js"
 export * from "./list.js"
 export * from "./personal.js"

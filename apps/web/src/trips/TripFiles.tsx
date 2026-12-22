@@ -6,6 +6,8 @@ import { goToTrip } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { describePlanImport, importPlanFile, makePlanFile } from "../sync/planFile.js"
 import { sendFile } from "../sync/tripFile.js"
+import { makeAllTripsPage, openTripPage } from "../sync/exportPage.js"
+import type { PlanDoc } from "@hutbook/core"
 
 // Save or share one trip as a file, and open one. Never claims the file
 // arrived: the share sheet can't tell us.
@@ -31,7 +33,7 @@ function Messages({ message, error }: { message?: string; error?: string }) {
   )
 }
 
-export function ShareTrip({ device, tripId }: { device: Device; tripId: string }) {
+export function ShareTrip({ device, tripId, plan }: { device: Device; tripId: string; plan: PlanDoc }) {
   const [message, setMessage] = useState<string>()
   const [error, setError] = useState<string>()
   const send = async () => {
@@ -57,6 +59,9 @@ export function ShareTrip({ device, tripId }: { device: Device; tripId: string }
         Save or share this trip
       </button>
       <p className="hint">A trip file is a backup, and a way to give the trip to another phone with no connection.</p>
+      <button type="button" className="text-button wide underline" onClick={() => openTripPage(device, plan)}>
+        Open as a page to read or print
+      </button>
       <Messages message={message} error={error} />
     </div>
   )
@@ -87,6 +92,37 @@ export function OpenTripFile({ device }: { device: Device }) {
         {/* No `accept` filter: iPhones grey out file types they don't know. */}
         <input ref={input} type="file" onChange={(e) => void open(e.target.files?.[0])} />
       </label>
+      <Messages message={message} error={error} />
+    </>
+  )
+}
+
+/** Every trip as one readable page file, to keep or print without the app. */
+export function SaveAllTrips({ device }: { device: Device }) {
+  const [message, setMessage] = useState<string>()
+  const [error, setError] = useState<string>()
+  const save = async () => {
+    setMessage(undefined)
+    setError(undefined)
+    try {
+      const file = await makeAllTripsPage(device)
+      const result = await sendFile(file)
+      setMessage(
+        result === "shared"
+          ? "Page passed on. Check that it arrived."
+          : result === "downloading"
+            ? `Saving ${file.name}. It opens in any browser, with no app.`
+            : "Not saved.",
+      )
+    } catch (e) {
+      setError(`No page made: ${e instanceof Error ? e.message : String(e)}`)
+    }
+  }
+  return (
+    <>
+      <button type="button" className="text-button wide underline" onClick={() => void save()}>
+        Save all trips as a readable page
+      </button>
       <Messages message={message} error={error} />
     </>
   )
