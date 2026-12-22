@@ -1311,3 +1311,11 @@ code {
 .day-card {
   font-weight: 400;
 }
+
+.trip-share {
+  margin-top: 24px;
+}
+
+.outline-button.wide {
+  width: 100%;
+}

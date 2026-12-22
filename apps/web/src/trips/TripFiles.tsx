@@ -1,0 +1,93 @@
+import { TripFileError } from "@hutbook/core"
+import { AnimatePresence, motion } from "motion/react"
+import { useRef, useState } from "react"
+import { appear } from "../motion.js"
+import { goToTrip } from "../nav.js"
+import type { Device } from "../sync/device.js"
+import { describePlanImport, importPlanFile, makePlanFile } from "../sync/planFile.js"
+import { sendFile } from "../sync/tripFile.js"
+
+// Save or share one trip as a file, and open one. Never claims the file
+// arrived: the share sheet can't tell us.
+
+function Messages({ message, error }: { message?: string; error?: string }) {
+  return (
+    <>
+      <AnimatePresence mode="wait">
+        {message && (
+          <motion.p key={message} role="status" aria-label="Trip file status" className="notice" {...appear}>
+            {message}
+          </motion.p>
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {error && (
+          <motion.p role="alert" className="alert" {...appear}>
+            {error}
+          </motion.p>
+        )}
+      </AnimatePresence>
+    </>
+  )
+}
+
+export function ShareTrip({ device, tripId }: { device: Device; tripId: string }) {
+  const [message, setMessage] = useState<string>()
+  const [error, setError] = useState<string>()
+  const send = async () => {
+    setError(undefined)
+    setMessage(undefined)
+    try {
+      const file = await makePlanFile(device, tripId)
+      const result = await sendFile(file)
+      setMessage(
+        result === "shared"
+          ? "Trip file passed on. Check that it arrived."
+          : result === "downloading"
+            ? `Saving ${file.name}. Keep it somewhere other than this phone, or send it on.`
+            : "Not sent.",
+      )
+    } catch (e) {
+      setError(`No trip file made: ${e instanceof Error ? e.message : String(e)}`)
+    }
+  }
+  return (
+    <div className="trip-share">
+      <button type="button" className="outline-button wide" onClick={() => void send()}>
+        Save or share this trip
+      </button>
+      <p className="hint">A trip file is a backup, and a way to give the trip to another phone with no connection.</p>
+      <Messages message={message} error={error} />
+    </div>
+  )
+}
+
+export function OpenTripFile({ device }: { device: Device }) {
+  const input = useRef<HTMLInputElement>(null)
+  const [message, setMessage] = useState<string>()
+  const [error, setError] = useState<string>()
+  const open = async (file: File | undefined) => {
+    if (!file) return
+    setError(undefined)
+    setMessage(undefined)
+    try {
+      const result = await importPlanFile(device, file)
+      if (result.isNew) goToTrip(result.tripId)
+      else setMessage(describePlanImport(result))
+    } catch (e) {
+      setError(e instanceof TripFileError ? `${e.message} Nothing was changed.` : `Not opened: ${String(e)}`)
+    } finally {
+      if (input.current) input.current.value = ""
+    }
+  }
+  return (
+    <>
+      <label className="file-pick">
+        Open a trip file
+        {/* No `accept` filter: iPhones grey out file types they don't know. */}
+        <input ref={input} type="file" onChange={(e) => void open(e.target.files?.[0])} />
+      </label>
+      <Messages message={message} error={error} />
+    </>
+  )
+}

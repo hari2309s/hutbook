@@ -6,6 +6,7 @@ import type { Device } from "../sync/device.js"
 import { trackSave } from "../sync/saving.js"
 import { useMyTrips } from "../sync/trips.js"
 import { formatRange } from "./format.js"
+import { OpenTripFile } from "./TripFiles.js"
 
 // Your trips: design 01-Home, or 21-Empty when there are none. The designs'
 // map areas wait for real maps (build step 3).
@@ -44,6 +45,7 @@ export function Home({ device }: { device: Device }) {
           <button className="button" onClick={() => goTo("new")}>
             Plan a trip
           </button>
+          <OpenTripFile device={device} />
         </div>
         {archivedList}
       </motion.section>
@@ -73,11 +75,12 @@ export function Home({ device }: { device: Device }) {
           )
         })}
       </ul>
-      <p className="hint">These trips are on this phone only, for now.</p>
+      <p className="hint">Trips are kept on this phone. Save a trip file from a trip to keep a copy elsewhere.</p>
       <div className="stack">
         <button className="button" onClick={() => goTo("new")}>
           Plan a trip
         </button>
+        <OpenTripFile device={device} />
       </div>
       {archivedList}
     </section>
