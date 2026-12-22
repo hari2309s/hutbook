@@ -1,5 +1,6 @@
 import * as A from "@automerge/automerge"
 import { LIST_SCHEMA_VERSION, type ListDoc } from "./list.js"
+import { PLAN_SCHEMA_VERSION, type PlanDoc } from "./plan.js"
 
 // A trip file carries a whole document from one phone to another when no
 // connection can be made: shared by AirDrop, Nearby Share, a message or a
@@ -22,6 +23,8 @@ export type TripFileHeader = {
   exportedAt: string
   /** The sender's display name, as they typed it. Empty if they had none. */
   from: string
+  /** What the file holds. Absent in older files, which always hold the sync test list. */
+  kind?: "plan"
 }
 
 export class TripFileError extends Error {
@@ -55,6 +58,51 @@ export function decodeTripFile(
   file: Uint8Array,
   expectedDocumentId: string,
 ): { header: TripFileHeader; document: Uint8Array } {
+  const { header, document } = readTripFile(file)
+  if (header.kind === "plan") throw new TripFileError("This file holds a trip. Open it from Your trips.")
+  if (header.documentId !== expectedDocumentId) {
+    throw new TripFileError("This trip file is for a different list.")
+  }
+
+  let doc: A.Doc<ListDoc>
+  try {
+    doc = A.load<ListDoc>(document)
+  } catch {
+    throw new TripFileError("This trip file is damaged.")
+  }
+  if (typeof doc.schemaVersion !== "number" || typeof doc.items !== "object" || doc.items === null) {
+    throw new TripFileError("This trip file doesn't hold a list.")
+  }
+  if (doc.schemaVersion > LIST_SCHEMA_VERSION) {
+    throw new TripFileError("This trip file needs a newer version of the app.")
+  }
+  return { header, document }
+}
+
+/**
+ * Checks a file holding one trip's plan before anything is imported. The
+ * trip's ID comes from the file. Throws a TripFileError in plain words.
+ */
+export function decodePlanFile(file: Uint8Array): { header: TripFileHeader; document: Uint8Array; name: string } {
+  const { header, document } = readTripFile(file)
+  if (header.kind !== "plan") throw new TripFileError("This file holds the sync test list, not a trip. Open it from Sync, then Trip file.")
+  let doc: A.Doc<PlanDoc>
+  try {
+    doc = A.load<PlanDoc>(document)
+  } catch {
+    throw new TripFileError("This trip file is damaged.")
+  }
+  if (typeof doc.schemaVersion !== "number" || typeof doc.name !== "string" || typeof doc.items !== "object" || doc.items === null) {
+    throw new TripFileError("This file doesn't hold a trip.")
+  }
+  if (doc.schemaVersion > PLAN_SCHEMA_VERSION) {
+    throw new TripFileError("This trip file needs a newer version of the app.")
+  }
+  return { header, document, name: doc.name }
+}
+
+/** The checks every trip file gets: format, damage, header. */
+function readTripFile(file: Uint8Array): { header: TripFileHeader; document: Uint8Array } {
   if (file.length === 0) throw new TripFileError("This file is empty.")
   if (file.length < 8 + 4 + 4 + 4 || MAGIC.some((b, i) => file[i] !== b)) {
     throw new TripFileError("This isn't a trip file.")
@@ -87,23 +135,9 @@ export function decodeTripFile(
   if (typeof header?.documentId !== "string" || typeof header.exportedAt !== "string") {
     throw new TripFileError("This trip file is damaged.")
   }
-  if (header.documentId !== expectedDocumentId) {
-    throw new TripFileError("This trip file is for a different list.")
-  }
-
-  let doc: A.Doc<ListDoc>
-  try {
-    doc = A.load<ListDoc>(document)
-  } catch {
-    throw new TripFileError("This trip file is damaged.")
-  }
-  if (typeof doc.schemaVersion !== "number" || typeof doc.items !== "object" || doc.items === null) {
-    throw new TripFileError("This trip file doesn't hold a list.")
-  }
-  if (doc.schemaVersion > LIST_SCHEMA_VERSION) {
-    throw new TripFileError("This trip file needs a newer version of the app.")
-  }
-  return { header: { documentId: header.documentId, exportedAt: header.exportedAt, from: String(header.from ?? "") }, document }
+  const clean: TripFileHeader = { documentId: header.documentId, exportedAt: header.exportedAt, from: String(header.from ?? "") }
+  if (header.kind === "plan") clean.kind = "plan"
+  return { header: clean, document }
 }
 
 // CRC-32 (IEEE), table-driven.

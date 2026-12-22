@@ -19,6 +19,7 @@ import type { Device } from "../sync/device.js"
 import { changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
 import { trackSave } from "../sync/saving.js"
 import { countLabel, formatDay, formatDayNumber, formatRange, formatWeekday, whoAdded } from "./format.js"
+import { ShareTrip } from "./TripFiles.js"
 import { checkFields, DateFields, KindChoices, type TripFields } from "./NewTrip.js"
 
 // Design 02-Trip: a strip of days, then a card per day. The design's map and
@@ -104,6 +105,8 @@ function TripBody({ device, tripId, handle }: { device: Device; tripId: string; 
           </ul>
         </div>
       )}
+
+      <ShareTrip device={device} tripId={tripId} />
 
       <TripDetails device={device} tripId={tripId} handle={handle} plan={plan} />
     </section>
