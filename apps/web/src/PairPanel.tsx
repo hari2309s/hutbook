@@ -5,6 +5,7 @@ import { QrCode } from "./qr/QrCode.js"
 import { Scanner } from "./qr/Scanner.js"
 import { addAttempt, updateAttempt, useAttempts, type Attempt } from "./sync/attempts.js"
 import { syncOver } from "./sync/device.js"
+import { announce } from "./sync/peerStatus.js"
 
 // Sync side by side, no internet: this phone shows a code, the other scans it
 // and shows one back, and this phone scans that. Pasting works too.
@@ -37,7 +38,10 @@ export function PairPanel() {
         const adapter = await syncOver(channel)
         updateAttempt(attempt.id, { adapter })
         adapter.subscribe((s) => {
-          if (s === "connected") updateAttempt(attempt.id, { status: "connected", connectedAt: Date.now() })
+          if (s === "connected") {
+            updateAttempt(attempt.id, { status: "connected", connectedAt: Date.now() })
+            announce()
+          }
           if (s === "closed") updateAttempt(attempt.id, { status: "closed", ...(adapter.error && { error: adapter.error.message }) })
         })
       },

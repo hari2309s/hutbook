@@ -18,6 +18,7 @@ import { useEffect, useState } from "react"
 import { loadIdentity } from "../platform/identity.js"
 import { deviceSlot } from "../platform/slot.js"
 import { documentStorage, requestPersistence } from "../platform/storage.js"
+import { startStatusExchange } from "./peerStatus.js"
 import { trackSave } from "./saving.js"
 import { openSharedList } from "./sharedList.js"
 
@@ -37,7 +38,9 @@ async function openDevice() {
   const flush = () => void repo.flush().catch(() => undefined)
   document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && flush())
   addEventListener("pagehide", flush)
-  return { slot, identity, backend, repo, list, persistence }
+  const device = { slot, identity, backend, repo, list, persistence }
+  startStatusExchange(device)
+  return device
 }
 
 /** Stores the name on this device, then records it in the shared list. */
