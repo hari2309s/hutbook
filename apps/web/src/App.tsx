@@ -1,6 +1,7 @@
 import { APP_NAME, myTrips, type PlanDoc } from "@hutbook/core"
 import { AnimatePresence, motion, PresenceContext } from "motion/react"
 import { useEffect, useLayoutEffect, useRef } from "react"
+import { AppMark } from "./AppMark.js"
 import { BottomNav } from "./BottomNav.js"
 import { ListView } from "./ListView.js"
 import { appear, screen as screenMotion } from "./motion.js"
@@ -99,6 +100,7 @@ export function App() {
             </svg>
           </a>
         )}
+        <AppMark screenKey={location.hash || "#"} busy={opening.state === "opening"} link={!firstRun && screen !== "trips"} />
         <h1>
           <AnimatePresence mode="wait" initial={false}>
             <motion.span key={location.hash || "#"} className="title-text" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.15 }}>
