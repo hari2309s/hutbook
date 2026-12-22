@@ -6,7 +6,8 @@ import { createTrip } from "../sync/trips.js"
 import { PlaceInput } from "../places/PlaceInput.js"
 
 // Design 08-New. "When" is two date fields, so the phone's own date picker
-// does the work and the days can be listed.
+// does the work and the days can be listed. The name is its own field: left
+// empty, the trip is named after its place.
 
 /** What each kind adds, in the words of design 08. Some tools are still to come. */
 const KIND_DETAILS: Record<TripKind, string> = {
@@ -17,6 +18,15 @@ const KIND_DETAILS: Record<TripKind, string> = {
   celebration: "Guest page and replies",
 }
 
+/** Short words for a kind, on the labels in Your trips. */
+export const KIND_TAGS: Record<TripKind, string> = {
+  remote: "Far from roads",
+  train: "Train",
+  car: "Car",
+  family: "Family",
+  celebration: "Celebration",
+}
+
 export const KIND_LABELS: Record<TripKind, string> = {
   remote: "Far from roads",
   train: "By train",
@@ -25,24 +35,49 @@ export const KIND_LABELS: Record<TripKind, string> = {
   celebration: "A celebration",
 }
 
-export type TripFields = { name: string; start: string; end: string; kinds: TripKind[]; where: Place | null }
+/** `place` is the text in the Where field; `where` is set once a suggestion is picked. */
+export type TripFields = { name: string; place: string; start: string; end: string; kinds: TripKind[]; where: Place | null }
+
+export const emptyFields: TripFields = { name: "", place: "", start: "", end: "", kinds: [], where: null }
+
+/** The trip's own name. Empty means "use the place". */
+export function NameField({ f, set }: { f: TripFields; set: (f: TripFields) => void }) {
+  return (
+    <label className="field">
+      <span className="field-label">Trip name</span>
+      <input
+        className="input"
+        value={f.name}
+        maxLength={80}
+        placeholder={f.place.trim() || "Summer in the Alps"}
+        onChange={(e) => set({ ...f, name: e.target.value })}
+      />
+      <span className="hint field-hint">You can leave it empty. Then the trip is called after its place.</span>
+    </label>
+  )
+}
 
 /** "Where", with place suggestions. Typing after a pick drops the picked place. */
 export function WhereField({ f, set }: { f: TripFields; set: (f: TripFields) => void }) {
   return (
     <PlaceInput
       label="Where"
-      value={f.name}
+      value={f.place}
       picked={f.where}
-      onChange={(name) => set({ ...f, name, where: null })}
-      onPick={(hit) => set({ ...f, name: hit.name, where: hit })}
+      onChange={(place) => set({ ...f, place, where: null })}
+      onPick={(hit) => set({ ...f, place: hit.name, where: hit })}
     />
   )
 }
 
+/** The name to store: the one typed, else the place. */
+export function tripName(f: TripFields): string {
+  return f.name.trim() || f.place.trim()
+}
+
 /** Checks the fields. Returns words for the person, or the dates to store. */
 export function checkFields(f: TripFields): { error: string } | { dates: { start: string; end: string } | null } {
-  if (!f.name.trim()) return { error: "Give the trip a name or a place." }
+  if (!tripName(f)) return { error: "Give the trip a name or a place." }
   if (!f.start && !f.end) return { dates: null }
   const start = f.start || f.end
   const end = f.end || f.start
@@ -94,7 +129,7 @@ export function KindChoices({ f, set }: { f: TripFields; set: (f: TripFields) =>
 }
 
 export function NewTrip({ device }: { device: Device }) {
-  const [f, set] = useState<TripFields>({ name: "", start: "", end: "", kinds: [], where: null })
+  const [f, set] = useState<TripFields>(emptyFields)
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
 
@@ -105,7 +140,7 @@ export function NewTrip({ device }: { device: Device }) {
     setError("")
     setBusy(true)
     try {
-      const id = await createTrip(device, { name: f.name.trim(), dates: checked.dates, kinds: f.kinds, ...(f.where ? { where: f.where } : {}) })
+      const id = await createTrip(device, { name: tripName(f), dates: checked.dates, kinds: f.kinds, ...(f.where ? { where: f.where } : {}) })
       goToTrip(id)
     } catch {
       setError("This phone couldn’t store the trip. Nothing was saved. Try again.")
@@ -116,6 +151,7 @@ export function NewTrip({ device }: { device: Device }) {
 
   return (
     <form aria-label="Plan a trip" onSubmit={submit} noValidate>
+      <NameField f={f} set={set} />
       <WhereField f={f} set={set} />
       <p className="group-label spaced-top">When (you can leave this for later)</p>
       <DateFields f={f} set={set} />

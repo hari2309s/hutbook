@@ -53,3 +53,32 @@ export const KIND_WORDS: Record<PlanItem["kind"], string> = {
   stay: "Stay",
   transit: "Travel",
 }
+
+export type TripWhen = "now" | "coming" | "undated" | "past"
+
+/** Today on this phone, as a calendar day ("2026-12-23"). */
+export function todayString(now = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, "0")
+  return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`
+}
+
+const daysBetween = (a: string, b: string) => Math.round((at(b).getTime() - at(a).getTime()) / 86_400_000)
+
+/** Where a trip sits against today, with words for its label. */
+export function tripWhen(dates: PlanDoc["dates"], today: string): { when: TripWhen; label: string } {
+  if (!dates) return { when: "undated", label: "No dates yet" }
+  if (dates.end < today) {
+    const ago = daysBetween(dates.end, today)
+    const label =
+      ago === 1 ? "Ended yesterday" : ago < 14 ? `Ended ${ago} days ago` : ago < 60 ? `Ended ${Math.round(ago / 7)} weeks ago` : ago < 365 ? `Ended ${Math.round(ago / 30)} months ago` : "Ended over a year ago"
+    return { when: "past", label }
+  }
+  if (dates.start <= today) {
+    const day = daysBetween(dates.start, today) + 1
+    const total = daysBetween(dates.start, dates.end) + 1
+    return { when: "now", label: total === 1 ? "Today" : `Now, day ${day} of ${total}` }
+  }
+  const away = daysBetween(today, dates.start)
+  const label = away === 1 ? "Tomorrow" : away < 14 ? `In ${away} days` : away < 60 ? `In ${Math.round(away / 7)} weeks` : away < 365 ? `In ${Math.round(away / 30)} months` : "In over a year"
+  return { when: "coming", label }
+}

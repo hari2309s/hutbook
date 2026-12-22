@@ -2071,3 +2071,65 @@ code {
   60% { transform: scale(1.08); }
   100% { transform: scale(1); }
 }
+
+/* ---------------------------------------------------------------- trip groups and labels */
+
+.field-hint {
+  display: block;
+  margin-top: 6px;
+}
+
+
+.trip-group-title {
+  margin: 24px 0 6px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.trip-row {
+  align-items: start;
+  padding: 12px 0;
+}
+
+.trip-row .trip-when {
+  padding-top: 3px;
+}
+
+.trip-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.trip-tags:empty {
+  display: none;
+}
+
+.trip-tag {
+  display: inline-block;
+  padding: calc(3px + var(--nudge) / 2) 8px calc(3px - var(--nudge) / 2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.trip-tag.when.now {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff;
+  font-weight: 700;
+}
+
+.trip-tag.when.coming {
+  border-color: var(--green);
+  color: var(--green);
+  font-weight: 700;
+}
+
+.trip-row.past .trip-name {
+  color: var(--muted);
+}

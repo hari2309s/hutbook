@@ -1,5 +1,5 @@
 import { APP_NAME, myTrips, type PlanDoc } from "@hutbook/core"
-import { AnimatePresence, motion } from "motion/react"
+import { AnimatePresence, motion, PresenceContext } from "motion/react"
 import { useEffect, useLayoutEffect, useRef } from "react"
 import { BottomNav } from "./BottomNav.js"
 import { ListView } from "./ListView.js"
@@ -59,6 +59,19 @@ function useScrollPerScreen(screen: Screen) {
     shown.current = screen
     scrollTo(0, positions.current.get(screen) ?? 0)
   }, [screen])
+}
+
+/**
+ * One screen, fading in and out. Only the screen itself fades out: blocks
+ * inside it don't run their own exits, because an exit interrupted while it
+ * was still coming in could leave the change stuck on a blank page.
+ */
+function Screen({ children }: { children: React.ReactNode }) {
+  return (
+    <motion.div {...screenMotion}>
+      <PresenceContext.Provider value={null}>{children}</PresenceContext.Provider>
+    </motion.div>
+  )
 }
 
 export function App() {
@@ -127,74 +140,74 @@ export function App() {
             </Shown>
             <AnimatePresence mode="wait" initial={false}>
             {screen === "welcome" && (
-              <motion.div key="welcome" {...screenMotion}>
+              <Screen key="welcome">
                 <Welcome />
-              </motion.div>
+              </Screen>
             )}
             {screen === "name" && (
-              <motion.div key="name" {...screenMotion}>
+              <Screen key="name">
                 <NameStep device={opening.value} />
-              </motion.div>
+              </Screen>
             )}
             {screen === "recovery" && (
-              <motion.div key="recovery" {...screenMotion}>
+              <Screen key="recovery">
                 <Recovery device={opening.value} />
-              </motion.div>
+              </Screen>
             )}
             {screen === "restore" && (
-              <motion.div key="restore" {...screenMotion}>
+              <Screen key="restore">
                 <Restore device={opening.value} />
-              </motion.div>
+              </Screen>
             )}
             {screen === "trips" && (
-              <motion.div key="trips" {...screenMotion}>
+              <Screen key="trips">
                 <Home device={opening.value} />
-              </motion.div>
+              </Screen>
             )}
             {screen === "new" && (
-              <motion.div key="new" {...screenMotion}>
+              <Screen key="new">
                 <NewTrip device={opening.value} />
-              </motion.div>
+              </Screen>
             )}
             {screen === "trip" && route.tripId && (
-              <motion.div key={`trip-${route.tripId}`} {...screenMotion}>
+              <Screen key={`trip-${route.tripId}`}>
                 <TripView device={opening.value} tripId={route.tripId} />
-              </motion.div>
+              </Screen>
             )}
             {screen === "day" && route.tripId && route.day && (
-              <motion.div key={`day-${route.tripId}-${route.day}`} {...screenMotion}>
+              <Screen key={`day-${route.tripId}-${route.day}`}>
                 <DayView device={opening.value} tripId={route.tripId} day={route.day} />
-              </motion.div>
+              </Screen>
             )}
             {screen === "ticket" && route.tripId && route.itemId && (
-              <motion.div key={`ticket-${route.itemId}`} {...screenMotion}>
+              <Screen key={`ticket-${route.itemId}`}>
                 <TicketView device={opening.value} tripId={route.tripId} itemId={route.itemId} />
-              </motion.div>
+              </Screen>
             )}
             {screen === "maps" && (
-              <motion.div key="maps" {...screenMotion}>
+              <Screen key="maps">
                 <Areas device={opening.value} />
-              </motion.div>
+              </Screen>
             )}
             {screen === "here" && (
-              <motion.div key="here" {...screenMotion}>
+              <Screen key="here">
                 <Here device={opening.value} />
-              </motion.div>
+              </Screen>
             )}
             {screen === "emergency" && (
-              <motion.div key="emergency" {...screenMotion}>
+              <Screen key="emergency">
                 {__SHOW_DRAFTS__ ? <Emergency device={opening.value} tripId={route.tripId} /> : <p className="empty">This page isn’t ready yet.</p>}
-              </motion.div>
+              </Screen>
             )}
             {screen === "install" && (
-              <motion.div key="install" {...screenMotion}>
+              <Screen key="install">
                 <Install />
-              </motion.div>
+              </Screen>
             )}
             {screen === "test" && (
-              <motion.div key="test" {...screenMotion}>
+              <Screen key="test">
                 <TestPage device={opening.value} />
-              </motion.div>
+              </Screen>
             )}
             </AnimatePresence>
           </>
