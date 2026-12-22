@@ -1,0 +1,123 @@
+import { itemFiles, type PlanDoc } from "@hutbook/core"
+import { useEffect, useState } from "react"
+import { covers, useSavedAreas } from "../maps/areas.js"
+import { emergencyHref } from "../nav.js"
+import type { Device } from "../sync/device.js"
+import { fileStore } from "../sync/tickets.js"
+import { tripPoints } from "./points.js"
+
+// Design 06: is this trip ready to use with no signal? Every line is checked
+// on this phone just now, never assumed. Things Hutbook can't check yet are
+// named, so "ready" is never read as more than it is.
+
+type Line = { name: string; ok: boolean; detail: string; action?: { label: string; run: () => void } }
+
+const shortDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" })
+
+export function OfflineCheck({ device, tripId, plan }: { device: Device; tripId: string; plan: PlanDoc }) {
+  const areas = useSavedAreas(device)
+  const files = Object.values(plan.items)
+    .filter((i) => !i.archived)
+    .flatMap((i) => itemFiles(i).filter((f) => !f.archived))
+  const fileIds = files.map((f) => f.id).join(",")
+  const [stored, setStored] = useState<number>()
+
+  useEffect(() => {
+    let stale = false
+    const ids = fileIds ? fileIds.split(",") : []
+    const store = fileStore(device)
+    void Promise.all(ids.map((id) => store.get(id).then((b) => !!b, () => false))).then((found) => {
+      if (!stale) setStored(found.filter(Boolean).length)
+    })
+    return () => {
+      stale = true
+    }
+  }, [device, fileIds])
+
+  if (!areas || stored === undefined) return null
+
+  const lines: Line[] = [{ name: "The plan", ok: true, detail: "Stored on this phone" }]
+
+  const points = tripPoints(plan)
+  const ready = areas.filter((a) => a.complete)
+  const covered = points.filter((p) => ready.some((a) => covers(a, p.lat, p.lon)))
+  const toMap = () => document.getElementById("trip-map")?.scrollIntoView({ behavior: "smooth", block: "start" })
+  if (points.length === 0) {
+    lines.push({ name: "Map", ok: false, detail: "No places yet. Pick a place for Where or on a day." })
+  } else if (covered.length === points.length) {
+    const area = ready.find((a) => points.some((p) => covers(a, p.lat, p.lon)))!
+    lines.push({ name: "Map", ok: true, detail: `Saved ${shortDate(area.savedAt)}, covers ${points.length === 1 ? "the place" : `all ${points.length} places`}` })
+  } else {
+    lines.push({
+      name: "Map",
+      ok: false,
+      detail: covered.length ? `Covers ${covered.length} of ${points.length} places. Save the rest with internet.` : "Missing. Save it while you have internet.",
+      action: { label: "Go to the map", run: toMap },
+    })
+  }
+
+  if (files.length > 0) {
+    lines.push({
+      name: "Tickets and photos",
+      ok: stored === files.length,
+      detail: stored === files.length ? `${files.length === 1 ? "1 file" : `All ${files.length} files`} on this phone` : `${stored} of ${files.length} on this phone. Add the others again here.`,
+    })
+  }
+
+  const allOk = lines.every((l) => l.ok)
+  const action = lines.find((l) => l.action)?.action
+
+  return (
+    <section className="offline-check" aria-labelledby="offline-check-title">
+      <h2 id="offline-check-title" className="title large">
+        {allOk ? "Ready to go offline" : "Not ready to go offline yet"}
+      </h2>
+      <p className="subtitle">Checked just now, from this phone’s storage only.</p>
+      <ul className="check-lines">
+        {lines.map((l) => (
+          <li key={l.name}>
+            {l.ok ? <Done /> : <Warn />}
+            <span>
+              <span className="row-name">{l.name}</span>
+              <span className={l.ok ? "row-sub" : "row-sub warn"}>{l.detail}</span>
+            </span>
+          </li>
+        ))}
+        {__SHOW_DRAFTS__ && (
+          <li>
+            <span className="check-icon" aria-hidden="true" />
+            <a className="check-link" href={emergencyHref(tripId)}>
+              <span className="row-name">Emergency page</span>
+              <span className="row-sub">Draft, not reviewed. Not in the released app.</span>
+            </a>
+          </li>
+        )}
+      </ul>
+      <p className="hint">Hutbook can’t check these yet: satellite beacon, emergency numbers, someone who expects you back, weather.</p>
+      {action && (
+        <button type="button" className="button" onClick={action.run}>
+          {action.label}
+        </button>
+      )}
+    </section>
+  )
+}
+
+function Done() {
+  return (
+    <svg className="check-icon" role="img" aria-label="Ready" width="26" height="26" viewBox="0 0 26 26">
+      <circle cx="13" cy="13" r="12" fill="var(--green)" />
+      <path d="M7.5 13.5l3.5 3.5 7-8" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function Warn() {
+  return (
+    <svg className="check-icon" role="img" aria-label="Not ready" width="26" height="26" viewBox="0 0 26 26">
+      <path d="M13 2.5L25 23.5H1z" fill="var(--red)" />
+      <path d="M13 10v6" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
+      <circle cx="13" cy="19.6" r="1.5" fill="#fff" />
+    </svg>
+  )
+}

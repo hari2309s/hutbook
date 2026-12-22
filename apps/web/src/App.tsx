@@ -24,6 +24,7 @@ import { NewTrip } from "./trips/NewTrip.js"
 import { TripView } from "./trips/TripView.js"
 import { TicketView } from "./trips/TicketView.js"
 import { Areas } from "./maps/AreasScreen.js"
+import { Emergency } from "./safety/Emergency.js"
 
 const TITLES: Record<Screen, string> = {
   welcome: APP_NAME,
@@ -36,6 +37,7 @@ const TITLES: Record<Screen, string> = {
   day: "Day",
   ticket: "Ticket",
   maps: "Offline maps",
+  emergency: "Emergency",
   list: "Sync test list",
   sync: "Sync",
   file: "Trip file",
@@ -82,7 +84,7 @@ export function App() {
           </a>
         )}
         <h1>
-          {route.tripId && route.screen !== "ticket" && opening.state === "open" ? (
+          {route.tripId && route.screen !== "ticket" && route.screen !== "emergency" && opening.state === "open" ? (
             <TripTitle device={opening.value} tripId={route.tripId} day={route.day} />
           ) : (
             TITLES[screen]
@@ -165,6 +167,11 @@ export function App() {
                 <Areas device={opening.value} />
               </motion.div>
             )}
+            {screen === "emergency" && (
+              <motion.div key="emergency" {...appear}>
+                {__SHOW_DRAFTS__ ? <Emergency /> : <p className="empty">This page isn’t ready yet.</p>}
+              </motion.div>
+            )}
             {screen === "install" && (
               <motion.div key="install" {...appear}>
                 <Install />
@@ -199,6 +206,7 @@ function backFor(route: ReturnType<typeof useRoute>, setupDone: boolean): { href
   if (route.screen === "day" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "name" || route.screen === "restore") return { href: hrefFor("welcome"), label: "Back" }
   if (route.screen === "recovery") return setupDone ? { href: hrefFor("settings"), label: "Back to settings" } : { href: hrefFor("name"), label: "Back" }
+  if (route.screen === "emergency") return route.tripId ? { href: tripHref(route.tripId), label: "Back to the trip" } : { href: hrefFor("trips"), label: "Back to your trips" }
   if (route.screen === "maps") return { href: hrefFor("settings"), label: "Back to settings" }
   if (route.screen === "file") return { href: hrefFor("sync"), label: "Back to sync" }
   return null

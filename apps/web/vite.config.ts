@@ -25,6 +25,8 @@ function buildStamp(): string {
 export default defineConfig({
   define: {
     __APP_BUILD__: JSON.stringify(buildStamp()),
+    // Unreviewed safety pages (the emergency draft) never ship to production.
+    __SHOW_DRAFTS__: JSON.stringify(process.env.VERCEL_ENV !== "production"),
   },
   plugins: [
     react(),

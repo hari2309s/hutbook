@@ -22,6 +22,8 @@ import { trackSave } from "../sync/saving.js"
 import { countLabel, formatDay, formatDayNumber, formatRange, formatWeekday, whoAdded } from "./format.js"
 import { ShareTrip } from "./TripFiles.js"
 import { TripMap } from "../maps/TripMap.js"
+import { OfflineCheck } from "./OfflineCheck.js"
+import { tripPoints } from "./points.js"
 import { checkFields, DateFields, KindChoices, WhereField, type TripFields } from "./NewTrip.js"
 
 // Design 02-Trip: a strip of days, then a card per day. The design's map and
@@ -47,7 +49,9 @@ function TripBody({ device, tripId, handle }: { device: Device; tripId: string; 
   return (
     <section aria-label={plan.name}>
       <p className="subtitle first">{formatRange(plan.dates)}</p>
-      <TripMap device={device} tripId={tripId} name={plan.name} points={tripPoints(plan)} />
+      <div id="trip-map">
+        <TripMap device={device} tripId={tripId} name={plan.name} points={tripPoints(plan)} />
+      </div>
 
       {days.length > 0 && (
         <nav className="day-strip" aria-label="Days">
@@ -108,6 +112,8 @@ function TripBody({ device, tripId, handle }: { device: Device; tripId: string; 
           </ul>
         </div>
       )}
+
+      <OfflineCheck device={device} tripId={tripId} plan={plan} />
 
       <ShareTrip device={device} tripId={tripId} plan={plan} />
 
@@ -180,10 +186,3 @@ function fromPlan(plan: PlanDoc): TripFields {
 }
 
 /** The trip's place and every item's place, exactly as picked. */
-function tripPoints(plan: PlanDoc) {
-  const points = plan.where ? [{ lat: plan.where.lat, lon: plan.where.lon, label: plan.where.name }] : []
-  for (const item of Object.values(plan.items)) {
-    if (item.place && !item.archived) points.push({ lat: item.place.lat, lon: item.place.lon, label: item.text || item.place.name })
-  }
-  return points
-}
