@@ -9,3 +9,4 @@ export const TAGLINE = "From hut to hut, page by page."
 
 export * from "./interfaces.js"
 export * from "./list.js"
+export * from "./tripFile.js"
