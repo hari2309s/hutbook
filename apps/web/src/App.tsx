@@ -1,6 +1,6 @@
-import { type PlanDoc } from "@hutbook/core"
+import { APP_NAME, myTrips, type PlanDoc } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
-import { useLayoutEffect, useRef } from "react"
+import { useEffect, useLayoutEffect, useRef } from "react"
 import { BottomNav } from "./BottomNav.js"
 import { ListView } from "./ListView.js"
 import { appear } from "./motion.js"
@@ -17,10 +17,17 @@ import { useDoc, usePlan } from "./sync/trips.js"
 import { DayView } from "./trips/DayView.js"
 import { formatDay } from "./trips/format.js"
 import { Home } from "./trips/Home.js"
+import { NameStep, Recovery, Restore, Welcome } from "./setup/Setup.js"
+import { useSetup } from "./platform/setup.js"
+import { goTo } from "./nav.js"
 import { NewTrip } from "./trips/NewTrip.js"
 import { TripView } from "./trips/TripView.js"
 
 const TITLES: Record<Screen, string> = {
+  welcome: APP_NAME,
+  name: "Your name",
+  recovery: "Way back in",
+  restore: "Get your trips back",
   trips: "Your trips",
   new: "Plan a trip",
   trip: "Trip",
@@ -50,7 +57,15 @@ export function App() {
   const route = useRoute()
   const { screen } = route
   useScrollPerScreen(screen)
-  const back = backFor(route)
+  const setup = useSetup()
+  const back = backFor(route, setup.done)
+
+  // First open: welcome, unless this phone already has trips.
+  useEffect(() => {
+    if (opening.state !== "open" || setup.done || screen !== "trips") return
+    if (myTrips(opening.value.personal.doc()).length === 0) goTo("welcome")
+  }, [opening, setup.done, screen])
+  const firstRun = !setup.done && (screen === "welcome" || screen === "name" || screen === "recovery" || screen === "restore")
 
   return (
     <div className="app">
@@ -96,6 +111,26 @@ export function App() {
             <Shown when={screen === "settings"}>
               <Settings device={opening.value} visible={screen === "settings"} />
             </Shown>
+            {screen === "welcome" && (
+              <motion.div key="welcome" {...appear}>
+                <Welcome />
+              </motion.div>
+            )}
+            {screen === "name" && (
+              <motion.div key="name" {...appear}>
+                <NameStep device={opening.value} />
+              </motion.div>
+            )}
+            {screen === "recovery" && (
+              <motion.div key="recovery" {...appear}>
+                <Recovery device={opening.value} />
+              </motion.div>
+            )}
+            {screen === "restore" && (
+              <motion.div key="restore" {...appear}>
+                <Restore device={opening.value} />
+              </motion.div>
+            )}
             {screen === "trips" && (
               <motion.div key="trips" {...appear}>
                 <Home device={opening.value} />
@@ -130,7 +165,7 @@ export function App() {
         )}
       </main>
 
-      <BottomNav current={screen} />
+      {!firstRun && <BottomNav current={screen} />}
     </div>
   )
 }
@@ -143,10 +178,12 @@ function Shown({ when, children }: { when: boolean; children: React.ReactNode })
   )
 }
 
-function backFor(route: ReturnType<typeof useRoute>): { href: string; label: string } | null {
+function backFor(route: ReturnType<typeof useRoute>, setupDone: boolean): { href: string; label: string } | null {
   if (route.screen === "test" || route.screen === "install") return { href: hrefFor("settings"), label: "Back to settings" }
   if (route.screen === "new" || route.screen === "trip") return { href: hrefFor("trips"), label: "Back to your trips" }
   if (route.screen === "day" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
+  if (route.screen === "name" || route.screen === "restore") return { href: hrefFor("welcome"), label: "Back" }
+  if (route.screen === "recovery") return setupDone ? { href: hrefFor("settings"), label: "Back to settings" } : { href: hrefFor("name"), label: "Back" }
   if (route.screen === "file") return { href: hrefFor("sync"), label: "Back to sync" }
   return null
 }

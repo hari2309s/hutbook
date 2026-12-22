@@ -24,7 +24,7 @@ export type TripFileHeader = {
   /** The sender's display name, as they typed it. Empty if they had none. */
   from: string
   /** What the file holds. Absent in older files, which always hold the sync test list. */
-  kind?: "plan"
+  kind?: "plan" | "recovery"
 }
 
 export class TripFileError extends Error {
@@ -60,6 +60,7 @@ export function decodeTripFile(
 ): { header: TripFileHeader; document: Uint8Array } {
   const { header, document } = readTripFile(file)
   if (header.kind === "plan") throw new TripFileError("This file holds a trip. Open it from Your trips.")
+  if (header.kind === "recovery") throw new TripFileError("This is a recovery file. Use it when setting up a phone.")
   if (header.documentId !== expectedDocumentId) {
     throw new TripFileError("This trip file is for a different list.")
   }
@@ -85,6 +86,7 @@ export function decodeTripFile(
  */
 export function decodePlanFile(file: Uint8Array): { header: TripFileHeader; document: Uint8Array; name: string } {
   const { header, document } = readTripFile(file)
+  if (header.kind === "recovery") throw new TripFileError("This is a recovery file, not a trip. Use it when setting up a phone.")
   if (header.kind !== "plan") throw new TripFileError("This file holds the sync test list, not a trip. Open it from Sync, then Trip file.")
   let doc: A.Doc<PlanDoc>
   try {
@@ -102,7 +104,7 @@ export function decodePlanFile(file: Uint8Array): { header: TripFileHeader; docu
 }
 
 /** The checks every trip file gets: format, damage, header. */
-function readTripFile(file: Uint8Array): { header: TripFileHeader; document: Uint8Array } {
+export function readTripFile(file: Uint8Array): { header: TripFileHeader; document: Uint8Array } {
   if (file.length === 0) throw new TripFileError("This file is empty.")
   if (file.length < 8 + 4 + 4 + 4 || MAGIC.some((b, i) => file[i] !== b)) {
     throw new TripFileError("This isn't a trip file.")
@@ -136,7 +138,7 @@ function readTripFile(file: Uint8Array): { header: TripFileHeader; document: Uin
     throw new TripFileError("This trip file is damaged.")
   }
   const clean: TripFileHeader = { documentId: header.documentId, exportedAt: header.exportedAt, from: String(header.from ?? "") }
-  if (header.kind === "plan") clean.kind = "plan"
+  if (header.kind === "plan" || header.kind === "recovery") clean.kind = header.kind
   return { header: clean, document }
 }
 

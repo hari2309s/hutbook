@@ -78,3 +78,14 @@ Typing a place suggests matches. Towns come from a list bundled with the app, so
 - **Data:** towns from GeoNames `cities15000` (CC BY 4.0, 34,304 places, about 600 KB compressed, in the offline cache), rebuilt by `apps/web/scripts/places.py`. Online places are OpenStreetMap data (ODbL) through komoot's public Photon server, which is free under fair use and can be slow or refuse. Both are credited under the suggestions.
 - **True positions:** coordinates are stored exactly as the source gives them, with the source's name, and shown as "Position from …". A picked place is stored once (`where` on a trip, `place` on an item); typing after a pick drops it.
 - **If Photon stops being suitable:** swap the function's upstream. The phone doesn't change.
+
+## D10. First run and the recovery file
+
+*22 December 2026. Proposed.*
+
+Follows architecture decision 10. A new phone opens on Welcome, then the name, then "If you lose this phone" (designs 17 to 20).
+
+- **The recovery file** holds this phone's key, its name and every document on it: the trip list, every trip (archived ones too) and the sync test list. It is not encrypted. The screen says anyone with it can open the trips. It uses the trip file's outer layout with `kind: "recovery"`, so damage is caught the same way.
+- **Restoring** happens only from Welcome ("I already use it on another phone"). It merges the documents and replaces this phone's key with the file's, then reopens, so the phone carries on as the one that saved the file. Two phones should not use the same key at once; with a second phone (step 4) each will have its own.
+- **"Saved"** only means the file was handed to the share sheet or download. Settings shows when that last happened. Your trips shows a warning until it has happened once.
+- **Not built yet:** "Add a second phone" and "My other phone" show as not ready. They need syncing trips between phones, which comes with small groups (build step 4). "I have an invite" is left out until invites exist.

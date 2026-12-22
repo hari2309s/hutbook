@@ -4,15 +4,30 @@ import { useState } from "react"
 import { appear } from "./motion.js"
 import { hrefFor } from "./nav.js"
 import { isInstalled, worksOffline } from "./platform/environment.js"
+import { useSetup } from "./platform/setup.js"
 import { setDisplayName, type Device } from "./sync/device.js"
 
 // Layout follows design/22-Settings; the name field follows design/18-Name.
 // Your name, no password. It shows to the people you sync with.
 
 export function Settings({ device, visible }: { device: Device; visible: boolean }) {
+  const setup = useSetup()
   return (
     <section aria-label="Settings">
       <NameField device={device} />
+
+      <p className="group-label later">If you lose this phone</p>
+      <div className="rows">
+        <a className="row link" href={hrefFor("recovery")}>
+          <span className="row-name">Recovery file</span>
+          <span className="row-value">
+            {setup.recoverySavedAt ? `Last saved ${new Date(setup.recoverySavedAt).toLocaleDateString()}` : "Not saved yet"}
+          </span>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M7 4L12 9L7 14" />
+          </svg>
+        </a>
+      </div>
 
       <p className="group-label later">
         On this phone
@@ -86,7 +101,7 @@ function PhoneFacts({ device }: { device: Device }) {
   )
 }
 
-function NameField({ device }: { device: Device }) {
+export function NameField({ device }: { device: Device }) {
   const [saved, setSaved] = useState(device.identity.displayName)
   const [draft, setDraft] = useState(saved)
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "failed">("idle")

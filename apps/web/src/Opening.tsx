@@ -16,7 +16,7 @@ export function Opening() {
   return (
     <motion.div className="opening" aria-busy="true" {...appear}>
       <div className="opening-band">
-        <p className="opening-title">Opening your list</p>
+        <p className="opening-title">Opening your trips</p>
         <p className="opening-sub">From this phone, no internet needed</p>
       </div>
       <div className="opening-rows" aria-hidden="true">
