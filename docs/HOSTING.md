@@ -1,6 +1,6 @@
 # Hosting: Vercel now, Supabase later
 
-Steps to put the app on a public HTTPS address, so it can be opened and installed on real phones. Nothing here is set up yet.
+Steps to put the app on a public HTTPS address, so it can be opened and installed on real phones. Vercel is set up; Supabase is not.
 
 ## Why Vercel is needed
 
@@ -50,7 +50,7 @@ On the phone, open the address and confirm:
 
 ### 6. Afterwards
 
-Put the address in `docs/PHONE-TEST.md`, where it says the address is still to come. The app reads Vercel's commit ID for its build stamp, so the "Same version" check on the test page works on deployed builds.
+Done: production is **https://hutbook.vercel.app**, and `docs/PHONE-TEST.md` uses it. Production builds from `main`, so it shows the current app once the pull requests are merged. The app reads Vercel's commit ID for its build stamp, so the "Same version" check on the test page works on deployed builds.
 
 ## Supabase (not used yet)
 
