@@ -171,7 +171,7 @@ export function App() {
             )}
             {screen === "emergency" && (
               <motion.div key="emergency" {...appear}>
-                {__SHOW_DRAFTS__ ? <Emergency /> : <p className="empty">This page isn’t ready yet.</p>}
+                {__SHOW_DRAFTS__ ? <Emergency device={opening.value} tripId={route.tripId} /> : <p className="empty">This page isn’t ready yet.</p>}
               </motion.div>
             )}
             {screen === "install" && (

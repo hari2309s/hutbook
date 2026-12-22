@@ -5,6 +5,8 @@ import { emergencyHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { fileStore } from "../sync/tickets.js"
 import { tripPoints } from "./points.js"
+import { countryName } from "../places/search.js"
+import { useTripCountries } from "../safety/numbers.js"
 
 // Design 06: is this trip ready to use with no signal? Every line is checked
 // on this phone just now, never assumed. Things Hutbook can't check yet are
@@ -21,6 +23,7 @@ export function OfflineCheck({ device, tripId, plan }: { device: Device; tripId:
     .flatMap((i) => itemFiles(i).filter((f) => !f.archived))
   const fileIds = files.map((f) => f.id).join(",")
   const [stored, setStored] = useState<number>()
+  const countries = useTripCountries(plan)
 
   useEffect(() => {
     let stale = false
@@ -64,6 +67,17 @@ export function OfflineCheck({ device, tripId, plan }: { device: Device; tripId:
     })
   }
 
+  // Draft with the emergency page (D15, D16): not in the released app.
+  if (__SHOW_DRAFTS__ && countries && countries.length > 0) {
+    const missing = countries.filter((c) => !plan.emergency?.[c])
+    const names = (cs: string[]) => cs.map(countryName).join(", ")
+    lines.push(
+      missing.length === 0
+        ? { name: "Emergency numbers", ok: true, detail: `Saved for ${names(countries)}, from ${plan.emergency![countries[0]!]!.source}` }
+        : { name: "Emergency numbers", ok: false, detail: `Not saved for ${names(missing)} yet. Open this trip with internet.` },
+    )
+  }
+
   const allOk = lines.every((l) => l.ok)
   const action = lines.find((l) => l.action)?.action
 
@@ -93,7 +107,9 @@ export function OfflineCheck({ device, tripId, plan }: { device: Device; tripId:
           </li>
         )}
       </ul>
-      <p className="hint">Hutbook can’t check these yet: satellite beacon, emergency numbers, someone who expects you back, weather.</p>
+      <p className="hint">
+        Hutbook can’t check these yet: satellite beacon, {__SHOW_DRAFTS__ ? "" : "emergency numbers, "}someone who expects you back, weather.
+      </p>
       {action && (
         <button type="button" className="button" onClick={action.run}>
           {action.label}

@@ -1795,3 +1795,40 @@ code {
 .net-badge:disabled .net-dot {
   opacity: 0.5;
 }
+
+/* Local emergency numbers (D16, draft) */
+
+.local-numbers {
+  margin-top: 20px;
+}
+
+.country-numbers + .country-numbers {
+  margin-top: 20px;
+}
+
+.number-list {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.number-call {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.number-digits {
+  font-family: var(--mono);
+  font-size: 18px;
+}
+
+.country-numbers .hint {
+  margin-top: 8px;
+  font-size: 14px;
+}

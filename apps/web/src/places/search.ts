@@ -42,13 +42,35 @@ export function warmTowns() {
 }
 
 let regionNames: Intl.DisplayNames | undefined
-function countryName(code: string): string {
+export function countryName(code: string): string {
   try {
     regionNames ??= new Intl.DisplayNames(["en"], { type: "region" })
     return regionNames.of(code) ?? code
   } catch {
     return code
   }
+}
+
+/**
+ * The country of the nearest town in the list on this phone: works offline.
+ * Near a border it can be the neighbour, so the country is always named
+ * where it is used.
+ */
+export async function countryAt(lat: number, lon: number): Promise<string | undefined> {
+  const towns = await loadTowns()
+  const k = Math.cos((lat * Math.PI) / 180) ** 2
+  let best: Row | undefined
+  let bestD = Infinity
+  for (const t of towns) {
+    let dLon = Math.abs(t.lon - lon)
+    if (dLon > 180) dLon = 360 - dLon
+    const d = (t.lat - lat) ** 2 + k * dLon ** 2
+    if (d < bestD) {
+      bestD = d
+      best = t
+    }
+  }
+  return best?.country || undefined
 }
 
 /** Towns whose name, or a word in it, starts with the text. Biggest first. */
