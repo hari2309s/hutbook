@@ -1,0 +1,28 @@
+import { useRegisterSW } from "virtual:pwa-register/react"
+
+// Registers the offline cache and offers updates. A new version never
+// replaces the running one until the person taps Reload.
+
+export function UpdateBanner() {
+  const {
+    offlineReady: [offlineReady, setOfflineReady],
+    needRefresh: [needRefresh],
+    updateServiceWorker,
+  } = useRegisterSW({ immediate: true })
+
+  if (needRefresh) {
+    return (
+      <p role="status" aria-label="App update">
+        A new version of the app is ready. <button onClick={() => void updateServiceWorker(true)}>Reload</button>
+      </p>
+    )
+  }
+  if (offlineReady) {
+    return (
+      <p role="status" aria-label="App update">
+        Ready to open without internet. <button onClick={() => setOfflineReady(false)}>OK</button>
+      </p>
+    )
+  }
+  return null
+}

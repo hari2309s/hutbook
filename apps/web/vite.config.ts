@@ -1,11 +1,64 @@
+import { execSync } from "node:child_process"
 import { defineConfig } from "vite"
 import react from "@vitejs/plugin-react"
+import { VitePWA } from "vite-plugin-pwa"
 import wasm from "vite-plugin-wasm"
+import { APP_NAME, BRAND_GREEN, TAGLINE } from "../../packages/core/src/brand.ts"
+
+// Which build this is, shown on the test page so two phones can confirm they
+// run the same app. The git commit when available, plus the build time.
+function buildStamp(): string {
+  let commit = "dev"
+  try {
+    commit = execSync("git rev-parse --short HEAD", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim()
+  } catch {
+    // Not a git checkout: keep "dev".
+  }
+  return `${commit} ${new Date().toISOString().slice(0, 16).replace("T", " ")}Z`
+}
 
 // WASM settings follow the @automerge/automerge-repo-subduction README.
-// The service worker (vite-plugin-pwa) is added with the offline-start step.
 export default defineConfig({
-  plugins: [react(), wasm()],
+  define: {
+    __APP_BUILD__: JSON.stringify(buildStamp()),
+  },
+  plugins: [
+    react(),
+    wasm(),
+    VitePWA({
+      // A new version waits until the person taps Reload: never swap the app
+      // under someone mid-edit. Updates are checked on open, never polled.
+      registerType: "prompt",
+      injectRegister: false,
+      includeAssets: ["icons/favicon.svg", "icons/apple-touch-icon.png"],
+      manifest: {
+        name: APP_NAME,
+        short_name: APP_NAME,
+        description: TAGLINE,
+        lang: "en",
+        start_url: "/",
+        scope: "/",
+        display: "standalone",
+        orientation: "portrait",
+        background_color: "#ffffff",
+        theme_color: BRAND_GREEN,
+        icons: [
+          { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any maskable" },
+          { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" },
+        ],
+      },
+      workbox: {
+        // Everything the app needs to open in airplane mode: scripts, styles,
+        // fonts, icons and both WASM files (about 7 MB in all).
+        globPatterns: ["**/*.{html,js,css,wasm,woff,woff2,svg,png,webmanifest}"],
+        maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
+        navigateFallback: "/index.html",
+        cleanupOutdatedCaches: true,
+        // No runtime caching: the app makes no other requests.
+        runtimeCaching: [],
+      },
+    }),
+  ],
   build: { target: "esnext" },
   worker: {
     format: "es",

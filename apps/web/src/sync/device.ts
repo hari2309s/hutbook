@@ -18,6 +18,7 @@ import { useEffect, useState } from "react"
 import { loadIdentity } from "../platform/identity.js"
 import { deviceSlot } from "../platform/slot.js"
 import { documentStorage, requestPersistence } from "../platform/storage.js"
+import { trackSave } from "./saving.js"
 import { openSharedList } from "./sharedList.js"
 
 // One device per browser profile (or per `?device=` slot while testing):
@@ -31,6 +32,11 @@ async function openDevice() {
   const list = await openSharedList(repo)
   if (identity.displayName) await list.change(setMemberName(identity.deviceId, identity.displayName))
   const persistence = await requestPersistence()
+  // When the app goes to the background (or the page is closing), push any
+  // pending writes to storage now. Best effort: the browser may not wait.
+  const flush = () => void repo.flush().catch(() => undefined)
+  document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && flush())
+  addEventListener("pagehide", flush)
   return { slot, identity, backend, repo, list, persistence }
 }
 
@@ -107,11 +113,11 @@ export function useSharedList(device: Device): ListState {
     archived: archivedItems(snapshot.doc),
     members: snapshot.doc.members,
     version: snapshot.version,
-    add: (text) => list.change(addItem(text, crypto.randomUUID())),
-    toggle: (id, done) => list.change(setDone(id, done)),
-    rename: (id, text) => list.change(rename(id, text)),
-    move: (id, toIndex) => list.change(moveItem(id, toIndex)),
-    archive: (id) => list.change(setArchived(id, true)),
-    restore: (id) => list.change(setArchived(id, false)),
+    add: (text) => trackSave(list.change(addItem(text, crypto.randomUUID()))),
+    toggle: (id, done) => trackSave(list.change(setDone(id, done))),
+    rename: (id, text) => trackSave(list.change(rename(id, text))),
+    move: (id, toIndex) => trackSave(list.change(moveItem(id, toIndex))),
+    archive: (id) => trackSave(list.change(setArchived(id, true))),
+    restore: (id) => trackSave(list.change(setArchived(id, false))),
   }
 }

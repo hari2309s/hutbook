@@ -3,6 +3,7 @@ import { ListView } from "./ListView.js"
 import { NameField } from "./NameField.js"
 import { PairPanel } from "./PairPanel.js"
 import { TripFilePanel } from "./TripFilePanel.js"
+import { UpdateBanner } from "./UpdateBanner.js"
 import { useDevice } from "./sync/device.js"
 
 export function App() {
@@ -11,6 +12,7 @@ export function App() {
     <main>
       <h1>{APP_NAME}</h1>
       <p>{TAGLINE}</p>
+      <UpdateBanner />
       {opening.state === "opening" && <p>Opening the list…</p>}
       {opening.state === "failed" && (
         <p role="alert">This device could not open its storage: {opening.error}</p>
