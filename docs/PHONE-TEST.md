@@ -9,7 +9,7 @@ You don't need any technical knowledge. Follow the steps in order and fill in th
 ## What you need
 
 - One iPhone and one Android phone, both charged above 50%.
-- The app's address: **[added here once the test copy is online]**.
+- The app's address: **https://hutbook.vercel.app**
 - Somewhere to write results: this page printed, or a note on a laptop.
 - For test C only: a Wi-Fi network both phones can join, such as your home Wi-Fi.
 
@@ -24,9 +24,9 @@ Do this on each phone, with internet on.
    - **iPhone:** tap the Share button (a square with an arrow), then **Add to Home Screen**, then **Add**.
    - **Android:** tap the three-dot menu, then **Install app** or **Add to Home screen**.
 3. Close the browser. From now on, **always open the app from its home screen icon**, never from the browser.
-4. Open the app from the home screen. Type a name in **Your name** and tap **Save name**. Use "iPhone" and "Android" to keep it simple.
-5. Tap **Test page** at the bottom. Check that it says **Works offline: yes**.
-   - If it says "not yet", close the app, open it again from the home screen, and check again.
+4. Open the app from the home screen. Tap **Settings** in the menu at the bottom. Type a name in **Your name** and tap **Save name**. Use "iPhone" and "Android" to keep it simple.
+5. Still in **Settings**, check that **Opens without internet** says **Yes** and **On the home screen** says **Yes**.
+   - If either says "Not yet", close the app, open it again from the home screen, and check again.
 6. Write down for each phone:
    - **Phone model**, for example "iPhone 15" or "Pixel 8".
    - **System version:**
@@ -51,15 +51,15 @@ Each test is tried **5 times**. In every test, **mobile data is off on both phon
 Do the same steps for every try. "The host" is the phone sharing the hotspot. In test C, the iPhone starts.
 
 1. Open the app from the home screen on both phones.
-2. On the host, tap **Start**. **Start a stopwatch** at the same moment.
-3. On the other phone, tap **Join** and point its camera at the host's code. If it asks to use the camera, tap **Allow**.
+2. On the host, tap **Sync** in the bottom menu, then **Start**. **Start a stopwatch** at the same moment.
+3. On the other phone, tap **Sync**, then **Join**, and point its camera at the host's code. If it asks to use the camera, tap **Allow**.
 4. The other phone now shows its own code. On the host, tap **Scan their code** and point it at that code.
 5. **Stop the stopwatch** when both phones say **Connected**.
    - If they don't say Connected within **60 seconds**, the try failed. Write down what each phone says, then go to step 8.
-6. Add one item on each phone. Name it after the test, the try and the phone, for example **"A1 iPhone"** and **"A1 Android"**.
+6. On each phone, tap the green **+** in the bottom menu and add one item. Name it after the test, the try and the phone, for example **"A1 iPhone"** and **"A1 Android"**.
    - Both items should appear on **both** phones within a few seconds.
    - If one is missing after 30 seconds, write "edit missing" in the notes.
-7. On each phone, open **Test page**. Check that it says **same list**, then tap **Copy report** and paste it somewhere: a note to yourself, or a message you send later.
+7. On each phone, open **Settings → Sync test**. Check that it says **same list**, then tap **Copy report** and paste it somewhere: a note to yourself, or a message you send later.
 8. Close the app fully on both phones (swipe it away), then start the next try.
 
 ### Test A: the iPhone shares its hotspot
@@ -86,16 +86,16 @@ Do the same steps for every try. "The host" is the phone sharing the hotspot. In
 
 These don't count towards the result, but they tell us how to design the Sync screen.
 
-1. **Camera switch.** Pick the test that went worst. Do 2 more tries with **Camera on while finding addresses** ticked on both phones, before tapping Start or Join. Copy the reports.
+1. **Camera switch.** Pick the test that went worst. Do 2 more tries with **Camera on while finding addresses** switched on on both phones (at the bottom of the **Sync** screen), before tapping Start or Join. Copy the reports.
 2. **Going to the background.**
    - Connect once.
    - On the iPhone, go to the home screen for 30 seconds, then open the app again. Write down what it says.
-   - Can you connect again by tapping Start?
+   - Can you connect again by tapping **Start over**, then **Start**?
    - Do the same on the Android phone.
 3. **Closing straight after an edit.** Add an item, then **immediately** swipe the app away. Open it again. Is the item there?
 4. **Trip file.**
-   - On one phone, tap **Save or share trip file** and send it to the other phone any way you can. With no internet, AirDrop or Quick Share may work if your phones support each other. If nothing works offline, use internet for this part: we're testing the file, not the network.
-   - On the other phone, tap **Open a trip file** and pick it. Write down what it says.
+   - On one phone, tap **Trip file** in the bottom menu, then **Save or share trip file** and send it to the other phone any way you can. With no internet, AirDrop or Quick Share may work if your phones support each other. If nothing works offline, use internet for this part: we're testing the file, not the network.
+   - On the other phone, tap **Trip file**, then **Open a trip file**, and pick it. Write down what it says.
    - Open the same file again. It should say **Nothing new**.
 
 ## Results

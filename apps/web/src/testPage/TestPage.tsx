@@ -100,7 +100,7 @@ export function TestPage({ device }: { device: Device }) {
 
   return (
     <section aria-label="Test page">
-      <p className="subtitle" style={{ marginTop: 0 }}>
+      <p className="subtitle first">
         What happened on each try, in plain words. Nothing here leaves this phone unless you copy it.
       </p>
       <div className="button-row">
@@ -119,7 +119,7 @@ export function TestPage({ device }: { device: Device }) {
         )}
       </AnimatePresence>
 
-      <h3 className="heading" style={{ marginTop: 28 }}>
+      <h3 className="heading">
         Both phones
       </h3>
       <p aria-label="Same version" className="status">
@@ -129,7 +129,7 @@ export function TestPage({ device }: { device: Device }) {
         This phone: list {input.listVersion}, {input.itemCount} items, app build {input.build}
       </p>
 
-      <h3 className="heading" style={{ marginTop: 28 }}>
+      <h3 className="heading">
         Connection attempts
       </h3>
       {input.attempts.length === 0 && <p className="muted">None yet. Use Start or Join on the list page.</p>}
@@ -142,7 +142,7 @@ export function TestPage({ device }: { device: Device }) {
             <ol>
               {a.steps.map((s, i) => (
                 <li key={i}>
-                  {STEP_WORDS[s.step]} <small className="muted">+{(s.afterMs / 1000).toFixed(2)} s</small>
+                  {STEP_WORDS[s.step]} <span className="step-time">+{(s.afterMs / 1000).toFixed(2)} s</span>
                 </li>
               ))}
             </ol>
@@ -165,7 +165,7 @@ export function TestPage({ device }: { device: Device }) {
               {a.error && (
                 <>
                   <dt>Last error</dt>
-                  <dd role="alert" style={{ color: "var(--red)", fontWeight: 700 }}>
+                  <dd role="alert" className="error-text">
                     {redact(a.error)}
                   </dd>
                 </>
@@ -175,7 +175,7 @@ export function TestPage({ device }: { device: Device }) {
         ))}
       </AnimatePresence>
 
-      <h3 className="heading" style={{ marginTop: 28 }}>
+      <h3 className="heading">
         Report
       </h3>
       <pre aria-label="Report" className="report">

@@ -80,12 +80,12 @@ export function Scanner({ onCode, onCancel }: { onCode: (code: string) => void; 
       ) : (
         <>
           <video ref={video} muted playsInline width={280} height={280} />
-          <p className="muted" style={{ textAlign: "center", margin: 0 }}>
+          <p className="scanner-hint">
             {hint}
           </p>
         </>
       )}
-      <button className="button secondary" style={{ marginTop: 12 }} onClick={onCancel}>
+      <button className="button secondary after-step" onClick={onCancel}>
         Stop scanning
       </button>
     </motion.div>

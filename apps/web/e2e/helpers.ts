@@ -1,11 +1,30 @@
 import { expect, type Page } from "@playwright/test"
 
+export type Place = "List" | "Sync" | "Trip file" | "Settings"
+
+/** Moves to a screen with the menu at the bottom, as a person would. */
+export async function go(page: Page, place: Place) {
+  await page.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name: place, exact: true }).click()
+  await expect(page.getByRole("heading", { level: 1, name: place === "List" ? "Hutbook" : place })).toBeVisible()
+}
+
+/** Adds an item on the list screen and waits until it is written to storage. */
+export async function addItem(page: Page, text: string) {
+  await go(page, "List")
+  await page.getByLabel("New item").fill(text)
+  await page.getByRole("button", { name: "Add", exact: true }).click()
+  await expect(page.getByRole("list", { name: "Items" })).toContainText(text)
+  await expect(page.getByRole("status", { name: "Save status" })).toHaveText("")
+}
+
 export async function startAndOpenTestPage(page: Page, cameraFirst: boolean) {
   await page.goto("/")
-  await expect(page.getByRole("heading", { name: "Shared list" })).toBeVisible()
-  if (cameraFirst) await page.getByLabel(/Camera on while finding addresses/).check()
+  await expect(page.getByRole("textbox", { name: "New item" })).toBeVisible()
+  await go(page, "Sync")
+  if (cameraFirst) await page.getByRole("switch", { name: /Camera on while finding addresses/ }).check()
   await page.getByRole("button", { name: "Start" }).click()
   await expect(page.getByRole("img", { name: "Your code as a QR code" })).toBeVisible({ timeout: 15_000 })
-  await page.getByRole("link", { name: "Test page" }).click()
-  await expect(page.getByRole("heading", { name: "Sync test" })).toBeVisible()
+  await go(page, "Settings")
+  await page.getByRole("link", { name: /Sync test/ }).click()
+  await expect(page.getByRole("heading", { level: 1, name: "Sync test" })).toBeVisible()
 }

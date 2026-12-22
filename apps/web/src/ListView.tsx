@@ -33,11 +33,13 @@ export function ListView({ device }: { device: Device }) {
     .join(", ")
 
   return (
-    <section aria-label="Shared list" className="section" style={{ marginTop: 16 }}>
-      <h2 className="title">Shared list</h2>
-      <p className="subtitle">
-        {list.items.length === 0 ? "Nothing on the list yet" : `${done} of ${list.items.length} ticked`}
-      </p>
+    <section aria-label="Shared list">
+      {/* As in design/12-Packing: the count is the title, the list's name below it. */}
+      <h2 className="title">{list.items.length === 0 ? "Nothing on the list yet" : `${done} of ${list.items.length} ticked`}</h2>
+      <p className="subtitle">Shared list</p>
+
+      <Items list={list} save={save} open={open} setOpen={setOpen} />
+      {list.items.length === 0 && <p className="empty">Add the first thing below. It works without internet.</p>}
 
       <AddForm onAdd={(text) => save(list.add(text))} />
       <p role="status" aria-label="Save status" className="saving">
@@ -51,16 +53,14 @@ export function ListView({ device }: { device: Device }) {
         )}
       </AnimatePresence>
 
-      <Items list={list} save={save} open={open} setOpen={setOpen} />
-
       {list.archived.length > 0 && (
         <details className="archived">
           <summary>Archived ({list.archived.length})</summary>
-          <ul aria-label="Archived items" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+          <ul aria-label="Archived items" className="rows">
             <AnimatePresence initial={false}>
               {list.archived.map((item) => (
-                <motion.li key={item.id} {...expand}>
-                  <span>{item.text}</span>
+                <motion.li key={item.id} className="row" {...expand}>
+                  <span className="row-name">{item.text}</span>
                   <button className="text-button" onClick={() => void save(list.restore(item.id))} aria-label={`Restore ${item.text}`}>
                     Restore
                   </button>
@@ -75,9 +75,9 @@ export function ListView({ device }: { device: Device }) {
         On this list: {people || "only you so far"}
       </p>
       <p className="meta">
-        Works offline. Changes reach the other phone when you next sync. Version{" "}
-        <code aria-label="List version">{list.version}</code>
+        List version <code aria-label="List version">{list.version}</code>
       </p>
+      <p className="footer-note">Works offline. Ticks reach the other phone when you next sync.</p>
     </section>
   )
 }
@@ -125,8 +125,7 @@ function AddForm({ onAdd }: { onAdd: (text: string) => Promise<boolean> }) {
   const [text, setText] = useState("")
   return (
     <form
-      className="inline-form"
-      style={{ marginTop: 16 }}
+      className="inline-form add-form"
       onSubmit={(e) => {
         e.preventDefault()
         const value = text.trim()
@@ -137,10 +136,10 @@ function AddForm({ onAdd }: { onAdd: (text: string) => Promise<boolean> }) {
       }}
     >
       <label className="field">
-        New item
-        <input className="input" value={text} onChange={(e) => setText(e.target.value)} enterKeyHint="done" />
+        <span className="field-label">New item</span>
+        <input id="new-item" className="input" value={text} onChange={(e) => setText(e.target.value)} enterKeyHint="done" />
       </label>
-      <button type="submit" className="small-button" style={{ minHeight: 48, background: "var(--green)", color: "#fff" }}>
+      <button type="submit" className="add-button">
         Add
       </button>
     </form>
@@ -178,7 +177,7 @@ function Row(props: {
       dragControls={controls}
       onDragStart={props.onDragStart}
       onDragEnd={props.onDragEnd}
-      className={`item${done ? " done" : ""}`}
+      className="item"
       initial={{ opacity: 0, height: 0 }}
       animate={{ opacity: 1, height: "auto" }}
       exit={{ opacity: 0, height: 0 }}
@@ -230,10 +229,10 @@ function Row(props: {
                 }}
               >
                 <label className="field">
-                  New name for {item.text}
+                  <span className="field-label">New name for {item.text}</span>
                   <input className="input" autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} />
                 </label>
-                <button type="submit" className="small-button">
+                <button type="submit" className="outline-button">
                   Save
                 </button>
                 <button type="button" className="text-button" onClick={() => setEditing(false)}>
@@ -243,7 +242,7 @@ function Row(props: {
             ) : (
               <div className="item-actions-inner">
                 <button
-                  className="small-button"
+                  className="outline-button"
                   aria-label={`Rename ${item.text}`}
                   onClick={() => {
                     setDraft(item.text)
@@ -253,7 +252,7 @@ function Row(props: {
                   Rename
                 </button>
                 <button
-                  className="small-button"
+                  className="outline-button"
                   aria-label={`Move ${item.text} up`}
                   disabled={index === 0}
                   onClick={() => void save(list.move(item.id, index - 1))}
@@ -261,14 +260,14 @@ function Row(props: {
                   Up
                 </button>
                 <button
-                  className="small-button"
+                  className="outline-button"
                   aria-label={`Move ${item.text} down`}
                   disabled={index === count - 1}
                   onClick={() => void save(list.move(item.id, index + 1))}
                 >
                   Down
                 </button>
-                <button className="small-button" aria-label={`Archive ${item.text}`} onClick={() => (props.onToggleOpen(), void save(list.archive(item.id)))}>
+                <button className="outline-button" aria-label={`Archive ${item.text}`} onClick={() => (props.onToggleOpen(), void save(list.archive(item.id)))}>
                   Archive
                 </button>
               </div>

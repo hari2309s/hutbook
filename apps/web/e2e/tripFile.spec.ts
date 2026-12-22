@@ -1,5 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test"
 import { readFile } from "node:fs/promises"
+import { addItem as add, go } from "./helpers.js"
 
 // Two separate browser contexts stand in for two phones that can't connect.
 // The trip file passes between them as a file, as AirDrop or a message would.
@@ -12,17 +13,12 @@ async function device(browser: Browser): Promise<Page> {
     Object.defineProperty(navigator, "canShare", { value: undefined, configurable: true })
   })
   await page.goto("/")
-  await expect(page.getByRole("heading", { name: "Shared list" })).toBeVisible()
+  await expect(page.getByRole("textbox", { name: "New item" })).toBeVisible()
   return page
 }
 
-async function add(page: Page, text: string) {
-  await page.getByLabel("New item").fill(text)
-  await page.getByRole("button", { name: "Add" }).click()
-  await expect(page.getByRole("list", { name: "Items" })).toContainText(text)
-}
-
 async function saveTripFile(page: Page): Promise<{ name: string; buffer: Buffer }> {
+  await go(page, "Trip file")
   const download = page.waitForEvent("download")
   await page.getByRole("button", { name: "Save or share trip file" }).click()
   const file = await download
@@ -30,12 +26,14 @@ async function saveTripFile(page: Page): Promise<{ name: string; buffer: Buffer 
 }
 
 async function openTripFile(page: Page, file: { name: string; buffer: Buffer }) {
+  await go(page, "Trip file")
   await page.getByLabel("Open a trip file").setInputFiles({ ...file, mimeType: "application/octet-stream" })
 }
 
 test("a trip file merges, and opening it twice changes nothing", async ({ browser }) => {
   const a = await device(browser)
   const b = await device(browser)
+  await go(a, "Settings")
   await a.getByLabel("Your name", { exact: true }).fill("Asha")
   await a.getByRole("button", { name: "Save name" }).click()
   await add(a, "Tent")
@@ -47,12 +45,14 @@ test("a trip file merges, and opening it twice changes nothing", async ({ browse
 
   await openTripFile(b, file)
   await expect(b.getByRole("status", { name: "Trip file status" })).toContainText("from Asha: 2 new items")
+  await go(b, "List")
   const items = b.getByRole("list", { name: "Items" })
   for (const t of ["Tent", "Stove", "Map"]) await expect(items).toContainText(t)
   const version = await b.getByLabel("List version").textContent()
 
   await openTripFile(b, file)
   await expect(b.getByRole("status", { name: "Trip file status" })).toContainText("Nothing new")
+  await go(b, "List")
   await expect(b.getByLabel("List version")).toHaveText(version!)
 })
 
@@ -69,6 +69,7 @@ test("a damaged trip file gives a clear error and changes nothing", async ({ bro
   await openTripFile(b, { name: file.name, buffer: damaged })
   await expect(b.getByRole("alert")).toContainText("damaged")
   await expect(b.getByRole("alert")).toContainText("Nothing was changed")
+  await go(b, "List")
   await expect(b.getByLabel("List version")).toHaveText(version!)
   await expect(b.getByRole("list", { name: "Items" })).not.toContainText("Tent")
 })

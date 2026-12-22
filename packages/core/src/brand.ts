@@ -8,3 +8,6 @@ export const TAGLINE = "From hut to hut, page by page."
 
 export const BRAND_GREEN = "#0A6244"
 export const INK = "#14302A"
+
+/** The light band behind the header; the phone's own top bar matches it. */
+export const BAND = "#F8F9F7"

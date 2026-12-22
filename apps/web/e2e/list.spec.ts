@@ -4,7 +4,7 @@ const items = (page: Page) => page.getByRole("list", { name: "Items" }).getByRol
 
 async function add(page: Page, text: string) {
   await page.getByLabel("New item").fill(text)
-  await page.getByRole("button", { name: "Add" }).click()
+  await page.getByRole("button", { name: "Add", exact: true }).click()
   await expect(page.getByRole("list", { name: "Items" })).toContainText(text)
 }
 

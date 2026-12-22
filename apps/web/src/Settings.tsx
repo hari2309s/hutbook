@@ -1,0 +1,140 @@
+import { APP_NAME, TAGLINE } from "@hutbook/core"
+import { AnimatePresence, motion } from "motion/react"
+import { useState } from "react"
+import { appear } from "./motion.js"
+import { hrefFor } from "./nav.js"
+import { isInstalled, worksOffline } from "./platform/environment.js"
+import { setDisplayName, type Device } from "./sync/device.js"
+
+// Layout follows design/22-Settings; the name field follows design/18-Name.
+// Your name, no password. It shows to the people you sync with.
+
+export function Settings({ device, visible }: { device: Device; visible: boolean }) {
+  return (
+    <section aria-label="Settings">
+      <NameField device={device} />
+
+      <p className="group-label later">
+        On this phone
+      </p>
+      {/* Read again each time the screen shows; nothing is polled. */}
+      {visible && <PhoneFacts device={device} />}
+
+      <p className="group-label later">
+        For testing
+      </p>
+      <div className="rows">
+        <a className="row link" href={hrefFor("test")}>
+          <span className="row-name">Sync test</span>
+          <span className="row-value">Steps and a report</span>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M7 4L12 9L7 14" />
+          </svg>
+        </a>
+      </div>
+
+      <p className="footer-note">
+        {APP_NAME}. {TAGLINE}
+      </p>
+    </section>
+  )
+}
+
+function PhoneFacts({ device }: { device: Device }) {
+  const facts: [string, string][] = [
+    ["This device", device.identity.deviceId.slice(0, 8)],
+    ["Opens without internet", worksOffline() ? "Yes" : "Not yet"],
+    [
+      "Storage kept",
+      device.persistence === "granted" ? "Yes" : device.persistence === "unsupported" ? "Not offered" : "Not promised",
+    ],
+  ]
+  const installed = isInstalled()
+  return (
+    <>
+      <dl className="rows">
+        {facts.map(([name, value]) => (
+        <div className="row" key={name}>
+          <dt className="row-name">{name}</dt>
+          {name === "This device" ? (
+            <dd className="row-value">
+              <code aria-label="Device ID">{value}</code>
+            </dd>
+          ) : (
+            <dd className="row-value">{value}</dd>
+          )}
+        </div>
+        ))}
+      </dl>
+      <div className="rows">
+        {installed ? (
+          <div className="row">
+            <span className="row-name">On the home screen</span>
+            <span className="row-value">Yes</span>
+          </div>
+        ) : (
+          <a className="row link" href={hrefFor("install")}>
+            <span className="row-name">On the home screen</span>
+            <span className="row-value">Not yet. How to</span>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M7 4L12 9L7 14" />
+            </svg>
+          </a>
+        )}
+      </div>
+    </>
+  )
+}
+
+function NameField({ device }: { device: Device }) {
+  const [saved, setSaved] = useState(device.identity.displayName)
+  const [draft, setDraft] = useState(saved)
+  const [status, setStatus] = useState<"idle" | "saving" | "saved" | "failed">("idle")
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const name = draft.trim()
+    if (!name || name === saved) return
+    setStatus("saving")
+    try {
+      await setDisplayName(name)
+      setSaved(name)
+      setStatus("saved")
+    } catch {
+      setStatus("failed")
+    }
+  }
+
+  return (
+    <>
+      <form className="inline-form" onSubmit={save}>
+        <label className="field">
+          <span className="field-label">Your name</span>
+          <input
+            className="input"
+            value={draft}
+            autoComplete="nickname"
+            onChange={(e) => {
+              setDraft(e.target.value)
+              if (status !== "saving") setStatus("idle")
+            }}
+          />
+        </label>
+        <button type="submit" className="outline-button">
+          Save name
+        </button>
+      </form>
+      <p className="hint">This is all others see. You can change it later.</p>
+      <p role="status" aria-label="Name status" className="saving">
+        {status === "saving" ? "Saving…" : status === "saved" ? "Saved on this phone" : ""}
+      </p>
+      <AnimatePresence>
+        {status === "failed" && (
+          <motion.p role="alert" className="alert" {...appear}>
+            Not saved. Try again.
+          </motion.p>
+        )}
+      </AnimatePresence>
+    </>
+  )
+}

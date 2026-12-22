@@ -50,7 +50,7 @@ Keep these behind small interfaces, so a native shell can replace them later: `S
 
 ## Look and words
 
-Colours: green `#0A6244` for actions and routes, ink `#14302A`, muted `#4A5F59`, lines `#C5CFC9`, red `#B3142B` for warnings only. No purple, blue, orange or yellow. No illustrations. Font: Atkinson Hyperlegible, bundled with the app. Touch targets are at least 44 px. Use plain words and short sentences, with no technical terms on screen.
+Colours: green `#0A6244` for actions and routes, ink `#14302A`, muted `#4A5F59`, lines `#C5CFC9`, red `#B3142B` for warnings only. No purple, blue, orange or yellow. No illustrations. Font: Overpass (400 and 700) for everything, bundled with the app. Overpass sits slightly high in its line, so nudge button and title labels down about 1.5 px to centre them. Capital I and small l look alike, so show any code people type by hand in a different font. Text 14 px or larger where possible. Touch targets are at least 44 px. Use plain words and short sentences, with no technical terms on screen.
 
 ## Working here
 
