@@ -8,6 +8,15 @@ import { PlaceInput } from "../places/PlaceInput.js"
 // Design 08-New. "When" is two date fields, so the phone's own date picker
 // does the work and the days can be listed.
 
+/** What each kind adds, in the words of design 08. Some tools are still to come. */
+const KIND_DETAILS: Record<TripKind, string> = {
+  remote: "Offline check, true maps, trusted contact",
+  train: "Legs, connections, stays",
+  car: "Drive legs, driver swaps, charging stops",
+  family: "Packing lists, shorter days",
+  celebration: "Guest page and replies",
+}
+
 export const KIND_LABELS: Record<TripKind, string> = {
   remote: "Far from roads",
   train: "By train",
@@ -66,10 +75,13 @@ export function KindChoices({ f, set }: { f: TripFields; set: (f: TripFields) =>
       <p className="subtitle">Pick any that fit. Each one adds its tools.</p>
       <div className="rows">
         {TRIP_KINDS.map((k) => (
-          <label key={k} className="row choice">
-            <span className="row-name">{KIND_LABELS[k]}</span>
+          <label key={k} className="row choice box-first">
             <input type="checkbox" checked={f.kinds.includes(k)} onChange={() => toggle(k)} />
             <span className="check-box" aria-hidden="true" />
+            <span>
+              <span className="row-name">{KIND_LABELS[k]}</span>
+              <span className="row-sub">{KIND_DETAILS[k]}</span>
+            </span>
           </label>
         ))}
       </div>

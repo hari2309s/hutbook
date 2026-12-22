@@ -12,12 +12,14 @@ const ICON = {
   strokeLinejoin: "round",
 } as const
 
-const icons: Record<"trips" | "list" | "sync" | "settings", React.ReactNode> = {
-  trips: <path d="M4 20L9.5 6L13 14L15.5 10L20 20ZM9 3.5V2M4 20H20" />,
-  list: (
+const icons: Record<"trips" | "here" | "sync" | "settings", React.ReactNode> = {
+  // A folded map, as in the designs.
+  trips: <path d="M3 6L9 3.5L15 6L21 3.5V18L15 20.5L9 18L3 20.5ZM9 3.5V18M15 6V20.5" />,
+  // Cross hairs: where am I.
+  here: (
     <>
-      <rect x="3" y="4" width="5" height="5" rx="1" />
-      <path d="M4.5 16.5L6 18L8.5 15M12 6.5H21M12 16.5H21" />
+      <circle cx="12" cy="12" r="6" />
+      <path d="M12 2V6M12 18V22M2 12H6M18 12H22" />
     </>
   ),
   sync: <path d="M4 9A8.5 8.5 0 0 1 19 7M20 3V8H15M20 15A8.5 8.5 0 0 1 5 17M4 21V16H9" />,
@@ -32,7 +34,7 @@ const icons: Record<"trips" | "list" | "sync" | "settings", React.ReactNode> = {
 
 const places: { screen: keyof typeof icons; label: string }[] = [
   { screen: "trips", label: "Trips" },
-  { screen: "list", label: "List" },
+  { screen: "here", label: "Here" },
   { screen: "sync", label: "Sync" },
   { screen: "settings", label: "Settings" },
 ]
@@ -41,7 +43,7 @@ export function BottomNav({ current }: { current: Screen }) {
   const link = ({ screen, label }: (typeof places)[number]) => {
     const here =
       current === screen ||
-      (screen === "settings" && (current === "test" || current === "install" || current === "maps")) ||
+      (screen === "settings" && (current === "test" || current === "install" || current === "maps" || current === "list")) ||
       (screen === "trips" && (current === "new" || current === "trip" || current === "day" || current === "ticket" || current === "emergency")) ||
       (screen === "sync" && current === "file")
     return (

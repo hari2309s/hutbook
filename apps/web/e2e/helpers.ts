@@ -4,7 +4,10 @@ export type Place = "List" | "Sync" | "Trip file" | "Settings"
 
 /** Moves to a screen with the menu at the bottom, as a person would. */
 export async function go(page: Page, place: Place) {
-  if (place === "Trip file") {
+  if (place === "List") {
+    // The sync test list is a test page, no longer in the menu (design: Here).
+    await page.evaluate(() => (location.hash = "#list"))
+  } else if (place === "Trip file") {
     // Not in the menu: it opens from the Sync screen.
     await go(page, "Sync")
     await page.getByRole("link", { name: "Send a trip file instead" }).click()
@@ -31,6 +34,6 @@ export async function startAndOpenTestPage(page: Page, cameraFirst: boolean) {
   await page.getByRole("button", { name: "Start" }).click()
   await expect(page.getByRole("img", { name: "Your code as a QR code" })).toBeVisible({ timeout: 15_000 })
   await go(page, "Settings")
-  await page.getByRole("link", { name: /Sync test/ }).click()
+  await page.getByRole("link", { name: /Steps and a report/ }).click()
   await expect(page.getByRole("heading", { level: 1, name: "Sync test" })).toBeVisible()
 }

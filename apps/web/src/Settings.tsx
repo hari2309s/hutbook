@@ -57,6 +57,13 @@ export function Settings({ device, visible }: { device: Device; visible: boolean
             <path d="M7 4L12 9L7 14" />
           </svg>
         </a>
+        <a className="row link" href={hrefFor("list")}>
+          <span className="row-name">Sync test list</span>
+          <span className="row-value">A list two phones share</span>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M7 4L12 9L7 14" />
+          </svg>
+        </a>
       </div>
 
       <p className="footer-note">
