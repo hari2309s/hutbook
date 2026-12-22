@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react"
 // and nothing needs a server to route. Trip screens carry the trip's ID and,
 // for one day, its date: #trip/<id> and #trip/<id>/<YYYY-MM-DD>.
 
-export type Screen = "welcome" | "name" | "recovery" | "restore" | "trips" | "new" | "trip" | "day" | "ticket" | "maps" | "list" | "sync" | "file" | "settings" | "test" | "install"
+export type Screen = "welcome" | "name" | "recovery" | "restore" | "trips" | "new" | "trip" | "day" | "ticket" | "maps" | "emergency" | "list" | "sync" | "file" | "settings" | "test" | "install"
 
 export type Route = { screen: Screen; tripId?: string; day?: string; itemId?: string }
 
@@ -16,6 +16,7 @@ const HASHES: Record<Exclude<Screen, "trip" | "day" | "ticket">, string> = {
   restore: "#restore",
   new: "#new",
   maps: "#maps",
+  emergency: "#emergency",
   list: "#list",
   sync: "#sync",
   file: "#file",
@@ -32,6 +33,11 @@ export function tripHref(tripId: string, day?: string): string {
   return `#trip/${encodeURIComponent(tripId)}${day ? `/${day}` : ""}`
 }
 
+/** The emergency page, opened from a trip so Back returns to it. */
+export function emergencyHref(tripId?: string): string {
+  return tripId ? `#emergency/${encodeURIComponent(tripId)}` : "#emergency"
+}
+
 export function ticketHref(tripId: string, itemId: string): string {
   return `#ticket/${encodeURIComponent(tripId)}/${encodeURIComponent(itemId)}`
 }
@@ -39,6 +45,8 @@ export function ticketHref(tripId: string, itemId: string): string {
 function routeFromHash(hash: string): Route {
   const ticket = /^#ticket\/([^/]+)\/([^/]+)$/.exec(hash)
   if (ticket) return { screen: "ticket", tripId: decodeURIComponent(ticket[1]!), itemId: decodeURIComponent(ticket[2]!) }
+  const emergency = /^#emergency\/([^/]+)$/.exec(hash)
+  if (emergency) return { screen: "emergency", tripId: decodeURIComponent(emergency[1]!) }
   const trip = /^#trip\/([^/]+)(?:\/(\d{4}-\d{2}-\d{2}|none))?$/.exec(hash)
   if (trip) {
     const tripId = decodeURIComponent(trip[1]!)

@@ -135,3 +135,21 @@ A trip with places offers "Save the map for this trip". The app takes a box arou
 - **On the phone:** each tile is stored with the area's progress in one step, so "N of M parts" never runs ahead of what's stored. Before calling the map complete, the app checks every tile is really stored. Saving carries on from what's stored, and starts again if the box or the build changed, so one map never mixes two dates.
 - **Limits:** at most 6,000 tiles (about 150 km² at street level). Larger trips are refused, not trimmed. Saving stops when the app goes to the background.
 - **Drawing:** a missing tile draws as empty, never invented. Places outside the saved box are counted under the map.
+
+## D15. Offline check on each trip, and the emergency page as a draft
+
+*22 December 2026. The owner chose: use the design's emergency text, marked as a draft.*
+
+**Offline check (design 06).** Each trip page ends with "Ready to go offline" or "Not ready to go offline yet". Each line is checked on this phone when the page opens, never assumed:
+
+- **The plan:** stored on this phone.
+- **Map:** a saved map covers every place in the trip (D13, D14).
+- **Tickets and photos:** every attached file is in this phone's storage.
+
+The design also checks a satellite beacon, emergency numbers, a trusted contact and weather. Hutbook can't check those yet, so the page names them as unchecked instead of ticking them. The design says each item "is opened with the network off". A web app can't turn the network off, so the page says what it really does: "from this phone's storage only".
+
+**Emergency page (design 15).** The wording is copied from the design, with one exception: the design's Greenland police number is left out, because it is wrong anywhere else. The page carries a "Draft: not reviewed" note. It only appears in builds where `__SHOW_DRAFTS__` is true, which is every build except Vercel production. It stays out of production until a rescue organisation has reviewed it (rule 4).
+
+Open points for the owner:
+- "There is no phone signal on this trail" is the design's sentence, but the app doesn't know that. It needs a wording that doesn't claim it.
+- Should the page give local numbers per country?

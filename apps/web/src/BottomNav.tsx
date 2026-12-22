@@ -42,7 +42,7 @@ export function BottomNav({ current }: { current: Screen }) {
     const here =
       current === screen ||
       (screen === "settings" && (current === "test" || current === "install" || current === "maps")) ||
-      (screen === "trips" && (current === "new" || current === "trip" || current === "day" || current === "ticket")) ||
+      (screen === "trips" && (current === "new" || current === "trip" || current === "day" || current === "ticket" || current === "emergency")) ||
       (screen === "sync" && current === "file")
     return (
       <a key={screen} href={hrefFor(screen)} className={`nav-item${here ? " here" : ""}`} aria-current={here ? "page" : undefined}>
