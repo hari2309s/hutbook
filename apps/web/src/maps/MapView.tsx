@@ -58,7 +58,7 @@ function circle(lat: number, lon: number, metres: number): { type: "Polygon"; co
   return { type: "Polygon", coordinates: [points] }
 }
 
-export default function MapView({ device, area, points }: { device: Device; area: SavedArea; points: MapPoint[] }) {
+export default function MapView({ device, area, points, findMe: showFindMe = true }: { device: Device; area: SavedArea; points: MapPoint[]; findMe?: boolean }) {
   const box = useRef<HTMLDivElement>(null)
   const map = useRef<MapLibre>(undefined)
   const [here, setHere] = useState<{ state: "idle" } | { state: "looking" } | { state: "found"; p: Position } | { state: "failed"; message: string }>({
@@ -159,7 +159,7 @@ export default function MapView({ device, area, points }: { device: Device; area
       <figcaption className="map-caption">
         Map from {area.source}, built {builtLabel(area.builtAt)}. Saved on this phone. © OpenStreetMap contributors.
       </figcaption>
-      <div className="map-here">
+      {showFindMe && <div className="map-here">
         <button type="button" className="outline-button" disabled={here.state === "looking"} onClick={() => void findMe()}>
           {here.state === "looking" ? "Looking for satellites…" : "Where am I"}
         </button>
@@ -172,7 +172,7 @@ export default function MapView({ device, area, points }: { device: Device; area
                 ? here.message
                 : "Uses GPS once, only when you tap."}
         </p>
-      </div>
+      </div>}
     </figure>
   )
 }

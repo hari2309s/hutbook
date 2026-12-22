@@ -7,7 +7,7 @@ import { trackSave } from "../sync/saving.js"
 import { useSetup } from "../platform/setup.js"
 import { hrefFor } from "../nav.js"
 import { useMyTrips } from "../sync/trips.js"
-import { formatRange } from "./format.js"
+import { formatDay, formatRange } from "./format.js"
 import { OpenTripFile, SaveAllTrips } from "./TripFiles.js"
 
 // Your trips: design 01-Home, or 21-Empty when there are none. The designs'
@@ -67,11 +67,15 @@ export function Home({ device }: { device: Device }) {
           return (
             <motion.li key={id} layout {...appear}>
               <a className="trip-row" href={tripHref(id)}>
-                <span className="trip-when">{formatRange(plan.dates)}</span>
-                <span className="trip-name">{plan.name}</span>
-                <span className="trip-who">
-                  {others.length ? `With ${others.join(", ")}` : "Just you"}
-                  {days ? ` · ${days} ${days === 1 ? "day" : "days"}` : ""}
+                <span className="trip-when" aria-label={formatRange(plan.dates)}>
+                  {plan.dates ? formatDay(plan.dates.start) : "No dates"}
+                </span>
+                <span>
+                  <span className="trip-name">{plan.name}</span>
+                  <span className="trip-who">
+                    {others.length ? `With ${others.join(", ")}` : "Just you"}
+                    {days ? ` · ${days} ${days === 1 ? "day" : "days"}` : ""}
+                  </span>
                 </span>
               </a>
             </motion.li>

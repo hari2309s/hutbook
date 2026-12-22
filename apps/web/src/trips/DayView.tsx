@@ -68,18 +68,20 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
           <AnimatePresence initial={false}>
             {items.map((item, i) => (
               <motion.li key={item.id} layout {...appear} className="plan-item">
+                {/* Design 03: planned time on the left, each item in a box, who on the right. */}
                 <div className="plan-item-row">
-                  <span className="plan-item-main">
-                    <span className="plan-item-text">{item.text || "(no words)"}</span>
-                    <span className="plan-item-meta">
-                      {[item.time?.local, item.kind !== "note" ? KIND_WORDS[item.kind] : "", whoAdded(plan, item, me)]
-                        .filter(Boolean)
-                        .join(" · ")}
+                  <span className="plan-item-time">{item.time?.local.slice(-5) ?? ""}</span>
+                  <span className={`plan-item-box${item.by === me ? " mine" : ""}${itemFiles(item).length > 0 ? " ticket" : ""}`}>
+                    <span className="plan-item-main">
+                      <span className="plan-item-text">{item.text || "(no words)"}</span>
+                      {item.kind !== "note" && <span className="plan-item-meta">{KIND_WORDS[item.kind]}</span>}
                     </span>
-                    {itemFiles(item).length > 0 && (
+                    {itemFiles(item).length > 0 ? (
                       <a className="ticket-link" href={ticketHref(tripId, item.id)}>
                         Open ticket
                       </a>
+                    ) : (
+                      <span className="plan-item-who">{whoAdded(plan, item, me)}</span>
                     )}
                   </span>
                   <button

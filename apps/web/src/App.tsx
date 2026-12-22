@@ -26,6 +26,7 @@ import { TicketView } from "./trips/TicketView.js"
 import { Areas } from "./maps/AreasScreen.js"
 import { Emergency } from "./safety/Emergency.js"
 import { NetworkBadge } from "./NetworkBadge.js"
+import { Here } from "./maps/Here.js"
 
 const TITLES: Record<Screen, string> = {
   welcome: APP_NAME,
@@ -39,6 +40,7 @@ const TITLES: Record<Screen, string> = {
   ticket: "Ticket",
   maps: "Offline maps",
   emergency: "Emergency",
+  here: "Here",
   list: "Sync test list",
   sync: "Sync",
   file: "Trip file",
@@ -169,6 +171,11 @@ export function App() {
                 <Areas device={opening.value} />
               </motion.div>
             )}
+            {screen === "here" && (
+              <motion.div key="here" {...appear}>
+                <Here device={opening.value} />
+              </motion.div>
+            )}
             {screen === "emergency" && (
               <motion.div key="emergency" {...appear}>
                 {__SHOW_DRAFTS__ ? <Emergency device={opening.value} tripId={route.tripId} /> : <p className="empty">This page isn’t ready yet.</p>}
@@ -202,7 +209,7 @@ function Shown({ when, children }: { when: boolean; children: React.ReactNode })
 }
 
 function backFor(route: ReturnType<typeof useRoute>, setupDone: boolean): { href: string; label: string } | null {
-  if (route.screen === "test" || route.screen === "install") return { href: hrefFor("settings"), label: "Back to settings" }
+  if (route.screen === "test" || route.screen === "install" || route.screen === "list") return { href: hrefFor("settings"), label: "Back to settings" }
   if (route.screen === "new" || route.screen === "trip") return { href: hrefFor("trips"), label: "Back to your trips" }
   if (route.screen === "ticket" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "day" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
