@@ -1,0 +1,21 @@
+:root {
+  --green: #0a6244; /* actions and routes */
+  --ink: #14302a;
+  --muted: #4a5f59;
+  --line: #c5cfc9;
+  --red: #b3142b; /* warnings only */
+  --touch: 44px;
+
+  color: var(--ink);
+  background: #fff;
+  font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+  line-height: 1.4;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  padding: 16px;
+}

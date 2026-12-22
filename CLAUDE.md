@@ -1,0 +1,60 @@
+# Hutbook
+
+A local-first trip planner for solo wilderness treks, family and friends' trips, road trips and weddings. It must open, show and edit a trip with no network.
+
+The name comes from the logbook hikers sign in mountain huts: shared, readable without power, and useful for finding people who are late. The trademark isn't registered yet, so keep the display name in one constant.
+
+## Read first
+
+- `docs/ARCHITECTURE.md`: the 24 decisions. Four are agreed. The rest are recommendations.
+- `design/README.md`: the 32 screen designs.
+- `docs/DECISIONS.md`: anything decided since. Create it when first needed.
+
+If code and a decision disagree, stop and ask. Don't quietly pick one.
+
+## Rules that don't bend
+
+1. **Local first.** Reads and writes hit the phone first. No feature may need a server to open or edit a trip.
+2. **Never overstate.** No "sent", "saved" or "synced" until it has happened. Show the age and source of positions, forecasts, maps and ticket times.
+3. **True maps.** Never bend, smooth or invent a trail, river, coastline or position. Label placeholder data on screen.
+4. **Not a rescue device.** Don't write or change emergency advice without asking.
+5. **Private by default.** No analytics, no third-party requests at runtime, no trip data or keys in logs. No passports or card details.
+6. **Battery.** No polling or background timers. GPS only when tapped.
+
+## Stack
+
+TypeScript (strict), React, Vite, installable PWA, Automerge. Later: MapLibre with PMTiles. Pin exact versions and commit the lockfile.
+
+### Automerge Repo 3
+
+Checked on 22 December 2026. Version 3.0.0 was four days old, and older tutorials and your training data describe version 2. Read the README files in `node_modules/@automerge/*` before writing code against it.
+
+- Use `new Repo({ backend })` with `SubductionBackend` from `@automerge/automerge-repo-subduction`.
+- Storage is `@automerge/automerge-repo-subduction-storage-indexeddb`. The old `automerge-repo-storage-*` and `automerge-repo-network-*` packages belong to version 2. Don't mix them in.
+- `create()` and `change()` are async. Await them and handle rejection, because a failed save rejects.
+- The backend's default signer lives in memory only. Provide a persistent one, since it is the device's identity.
+- No WebRTC adapter was published. We write our own.
+- If version 3 blocks progress, show me the evidence before falling back to 2.5.6.
+
+## Boundaries
+
+Keep these behind small interfaces, so a native shell can replace them later: `Storage`, `Transport`, `Location`, `Power`, `Identity`. UI code never imports Automerge or browser APIs for these directly.
+
+## Data rules
+
+- A stop's day and position are one value, replaced together.
+- Archive, never delete.
+- Costs are integer cents and only ever added. A correction is a reversing entry. Balances are calculated, never stored.
+- Track points, map files and forecasts never go into Automerge.
+- Every document carries a `schemaVersion`. Changes only add fields.
+
+## Look and words
+
+Colours: green `#0A6244` for actions and routes, ink `#14302A`, muted `#4A5F59`, lines `#C5CFC9`, red `#B3142B` for warnings only. No purple, blue, orange or yellow. No illustrations. Font: Atkinson Hyperlegible, bundled with the app. Touch targets are at least 44 px. Use plain words and short sentences, with no technical terms on screen.
+
+## Working here
+
+- Small commits, each leaving the tests passing.
+- Test behaviour, not implementation. Merge logic gets property tests.
+- Say what you didn't test, especially anything that needs a real phone.
+- Ask before adding a dependency, a server or a paid service.

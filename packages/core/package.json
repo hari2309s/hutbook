@@ -1,0 +1,20 @@
+{
+  "name": "@hutbook/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@automerge/automerge": "3.6.0",
+    "fractional-indexing": "4.0.0"
+  },
+  "devDependencies": {
+    "fast-check": "5.0.1"
+  }
+}

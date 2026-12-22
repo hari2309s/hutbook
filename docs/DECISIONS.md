@@ -1,0 +1,41 @@
+# Decisions since ARCHITECTURE.md
+
+Newest last. Each entry says what was decided, why, and what it costs.
+
+## D1. Device identity is a stored Ed25519 seed
+
+*22 December 2026. Agreed.*
+
+Each device creates a 32-byte Ed25519 seed once, keeps it in IndexedDB behind the `Identity` interface, and passes it to Subduction's `createMemorySigner(seed)`.
+
+- **Why:** a recovery file and "restore from a second phone" (decision 10) both need to copy the key. A non-extractable WebCrypto key would make that impossible.
+- **Cost:** any script running on our origin can read the seed. A non-extractable key would stop it being copied out, but not stop it being used to sign while the script runs. Rule 5 (no third-party scripts at runtime) is the real protection either way.
+- **Also:** call `navigator.storage.persist()`. Safari can clear storage for a site that is not installed after 7 days without a visit, so the recovery file matters.
+
+## D2. Monorepo layout
+
+*22 December 2026. Agreed.*
+
+A pnpm workspace. `packages/core` is pure TypeScript (list model, trip file, interfaces) and runs in Node tests. `packages/webrtc` is the Subduction network adapter over a data channel, the piece a native shell would replace. `apps/web` is the React PWA. Internal packages export their TypeScript source directly, with no build step.
+
+## D3. Animation with Motion
+
+*22 December 2026. Agreed.*
+
+Use `motion` (formerly Framer Motion) for list changes, reordering, screen changes and connection progress. Every animation respects the system's reduce-motion setting. Animations run only on user actions, never as background loops (battery rule).
+
+## D4. Hosting on Vercel
+
+*22 December 2026. Agreed. Nothing deployed yet.*
+
+The PWA is a static site on Vercel. Phones need HTTPS for the camera and the service worker. Ask before every first deploy to a new place.
+
+## D5. Supabase Realtime for "Both online" connection setup
+
+*22 December 2026. Proposed, waiting for a yes.*
+
+Vercel functions cannot hold a WebSocket open, so Supabase Realtime broadcast would introduce two online phones instead of a signaling server we run. It would carry only the compact connection details (about 150 bytes): no database, no login, no trip data.
+
+- **Conflict:** rule 5 says no third-party requests at runtime. This would be an exception, used only on the "Both online" path and only when someone taps it.
+- **What it sees:** that two phones met, the same as our own server would.
+- **Cost:** free projects pause after a week without use, so the online path can fail until someone wakes the project. The hotspot and trip-file paths do not depend on it.

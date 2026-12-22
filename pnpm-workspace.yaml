@@ -1,0 +1,7 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Optional native CBOR speed-up for Node. Browsers use the JS fallback.
+ignoredBuiltDependencies:
+  - cbor-extract
