@@ -6,7 +6,8 @@ export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  use: { baseURL: `http://localhost:${port}` },
+  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
+  use: { baseURL: `http://localhost:${port}`, trace: "retain-on-failure" },
   webServer: {
     command: `pnpm build && pnpm preview --port ${port} --strictPort`,
     port,

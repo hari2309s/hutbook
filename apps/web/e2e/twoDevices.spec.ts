@@ -46,12 +46,13 @@ async function pair(a: Page, b: Page) {
 
 const version = (page: Page) => page.getByLabel("List version").textContent()
 
-// FIXME: on the development Mac, no WebRTC connection opens between two
-// Playwright browser contexts, not even with untouched browser descriptions,
-// in Chromium, Chrome or WebKit. UDP to the Mac's own address works from
-// Node, so the suspect is macOS Local Network privacy blocking the headless
-// browsers. Re-enable once the browsers are allowed or this runs on Linux CI.
-test.fixme("two devices sync a list by copying connection codes", async ({ browser }) => {
+test("two devices sync a list by copying connection codes", async ({ browser }) => {
+  // On the development Mac no WebRTC connection opens between two Playwright
+  // browser contexts, not even with untouched browser descriptions, in
+  // Chromium, Chrome or WebKit. UDP to the Mac's own address works from Node,
+  // so the suspect is macOS Local Network privacy blocking the headless
+  // browsers. It runs on Linux, in CI.
+  test.fixme(process.platform === "darwin", "WebRTC between headless browsers is blocked on macOS")
   const a = await device(browser)
   const b = await device(browser)
 
