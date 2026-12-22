@@ -18,7 +18,7 @@ import {
 import type { DocHandle } from "@automerge/automerge-repo"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useState } from "react"
-import { appear } from "../motion.js"
+import { appear, expand, press, settle } from "../motion.js"
 import type { Device } from "../sync/device.js"
 import { useSavesPending } from "../sync/saving.js"
 import { changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
@@ -98,8 +98,9 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
                     </svg>
                   </button>
                 </div>
+                <AnimatePresence initial={false}>
                 {openId === item.id && (
-                  <ItemTools
+                  <ItemTools key="tools"
                     plan={plan}
                     item={item}
                     index={i}
@@ -109,6 +110,7 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
                     done={() => setOpenId(null)}
                   />
                 )}
+                </AnimatePresence>
               </motion.li>
             ))}
           </AnimatePresence>
@@ -224,7 +226,8 @@ function ItemTools({
   return (
     <motion.form
       className="item-tools"
-      {...appear}
+      {...expand}
+      style={{ overflow: "hidden" }}
       onSubmit={(e) => {
         e.preventDefault()
         change((d) => {
@@ -369,9 +372,10 @@ function AddPlanItem({ onAdd }: { onAdd: (text: string, kind: ItemKind, place: P
       )}
       <div className="kind-pick" role="group" aria-label="What is it?">
         {ITEM_KINDS.map((k) => (
-          <button key={k} type="button" className="kind-chip" aria-pressed={kind === k} onClick={() => setKind(k)}>
-            {KIND_WORDS[k]}
-          </button>
+          <motion.button key={k} type="button" className="kind-chip" aria-pressed={kind === k} onClick={() => setKind(k)} {...press}>
+            {kind === k && <motion.span className="kind-pill" layoutId="kind-pill" transition={settle} />}
+            <span className="kind-chip-label">{KIND_WORDS[k]}</span>
+          </motion.button>
         ))}
       </div>
       <button className="button">Add</button>

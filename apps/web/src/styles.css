@@ -1984,3 +1984,90 @@ code {
   text-align: right;
   text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff;
 }
+
+/* ---------------------------------------------------------------- motion */
+
+/* The map offer's parts stack with the same gap as the box itself. */
+.map-offer-part {
+  display: grid;
+  gap: 8px;
+}
+
+.map-offer-part > * {
+  margin: 0;
+}
+
+.title-text {
+  display: inline-block;
+}
+
+/* Kind chips: one green pill slides to the chosen chip. */
+.kind-chip {
+  position: relative;
+  isolation: isolate;
+}
+
+.kind-chip[aria-pressed="true"] {
+  background: #fff;
+}
+
+.kind-pill {
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: 999px;
+  background: var(--green);
+}
+
+.kind-chip-label {
+  position: relative;
+}
+
+/* Taps answer at once: a small press, and colours that ease. Off with "reduce motion". */
+@media (prefers-reduced-motion: no-preference) {
+  .button,
+  .outline-button,
+  .icon-button,
+  .text-button,
+  .suggestion,
+  .day-chip,
+  .day-card,
+  .trip-row,
+  .row.link {
+    transition:
+      transform 0.12s cubic-bezier(0.2, 0, 0, 1),
+      background-color 0.18s ease,
+      border-color 0.18s ease,
+      color 0.18s ease;
+  }
+
+  .button:active:not(:disabled),
+  .outline-button:active:not(:disabled),
+  .icon-button:active:not(:disabled),
+  .day-chip:active,
+  .day-card:active {
+    transform: scale(0.97);
+  }
+
+  .trip-row:active,
+  .row.link:active,
+  .suggestion:active {
+    background-color: var(--band);
+  }
+
+  .check-box {
+    transition:
+      background-color 0.15s ease,
+      transform 0.15s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .row.choice input:checked + .check-box {
+    animation: tick-pop 0.22s cubic-bezier(0.2, 0, 0, 1);
+  }
+}
+
+@keyframes tick-pop {
+  0% { transform: scale(0.8); }
+  60% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}

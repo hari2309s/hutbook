@@ -14,7 +14,7 @@ import {
 import type { DocHandle } from "@automerge/automerge-repo"
 import { motion } from "motion/react"
 import { useEffect, useState } from "react"
-import { appear } from "../motion.js"
+import { appear, expand, stagger } from "../motion.js"
 import { goTo, tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
@@ -71,11 +71,11 @@ function TripContent({ device, tripId, handle, plan }: { device: Device; tripId:
       )}
 
       <ul className="day-cards">
-        {days.map((d) => {
+        {days.map((d, n) => {
           const items = itemsOn(plan, d)
           const first = items[0]
           return (
-            <motion.li key={d} {...appear}>
+            <motion.li key={d} {...stagger(n)}>
               <a className="day-card" href={tripHref(tripId, d)}>
                 {plan.dayTitles[d] && <span className="day-card-date">{formatDay(d)}</span>}
                 <span className="day-card-title">{plan.dayTitles[d] || formatDay(d)}</span>
@@ -157,7 +157,7 @@ function TripDetails({ device, tripId, handle, plan }: { device: Device; tripId:
     <details className="trip-details" open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
       <summary className="outline-button">Change trip details</summary>
       {open && (
-        <form onSubmit={save} noValidate>
+        <motion.form onSubmit={save} noValidate {...expand} style={{ overflow: "hidden" }}>
           <WhereField f={f} set={set} />
           <p className="group-label spaced-top">When</p>
           <DateFields f={f} set={set} />
@@ -181,7 +181,7 @@ function TripDetails({ device, tripId, handle, plan }: { device: Device; tripId:
             Archive this trip
           </button>
           <p className="hint">Archiving hides it from your trips. Nothing is deleted.</p>
-        </form>
+        </motion.form>
       )}
     </details>
   )

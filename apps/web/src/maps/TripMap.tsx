@@ -1,4 +1,6 @@
+import { AnimatePresence, motion } from "motion/react"
 import { lazy, Suspense, useState } from "react"
+import { quick } from "../motion.js"
 import { hrefFor } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { covers, stopDownload, useDownload, useSavedAreas } from "./areas.js"
@@ -73,21 +75,22 @@ export function TripMap({ device, tripId, name, points, stops }: { device: Devic
     <>
     {overview}
     <div className="no-map map-offer">
+      <AnimatePresence mode="wait" initial={false}>
       {d?.state === "running" ? (
-        <>
+        <motion.div key="saving" className="map-offer-part" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={quick}>
           <p className="map-offer-lead" role="status" aria-label="Map download">
             Saving the map: {done} of {total} parts, {MB(stored)}
           </p>
           <div className="bar" aria-hidden="true">
-            <span style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
+            <motion.span initial={false} animate={{ width: `${total ? (done / total) * 100 : 0}%` }} transition={quick} />
           </div>
           <p>Keep the app open. Saving stops when your phone locks.</p>
           <button type="button" className="outline-button" onClick={() => stopDownload(id)}>
             Stop
           </button>
-        </>
+        </motion.div>
       ) : (
-        <>
+        <motion.div key="offer" className="map-offer-part" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={quick}>
           <p className="map-offer-lead">
             {started && !started.complete ? `Map not finished: ${done} of ${total} parts saved` : "No offline map for this trip yet"}
           </p>
@@ -101,8 +104,9 @@ export function TripMap({ device, tripId, name, points, stops }: { device: Devic
           <button type="button" className="button" onClick={() => void save()}>
             {started && !started.complete ? "Carry on saving the map" : "Save the map for this trip"}
           </button>
-        </>
+        </motion.div>
       )}
+      </AnimatePresence>
     </div>
     </>
   )
