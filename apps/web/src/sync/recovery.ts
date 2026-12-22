@@ -49,7 +49,7 @@ export async function restoreFromFile(device: Device, file: Blob): Promise<{ tri
     await device.repo.import(d.bytes, { docId: d.id as DocumentId })
   }
   await device.repo.flush(contents.documents.map((d) => d.id as DocumentId))
-  for (const f of contents.files) await fileStore(device).put(f.id, new Blob([f.bytes as BlobPart], { type: f.type }))
+  for (const f of contents.files ?? []) await fileStore(device).put(f.id, new Blob([f.bytes as BlobPart], { type: f.type }))
   await replaceSeed(device.slot, contents.seed)
   // The name lives beside the key, not in a document: bring it back too.
   if (contents.from) await device.identity.setDisplayName(contents.from)
