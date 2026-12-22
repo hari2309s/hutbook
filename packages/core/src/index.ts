@@ -3,3 +3,6 @@
 
 /** The product name is not a registered trademark yet. Use this everywhere. */
 export const APP_NAME = "Hutbook"
+
+/** Shown under the name on first open, in the manifest and the README. */
+export const TAGLINE = "From hut to hut, page by page."
