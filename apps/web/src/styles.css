@@ -1319,3 +1319,60 @@ code {
 .outline-button.wide {
   width: 100%;
 }
+
+/* ---------------------------------------------------------------- places */
+
+.suggestions {
+  margin-top: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+}
+
+.suggestions ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.suggestion {
+  width: 100%;
+  min-height: 52px;
+  display: block;
+  padding: 8px 14px 6px;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.suggestion:active {
+  background: var(--band);
+}
+
+.suggestion-name {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.suggestion-detail {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.suggestions-note {
+  margin: 0;
+  padding: 8px 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.place-picked {
+  margin-top: 6px;
+  font-size: 14px;
+}

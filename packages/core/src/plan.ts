@@ -28,12 +28,15 @@ export type Slot = { day: DateString | null; order: string }
 /** A planned time, as the person typed it, in the place's own time zone. */
 export type PlannedTime = { local: string; tz: string; checkedAt?: string }
 
+/** A place someone picked from a search, with where the position came from. Never moved or rounded. */
+export type Place = { name: string; lat: number; lon: number; source: string }
+
 export type PlanItem = {
   id: string
   kind: ItemKind
   /** Always kept as the person wrote it. */
   text: string
-  place?: { name: string; lat: number; lon: number; source: string }
+  place?: Place
   slot: Slot
   time?: PlannedTime
   votes: Record<PersonId, 1 | -1>
@@ -50,6 +53,8 @@ export type PlanDoc = {
   name: string
   /** First and last day, replaced as one value. Null until someone picks dates. */
   dates: { start: DateString; end: DateString } | null
+  /** The main place, if someone picked one. Added by D9. */
+  where?: Place
   kinds: Partial<Record<TripKind, boolean>>
   /** A short title per day ("Ljubljana to Trieste"). Keyed by date, one plain value each. */
   dayTitles: Record<DateString, string>
@@ -71,6 +76,7 @@ export type NewPlan = {
   kinds: readonly TripKind[]
   by: PersonId
   byName: string
+  where?: Place
 }
 
 /** The first contents of a new plan document, for `repo.create(...)`. */
@@ -78,7 +84,7 @@ export function newPlan(p: NewPlan): PlanDoc {
   if (p.dates) checkDates(p.dates)
   const kinds: Partial<Record<TripKind, boolean>> = {}
   for (const k of p.kinds) kinds[k] = true
-  return {
+  const plan: PlanDoc = {
     schemaVersion: PLAN_SCHEMA_VERSION,
     name: p.name,
     dates: p.dates ? { start: p.dates.start, end: p.dates.end } : null,
@@ -87,6 +93,8 @@ export function newPlan(p: NewPlan): PlanDoc {
     items: {},
     members: p.byName ? { [p.by]: { name: p.byName } } : {},
   }
+  if (p.where) plan.where = copyPlace(p.where)
+  return plan
 }
 
 // ---------------------------------------------------------------- dates
@@ -171,6 +179,7 @@ export type NewItem = {
   by: PersonId
   at: string
   time?: PlannedTime
+  place?: Place
 }
 
 /** Adds an item at the end of its day. */
@@ -189,6 +198,7 @@ export function addPlanItem(n: NewItem): PlanChange {
       addedAt: n.at,
     }
     if (n.time) item.time = copyTime(n.time)
+    if (n.place) item.place = copyPlace(n.place)
     d.items[n.id] = item
   }
 }
@@ -217,6 +227,30 @@ export function setItemTime(id: string, time: PlannedTime | null): PlanChange {
       if (item.time) delete item.time
     } else if (!sameTime(item.time, time)) {
       item.time = copyTime(time)
+    }
+  }
+}
+
+/** Sets or clears an item's place, as one value. */
+export function setItemPlace(id: string, place: Place | null): PlanChange {
+  return (d) => {
+    const item = d.items[id]
+    if (!item) return
+    if (place === null) {
+      if (item.place) delete item.place
+    } else if (!samePlace(item.place, place)) {
+      item.place = copyPlace(place)
+    }
+  }
+}
+
+/** Sets or clears the trip's main place, as one value. */
+export function setPlanWhere(place: Place | null): PlanChange {
+  return (d) => {
+    if (place === null) {
+      if (d.where) delete d.where
+    } else if (!samePlace(d.where, place)) {
+      d.where = copyPlace(place)
     }
   }
 }
@@ -296,4 +330,12 @@ function copyTime(t: PlannedTime): PlannedTime {
 
 function sameTime(a: PlannedTime | undefined, b: PlannedTime): boolean {
   return !!a && a.local === b.local && a.tz === b.tz && a.checkedAt === b.checkedAt
+}
+
+function copyPlace(p: Place): Place {
+  return { name: p.name, lat: p.lat, lon: p.lon, source: p.source }
+}
+
+function samePlace(a: Place | undefined, b: Place): boolean {
+  return !!a && a.name === b.name && a.lat === b.lat && a.lon === b.lon && a.source === b.source
 }
