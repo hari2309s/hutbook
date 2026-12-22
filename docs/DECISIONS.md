@@ -189,3 +189,14 @@ Your trips, a trip without a saved map, and the empty trips screen all open with
 - **Position:** the GPS is asked only when someone taps "Where am I", on the overview map or on Here (rule 6). The position is kept in memory for this visit and shown on every map as "You, 14:20" (rule 2). It is never stored or sent.
 - **Here:** if a map saved on this phone covers the position, that map is used. If not, and the phone has internet, an online map is read from Protomaps' build through our own address (D14), labelled "Needs internet, not saved on this phone". With no internet, only the coordinates are shown.
 - **Internet indicator:** the top bar shows a globe, green with internet and grey and struck through without. Screen readers hear the full words and the time of the check.
+
+## D19. The app icon is the planner picture
+
+*23 December 2026. Asked for by the owner.*
+
+- **What:** an open planner with a calendar grid and a pen, in paper, grey and brown. It replaces the green square with three lines.
+- **Where:** home screen icon, favicon, the top bar on every screen and the README.
+- **Files:** the 512 px original is `apps/web/public/icons/icon-512.png`. `node apps/web/scripts/make-icons.mjs` makes the other sizes from it. The copies for phone home screens sit on white with room around the picture, because phones crop icons into shapes and iPhones fill see-through corners with black.
+- **Exception to the look rules:** it is an illustration, and its brown is outside the app's colours. The icon is the only exception. Screens still use no illustrations and only the listed colours.
+- **Top bar:** the picture bounces gently once on each screen change, and repeats while the app is opening. Nothing moves in between (rule 6). It stays still with "reduce motion" on.
+- **Open:** where the picture came from and its licence. If it is from an icon site, it may need a credit line or a paid licence before release.
