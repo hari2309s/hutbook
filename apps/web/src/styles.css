@@ -2133,3 +2133,17 @@ code {
 .trip-row.past .trip-name {
   color: var(--muted);
 }
+
+/* The app icon in the top bar, always shown. A link to Your trips (44 px). */
+.app-mark {
+  width: var(--touch);
+  height: var(--touch);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.app-mark svg {
+  display: block;
+}
