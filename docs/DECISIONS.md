@@ -170,3 +170,14 @@ While a trip is open and the phone has internet, the app finds the countries of 
   - Belgium lists 102 with no purpose given.
 
   Review it before release: either check a list ourselves, or keep showing the source next to every number.
+
+## D17. A world map under the trips, bundled with the app
+
+*23 December 2026. Asked for by the owner, to match designs 01, 02 and 21.*
+
+Your trips, a trip without a saved map, and the empty trips screen all open with a world map, as the designs do. The map comes from Natural Earth 1:50m, which is public domain: land, country borders, lakes and big rivers. It ships with the app (`public/overview/world.json`, 2.3 MB, 0.7 MB compressed), so it works with no network. It is built by `apps/web/scripts/overview.py`. The script keeps only the shapes and writes positions to 3 decimals (about 100 m), which is finer than the 1:50m data itself.
+
+- **Places:** each sits exactly where its source put it. On Your trips, tapping a place opens its trip.
+- **Lines:** a trip's stops, in day order, are joined by dashed straight lines labelled "Straight lines, not the route". Real routes would need routing data we don't have (rule 3).
+- **Zoom:** it stops at zoom 7, where 1:50m runs out of detail. A trip with a saved map (D13, D14) shows that map instead.
+- **On screen:** the caption reads "Map: Natural Earth", with a scale bar.

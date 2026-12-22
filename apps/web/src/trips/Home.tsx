@@ -1,4 +1,4 @@
-import { setTripArchived, tripDays } from "@hutbook/core"
+import { setTripArchived, tripDays, type PlanDoc } from "@hutbook/core"
 import { motion } from "motion/react"
 import { appear } from "../motion.js"
 import { goTo, tripHref } from "../nav.js"
@@ -9,6 +9,9 @@ import { hrefFor } from "../nav.js"
 import { useMyTrips } from "../sync/trips.js"
 import { formatDay, formatRange } from "./format.js"
 import { OpenTripFile, SaveAllTrips } from "./TripFiles.js"
+import { Overview } from "../maps/Overview.js"
+import type { OverviewPlace } from "../maps/OverviewMap.js"
+import { tripPoints } from "./points.js"
 
 // Your trips: design 01-Home, or 21-Empty when there are none. The designs'
 // map areas wait for real maps (build step 3).
@@ -42,6 +45,7 @@ export function Home({ device }: { device: Device }) {
   if (active.length === 0) {
     return (
       <motion.section aria-label="Your trips" className="empty-trips" {...appear}>
+        <Overview places={[]} label="World map, no trips yet" />
         <h2 className="title large">No trips yet</h2>
         <p className="lead">Start with a place, or just a month and an idea. You can fill in the rest later.</p>
         <div className="stack">
@@ -57,6 +61,7 @@ export function Home({ device }: { device: Device }) {
 
   return (
     <section aria-label="Your trips">
+      <Overview places={overviewPlaces(active)} label="World map with your trips" />
       <ul className="trip-rows">
         {active.map(({ id, plan }) => {
           const others = Object.entries(plan.members)
@@ -98,4 +103,9 @@ export function Home({ device }: { device: Device }) {
       {archivedList}
     </section>
   )
+}
+
+/** Every trip's places, the first one named after the trip. Tapping opens it. */
+function overviewPlaces(trips: { id: string; plan: PlanDoc }[]): OverviewPlace[] {
+  return trips.flatMap(({ id, plan }) => tripPoints(plan).map((p, i) => ({ lat: p.lat, lon: p.lon, label: i === 0 ? plan.name : undefined, tripId: id })))
 }

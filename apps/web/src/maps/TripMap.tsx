@@ -4,6 +4,7 @@ import type { Device } from "../sync/device.js"
 import { covers, stopDownload, useDownload, useSavedAreas } from "./areas.js"
 import type { MapPoint } from "./MapView.js"
 import { AreaTooBig, saveTripArea } from "./tripArea.js"
+import { Overview } from "./Overview.js"
 
 // The map on a trip: drawn from a saved area that covers the trip's places.
 // If there is none, offer to save the map around them (decision D14). The
@@ -13,7 +14,7 @@ const MapView = lazy(() => import("./MapView.js"))
 
 const MB = (b: number) => `${(b / 1e6).toFixed(b < 1e7 ? 1 : 0)} MB`
 
-export function TripMap({ device, tripId, name, points }: { device: Device; tripId: string; name: string; points: MapPoint[] }) {
+export function TripMap({ device, tripId, name, points, stops }: { device: Device; tripId: string; name: string; points: MapPoint[]; stops: [number, number][] }) {
   const areas = useSavedAreas(device)
   const id = `trip-${tripId}`
   const d = useDownload(id)
@@ -39,12 +40,18 @@ export function TripMap({ device, tripId, name, points }: { device: Device; trip
     )
   }
 
+  // No saved map here: the world map, with the offer to save one below (designs 02, 26).
+  const overview = <Overview places={points.map((p) => ({ lat: p.lat, lon: p.lon, label: p.label }))} stops={stops} label={`World map with the places in ${name}`} />
+
   if (points.length === 0) {
     return (
+      <>
+      {overview}
       <p className="no-map">
         Pick a place from the suggestions for Where, or add a Place to a day, and the trip can have an offline map.{" "}
         <a href={hrefFor("maps")}>Offline maps</a>
       </p>
+      </>
     )
   }
 
@@ -63,6 +70,8 @@ export function TripMap({ device, tripId, name, points }: { device: Device; trip
   }
 
   return (
+    <>
+    {overview}
     <div className="no-map map-offer">
       {d?.state === "running" ? (
         <>
@@ -95,5 +104,6 @@ export function TripMap({ device, tripId, name, points }: { device: Device; trip
         </>
       )}
     </div>
+    </>
   )
 }

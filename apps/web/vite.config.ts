@@ -55,8 +55,8 @@ export default defineConfig({
       },
       workbox: {
         // Everything the app needs to open in airplane mode: scripts, styles,
-        // fonts, icons and both WASM files (about 7 MB in all).
-        globPatterns: ["**/*.{html,js,css,wasm,woff,woff2,svg,png,webmanifest,txt,pbf}"],
+        // fonts, icons, both WASM files and the world map (about 9 MB in all).
+        globPatterns: ["**/*.{html,js,css,wasm,woff,woff2,svg,png,webmanifest,txt,pbf}", "overview/world.json"],
         maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
         navigateFallback: "/index.html",
         // Place search (D9) is a server answer, never the app page.
