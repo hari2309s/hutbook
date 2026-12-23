@@ -12,7 +12,7 @@ import { areaTiles, covers } from "./areas.js"
 import { readTile } from "./tripArea.js"
 import { addLines, type MapLine } from "./lines.js"
 import { drawHoles, type TileId } from "./holes.js"
-import { addLabels, labelMarker } from "./labels.js"
+import { addLabels, labelGoesLeft, labelMarker } from "./labels.js"
 import { clock, lastPosition, locate, useMyPosition } from "./myPosition.js"
 import { mapColours, mapStyle } from "./style.js"
 import { loadWorld } from "./world.js"
@@ -68,8 +68,12 @@ const ROOM_BOX = { top: 40, bottom: 40, left: 40, right: 40 }
 /** Past these edges your position has left the view, and the view follows. */
 const EDGE_TOP = { top: 70, bottom: 40, left: 16, right: 16 }
 const EDGE_BOX = { top: 12, bottom: 12, left: 12, right: 12 }
-/** The map's own names, left out at the top of a trip. */
+/** The map's own names: at the top of a trip, shown only once you zoom in. */
 const QUIET = ["places", "road-labels"]
+/** Past the first view (zoom 12 at most), the map's own names show at the top of a trip, as on any map. */
+const NAMES_FROM = 12.5
+/** Saved tiles stop at street level; past this, zooming in shows nothing new. */
+const MAX_ZOOM = 18
 /** Short, so the view moves rather than jumps. */
 const EASE_MS = 900
 
@@ -84,18 +88,11 @@ function coordsOf(points: MapPoint[], p?: Position): [number, number][] {
   return [...points.map((q) => [q.lon, q.lat] as [number, number]), ...(p ? [[p.lon, p.lat] as [number, number]] : [])]
 }
 
-/** How far the map can be moved: the saved area and everything on it, with a margin of blank ground. */
-function limits([w, s, e, n]: SavedArea["bounds"], coords: [number, number][]): [number, number, number, number] {
-  const lons = coords.map((c) => c[0])
-  const lats = coords.map((c) => c[1])
-  return [Math.min(w, ...lons) - 0.5, Math.max(-85, Math.min(s, ...lats) - 0.5), Math.max(e, ...lons) + 0.5, Math.min(85, Math.max(n, ...lats) + 0.5)]
-}
-
 /** Moves the view to take in every coordinate: eased when asked, else at once. */
 function fit(m: MapLibre, coords: [number, number][], room: typeof ROOM_TOP, ease: boolean) {
   if (coords.length === 0) return
   const b = coords.reduce((b, c) => b.extend(c), new LngLatBounds(coords[0], coords[0]))
-  m.fitBounds(b, { padding: room, maxZoom: coords.length === 1 ? 11 : 14, duration: ease ? EASE_MS : 0 })
+  m.fitBounds(b, { padding: room, maxZoom: coords.length === 1 ? 12 : 14, duration: ease ? EASE_MS : 0 })
 }
 
 export default function MapView({
@@ -186,9 +183,21 @@ export default function MapView({
       pmtilesProtocol().add(tiles)
       style = mapStyle({ type: "vector", url: `pmtiles://${tiles.source.getKey()}` })
     }
-    // At the top of a trip only the trip's own places are named (designs 12,
-    // 26): the map's town and street names would crowd them. Nothing is moved.
-    if (top) style = { ...style, layers: style.layers.filter((l) => !QUIET.includes(l.id)) }
+    // At the top of a trip, seen whole, only the trip's own places are named
+    // (designs 12, 26): the map's town and street names would crowd them.
+    // Zoomed in, the map's names show as on any map, so a city has its
+    // districts and streets; a name the trip already shows isn't repeated.
+    if (top) {
+      const own = ["literal", places.map((p) => p.label.split(",")[0]!.trim())]
+      style = {
+        ...style,
+        layers: style.layers.map((l) =>
+          QUIET.includes(l.id) && l.type === "symbol"
+            ? { ...l, minzoom: Math.max(l.minzoom ?? 0, NAMES_FROM), filter: ["all", l.filter ?? true, ["!", ["in", ["get", "name"], own]]] as never }
+            : l,
+        ),
+      }
+    }
     // Places outside the saved area, and your position, stay on the map, on
     // blank ground past the dashed line (design 54): the view and its limits
     // take them in.
@@ -197,7 +206,9 @@ export default function MapView({
       container: box.current,
       style,
       bounds: [w, s, e, n],
-      maxBounds: limits(area.bounds, start),
+      // No limits: past the dashed line the world map shows, so the map
+      // moves and zooms freely, as the world map on Your trips does.
+      maxZoom: MAX_ZOOM,
       attributionControl: false,
       dragRotate: false,
       pitchWithRotate: false,
@@ -244,7 +255,7 @@ export default function MapView({
         type: "geojson",
         data: {
           type: "FeatureCollection",
-          features: places.map((p) => ({ type: "Feature", properties: { label: p.label }, geometry: { type: "Point", coordinates: [p.lon, p.lat] } })),
+          features: places.map((p) => ({ type: "Feature", properties: { label: p.label, left: labelGoesLeft(p, places) }, geometry: { type: "Point", coordinates: [p.lon, p.lat] } })),
         },
       })
       m.addLayer({
@@ -255,8 +266,27 @@ export default function MapView({
       })
       // At the top of a trip, names in the app's font as on the world map
       // (design 12); elsewhere the map's own labels, which keep clear of its names.
-      if (top) labels = addLabels(m, places)
-      else
+      if (top) {
+        labels = addLabels(m, places)
+        // The names above sit over the map, which can't see them: an unseen
+        // copy in the map's own font holds their room, so the map's names
+        // (shown when zoomed in) keep clear of them.
+        m.addLayer({
+          id: "own-label-room",
+          type: "symbol",
+          source: "points",
+          layout: {
+            "text-field": ["get", "label"],
+            "text-font": ["Noto Sans Medium"],
+            "text-size": 16,
+            "text-anchor": ["case", ["get", "left"], "right", "left"],
+            "text-offset": ["case", ["get", "left"], ["literal", [-0.8, -0.2]], ["literal", [0.8, -0.2]]],
+            "text-allow-overlap": true,
+            "text-padding": 4,
+          },
+          paint: { "text-opacity": 0 },
+        })
+      } else
         m.addLayer({
           id: "point-labels",
           type: "symbol",
@@ -315,7 +345,6 @@ export default function MapView({
     showHere(m, p)
     if (!p) return
     const all = coordsOf(placesNow.current, p)
-    m.setMaxBounds(limits(area.bounds, all))
     // Looser than the room a fit leaves, so a dot fitted at the edge can
     // move a little without the view following it.
     const at = m.project([p.lon, p.lat])
