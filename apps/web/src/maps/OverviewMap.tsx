@@ -47,10 +47,10 @@ function style(): StyleSpecification {
     layers: [
       { id: "sea", type: "background", paint: { "background-color": C.water } },
       { id: "land", type: "fill", source: "land", paint: { "fill-color": C.land } },
-      { id: "coast", type: "line", source: "land", paint: { "line-color": C.waterEdge, "line-width": 0.6 } },
+      { id: "coast", type: "line", source: "land", paint: { "line-color": C.waterEdge, "line-width": 0.8 } },
       { id: "lakes", type: "fill", source: "lakes", paint: { "fill-color": C.water, "fill-outline-color": C.waterEdge } },
-      { id: "rivers", type: "line", source: "rivers", paint: { "line-color": C.waterEdge, "line-width": 0.6 } },
-      { id: "borders", type: "line", source: "borders", paint: { "line-color": C.line, "line-width": 1 } },
+      { id: "rivers", type: "line", source: "rivers", paint: { "line-color": C.waterEdge, "line-width": 1.1 } },
+      { id: "borders", type: "line", source: "borders", paint: { "line-color": C.border, "line-width": 1, "line-dasharray": [5, 3] } },
     ],
   }
 }
@@ -84,13 +84,13 @@ export default function OverviewMap({ places, stops = [], label }: { places: Ove
         })
         .catch(() => undefined)
       m.addSource("stops", { type: "geojson", data: empty as never })
-      m.addLayer({ id: "stops", type: "line", source: "stops", paint: { "line-color": C.green, "line-width": 2, "line-dasharray": [2, 1.5] } })
+      m.addLayer({ id: "stops", type: "line", source: "stops", paint: { "line-color": C.ink, "line-width": 2.4, "line-dasharray": [1, 1.5] } })
       m.addSource("places", { type: "geojson", data: empty as never })
       m.addLayer({
         id: "places",
         type: "circle",
         source: "places",
-        paint: { "circle-radius": 6, "circle-color": "#FFFFFF", "circle-stroke-color": C.green, "circle-stroke-width": 2.5 },
+        paint: { "circle-radius": 6.5, "circle-color": C.clay, "circle-stroke-color": C.ink, "circle-stroke-width": 2.5 },
       })
       m.addLayer({
         id: "place-labels",
@@ -98,21 +98,21 @@ export default function OverviewMap({ places, stops = [], label }: { places: Ove
         source: "places",
         filter: ["has", "label"],
         layout: { "text-field": ["get", "label"], "text-font": ["Noto Sans Medium"], "text-size": 14, "text-anchor": "bottom-left", "text-offset": [0.4, -0.4] },
-        paint: { "text-color": C.ink, "text-halo-color": "#FFFFFF", "text-halo-width": 2 },
+        paint: { "text-color": C.ink, "text-halo-color": C.halo, "text-halo-width": 2 },
       })
       m.addSource("me", { type: "geojson", data: empty as never })
       m.addLayer({
         id: "me",
         type: "circle",
         source: "me",
-        paint: { "circle-radius": 6, "circle-color": C.ink, "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 2.5 },
+        paint: { "circle-radius": 6, "circle-color": C.ink, "circle-stroke-color": C.halo, "circle-stroke-width": 2.5 },
       })
       m.addLayer({
         id: "me-label",
         type: "symbol",
         source: "me",
         layout: { "text-field": ["get", "label"], "text-font": ["Noto Sans Medium"], "text-size": 13, "text-anchor": "top-left", "text-offset": [0.5, 0.3] },
-        paint: { "text-color": C.ink, "text-halo-color": "#FFFFFF", "text-halo-width": 2 },
+        paint: { "text-color": C.ink, "text-halo-color": C.halo, "text-halo-width": 2 },
       })
       m.on("click", "places", (e) => {
         const id = e.features?.[0]?.properties?.tripId as string | undefined

@@ -211,10 +211,10 @@ function Switch({ on }: { on: boolean }) {
         rx="14"
         strokeWidth="2"
         initial={false}
-        animate={{ fill: on ? "#0A6244" : "#FFFFFF", stroke: on ? "#0A6244" : "#4A5F59" }}
+        animate={{ fill: on ? "#464E57" : "#F7F2EC", stroke: on ? "#464E57" : "#464E57" }}
         transition={quick}
       />
-      <motion.circle cy="15" r="9" initial={false} animate={{ cx: on ? 36 : 16, fill: on ? "#FFFFFF" : "#4A5F59" }} transition={settle} />
+      <motion.circle cy="15" r="9" initial={false} animate={{ cx: on ? 36 : 16, fill: on ? "#F7F2EC" : "#464E57" }} transition={settle} />
     </svg>
   )
 }
@@ -224,21 +224,21 @@ function StatusIcon({ status }: { status: Attempt["status"] | undefined }) {
   if (status === "connected") {
     return (
       <motion.svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" initial={{ scale: 0.6 }} animate={{ scale: 1 }} transition={settle}>
-        <circle cx="12" cy="12" r="10" fill="#0A6244" />
-        <motion.path d="M7 12.5L10.5 16L17 8.5" fill="none" stroke="#FFFFFF" strokeWidth="2.4" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={quick} />
+        <circle cx="12" cy="12" r="10" fill="#464E57" />
+        <motion.path d="M7 12.5L10.5 16L17 8.5" fill="none" stroke="#F7F2EC" strokeWidth="2.4" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={quick} />
       </motion.svg>
     )
   }
   if (status === "pairing" || status === "linked") {
     return (
       <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9" fill="none" stroke="#0A6244" strokeWidth="2.5" strokeDasharray="28 60" />
+        <circle cx="12" cy="12" r="9" fill="none" stroke="#464E57" strokeWidth="2.5" strokeDasharray="28 60" />
       </svg>
     )
   }
   return (
     <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
-      <circle cx="12" cy="12" r="9" fill="none" stroke="#8C9A92" strokeWidth="2.5" />
+      <circle cx="12" cy="12" r="9" fill="none" stroke="#8E857C" strokeWidth="2.5" />
     </svg>
   )
 }

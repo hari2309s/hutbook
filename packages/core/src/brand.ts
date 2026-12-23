@@ -6,8 +6,9 @@ export const APP_NAME = "Hutbook"
 /** Shown under the name on first open, in the manifest and the README. */
 export const TAGLINE = "From hut to hut, page by page."
 
-export const BRAND_GREEN = "#0A6244"
-export const INK = "#14302A"
+/** Colours from the app icon (D20). */
+export const SLATE = "#464E57"
+export const INK = "#24282D"
 
-/** The light band behind the header; the phone's own top bar matches it. */
-export const BAND = "#F8F9F7"
+/** The clay band behind the header; the phone's own top bar matches it. */
+export const BAND = "#B88E78"

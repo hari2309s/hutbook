@@ -50,7 +50,7 @@ Keep these behind small interfaces, so a native shell can replace them later: `S
 
 ## Look and words
 
-Colours: green `#0A6244` for actions and routes, ink `#14302A`, muted `#4A5F59`, lines `#C5CFC9`, red `#B3142B` for warnings only. No purple, blue, orange or yellow. No illustrations, except the app icon (D19). Font: Overpass (400 and 700) for everything, bundled with the app. Overpass sits slightly high in its line, so nudge button and title labels down about 1.5 px to centre them. Capital I and small l look alike, so show any code people type by hand in a different font. Text 14 px or larger where possible. Touch targets are at least 44 px. Use plain words and short sentences, with no technical terms on screen.
+Colours come from the app icon (`design/icon.png`, D20): slate `#464E57` for actions, routes, lines and secondary text; ink `#24282D` for text; clay `#B88E78` for trip days, map stops, header bars and the active tab marker; paper `#E6DDD3` for the menu and date squares; page `#EEE9E3`; light `#F7F2EC` for cards, maps and text on slate; soft clay `#D8C8BB` for selected cards; water `#C4C1BC`; red `#A3182C` for warnings only. Text on clay is always ink, and clay is never a text colour on light backgrounds. No purple, blue, orange or yellow. No illustrations, except the app icon (D19). Font: Overpass (400 and 700) for everything, bundled with the app. Overpass sits slightly high in its line, so nudge button and title labels down about 1.5 px to centre them. Capital I and small l look alike, so show any code people type by hand in a different font. Text 14 px or larger where possible. Touch targets are at least 44 px. Use plain words and short sentences, with no technical terms on screen.
 
 ## Working here
 

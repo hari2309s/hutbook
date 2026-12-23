@@ -9,6 +9,7 @@ const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", 
 const dayLabel = fmt({ weekday: "short", day: "numeric", month: "short" })
 const weekday = fmt({ weekday: "short" })
 const dayNumber = fmt({ day: "numeric" })
+const monthLong = fmt({ month: "long" })
 const dayMonth = fmt({ weekday: "short", day: "numeric", month: "long" })
 const dayOnly = fmt({ weekday: "short", day: "numeric" })
 
@@ -21,6 +22,11 @@ export function formatDay(date: string): string {
 
 export function formatWeekday(date: string): string {
   return weekday.format(at(date))
+}
+
+/** "May", three letters, as on the date squares in design 01. */
+export function formatMonthShort(date: string): string {
+  return (monthLong.format(at(date)) ?? "").slice(0, 3)
 }
 
 export function formatDayNumber(date: string): string {

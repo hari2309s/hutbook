@@ -2,7 +2,7 @@ import { motion } from "motion/react"
 import { settle } from "./motion.js"
 import { goTo, hrefFor, type Screen } from "./nav.js"
 
-// The main menu from the designs: four places and a green "+" in the middle.
+// The main menu from the designs: four places and a slate "+" in the middle.
 
 const ICON = {
   fill: "none",
@@ -77,7 +77,7 @@ export function BottomNav({ current }: { current: Screen }) {
           })
         }}
       >
-        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round">
+        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#F7F2EC" strokeWidth="3" strokeLinecap="round">
           <path d="M13 4V22M4 13H22" />
         </svg>
       </button>

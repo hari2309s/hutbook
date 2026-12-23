@@ -92,7 +92,7 @@ export function App() {
 
   return (
     <div className="app">
-      <header className="app-header">
+      <header className={`app-header${screen === "welcome" ? " bare" : ""}`}>
         {back && (
           <a className="icon-button" href={back.href} aria-label={back.label}>
             <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">

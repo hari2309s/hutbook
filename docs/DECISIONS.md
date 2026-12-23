@@ -197,6 +197,19 @@ Your trips, a trip without a saved map, and the empty trips screen all open with
 - **What:** an open planner with a calendar grid and a pen, in paper, grey and brown. It replaces the green square with three lines.
 - **Where:** home screen icon, favicon, the top bar on every screen and the README.
 - **Files:** the 512 px original is `apps/web/public/icons/icon-512.png`. `node apps/web/scripts/make-icons.mjs` makes the other sizes from it. The copies for phone home screens sit on white with room around the picture, because phones crop icons into shapes and iPhones fill see-through corners with black.
-- **Exception to the look rules:** it is an illustration, and its brown is outside the app's colours. The icon is the only exception. Screens still use no illustrations and only the listed colours.
+- **Exception to the look rules:** it is an illustration. The icon is the only one; screens still use no illustrations. Its colours became the app's colours in D20.
 - **Top bar:** the picture bounces gently once on each screen change, and repeats while the app is opening. Nothing moves in between (rule 6). It stays still with "reduce motion" on.
 - **Open:** where the picture came from and its licence. If it is from an icon site, it may need a credit line or a paid licence before release.
+
+## D20. The app's colours come from the icon
+
+*23 December 2026. Asked for by the owner, with new designs in `design/` (kept on the owner's computer only).*
+
+- **Colours:** slate `#464E57` for actions, routes, lines and secondary text; ink `#24282D` for text; clay `#B88E78` for trip days, map stops, the header bar and the active tab; paper `#E6DDD3` for the menu and date squares; page `#EEE9E3`; light `#F7F2EC` for cards and maps; soft clay `#D8C8BB` for selected cards and soft dividers; water `#C4C1BC`; red `#A3182C` for warnings only. They replace green, ink, muted and lines from the first designs. CLAUDE.md says so.
+- **Text on clay is always ink.** Clay is never used as a text colour on light backgrounds, where it would be too faint to read.
+- **Edges:** buttons, fields and the title boxes have a 1.5 px slate edge; the header has a 2 px slate line, and the trip table 2 px.
+- **Maps:** land light, sea and lakes water, coast and rivers `#AFA69C`, borders dashed `#8E857C`. Stops are clay dots with an ink ring. Straight lines between stops stay dotted and labelled, never drawn as a route (rule 3).
+- **Over the world map** (Your trips, a trip without a saved map) the top bar has no band, as in designs 01 and 02. The clay band fades back in as the map scrolls away. Where the browser can't tie that to scrolling, the band stays.
+- **Welcome** (design 17) has no top bar: the icon and the name sit on a clay band.
+- **The QR code** keeps a white background, so phone cameras read it reliably.
+- **Not taken from the new designs:** night mode (a setting in design 22). It is not built; when it is, the design gives black with clay `#CFA893` for the route.

@@ -77,7 +77,7 @@ export default function LiveMap({ p }: { p: Position }) {
         type: "circle",
         source: "here",
         filter: ["==", ["geometry-type"], "Point"],
-        paint: { "circle-radius": 6, "circle-color": MAP_COLOURS.ink, "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 2.5 },
+        paint: { "circle-radius": 6, "circle-color": MAP_COLOURS.ink, "circle-stroke-color": MAP_COLOURS.halo, "circle-stroke-width": 2.5 },
       })
     })
     return () => m.remove()

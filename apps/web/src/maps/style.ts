@@ -1,20 +1,25 @@
 import type { StyleSpecification, VectorSourceSpecification } from "maplibre-gl"
 
-// The map's look, in the app's colours only (no blue, orange or yellow).
+// The map's look, in the app's colours only (no blue, orange or yellow), D20.
 // Water must never be mistaken for anything else: lakes and sea have a pale
 // fill with a darker edge, rivers their own grey line and italic labels.
 // Every line is drawn exactly as the data has it: no smoothing.
 
 const C = {
-  land: "#F8F9F7",
-  green: "#0A6244",
-  ink: "#14302A",
-  muted: "#4A5F59",
-  line: "#C5CFC9",
-  soft: "#DFE5E1",
-  bone: "#E3E8E5",
-  water: "#D3DCD8",
-  waterEdge: "#8C9A92",
+  land: "#F7F2EC",
+  /** Routes and lines people drew. */
+  route: "#464E57",
+  /** Stops and places on the trip, with an ink ring. */
+  clay: "#B88E78",
+  ink: "#24282D",
+  muted: "#464E57",
+  line: "#AFA69C",
+  border: "#8E857C",
+  soft: "#D8C8BB",
+  bone: "#E6DDD3",
+  water: "#C4C1BC",
+  waterEdge: "#AFA69C",
+  halo: "#F7F2EC",
 }
 
 const FONT = ["Noto Sans Regular"]
@@ -29,7 +34,7 @@ export function mapStyle(source: VectorSourceSpecification): StyleSpecification 
       area: { ...source, attribution: "© OpenStreetMap contributors" },
     },
     layers: [
-      { id: "background", type: "background", paint: { "background-color": "#FFFFFF" } },
+      { id: "background", type: "background", paint: { "background-color": C.land } },
       { id: "earth", type: "fill", source: "area", "source-layer": "earth", paint: { "fill-color": C.land } },
       {
         id: "landcover",
@@ -71,7 +76,7 @@ export function mapStyle(source: VectorSourceSpecification): StyleSpecification 
         type: "line",
         source: "area",
         "source-layer": "boundaries",
-        paint: { "line-color": C.muted, "line-width": 1, "line-dasharray": [3, 2] },
+        paint: { "line-color": C.border, "line-width": 1, "line-dasharray": [5, 3] },
       },
       {
         id: "roads-minor",
@@ -121,7 +126,7 @@ export function mapStyle(source: VectorSourceSpecification): StyleSpecification 
         "source-layer": "water",
         filter: ["all", ["has", "name"], ["==", ["geometry-type"], "LineString"]],
         layout: { "text-field": ["get", "name"], "text-font": FONT_ITALIC, "text-size": 13, "symbol-placement": "line" },
-        paint: { "text-color": C.muted, "text-halo-color": "#FFFFFF", "text-halo-width": 1.5 },
+        paint: { "text-color": C.muted, "text-halo-color": C.halo, "text-halo-width": 1.5 },
       },
       {
         id: "lake-labels",
@@ -130,7 +135,7 @@ export function mapStyle(source: VectorSourceSpecification): StyleSpecification 
         "source-layer": "water",
         filter: ["all", ["has", "name"], ["!=", ["geometry-type"], "LineString"]],
         layout: { "text-field": ["get", "name"], "text-font": FONT_ITALIC, "text-size": 13 },
-        paint: { "text-color": C.muted, "text-halo-color": "#FFFFFF", "text-halo-width": 1.5 },
+        paint: { "text-color": C.muted, "text-halo-color": C.halo, "text-halo-width": 1.5 },
       },
       {
         id: "road-labels",
@@ -140,7 +145,7 @@ export function mapStyle(source: VectorSourceSpecification): StyleSpecification 
         minzoom: 13,
         filter: ["has", "name"],
         layout: { "text-field": ["get", "name"], "text-font": FONT, "text-size": 12, "symbol-placement": "line" },
-        paint: { "text-color": C.muted, "text-halo-color": "#FFFFFF", "text-halo-width": 1.5 },
+        paint: { "text-color": C.muted, "text-halo-color": C.halo, "text-halo-width": 1.5 },
       },
       {
         id: "places",
@@ -153,7 +158,7 @@ export function mapStyle(source: VectorSourceSpecification): StyleSpecification 
           "text-font": FONT_BOLD,
           "text-size": ["match", ["get", "kind"], "locality", 14, "region", 13, 15],
         },
-        paint: { "text-color": C.ink, "text-halo-color": "#FFFFFF", "text-halo-width": 2 },
+        paint: { "text-color": C.ink, "text-halo-color": C.halo, "text-halo-width": 2 },
       },
     ],
   }
