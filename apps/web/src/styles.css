@@ -3587,6 +3587,11 @@ code {
   margin-top: 16px;
 }
 
+/* Night colours (design 22) */
+.night-row {
+  margin-top: 14px;
+}
+
 /* ---------------------------------------------------------------- hut (design 33) */
 
 .hut-title {

@@ -5,6 +5,7 @@ import { AccountScreen } from "./AccountScreen.js"
 import { AppMark } from "./AppMark.js"
 import { openAccount } from "./platform/account.js"
 import { BottomNav } from "./BottomNav.js"
+import { NightColours } from "./NightColours.js"
 import { ListView } from "./ListView.js"
 import { appear, screen as screenMotion } from "./motion.js"
 import { Install } from "./Install.js"
@@ -313,6 +314,7 @@ export function App() {
       </main>
 
       {!firstRun && <BottomNav current={screen} />}
+      {opening.state === "open" && <NightColours device={opening.value} />}
     </div>
   )
 }

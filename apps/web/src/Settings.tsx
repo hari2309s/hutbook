@@ -7,7 +7,8 @@ import { useStretch } from "./platform/stretch.js"
 import { accountsOn, useAccount } from "./platform/account.js"
 import { isInstalled, worksOffline } from "./platform/environment.js"
 import { useSetup } from "./platform/setup.js"
-import { setThemeChoice, useThemeChoice, type ThemeChoice } from "./platform/theme.js"
+import { setNightColours, setThemeChoice, useNightColours, useThemeChoice, type ThemeChoice } from "./platform/theme.js"
+import { Switch } from "./PairPanel.js"
 import { setDisplayName, type Device } from "./sync/device.js"
 
 // Layout follows design/22-Settings; the name field follows design/18-Name.
@@ -16,6 +17,7 @@ import { setDisplayName, type Device } from "./sync/device.js"
 /** Light, dark, or as the phone is set (D22). */
 function ColourChoice() {
   const choice = useThemeChoice()
+  const night = useNightColours()
   const labels: Record<ThemeChoice, string> = { phone: "Automatic", light: "Light", dark: "Dark" }
   return (
     <>
@@ -29,6 +31,14 @@ function ColourChoice() {
         ))}
       </div>
       <p className="hint">Automatic follows your phone’s setting. Dark uses less power on many phones.</p>
+      <label className="toggle-row night-row">
+        <span>
+          <span className="row-name">Night colours after sunset</span>
+          <span className="row-sub">{nightWords(night)}</span>
+        </span>
+        <input type="checkbox" role="switch" checked={night.on} onChange={(e) => setNightColours(e.target.checked)} />
+        <Switch on={night.on} />
+      </label>
     </>
   )
 }
@@ -222,4 +232,13 @@ export function NameField({ device }: { device: Device }) {
       </AnimatePresence>
     </>
   )
+}
+
+/** "Dark until 04:12, for sunrise at Kangerlussuaq", or why it can't tell. */
+function nightWords(n: ReturnType<typeof useNightColours>): string {
+  if (!n.on) return "Uses less power on many screens"
+  if (!n.now) return "Needs a trip under way today with a place, or your position from Here"
+  const time = new Date(n.now.until).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+  const where = n.now.place === "where you were" ? "where you last were" : n.now.place
+  return n.now.dark ? `Dark until sunrise at ${time}, for ${where}` : `Dark from sunset at ${time}, for ${where}`
 }
