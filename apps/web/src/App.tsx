@@ -174,9 +174,9 @@ export function App() {
             </motion.div>
           </AnimatePresence>
         )}
-        <AnimatePresence mode="wait" initial={false}>
-          {opening.state === "opening" && <Opening key="opening" />}
-        </AnimatePresence>
+        {/* Only while this phone's storage opens, and gone the moment it has:
+            fading out, it sat over the first screen and pushed it down. */}
+        {opening.state === "opening" && <Opening />}
         {opening.state === "failed" && (
           <p role="alert" className="alert">
             This phone could not open its storage: {opening.error}
