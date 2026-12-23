@@ -1,31 +1,30 @@
 import {
   activeKinds,
+  addDays,
   itemsOn,
   itemsOutsideDates,
   setPlanDates,
   setPlanName,
   setPlanWhere,
-  settleUp,
   setTripArchived,
   setTripKind,
   TRIP_KINDS,
-  totalSpent,
   tripDays,
   type PlanDoc,
+  type PlanItem,
 } from "@hutbook/core"
 import type { DocHandle } from "@automerge/automerge-repo"
 import { motion } from "motion/react"
 import { useEffect, useState } from "react"
-import { appear, expand, stagger } from "../motion.js"
+import { appear, expand } from "../motion.js"
 import { goTo, moneyHref, tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
 import { trackSave } from "../sync/saving.js"
-import { countLabel, formatDay, formatDayNumber, formatRange, formatWeekday, whoAdded } from "./format.js"
+import { countLabel, formatDay, formatDayNumber, formatLongDay, todayString, whoAdded } from "./format.js"
 import { ShareTrip } from "./TripFiles.js"
 import { TripMap } from "../maps/TripMap.js"
 import { OfflineCheck } from "./OfflineCheck.js"
-import { money } from "./money.js"
 import { tripPoints, tripStops } from "./points.js"
 import { useEmergencyLookup } from "../safety/numbers.js"
 import { checkFields, DateFields, KindChoices, NameField, tripName, WhereField, type TripFields } from "./NewTrip.js"
@@ -54,55 +53,27 @@ function TripContent({ device, tripId, handle, plan }: { device: Device; tripId:
   const loose = itemsOn(plan, null)
   const outside = itemsOutsideDates(plan)
   const me = device.identity.deviceId
+  const [picked, pick] = usePickedDay(tripId, days)
+
+  const toPeople = () => document.getElementById("trip-people")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" })
+
+  const between = (
+    <>
+      {days.length > 0 ? <MonthGrid days={days} picked={picked} onPick={pick} /> : <p className="subtitle trip-dates">No dates yet</p>}
+      <DayPanel tripId={tripId} plan={plan} me={me} day={days.length > 0 ? picked : null} onPeople={toPeople} />
+      {days.length > 0 && loose.length > 0 && (
+        <a className="day-loose" href={tripHref(tripId, "none")}>
+          {loose.length === 1 ? "1 thing" : `${loose.length} things`} not on a day yet
+        </a>
+      )}
+    </>
+  )
 
   return (
-    <section aria-label={plan.name}>
+    <section aria-label={plan.name} className="trip-view">
       <div id="trip-map">
-        <TripMap device={device} tripId={tripId} name={plan.name} points={tripPoints(plan)} stops={tripStops(plan)} />
+        <TripMap device={device} tripId={tripId} name={plan.name} points={tripPoints(plan)} stops={tripStops(plan)} between={between} />
       </div>
-      <p className="subtitle trip-dates">{formatRange(plan.dates)}</p>
-
-      {days.length > 0 && (
-        <nav className="day-strip" aria-label="Days">
-          {days.map((d) => (
-            <a key={d} className="day-chip" href={tripHref(tripId, d)} aria-label={formatDay(d)}>
-              <span className="day-chip-week">{formatWeekday(d)}</span>
-              <span className="day-chip-num">{formatDayNumber(d)}</span>
-            </a>
-          ))}
-        </nav>
-      )}
-
-      <ul className="day-cards">
-        {days.map((d, n) => {
-          const items = itemsOn(plan, d)
-          const first = items[0]
-          return (
-            <motion.li key={d} {...stagger(n)}>
-              <a className="day-card" href={tripHref(tripId, d)}>
-                {plan.dayTitles[d] && <span className="day-card-date">{formatDay(d)}</span>}
-                <span className="day-card-title">{plan.dayTitles[d] || formatDay(d)}</span>
-                <span className="day-card-sub">{countLabel(items.length)}</span>
-                {first && (
-                  <span className="day-card-note">
-                    <b>{whoAdded(plan, first, me)}</b> {first.text}
-                  </span>
-                )}
-                <span className="day-card-open">Open day</span>
-              </a>
-            </motion.li>
-          )
-        })}
-        {(loose.length > 0 || days.length === 0) && (
-          <li>
-            <a className="day-card" href={tripHref(tripId, "none")}>
-              <span className="day-card-title">Not on a day yet</span>
-              <span className="day-card-sub">{countLabel(loose.length)}</span>
-              <span className="day-card-open">Open</span>
-            </a>
-          </li>
-        )}
-      </ul>
 
       {outside.length > 0 && (
         <div className="notice" role="note">
@@ -122,15 +93,130 @@ function TripContent({ device, tripId, handle, plan }: { device: Device; tripId:
         </div>
       )}
 
-      <MoneyLink tripId={tripId} plan={plan} me={me} />
-
       <OfflineCheck device={device} tripId={tripId} plan={plan} />
 
-      <ShareTrip device={device} tripId={tripId} plan={plan} />
+      <div id="trip-people">
+        <ShareTrip device={device} tripId={tripId} plan={plan} />
+      </div>
 
       <TripDetails device={device} tripId={tripId} handle={handle} plan={plan} />
     </section>
   )
+}
+
+// ---------------------------------------------------------------- design 02: the month and the picked day
+
+/** The picked day, kept while you open a day and come back. Today if it's a trip day, else the first. */
+const pickedDays = new Map<string, string>()
+function usePickedDay(tripId: string, days: string[]): [string, (d: string) => void] {
+  const [, rerender] = useState(0)
+  const kept = pickedDays.get(tripId)
+  const today = todayString()
+  const day = kept && days.includes(kept) ? kept : days.includes(today) ? today : days[0] ?? ""
+  return [
+    day,
+    (d) => {
+      pickedDays.set(tripId, d)
+      rerender((n) => n + 1)
+    },
+  ]
+}
+
+/** Monday to Sunday, every week the trip touches. Trip days are buttons. */
+function MonthGrid({ days, picked, onPick }: { days: string[]; picked: string; onPick: (d: string) => void }) {
+  const inTrip = new Set(days)
+  const first = addDays(days[0]!, -weekdayIndex(days[0]!))
+  const last = addDays(days.at(-1)!, 6 - weekdayIndex(days.at(-1)!))
+  const cells: string[] = []
+  for (let d = first; d <= last; d = addDays(d, 1)) cells.push(d)
+  return (
+    <div className="month">
+      <div className="month-week" aria-hidden="true">
+        {WEEK.map((w) => (
+          <span key={w}>{w}</span>
+        ))}
+      </div>
+      <div className="month-grid" role="group" aria-label="Days of the trip">
+        {cells.map((d) =>
+          inTrip.has(d) ? (
+            <button key={d} type="button" className="month-day" aria-pressed={d === picked} aria-label={formatLongDay(d)} onClick={() => onPick(d)}>
+              {formatDayNumber(d)}
+            </button>
+          ) : (
+            <span key={d} className="month-cell" aria-label={formatLongDay(d)}>
+              {formatDayNumber(d)}
+            </span>
+          ),
+        )}
+      </div>
+    </div>
+  )
+}
+
+const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+
+/** 0 for Monday … 6 for Sunday. */
+function weekdayIndex(date: string): number {
+  return (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7
+}
+
+/** The picked day: its title, what's planned, the stay, and where to go next. */
+function DayPanel({ tripId, plan, me, day, onPeople }: { tripId: string; plan: PlanDoc; me: string; day: string | null; onPeople: () => void }) {
+  const items = itemsOn(plan, day)
+  const stays = items.filter((i) => i.kind === "stay")
+  // One line, as in the design: the last idea or note of the day. The day has the rest.
+  const notes = items.filter((i) => i.kind !== "stay").slice(-1)
+  const title = day ? plan.dayTitles[day] || formatDay(day) : "Not on a day yet"
+  const sub = day && plan.dayTitles[day] ? `${formatDay(day)}. ${countLabel(items.length)}` : countLabel(items.length)
+
+  return (
+    <div className="day-panel">
+      <motion.div key={day ?? "none"} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }}>
+        <h2 className="day-panel-title">{title}</h2>
+        <p className="day-panel-sub">{sub}</p>
+        {notes.map((i) => (
+          <p key={i.id} className="day-line">
+            <span className="day-line-label">{whoAdded(plan, i, me)}</span>
+            <span>{i.text || i.place?.name || "(no words)"}</span>
+          </p>
+        ))}
+        {stays.length > 0 && (
+          <p className="day-line">
+            <span className="day-line-label">Stay</span>
+            <span>{stayWords(plan, stays, me, tripId, day)}</span>
+          </p>
+        )}
+      </motion.div>
+      <nav className="day-links" aria-label="This day and trip">
+        <a href={tripHref(tripId, day ?? "none")}>Open day</a>
+        <a href={moneyHref(tripId)}>Money</a>
+        <button type="button" onClick={onPeople}>
+          People
+        </button>
+      </nav>
+    </div>
+  )
+}
+
+/** "Rooms in Vienna, booked by Jonas", or a warning when two are booked. */
+function stayWords(plan: PlanDoc, stays: PlanItem[], me: string, tripId: string, day: string | null): React.ReactNode {
+  const name = (id: string) => (id === me ? "you" : plan.members[id]?.name || "someone")
+  const booked = stays.filter((s) => Object.values(s.claims).includes("booked"))
+  if (booked.length >= 2) {
+    return (
+      <a className="day-clash" href={tripHref(tripId, day ?? "none")}>
+        Two bookings, pick one
+      </a>
+    )
+  }
+  if (stays.length >= 2 && booked.length === 0) return `${stays.length} ideas, none booked yet`
+  const s = booked[0] ?? stays[0]!
+  const what = s.text || s.place?.name || "A place to stay"
+  const bookedBy = Object.entries(s.claims).find(([, c]) => c === "booked")?.[0]
+  const booking = Object.entries(s.claims).find(([, c]) => c === "booking")?.[0]
+  if (bookedBy) return `${what}, booked by ${name(bookedBy)}`
+  if (booking) return `${what}, ${name(booking)} ${booking === me ? "are" : "is"} booking it`
+  return `${what}, not booked yet`
 }
 
 function TripDetails({ device, tripId, handle, plan }: { device: Device; tripId: string; handle: DocHandle<PlanDoc, any>; plan: PlanDoc }) {
@@ -199,21 +285,3 @@ function fromPlan(plan: PlanDoc): TripFields {
 }
 
 /** The trip's place and every item's place, exactly as picked. */
-
-/** Design 02's Money link, with what it would say. */
-function MoneyLink({ tripId, plan, me }: { tripId: string; plan: PlanDoc; me: string }) {
-  const debts = settleUp(plan)
-  const spent = totalSpent(plan)
-  const mine = debts.filter((d) => d.from === me).reduce((s, d) => s + d.cents, 0)
-  const toMe = debts.filter((d) => d.to === me).reduce((s, d) => s + d.cents, 0)
-  const sub = !plan.costs || Object.keys(plan.costs).length === 0
-    ? "No costs yet. Add what you pay for."
-    : `${money(spent)} spent. ${mine ? `You owe ${money(mine)}.` : toMe ? `You’re owed ${money(toMe)}.` : debts.length ? "You’re even." : "Everyone is even."}`
-  return (
-    <a className="day-card money-link" href={moneyHref(tripId)}>
-      <span className="day-card-title">Money</span>
-      <span className="day-card-sub">{sub}</span>
-      <span className="day-card-open">Open</span>
-    </a>
-  )
-}

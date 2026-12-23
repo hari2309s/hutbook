@@ -1,4 +1,4 @@
-import { Map as MapLibre, ScaleControl, setWorkerUrl, type GeoJSONSource, type StyleSpecification } from "maplibre-gl"
+import { Map as MapLibre, ScaleControl, setWorkerUrl, type GeoJSONSource, type StyleSpecification, Marker } from "maplibre-gl"
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
 import "maplibre-gl/dist/maplibre-gl.css"
 import { useEffect, useRef } from "react"
@@ -61,6 +61,7 @@ export default function OverviewMap({ places, stops = [], label }: { places: Ove
   const box = useRef<HTMLDivElement>(null)
   const map = useRef<MapLibre>(undefined)
   const whenReady = useRef<() => void>(undefined)
+  const labels = useRef<Marker[]>([])
 
   const theme = useTheme()
   useEffect(() => {
@@ -96,14 +97,6 @@ export default function OverviewMap({ places, stops = [], label }: { places: Ove
         source: "places",
         paint: { "circle-radius": 6.5, "circle-color": C.clay, "circle-stroke-color": C.ink, "circle-stroke-width": 2.5 },
       })
-      m.addLayer({
-        id: "place-labels",
-        type: "symbol",
-        source: "places",
-        filter: ["has", "label"],
-        layout: { "text-field": ["get", "label"], "text-font": ["Noto Sans Medium"], "text-size": 14, "text-anchor": "bottom-left", "text-offset": [0.4, -0.4] },
-        paint: { "text-color": C.text, "text-halo-color": C.halo, "text-halo-width": 2 },
-      })
       m.addSource("me", { type: "geojson", data: empty as never })
       m.addLayer({
         id: "me",
@@ -128,6 +121,7 @@ export default function OverviewMap({ places, stops = [], label }: { places: Ove
     })
     return () => {
       gone = true
+      labels.current = []
       m.remove()
       map.current = undefined
     }
@@ -145,6 +139,17 @@ export default function OverviewMap({ places, stops = [], label }: { places: Ove
       ;(m.getSource("places") as GeoJSONSource | undefined)?.setData({
         type: "FeatureCollection",
         features: places.map((p) => ({ type: "Feature", properties: { label: p.label, tripId: p.tripId }, geometry: { type: "Point", coordinates: [p.lon, p.lat] } })),
+      })
+      // Names in the app's own font (design 02), each on the side away
+      // from its nearest neighbour so it stays clear of the line.
+      for (const l of labels.current) l.remove()
+      labels.current = places.flatMap((p) => {
+        if (!p.label) return []
+        const el = document.createElement("span")
+        const left = labelGoesLeft(p, places)
+        el.className = "map-label"
+        el.textContent = p.label
+        return [new Marker({ element: el, anchor: left ? "right" : "left", offset: [left ? -12 : 12, -3] }).setLngLat([p.lon, p.lat]).addTo(m)]
       })
       ;(m.getSource("stops") as GeoJSONSource | undefined)?.setData({
         type: "FeatureCollection",
@@ -196,4 +201,19 @@ export default function OverviewMap({ places, stops = [], label }: { places: Ove
       {me.state === "failed" && <span className="overview-status" role="status">{me.message}</span>}
     </figure>
   )
+}
+
+/** Left of the dot, unless the nearest other place is to its left. */
+function labelGoesLeft(p: OverviewPlace, all: OverviewPlace[]): boolean {
+  let near: OverviewPlace | undefined
+  let best = Infinity
+  for (const q of all) {
+    if (q === p) continue
+    const d = (q.lat - p.lat) ** 2 + ((q.lon - p.lon) * Math.cos((p.lat * Math.PI) / 180)) ** 2
+    if (d < best) {
+      best = d
+      near = q
+    }
+  }
+  return !near || near.lon >= p.lon
 }
