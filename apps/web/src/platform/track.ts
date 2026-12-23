@@ -17,6 +17,8 @@ export type RecordedPoint = { lat: number; lon: number; accuracy: number; at: st
 
 let onlyWhenTapped = read()
 let error: string | undefined
+/** Only from this visit: an older point is never shown as where you are. */
+let latest: Position | undefined
 let stop: (() => void) | undefined
 const listeners = new Set<() => void>()
 
@@ -66,7 +68,13 @@ export function readRecorded(): RecordedPoint[] {
   }
 }
 
+/** The last point recorded while the app was open this time, if recording is on. */
+export function useLatestRecorded(): Position | undefined {
+  return useSyncExternalStore(subscribe, () => (onlyWhenTapped ? undefined : latest))
+}
+
 function keep(p: Position) {
+  latest = p
   const points = readRecorded()
   points.push({ lat: p.lat, lon: p.lon, accuracy: p.accuracy, at: p.at })
   try {
