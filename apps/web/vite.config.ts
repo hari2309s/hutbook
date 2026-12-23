@@ -62,8 +62,9 @@ export default defineConfig({
         globPatterns: ["**/*.{html,js,css,wasm,woff,woff2,svg,png,webmanifest,txt,pbf}", "overview/world.json"],
         maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
         navigateFallback: "/index.html",
-        // Place search (D9) is a server answer, never the app page.
-        navigateFallbackDenylist: [/^\/api\//, /^\/maps\//],
+        // Place search (D9) is a server answer, never the app page, and so is
+        // the account server (D21): its sign-in pages must reach Google.
+        navigateFallbackDenylist: [/^\/api\//, /^\/maps\//, /^\/sb\//],
         cleanupOutdatedCaches: true,
         // No runtime caching: the only other request is place search, which is live only.
         runtimeCaching: [],
@@ -86,7 +87,10 @@ export default defineConfig({
 })
 
 function tileProxy() {
+  // The account server (D21), when SUPABASE_URL is set for local testing.
+  const sb = process.env.SUPABASE_URL
   return {
+    ...(sb ? { "/sb": { target: sb, changeOrigin: true, rewrite: (p: string) => p.replace(/^\/sb/, "") } } : {}),
     "/tiles/builds.json": { target: "https://build-metadata.protomaps.dev", changeOrigin: true, rewrite: () => "/builds.json" },
     "/tiles/basemap": { target: "https://build.protomaps.com", changeOrigin: true, rewrite: (p: string) => p.replace(/^\/tiles\/basemap/, "") },
   }

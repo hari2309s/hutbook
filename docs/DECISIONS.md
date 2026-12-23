@@ -213,3 +213,17 @@ Your trips, a trip without a saved map, and the empty trips screen all open with
 - **Welcome** (design 17) has no top bar: the icon and the name sit on a clay band.
 - **The QR code** keeps a white background, so phone cameras read it reliably.
 - **Not taken from the new designs:** night mode (a setting in design 22). It is not built; when it is, the design gives black with clay `#CFA893` for the route.
+
+## D21. An optional account, only to keep a copy online
+
+*23 December 2026. Asked for by the owner: Google and email sign-in and sign-up, with screen 17. Chosen: optional backup, Supabase Auth.*
+
+- **Optional.** The app opens, plans and syncs with no account and no signal, as before (rule 1). Decision 9 in ARCHITECTURE.md (no accounts, a key on the phone) still holds: the account never replaces the phone's key.
+- **What it does:** keeps one copy of your trips online, the same contents as a recovery file (D10), so a new phone can get them back. Back up now replaces it. It is not updated on its own (rule 6).
+- **Sign-in:** Google, or email and password (at least 8 characters), through Supabase Auth. Sign-ups by email must confirm the address before they count (rule 2). Forgotten passwords get a reset link.
+- **Through our own address** (rule 5): the phone talks to `/sb`, and `api/sb.ts` passes only Supabase's sign-in and storage requests on, keeping and logging nothing. Google's own sign-in page is the one place the phone leaves our address, and only when someone taps Continue with Google.
+- **Battery** (rule 6): the session is not refreshed on a timer. Supabase's code loads only for someone who signs in or already has.
+- **Privacy, said on screen:** the copy sits on Hutbook's server, for that account only. It holds the phone's key and every trip, so anyone who gets into the account can open them. It is not encrypted with anything the server doesn't have. **Open:** encrypting it on the phone with a passphrase only the person knows.
+- **Hidden until set up:** with no `VITE_SUPABASE_ANON_KEY`, no account parts show. Setup steps: `docs/SUPABASE.md`.
+- **Open before release:** an email-sending service for confirmations (Supabase's test sender allows only a few an hour); the size limit of an upload through `api/sb.ts`, untested with large ticket files; Google's sign-in branding rules against our no-logo, no-colour look.
+- **Screen 17** now says "No account needed." instead of "No account, email or password."

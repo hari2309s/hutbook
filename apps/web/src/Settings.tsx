@@ -3,12 +3,27 @@ import { AnimatePresence, motion } from "motion/react"
 import { useState } from "react"
 import { appear } from "./motion.js"
 import { hrefFor } from "./nav.js"
+import { accountsOn, useAccount } from "./platform/account.js"
 import { isInstalled, worksOffline } from "./platform/environment.js"
 import { useSetup } from "./platform/setup.js"
 import { setDisplayName, type Device } from "./sync/device.js"
 
 // Layout follows design/22-Settings; the name field follows design/18-Name.
 // Your name, no password. It shows to the people you sync with.
+
+/** The optional account and its online copy (D21). */
+function AccountRow() {
+  const account = useAccount()
+  return (
+    <a className="row link" href={hrefFor("account")}>
+      <span className="row-name">Online copy</span>
+      <span className="row-value">{account.state === "signed-in" ? (account.user.email ?? "Signed in") : account.state === "opening" ? "Checking…" : "No account"}</span>
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M7 4L12 9L7 14" />
+      </svg>
+    </a>
+  )
+}
 
 export function Settings({ device, visible }: { device: Device; visible: boolean }) {
   const setup = useSetup()
@@ -38,6 +53,7 @@ export function Settings({ device, visible }: { device: Device; visible: boolean
             <path d="M7 4L12 9L7 14" />
           </svg>
         </a>
+        {accountsOn && <AccountRow />}
       </div>
 
       <p className="group-label later">

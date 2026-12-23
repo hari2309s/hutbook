@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { useRef, useState } from "react"
 import { appear } from "../motion.js"
 import { goTo } from "../nav.js"
+import { accountsOn } from "../platform/account.js"
 import { finishSetup, noteRecoverySaved, useSetup } from "../platform/setup.js"
 import { NameField } from "../Settings.js"
 import type { Device } from "../sync/device.js"
@@ -22,7 +23,7 @@ export function Welcome() {
         <p className="welcome-name">{APP_NAME}</p>
       </div>
       <h2 className="title welcome">Plan trips that still work with no signal</h2>
-      <p className="lead">Your trips live on your phone. No account, email or password.</p>
+      <p className="lead">Your trips live on your phone. No account needed.</p>
       <div className="stack">
         <button className="button" onClick={() => goTo("name")}>
           Start
@@ -31,6 +32,21 @@ export function Welcome() {
       <button className="text-button wide underline" onClick={() => goTo("restore")}>
         I already use it on another phone
       </button>
+      {accountsOn && (
+        <div className="welcome-account">
+          <p className="or-line">
+            <span>or keep a copy online</span>
+          </p>
+          <div className="stack tight">
+            <button className="button secondary" onClick={() => goTo("account")}>
+              Sign up with Google or email
+            </button>
+          </div>
+          <button className="text-button wide underline" onClick={() => goTo("login")}>
+            I have an account. Log in
+          </button>
+        </div>
+      )}
     </motion.section>
   )
 }

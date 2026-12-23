@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/sb/:path*",
+      "destination": "/api/sb?path=:path*"
+    },
+    {
       "source": "/tiles/builds.json",
       "destination": "https://build-metadata.protomaps.dev/builds.json"
     },

@@ -18,7 +18,7 @@ If code and a decision disagree, stop and ask. Don't quietly pick one.
 2. **Never overstate.** No "sent", "saved" or "synced" until it has happened. Show the age and source of positions, forecasts, maps and ticket times.
 3. **True maps.** Never bend, smooth or invent a trail, river, coastline or position. Label placeholder data on screen.
 4. **Not a rescue device.** Don't write or change emergency advice without asking.
-5. **Private by default.** No analytics, no third-party requests at runtime (two agreed exceptions, both through our own server: online place suggestions, D9, and map tiles saved around a trip, D14), no trip data or keys in logs. No passports or card details.
+5. **Private by default.** No analytics, no third-party requests at runtime (agreed exceptions, all through our own server: online place suggestions, D9, map tiles saved around a trip, D14, and the optional account, D21), no trip data or keys in logs. No passports or card details.
 6. **Battery.** No polling or background timers. GPS only when tapped.
 
 ## Stack
