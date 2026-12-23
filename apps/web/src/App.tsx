@@ -386,6 +386,7 @@ function backFor(route: ReturnType<typeof useRoute>, setupDone: boolean): { href
   if (route.screen === "money" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "cost" && route.tripId) return { href: moneyHref(route.tripId), label: "Back to money" }
   if (route.screen === "day" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
+  if (route.screen === "name" && setupDone) return { href: hrefFor("settings"), label: "Back to settings" }
   if (route.screen === "name" || route.screen === "restore") return { href: hrefFor("welcome"), label: "Back" }
   if (route.screen === "account" || route.screen === "login") return setupDone ? { href: hrefFor("settings"), label: "Back to settings" } : { href: hrefFor("welcome"), label: "Back" }
   if (route.screen === "recovery") return setupDone ? { href: hrefFor("settings"), label: "Back to settings" } : { href: hrefFor("name"), label: "Back" }

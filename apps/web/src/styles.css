@@ -3898,36 +3898,46 @@ code {
 /* ---------------------------------------------------------------- emergency card (design 39) */
 
 .card-name {
-  margin: 0;
+  margin: -10px 0 0;
   color: var(--ink);
   font-size: 24px;
-  font-weight: 400;
-  line-height: 1.3;
+  font-weight: 700;
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
 .card-sub {
-  margin: 4px 0 0;
+  margin: 0;
   color: var(--muted);
-  font-size: 16px;
-  line-height: 1.3;
+  font-size: 15px;
+  line-height: 1.4;
 }
 
 .card-table {
-  margin: 14px 0 0;
+  margin: 12px 0 0;
+  border-bottom: 1px solid var(--line-soft);
 }
 
 .card-row {
   display: grid;
-  grid-template-columns: 108px minmax(0, 1fr);
-  padding: 9px 0;
+  grid-template-columns: 104px minmax(0, 1fr);
+  padding: 12px 0 7px;
   border-top: 1px solid var(--line-soft);
   font-size: 16px;
-  line-height: 1.3;
+  line-height: 1.35;
 }
 
 .card-row dt {
   color: var(--muted);
+  font-size: 15px;
+}
+
+.card-row .card-call-number {
+  display: flex;
+  min-height: var(--touch);
+  margin-top: -12px;
+  font-weight: 700;
+  text-decoration: none;
 }
 
 .card-row dd {
@@ -3968,10 +3978,10 @@ code {
 }
 
 .card-note {
-  margin: 14px 0 0;
+  margin: 10px 0 0;
   color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
+  font-size: 14px;
+  line-height: 1.4;
 }
 
 .card-edit {
@@ -4891,4 +4901,125 @@ code {
   color: var(--ink);
   font-size: 15px;
   text-decoration: none;
+}
+
+/* ---------------------------------------------------------------- settings (design 31) */
+
+.link-rows.plain .link-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+button.link-row {
+  width: 100%;
+  padding: var(--nudge) 0 0;
+  border: 0;
+  border-top: 1px solid var(--line-soft);
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.link-rows.spaced {
+  margin-top: 24px;
+}
+
+.link-row-note {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.switch-block {
+  margin: 4px calc(8px - var(--gutter)) 4px;
+  padding: 3px 0;
+  border-radius: var(--radius);
+  background: var(--highlight);
+}
+
+.switch-block .toggle-row {
+  min-height: 61px;
+  padding: var(--nudge) 14px 0;
+  grid-template-columns: minmax(0, 1fr) 50px;
+  gap: 12px;
+  border: 0;
+  line-height: 1.3;
+}
+
+.switch-block .row-sub {
+  font-size: 14px;
+}
+
+.switch-block input:disabled {
+  cursor: default;
+}
+
+.switch-block .toggle-row:has(input:disabled) .switch {
+  opacity: 0.6;
+}
+
+.settings .switch-block + .link-rows li:first-child .link-row {
+  border-top: 0;
+}
+
+.delete-all {
+  margin: 0 0 24px;
+}
+
+.delete-link {
+  width: 100%;
+  min-height: 46px;
+  padding: var(--nudge) 0 0;
+  border: 0;
+  background: none;
+  color: var(--red);
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.delete-all .notice {
+  margin-top: 12px;
+}
+
+.delete-all .notice p {
+  margin: 0 0 8px;
+}
+
+/* ---------------------------------------------------------------- sync (designs 29, 30) */
+
+.sync-steps {
+  margin: 0 0 24px;
+}
+
+.sync-steps + .stack {
+  margin-top: 0;
+}
+
+section[aria-label="Sync"] .button-pair {
+  margin-top: 22px;
+}
+
+.sync-lead {
+  margin: 0 0 18px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.sync-heading {
+  margin: 0;
+  padding-bottom: 8px;
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.sync-heading + .sync-steps {
+  margin-top: 6px;
+}
+
+.sync-steps ~ .hint {
+  margin-top: 12px;
+  font-size: 14px;
 }

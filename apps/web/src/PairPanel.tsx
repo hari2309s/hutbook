@@ -18,6 +18,7 @@ import { setStretch, useStretch } from "./platform/stretch.js"
 
 type Phase =
   | { kind: "idle" }
+  | { kind: "help" }
   | { kind: "working"; text: string }
   | { kind: "started"; code: string; accept(code: string): Promise<void>; scanning: boolean }
   | { kind: "joining"; scanning: boolean }
@@ -100,8 +101,6 @@ export function PairPanel() {
 
   return (
     <section aria-label="Sync">
-      <p className="subtitle">Join the same hotspot or Wi-Fi. The other phone scans your code, then you scan theirs.</p>
-
       <AnimatePresence mode="wait" initial={false}>
         {idle && stretch && (
           <motion.div key="stretch" {...appear}>
@@ -115,15 +114,41 @@ export function PairPanel() {
         )}
         {idle && !stretch && (
           <motion.div key="idle" {...appear}>
+            <Steps steps={["Both join the same hotspot or Wi-Fi", "One phone taps Start and shows a code. The other taps Join and scans it"]} />
             <div className="stack">
               <button className="button" onClick={start}>
                 Start
               </button>
+            </div>
+            <div className="button-pair">
               <button className="button secondary" onClick={() => (setError(undefined), setPhase({ kind: "joining", scanning: true }))}>
                 Join
               </button>
+              <button className="button secondary" onClick={() => setPhase({ kind: "help" })}>
+                It doesn’t work
+              </button>
             </div>
-            <p className="hint">One phone taps Start and shows a code. The other taps Join.</p>
+          </motion.div>
+        )}
+
+        {/* Design 30: what to check before trying again. */}
+        {phase.kind === "help" && (
+          <motion.div key="help" {...appear}>
+            <p className="sync-lead">Nothing is lost. Your changes stay on this phone.</p>
+            <h2 className="sync-heading">Check these, then try again</h2>
+            <Steps
+              steps={["Both on the same hotspot or Wi-Fi", "Hutbook is open on both screens", "If your phone asks to find nearby devices, choose Allow", "Stand close, within a few metres"]}
+            />
+            <p className="hint">Some public Wi-Fi blocks phones from seeing each other. A phone’s own hotspot usually works.</p>
+            <div className="stack">
+              <button className="button" onClick={() => (setError(undefined), setPhase({ kind: "idle" }))}>
+                Try again
+              </button>
+              <a className="button secondary" href={hrefFor("file")}>
+                Send a trip file instead
+              </a>
+            </div>
+            <p className="hint">Works by cable, AirDrop, Quick Share or any messenger.</p>
           </motion.div>
         )}
 
@@ -187,14 +212,16 @@ export function PairPanel() {
         )}
       </AnimatePresence>
 
-      {!idle && phase.kind !== "working" && (
+      {!idle && phase.kind !== "working" && phase.kind !== "help" && (
         <button className="text-button wide" onClick={() => setPhase({ kind: "idle" })}>
           Start over
         </button>
       )}
-      <a className="text-button wide underline" href={hrefFor("file")}>
-        Send a trip file instead
-      </a>
+      {phase.kind !== "help" && (
+        <a className="text-button wide underline" href={hrefFor("file")}>
+          Send a trip file instead
+        </a>
+      )}
 
       <p className="group-label later">
         For the sync test
@@ -211,7 +238,22 @@ export function PairPanel() {
   )
 }
 
-/** The switch from design/18-Name and 22-Settings. */
+/** Numbered steps with serif numbers (designs 29, 30). */
+function Steps({ steps }: { steps: string[] }) {
+  return (
+    <ol className="numbered sync-steps" aria-label="Steps">
+      {steps.map((step, i) => (
+        <li key={step}>
+          <span className="number" aria-hidden="true">
+            {i + 1}
+          </span>
+          <span className="numbered-title">{step}</span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
 /** The square switch from the designs (D31): ink when on, with the square on the right. */
 export function Switch({ on }: { on: boolean }) {
   const c = usePalette()

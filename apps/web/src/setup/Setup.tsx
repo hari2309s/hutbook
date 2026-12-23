@@ -100,6 +100,8 @@ const FACTS: [string, string][] = [
 
 /** Design 02: the name, saved when you carry on. */
 export function NameStep({ device }: { device: Device }) {
+  // From Settings after setup, the same screen changes the name and goes back.
+  const done = useSetup().done
   const [draft, setDraft] = useState(device.identity.displayName)
   const [error, setError] = useState<string>()
   const next = async () => {
@@ -107,7 +109,7 @@ export function NameStep({ device }: { device: Device }) {
     const name = draft.trim()
     try {
       if (name && name !== device.identity.displayName) await setDisplayName(name)
-      goTo("recovery")
+      goTo(done ? "settings" : "recovery")
     } catch {
       setError("Not saved. Try again.")
     }
@@ -135,7 +137,7 @@ export function NameStep({ device }: { device: Device }) {
         </p>
       )}
       <div className="setup-end">
-        <button className="button">Continue</button>
+        <button className="button">{done ? "Save name" : "Continue"}</button>
       </div>
     </motion.form>
   )
