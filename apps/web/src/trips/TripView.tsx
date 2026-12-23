@@ -18,7 +18,7 @@ import type { DocHandle } from "@automerge/automerge-repo"
 import { motion } from "motion/react"
 import { useEffect, useState } from "react"
 import { appear, expand } from "../motion.js"
-import { clashHref, goTo, ideasHref, moneyHref, packingHref, tripHref } from "../nav.js"
+import { clashHref, goTo, historyHref, ideasHref, moneyHref, packingHref, tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
 import { trackSave } from "../sync/saving.js"
@@ -69,6 +69,9 @@ function TripContent({ device, tripId, handle, plan }: { device: Device; tripId:
             : `Packing list: ${packItems(plan).filter((i) => i.packed).length} of ${packItems(plan).length} packed`}
         </a>
       )}
+      <a className="day-loose" href={historyHref(tripId)}>
+        What changed, and who changed it
+      </a>
       <a className="day-loose" href={ideasHref(tripId)}>
         {loose.length === 0 ? "Ideas: none yet. Add one and see who’s in" : `Ideas: ${loose.length} not on a day yet. See who’s in`}
       </a>

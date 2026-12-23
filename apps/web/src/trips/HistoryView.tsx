@@ -1,0 +1,280 @@
+import { itemsOn, totalSpent, tripDays, undoStep, type PlanDoc } from "@hutbook/core"
+import type { DocHandle } from "@automerge/automerge-repo"
+import { AnimatePresence, motion } from "motion/react"
+import { useEffect, useMemo, useState } from "react"
+import { appear, stagger } from "../motion.js"
+import { clashHref, historyHref, tripHref } from "../nav.js"
+import type { Device } from "../sync/device.js"
+import { headsAt, planAt, planSteps, type Step } from "../sync/history.js"
+import { changePlan, useDoc, usePlan } from "../sync/trips.js"
+import { bookedStays } from "./ClashView.js"
+import { formatDay, formatRange } from "./format.js"
+import { describe } from "./historyWords.js"
+import { money, nameOf } from "./money.js"
+
+// Design 29: what changed, newest first, and who changed it. Undoing adds a
+// new change; the old one stays in the list. "Look back further" shows the
+// whole trip as it was, without changing anything.
+
+const SHOWN = 40
+export type LookBack = "yesterday" | "week" | "start"
+
+export function HistoryView({ device, tripId, when }: { device: Device; tripId: string; when?: LookBack }) {
+  const opening = usePlan(device, tripId)
+  const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
+  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (!plan || opening.state !== "open") return null
+  return when ? (
+    <AsItWas device={device} tripId={tripId} plan={plan} handle={opening.value} when={when} />
+  ) : (
+    <History device={device} tripId={tripId} plan={plan} handle={opening.value} />
+  )
+}
+
+type Row = { step: Step; who: string; words: string[]; undo?: () => void; redo?: () => void; undoneBy?: string; settle?: string }
+
+function History({ device, tripId, plan, handle }: { device: Device; tripId: string; plan: PlanDoc; handle: DocHandle<PlanDoc, any> }) {
+  const me = device.identity.deviceId
+  const [error, setError] = useState<string>()
+  const [more, setMore] = useState(false)
+  // The plan object changes with every change, so this reruns when it should.
+  const steps = useMemo(() => planSteps(handle), [handle, plan])
+  const first = steps[0]?.hash
+
+  const rows = useMemo(() => {
+    const person = (id: string) => nameOf(plan, id, me)
+    // An undo counts unless it was itself undone (that's a redo).
+    const undoers = new Map<string, Step[]>()
+    for (const s of steps) if (s.undo) undoers.set(s.undo, [...(undoers.get(s.undo) ?? []), s])
+    const memo = new Map<string, Step | null>()
+    const undoneBy = (hash: string): Step | undefined => {
+      if (memo.has(hash)) return memo.get(hash) ?? undefined
+      memo.set(hash, null)
+      const u = (undoers.get(hash) ?? []).filter((x) => !undoneBy(x.hash)).sort((a, b) => b.time - a.time)[0]
+      memo.set(hash, u ?? null)
+      return u
+    }
+    const run = (s: Step, note: string) => () => {
+      const result = undoStep(planAt(handle, s.deps), planAt(handle, [s.hash]), plan, { person: me, at: new Date().toISOString(), newId: () => crypto.randomUUID() })
+      if (!result.ok) return setError(result.why === "changed-since" ? "Not undone: it has been changed again since." : "That can’t be undone.")
+      setError(undefined)
+      changePlan(handle, result.change, { undo: s.hash }).catch((e) => setError(`${note}: ${e instanceof Error ? e.message : String(e)}`))
+    }
+
+    const out: Row[] = []
+    // Newest first. Changes in the same second keep the order they were made in.
+    const order = new Map(steps.map((x, n) => [x.hash, n]))
+    for (const s of steps.filter((x) => !x.undo).sort((a, b) => b.time - a.time || order.get(b.hash)! - order.get(a.hash)!)) {
+      const before = planAt(handle, s.deps)
+      const after = planAt(handle, [s.hash])
+      const words = describe(before, after, person)
+      if (words.length === 0) continue
+      const who = s.by ? nameOf(plan, s.by, me) : s.hash === first ? nameOf(plan, Object.keys(after.members ?? {})[0] ?? "", me) : "Someone"
+      const row: Row = { step: s, who, words }
+      const u = undoneBy(s.hash)
+      if (u) {
+        row.undoneBy = u.by ? nameOf(plan, u.by, me).replace(/^You$/, "you") : "someone"
+        if (undoStep(planAt(handle, u.deps), planAt(handle, [u.hash]), plan, { person: me, at: "", newId: () => "" }).ok) row.redo = run(u, "Not redone")
+      } else if (s.hash !== first && undoStep(before, after, plan, { person: me, at: "", newId: () => "" }).ok) {
+        row.undo = run(s, "Not undone")
+      }
+      // A booking that now clashes with another: settle it on design 10.
+      for (const [id, a] of Object.entries(after.items ?? {})) {
+        const b = before.items?.[id]
+        if (!Object.values(a.claims).includes("booked") || (b && Object.values(b.claims).includes("booked"))) continue
+        const day = plan.items[id]?.slot.day ?? null
+        if (bookedStays(plan, day).length >= 2) row.settle = clashHref(tripId, day ?? "none")
+      }
+      out.push(row)
+    }
+    return out
+  }, [steps, plan, handle, me, first, tripId])
+
+  const shown = more ? rows : rows.slice(0, SHOWN)
+  const groups: { label: string; rows: Row[] }[] = []
+  for (const r of shown) {
+    const label = dayLabel(r.step.time)
+    const g = groups.at(-1)
+    if (g && g.label === label) g.rows.push(r)
+    else groups.push({ label, rows: [r] })
+  }
+  const now = Date.now()
+  const can = { yesterday: !!headsAt(steps, now - DAY), week: !!headsAt(steps, now - 7 * DAY), start: steps.length > 0 }
+
+  return (
+    <motion.section aria-label="What changed" className="history" {...appear}>
+      {groups.length === 0 && <p className="empty">Nothing has changed yet.</p>}
+      {groups.map((g) => (
+        <div key={g.label} className="history-group">
+          <h2 className="history-day">{g.label}</h2>
+          <ul className="history-list">
+            {g.rows.map((r, n) => (
+              <motion.li key={r.step.hash} className="history-row" {...stagger(n)}>
+                <span className="history-time">{clock(r.step.time)}</span>
+                <span>
+                  <span className="history-who">
+                    {r.who}
+                    {r.undoneBy && <strong>, undone by {r.undoneBy}</strong>}
+                  </span>
+                  <span className="history-what">
+                    {r.words[0]}
+                    {r.words.length > 1 ? `, and ${r.words.length - 1} more` : ""}
+                  </span>
+                </span>
+                {r.settle ? (
+                  <a className="history-settle" href={r.settle}>
+                    Settle
+                  </a>
+                ) : r.redo ? (
+                  <button type="button" className="history-undo" onClick={r.redo}>
+                    Redo
+                  </button>
+                ) : r.undo ? (
+                  <button type="button" className="history-undo" onClick={r.undo}>
+                    Undo
+                  </button>
+                ) : (
+                  <span />
+                )}
+              </motion.li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      {!more && rows.length > SHOWN && (
+        <button type="button" className="text-button wide underline" onClick={() => setMore(true)}>
+          Show {rows.length - SHOWN} older changes
+        </button>
+      )}
+
+      <AnimatePresence>
+        {error && (
+          <motion.p key="error" className="alert" role="alert" {...appear}>
+            {error}
+          </motion.p>
+        )}
+      </AnimatePresence>
+
+      <h2 className="history-back">Look back further</h2>
+      <p className="history-back-sub">See the whole trip as it was, without changing anything.</p>
+      <div className="history-when">
+        {(
+          [
+            ["yesterday", "Yesterday"],
+            ["week", "Last week"],
+            ["start", "The start"],
+          ] as const
+        ).map(([w, label]) =>
+          can[w] ? (
+            <a key={w} href={historyHref(tripId, w)}>
+              {label}
+            </a>
+          ) : (
+            <span key={w} aria-disabled="true" title="The trip didn’t exist yet">
+              {label}
+            </span>
+          ),
+        )}
+      </div>
+      <p className="history-hint">Undoing adds a new change. The old one stays in this list, so nobody’s work disappears.</p>
+      <p className="history-hint">Times come from the clock of the phone that made each change.</p>
+    </motion.section>
+  )
+}
+
+// ---------------------------------------------------------------- the trip as it was
+
+function AsItWas({ device, tripId, plan, handle, when }: { device: Device; tripId: string; plan: PlanDoc; handle: DocHandle<PlanDoc, any>; when: LookBack }) {
+  const me = device.identity.deviceId
+  const steps = useMemo(() => planSteps(handle), [handle, plan])
+  const time = when === "start" ? steps[0]?.time : Date.now() - (when === "week" ? 7 : 1) * DAY
+  const heads = when === "start" ? (steps[0] ? [steps[0].hash] : null) : headsAt(steps, time ?? 0)
+  const old = heads ? (planAt(handle, heads) as PlanDoc) : undefined
+  // Opened from further down the list: start at the top.
+  useEffect(() => {
+    scrollTo(0, 0)
+  }, [])
+
+  if (!old || !old.schemaVersion) {
+    return (
+      <section aria-label="The trip as it was">
+        <p className="empty">The trip didn’t exist yet then.</p>
+        <a className="text-button wide underline" href={historyHref(tripId)}>
+          Back to what changed
+        </a>
+      </section>
+    )
+  }
+
+  const days = tripDays(old)
+  const ideas = itemsOn(old, null)
+  const spent = totalSpent(old)
+  return (
+    <motion.section aria-label="The trip as it was" className="as-it-was" {...appear}>
+      <p className="notice">
+        {when === "start" ? "As it was when it was started" : `As it was ${when === "week" ? "a week ago" : "a day ago"}`}
+        {time ? `, ${new Date(time).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}` : ""}. Nothing here can be changed.
+      </p>
+      <h2 className="title large">{old.name}</h2>
+      <p className="subtitle">{formatRange(old.dates)}</p>
+      {days.map((d) => {
+        const items = itemsOn(old, d)
+        return (
+          <div key={d} className="as-it-was-day">
+            <h3 className="heading">
+              {formatDay(d)}
+              {old.dayTitles[d] ? `: ${old.dayTitles[d]}` : ""}
+            </h3>
+            {items.length === 0 ? (
+              <p className="hint">Nothing planned</p>
+            ) : (
+              <ul className="plain-list">
+                {items.map((i) => (
+                  <li key={i.id}>
+                    {i.text || i.place?.name || "(no words)"}
+                    {i.time ? `, ${i.time.local}` : ""}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )
+      })}
+      {ideas.length > 0 && (
+        <div className="as-it-was-day">
+          <h3 className="heading">Ideas</h3>
+          <ul className="plain-list">
+            {ideas.map((i) => (
+              <li key={i.id}>{i.text || "(no words)"}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {spent > 0 && <p className="lead spaced-top">{money(spent)} spent by then.</p>}
+      <p className="hint">{Object.keys(old.members).length > 0 ? `People then: ${Object.keys(old.members).map((p) => nameOf(old, p, me)).join(", ")}.` : ""}</p>
+      <div className="stack">
+        <a className="button" href={tripHref(tripId)}>
+          See the trip as it is now
+        </a>
+      </div>
+      <a className="text-button wide underline" href={historyHref(tripId)}>
+        Back to what changed
+      </a>
+    </motion.section>
+  )
+}
+
+const DAY = 24 * 60 * 60 * 1000
+
+function clock(ms: number): string {
+  return new Date(ms).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
+}
+
+function dayLabel(ms: number): string {
+  const d = new Date(ms)
+  const today = new Date()
+  const yesterday = new Date(today.getTime() - DAY)
+  if (d.toDateString() === today.toDateString()) return "Today"
+  if (d.toDateString() === yesterday.toDateString()) return "Yesterday"
+  return d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "long" })
+}
