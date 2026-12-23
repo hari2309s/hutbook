@@ -7,7 +7,7 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 | 02 Trip | Day summary with distance and travel ("About 250 km by train, one night") | Built as the day's title and how many things are planned. Distances wait for real routes (rule 3) |
 | 02 Trip | A solid route, the picked day's part drawn thicker | Straight dotted lines between stops, labelled "Straight lines, not the route". No real routes yet (rule 3) |
 | 02 Trip | People link opens Invite (09) | Scrolls to sharing the trip file. Invite waits for a decision on the server and who can do what |
-| 03 Day | A map of the day's stops at the top, and the plan on an hour scale (09:00, 12:00…) | No map on the day; times beside each item |
+| 03 Day | The plan on an hour scale (09:00, 12:00…) | Times beside each item. The map of the day's places is at the top (Natural Earth, straight lines labelled "Straight lines, not the route") |
 | 23 Opening | The trips table drawn empty while the app opens | "Opening your trips" with a faint band |
 | 17 Welcome | "I have an invite" button | Not shown until invites are built |
 | 08 Plan a trip | One "When" field ("Fri 15 to Sun 17 October") | Two date pickers, First day and Last day |
