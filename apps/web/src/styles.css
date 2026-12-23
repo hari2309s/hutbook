@@ -889,6 +889,22 @@ code {
 
 /* Design 07: the headline low in a taller fade, and the trips table
    drawn empty below it. */
+/* The opening screen waits before it shows: storage usually opens well
+   within this, so a refresh goes straight to the page. Only a slow open
+   (a first start, a slow phone) ever sees it. A CSS delay, not a timer. */
+.opening {
+  animation: opening-show 0.2s ease-out 0.7s both;
+}
+
+@keyframes opening-show {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .opening-title {
   margin: 178px 0 0;
   font-size: 42px;
@@ -4411,10 +4427,6 @@ code {
 
 .app:has(.welcome) .top-fade {
   height: calc(420px + env(safe-area-inset-top));
-}
-
-.app:has(.opening) .top-fade {
-  height: calc(340px + env(safe-area-inset-top));
 }
 
 /* No menu while setting up, so the page ends near the bottom. */
