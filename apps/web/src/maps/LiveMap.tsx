@@ -1,5 +1,5 @@
 import type { Position } from "@hutbook/core"
-import { Map as MapLibre, setWorkerUrl } from "maplibre-gl"
+import { Map as MapLibre, setWorkerUrl, type GeoJSONSource } from "maplibre-gl"
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
 import "maplibre-gl/dist/maplibre-gl.css"
 import { pmtilesProtocol } from "./protocol.js"
@@ -8,6 +8,7 @@ import { mapColours, mapStyle } from "./style.js"
 import { useTheme } from "../platform/theme.js"
 import { latestBuild } from "./tripArea.js"
 import { addLines, type MapLine } from "./lines.js"
+import { MapVeil } from "./MapVeil.js"
 
 const NO_LINES: MapLine[] = []
 
@@ -52,10 +53,20 @@ export default function LiveMap({ p, lines = NO_LINES }: { p: Position; lines?: 
   }, [])
 
   const theme = useTheme()
+  const map = useRef<MapLibre>(undefined)
+  const [drawn, setDrawn] = useState(false)
+  // The latest position and lines, for the map to start from.
+  const now = useRef({ p, lines })
+  now.current = { p, lines }
+
+  // The map is made once per build and theme. A new position moves the dot
+  // and the view; it doesn't make the map again, which showed an empty box.
   useEffect(() => {
     if (!box.current || !build) return
     const C = mapColours()
     pmtilesProtocol()
+    const { p } = now.current
+    setDrawn(false)
     const m = new MapLibre({
       container: box.current,
       style: mapStyle({ type: "vector", url: `pmtiles://${location.origin}/tiles/basemap/${build}` }),
@@ -66,18 +77,12 @@ export default function LiveMap({ p, lines = NO_LINES }: { p: Position; lines?: 
       pitchWithRotate: false,
     })
     m.touchZoomRotate.disableRotation()
+    map.current = m
+    m.once("idle", () => setDrawn(true))
     m.on("load", () => {
+      const { p, lines } = now.current
       addLines(m, lines, C)
-      m.addSource("here", {
-        type: "geojson",
-        data: {
-          type: "FeatureCollection",
-          features: [
-            { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: circle(p.lat, p.lon, p.accuracy) } },
-            { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [p.lon, p.lat] } },
-          ],
-        },
-      })
+      m.addSource("here", { type: "geojson", data: hereData(p) })
       m.addLayer({ id: "here-accuracy", type: "fill", source: "here", filter: ["==", ["geometry-type"], "Polygon"], paint: { "fill-color": C.text, "fill-opacity": 0.12 } })
       m.addLayer({
         id: "here-dot",
@@ -87,16 +92,42 @@ export default function LiveMap({ p, lines = NO_LINES }: { p: Position; lines?: 
         paint: { "circle-radius": 6, "circle-color": C.text, "circle-stroke-color": C.halo, "circle-stroke-width": 2.5 },
       })
     })
-    return () => m.remove()
-  }, [build, p, lines, theme])
+    return () => {
+      map.current = undefined
+      m.remove()
+    }
+  }, [build, theme])
+
+  useEffect(() => {
+    const m = map.current
+    const src = m?.getSource("here") as GeoJSONSource | undefined
+    if (!m || !src) return // The map draws them once loaded.
+    src.setData(hereData(p))
+    addLines(m, lines, mapColours())
+    m.easeTo({ center: [p.lon, p.lat], duration: 900 })
+  }, [p, lines])
 
   if (error) return <p className="no-map">{error}</p>
   return (
     <figure className="map">
-      <div ref={box} className="map-canvas" role="img" aria-label="Online map around your position" />
+      <div className="map-box">
+        <div ref={box} className="map-canvas" role="img" aria-label="Online map around your position" />
+        <MapVeil drawn={drawn} />
+      </div>
       <figcaption className="map-caption">
         Online map from OpenStreetMap{build ? `, built ${buildDate(build)}` : ""}. Needs internet, not saved on this phone. © OpenStreetMap contributors.
       </figcaption>
     </figure>
   )
+}
+
+/** Your position as a dot, with its accuracy as a circle around it. */
+function hereData(p: Position): Parameters<GeoJSONSource["setData"]>[0] {
+  return {
+    type: "FeatureCollection",
+    features: [
+      { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: circle(p.lat, p.lon, p.accuracy) } },
+      { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [p.lon, p.lat] } },
+    ],
+  }
 }

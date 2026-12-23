@@ -13,7 +13,8 @@ import type { Device } from "../sync/device.js"
 import { useMyTrips } from "../sync/trips.js"
 import { todayString } from "../trips/format.js"
 import { covers, useSavedAreas } from "./areas.js"
-import { clock, lastPosition, locate, useMyPosition } from "./myPosition.js"
+import { MapVeil } from "./MapVeil.js"
+import { ageWords, clock, lastPosition, locate, useMyPosition } from "./myPosition.js"
 
 // Designs 38 to 40: where am I, from the GPS, asked once when tapped (rule 6).
 // The position comes with its source, time and accuracy (rule 2). It is
@@ -31,7 +32,15 @@ export function Here({ device }: { device: Device }) {
   const me = useMyPosition()
   const p = lastPosition(me)
   const area = p ? areas?.find((a) => a.complete && covers(a, p.lat, p.lon)) : undefined
-  const loading = <div className="map-canvas loading" aria-label="Opening the map" />
+  // While the map's code loads: its squares already, so the box is never empty.
+  const loading = (
+    <figure className="map">
+      <div className="map-box">
+        <div className="map-canvas" aria-label="Opening the map" />
+        <MapVeil drawn={false} />
+      </div>
+    </figure>
+  )
   const looking = me.state === "looking"
   const trips = useMyTrips(device)
   const today = todayString()
@@ -100,7 +109,7 @@ export function Here({ device }: { device: Device }) {
             <p className="here-sub" role="status" aria-label="Position">
               From {p.source} at {clock(p.at)}, within {Math.round(p.accuracy)} m.
             </p>
-            {minutes >= 10 && <p className="here-line warn">Position is {minutes} minutes old</p>}
+            {minutes >= 10 && <p className="here-line warn">Position is {ageWords(p.at)} old</p>}
             {me.state === "failed" && <p className="here-line warn">{me.message}</p>}
           </motion.div>
         ) : (
