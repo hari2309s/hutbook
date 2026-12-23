@@ -15,3 +15,5 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 | 27 Ticket | "Open the original PDF" link | Not checked for PDFs yet |
 | 03 Day | Two ideas side by side to pick one ("Dinner, two ideas") | Not built (votes) |
 | 07 Here | Position age ("Position is 2 minutes old"), forecast age, "Tell Clara you're OK" | Position time and accuracy only. Check-ins and forecasts aren't built |
+| 11 Money, 28 Add a cost | Euros only | Every cost is stored with its currency, but only euros can be typed. Other currencies and exchange rates need a decision |
+| 11 Money | "Mark Jonas as paid up" | Asks first, then adds a "Paid back" line for each payment. It can be taken back, which adds another line |

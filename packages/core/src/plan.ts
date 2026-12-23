@@ -1,4 +1,5 @@
 import { orderKeyBetween } from "./list.js"
+import type { Cost } from "./money.js"
 
 // The plan document: one per trip, shared with everyone planning it.
 // docs/ARCHITECTURE.md, "Data and conflict rules". Rules kept here:
@@ -85,6 +86,8 @@ export type PlanDoc = {
    * whole. Added by D16.
    */
   emergency?: Record<string, CountryNumbers>
+  /** Money: entries only ever added, keyed by id. Balances are calculated (money.ts). */
+  costs?: Record<string, Cost>
 }
 
 export type NumberUse = "police" | "ambulance" | "fire" | "general"

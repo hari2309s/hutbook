@@ -5,9 +5,11 @@ import {
   setPlanDates,
   setPlanName,
   setPlanWhere,
+  settleUp,
   setTripArchived,
   setTripKind,
   TRIP_KINDS,
+  totalSpent,
   tripDays,
   type PlanDoc,
 } from "@hutbook/core"
@@ -15,7 +17,7 @@ import type { DocHandle } from "@automerge/automerge-repo"
 import { motion } from "motion/react"
 import { useEffect, useState } from "react"
 import { appear, expand, stagger } from "../motion.js"
-import { goTo, tripHref } from "../nav.js"
+import { goTo, moneyHref, tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
 import { trackSave } from "../sync/saving.js"
@@ -23,6 +25,7 @@ import { countLabel, formatDay, formatDayNumber, formatRange, formatWeekday, who
 import { ShareTrip } from "./TripFiles.js"
 import { TripMap } from "../maps/TripMap.js"
 import { OfflineCheck } from "./OfflineCheck.js"
+import { money } from "./money.js"
 import { tripPoints, tripStops } from "./points.js"
 import { useEmergencyLookup } from "../safety/numbers.js"
 import { checkFields, DateFields, KindChoices, NameField, tripName, WhereField, type TripFields } from "./NewTrip.js"
@@ -119,6 +122,8 @@ function TripContent({ device, tripId, handle, plan }: { device: Device; tripId:
         </div>
       )}
 
+      <MoneyLink tripId={tripId} plan={plan} me={me} />
+
       <OfflineCheck device={device} tripId={tripId} plan={plan} />
 
       <ShareTrip device={device} tripId={tripId} plan={plan} />
@@ -194,3 +199,21 @@ function fromPlan(plan: PlanDoc): TripFields {
 }
 
 /** The trip's place and every item's place, exactly as picked. */
+
+/** Design 02's Money link, with what it would say. */
+function MoneyLink({ tripId, plan, me }: { tripId: string; plan: PlanDoc; me: string }) {
+  const debts = settleUp(plan)
+  const spent = totalSpent(plan)
+  const mine = debts.filter((d) => d.from === me).reduce((s, d) => s + d.cents, 0)
+  const toMe = debts.filter((d) => d.to === me).reduce((s, d) => s + d.cents, 0)
+  const sub = !plan.costs || Object.keys(plan.costs).length === 0
+    ? "No costs yet. Add what you pay for."
+    : `${money(spent)} spent. ${mine ? `You owe ${money(mine)}.` : toMe ? `You’re owed ${money(toMe)}.` : debts.length ? "You’re even." : "Everyone is even."}`
+  return (
+    <a className="day-card money-link" href={moneyHref(tripId)}>
+      <span className="day-card-title">Money</span>
+      <span className="day-card-sub">{sub}</span>
+      <span className="day-card-open">Open</span>
+    </a>
+  )
+}
