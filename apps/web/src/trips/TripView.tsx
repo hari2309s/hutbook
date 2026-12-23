@@ -3,6 +3,7 @@ import {
   addDays,
   itemsOn,
   itemsOutsideDates,
+  packItems,
   setPlanDates,
   setPlanName,
   setPlanWhere,
@@ -17,7 +18,7 @@ import type { DocHandle } from "@automerge/automerge-repo"
 import { motion } from "motion/react"
 import { useEffect, useState } from "react"
 import { appear, expand } from "../motion.js"
-import { goTo, moneyHref, tripHref } from "../nav.js"
+import { goTo, moneyHref, packingHref, tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
 import { trackSave } from "../sync/saving.js"
@@ -61,6 +62,13 @@ function TripContent({ device, tripId, handle, plan }: { device: Device; tripId:
     <>
       {days.length > 0 ? <MonthGrid days={days} picked={picked} onPick={pick} /> : <p className="subtitle trip-dates">No dates yet</p>}
       <DayPanel tripId={tripId} plan={plan} me={me} day={days.length > 0 ? picked : null} onPeople={toPeople} />
+      {(plan.kinds.family || packItems(plan).length > 0) && (
+        <a className="day-loose" href={packingHref(tripId)}>
+          {packItems(plan).length === 0
+            ? "Packing list: nothing on it yet"
+            : `Packing list: ${packItems(plan).filter((i) => i.packed).length} of ${packItems(plan).length} packed`}
+        </a>
+      )}
       {days.length > 0 && loose.length > 0 && (
         <a className="day-loose" href={tripHref(tripId, "none")}>
           {loose.length === 1 ? "1 thing" : `${loose.length} things`} not on a day yet
