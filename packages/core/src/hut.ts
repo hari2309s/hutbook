@@ -32,3 +32,36 @@ export function hutLastChecked(doc: PlanDoc, itemId: string): HutDetail | undefi
   }
   return last
 }
+
+// The hut book (design 34), kept inside the trip: only people on this trip
+// read it. A book shared with everyone who saves the hut is not built (it
+// needs a shared hut document, moderation and a privacy decision). Pages are
+// only added; one taken back is archived, never deleted. Added to the plan as
+// `hutBook`, keyed by the stay's item id, then by page id.
+
+export type BookPage = { text: string; by: PersonId; at: string; day: string; archived?: boolean }
+
+export function addBookPage(itemId: string, pageId: string, page: BookPage): PlanChange {
+  return (d) => {
+    const text = page.text.trim()
+    if (!text) return
+    d.hutBook ??= {}
+    d.hutBook[itemId] ??= {}
+    d.hutBook[itemId]![pageId] = { text, by: page.by, at: page.at, day: page.day }
+  }
+}
+
+export function archiveBookPage(itemId: string, pageId: string): PlanChange {
+  return (d) => {
+    const p = d.hutBook?.[itemId]?.[pageId]
+    if (p) p.archived = true
+  }
+}
+
+/** The pages for a hut, newest first, leaving out archived ones. */
+export function bookPages(doc: PlanDoc, itemId: string): (BookPage & { id: string })[] {
+  return Object.entries(doc.hutBook?.[itemId] ?? {})
+    .filter(([, p]) => !p.archived)
+    .map(([id, p]) => ({ ...p, id }))
+    .sort((a, b) => (b.day + b.at).localeCompare(a.day + a.at))
+}

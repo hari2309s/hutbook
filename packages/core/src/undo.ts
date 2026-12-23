@@ -84,6 +84,17 @@ export function undoStep(before: Partial<PlanDoc>, after: Partial<PlanDoc>, curr
     for (const f of keys(bh, ah)) if (!eq(bh[f], ah[f])) ops.push({ path: ["huts", item, f], from: ah[f], to: bh[f] })
   }
 
+  // A hut book page that change added is archived; an archived one comes back.
+  for (const item of keys(before.hutBook, after.hutBook)) {
+    const bb = obj(obj(before.hutBook)[item])
+    const ab = obj(obj(after.hutBook)[item])
+    for (const id of keys(bb, ab)) {
+      if (eq(bb[id], ab[id]) || ab[id] === undefined) continue
+      if (bb[id] === undefined) ops.push({ path: ["hutBook", item, id, "archived"], from: obj(ab[id]).archived, to: true })
+      else ops.push({ path: ["hutBook", item, id, "archived"], from: obj(ab[id]).archived, to: obj(bb[id]).archived })
+    }
+  }
+
   const bc = obj(before.costs)
   const ac = obj(after.costs)
   for (const key of keys(bc, ac)) {

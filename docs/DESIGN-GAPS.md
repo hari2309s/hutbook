@@ -36,7 +36,10 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 | 36 Battery plan | An estimate straight away | "No estimate yet" until there are a few hours of readings (D23) |
 | 33 Hut | "7.5 km ahead. About 3 hours along the trail, 60 m of climbing" | "8.1 km away. In a straight line, not along the trail", from the last position found, with its time and accuracy. No trail, time or climbing yet (rule 3) |
 | 33 Hut | "Last checked: By a hiker" | "Last changed: By Mira, Sun 20 Dec". Writing a detail isn't checking the hut, so it doesn't say "checked" |
-| 33 Hut | "Latest in the hut book" and "Read the hut book" | Left out until the hut book (34) is decided. "Change the details" instead |
+| 33 Hut | "Latest in the hut book" and "Read the hut book" | The newest page of the trip's own hut book (34), and "Read the hut book" ("Write in the hut book" when it's empty) under "Change the details" |
+| 34 Hut book | Pages from strangers who stayed before | Only pages written by people on this trip. A book shared with everyone who saves the hut isn't built (D27) |
+| 34 Hut book | "Who can read it?": Anyone who saves this hut, or Only people on my trip | One fixed card, "Only people on this trip". The shared choice waits for a decision (D27) |
+| 34 Hut book | "Leave it in the book" | "Add it to my trip". When it's added, "Added to the trip on this phone", never "sent" |
 | 33 Hut | "Saved on this phone on Sat 14 Aug" | "Written by people on this trip, and kept on this phone" |
 | 35 Climb | "Placeholder terrain, not real Greenland" | Real heights from Terrain Tiles along a GPX track the person loads, read once while online (D25). Without a track it asks for one |
 | 35 Climb | Smooth curves | Straight lines between the real height samples, about 50 m apart, never smoothed (rule 3) |

@@ -1,10 +1,10 @@
-import { HUT_FIELDS, hutDetails, hutLastChecked, setHutDetail, straightKm, type HutField, type PlanDoc, type PlanItem } from "@hutbook/core"
+import { bookPages, HUT_FIELDS, hutDetails, hutLastChecked, setHutDetail, straightKm, type HutField, type PlanDoc, type PlanItem } from "@hutbook/core"
 import type { DocHandle } from "@automerge/automerge-repo"
 import { AnimatePresence, motion } from "motion/react"
 import { useState } from "react"
 import { clock, lastPosition, locate, useMyPosition } from "../maps/myPosition.js"
 import { appear, expand, stagger } from "../motion.js"
-import { tripHref } from "../nav.js"
+import { bookHref, tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
 import { kmWords } from "./DriveView.js"
@@ -34,16 +34,17 @@ export function HutView({ device, tripId, itemId }: { device: Device; tripId: st
       </motion.section>
     )
   }
-  return <Hut device={device} plan={plan} item={item} handle={opening.value} />
+  return <Hut device={device} tripId={tripId} plan={plan} item={item} handle={opening.value} />
 }
 
 const LABELS: Record<HutField, string> = { sleeps: "Sleeps", water: "Water", heat: "Heat", toilet: "Toilet", signal: "Phone signal" }
 const EXAMPLES: Record<HutField, string> = { sleeps: "6, first come", water: "From the lake, 40 m. Boil it", heat: "A stove, but no fuel", toilet: "Behind the hut", signal: "None" }
 
-function Hut({ device, plan, item, handle }: { device: Device; plan: PlanDoc; item: PlanItem; handle: DocHandle<PlanDoc, any> }) {
+function Hut({ device, tripId, plan, item, handle }: { device: Device; tripId: string; plan: PlanDoc; item: PlanItem; handle: DocHandle<PlanDoc, any> }) {
   const me = device.identity.deviceId
   const details = hutDetails(plan, item.id)
   const last = hutLastChecked(plan, item.id)
+  const latest = bookPages(plan, item.id)[0]
   const [editing, setEditing] = useState(false)
   const [error, setError] = useState<string>()
 
@@ -81,6 +82,18 @@ function Hut({ device, plan, item, handle }: { device: Device; plan: PlanDoc; it
 
       <p className="hut-note">Written by people on this trip, and kept on this phone. Things may have changed since.</p>
 
+      {latest && (
+        <>
+          <h2 className="hut-latest-title">Latest in the hut book</h2>
+          <p className="hut-latest">
+            {latest.text}
+            <span className="hut-latest-by">
+              {nameOf(plan, latest.by, me)}, {formatDay(latest.day)}
+            </span>
+          </p>
+        </>
+      )}
+
       {error && (
         <p className="alert" role="alert">
           {error}
@@ -94,6 +107,9 @@ function Hut({ device, plan, item, handle }: { device: Device; plan: PlanDoc; it
             <button type="button" className="button" onClick={() => setEditing(true)}>
               {last ? "Change the details" : "Add what you know"}
             </button>
+            <a className="button secondary hut-book-link" href={bookHref(tripId, item.id)}>
+              {latest ? "Read the hut book" : "Write in the hut book"}
+            </a>
           </motion.div>
         )}
       </AnimatePresence>
