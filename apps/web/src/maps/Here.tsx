@@ -1,8 +1,13 @@
 import { AnimatePresence, motion } from "motion/react"
-import { lazy, Suspense, useState } from "react"
+import { along, climbBetween, itemsOn, nearestPoint, straightKm, type PlanDoc } from "@hutbook/core"
+import { lazy, Suspense, useMemo, useState } from "react"
+import { readRecorded } from "../platform/track.js"
+import { useTrack, type SavedTrack } from "../platform/trackStore.js"
+import { kmWords } from "../trips/DriveView.js"
+import type { MapLine } from "./lines.js"
 import { Headline } from "../Headline.js"
 import { appear, quick } from "../motion.js"
-import { checkInHref, emergencyHref, hrefFor } from "../nav.js"
+import { checkInHref, climbHref, emergencyHref, hrefFor } from "../nav.js"
 import { useNetwork } from "../platform/network.js"
 import type { Device } from "../sync/device.js"
 import { useMyTrips } from "../sync/trips.js"
@@ -28,6 +33,19 @@ export function Here({ device }: { device: Device }) {
   const area = p ? areas?.find((a) => a.complete && covers(a, p.lat, p.lon)) : undefined
   const loading = <div className="map-canvas loading" aria-label="Opening the map" />
   const looking = me.state === "looking"
+  const trips = useMyTrips(device)
+  const today = todayString()
+  const trip = trips.state === "open" ? tripToday(trips.value, today) : undefined
+  const track = useTrack(device.slot, trip ? `${trip.id}/${today}` : "")
+  const ahead = p && trip ? aheadOf(p, trip.plan, today, track ?? undefined) : undefined
+  const lines = useMemo<MapLine[]>(() => {
+    const out: MapLine[] = []
+    if (track) out.push({ kind: "route", coords: track.points.map((t) => [t.lon, t.lat]) })
+    const recorded = readRecorded()
+    if (recorded.length > 1) out.push({ kind: "recorded", coords: recorded.map((r) => [r.lon, r.lat]) })
+    return out
+    // Read again with each new position.
+  }, [track, p])
 
   // Design 40: the phone won't share its position.
   if (me.state === "failed" && me.denied) return <LocationOff device={device} last={p} />
@@ -39,11 +57,11 @@ export function Here({ device }: { device: Device }) {
         <div className="here-map">
           {area ? (
             <Suspense fallback={loading}>
-              <MapView device={device} area={area} points={[{ lat: p.lat, lon: p.lon, label: "You" }]} findMe={false} />
+              <MapView device={device} area={area} points={[{ lat: p.lat, lon: p.lon, label: "You" }]} findMe={false} lines={lines} />
             </Suspense>
           ) : (
             <Suspense fallback={loading}>
-              <LiveMap p={p} />
+              <LiveMap p={p} lines={lines} />
             </Suspense>
           )}
         </div>
@@ -59,9 +77,26 @@ export function Here({ device }: { device: Device }) {
           </motion.div>
         ) : p ? (
           <motion.div key="found" {...appear}>
-            <Headline text="Where|you are" />
-            <p className="position-big">{deg(p.lat, "North", "South")}</p>
-            <p className="position-big">{deg(p.lon, "East", "West")}</p>
+            {ahead ? (
+              <>
+                <Headline text={`${kmWords(ahead.km)}|to ${ahead.to}`} />
+                <p className="here-line">
+                  {ahead.how}
+                  {ahead.climb && (
+                    <>
+                      {" "}
+                      <a href={climbHref(trip!.id, today)}>See the climb</a>
+                    </>
+                  )}
+                </p>
+              </>
+            ) : (
+              <>
+                <Headline text="Where|you are" />
+                <p className="position-big">{deg(p.lat, "North", "South")}</p>
+                <p className="position-big">{deg(p.lon, "East", "West")}</p>
+              </>
+            )}
             <p className="here-sub" role="status" aria-label="Position">
               From {p.source} at {clock(p.at)}, within {Math.round(p.accuracy)} m.
             </p>
@@ -159,6 +194,37 @@ function LocationOff({ device, last }: { device: Device; last?: { at: string; ac
       </div>
     </motion.section>
   )
+}
+
+type TripEntry = { id: string; archived?: boolean; plan: PlanDoc }
+
+/** The trip under way today, far-from-roads ones first. */
+function tripToday<T extends TripEntry>(trips: T[], today: string): T | undefined {
+  const on = trips.filter((t) => !t.archived && t.plan.dates && t.plan.dates.start <= today && t.plan.dates.end >= today)
+  return on.find((t) => t.plan.kinds.remote) ?? on[0]
+}
+
+/**
+ * How far to today's last stop (design 38). Along today's track when one is
+ * loaded and you're on it; otherwise in a straight line, and it says so
+ * (rule 3). Nothing when there's neither.
+ */
+function aheadOf(p: { lat: number; lon: number }, plan: PlanDoc, day: string, track?: SavedTrack): { km: number; to: string; how: string; climb: boolean } | undefined {
+  const stay = itemsOn(plan, day).filter((i) => i.kind === "stay").at(-1)
+  const name = (stay?.text || stay?.place?.name || "").split(",")[0]!.trim()
+  const to = name ? (/^the /i.test(name) ? `the ${name.slice(4)}` : name) : "today’s end"
+  if (track && track.points.length > 1) {
+    const near = nearestPoint(track.points, p)
+    if (near.offKm <= 0.5) {
+      const km = along(track.points)
+      const left = km.at(-1)! - km[near.index]!
+      const up = track.heights ? climbBetween(track.heights, near.index).up : undefined
+      return { km: left, to: name ? to : "the end of today’s track", how: `Along today’s track${up !== undefined ? `, ${up} m of climbing` : ""}.`, climb: !!track.heights }
+    }
+    if (stay?.place) return { km: straightKm(p, stay.place), to, how: `In a straight line. You’re ${kmWords(near.offKm)} from today’s track.`, climb: false }
+  }
+  if (stay?.place) return { km: straightKm(p, stay.place), to, how: "In a straight line, not along the trail.", climb: false }
+  return undefined
 }
 
 /** A trip under way today, far from roads: a way to tell someone you're OK (design 07 and 32). */
