@@ -4,7 +4,7 @@ import { addProtocol, LngLatBounds, Map as MapLibre, setWorkerUrl, type GeoJSONS
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
 import "maplibre-gl/dist/maplibre-gl.css"
 import { pmtilesProtocol } from "./protocol.js"
-import { useEffect, useMemo, useRef } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import type { SavedArea } from "../platform/mapStore.js"
 import { useLatestRecorded, useOnlyWhenTapped } from "../platform/track.js"
 import type { Device } from "../sync/device.js"
@@ -16,6 +16,7 @@ import { addLabels, labelGoesLeft, labelMarker } from "./labels.js"
 import { clock, lastPosition, locate, useMyPosition } from "./myPosition.js"
 import { mapColours, mapStyle } from "./style.js"
 import { loadWorld } from "./world.js"
+import { MapVeil } from "./MapVeil.js"
 import { useTheme } from "../platform/theme.js"
 
 const NO_LINES: MapLine[] = []
@@ -169,8 +170,11 @@ export default function MapView({
   const youLabel = useRef<Marker>(undefined)
 
   const theme = useTheme()
+  /** Drawn once: until then design 53's squares cover the map. */
+  const [drawn, setDrawn] = useState(false)
   useEffect(() => {
     if (!box.current) return
+    setDrawn(false)
     const C = mapColours()
     const [w, s, e, n] = area.bounds
     let style
@@ -219,6 +223,7 @@ export default function MapView({
     if (holesNow.current?.length) fit(m, [[w, s], [e, n]], room, false)
     else fit(m, start, room, false)
     map.current = m
+    m.once("idle", () => setDrawn(true))
     let labels: Marker[] = []
     m.on("load", () => {
       m.addSource("outline", {
@@ -374,6 +379,8 @@ export default function MapView({
     return (
       <figure className={`overview saved-map${short ? " short" : ""}`}>
         <div ref={box} className="overview-canvas" role="img" aria-label={`Map of ${area.name}`} />
+        {/* A partly saved map shows its own squares, for the parts still to come. */}
+        {!holes?.length && <MapVeil drawn={drawn} />}
         <figcaption className="saved-map-credit">
           Map: © OpenStreetMap contributors
           <br />
@@ -407,7 +414,10 @@ export default function MapView({
 
   return (
     <figure className="map">
-      <div ref={box} className="map-canvas" role="img" aria-label={`Map of ${area.name}`} />
+      <div className="map-box">
+        <div ref={box} className="map-canvas" role="img" aria-label={`Map of ${area.name}`} />
+        {!holes?.length && <MapVeil drawn={drawn} />}
+      </div>
       <figcaption className="map-caption">
         Map from {area.source}, built {builtLabel(area.builtAt)}. Saved on this phone. © OpenStreetMap contributors.
         {line.length > 1 && " Lines between stops are straight, not the route."}

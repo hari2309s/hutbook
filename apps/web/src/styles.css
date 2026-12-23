@@ -5688,3 +5688,61 @@ section[aria-label="Sync"] .button-pair {
   display: block;
   margin-bottom: 10px;
 }
+
+/* ---------------------------------------------------------------- a map loading (design 53's squares) */
+
+.map-box {
+  position: relative;
+}
+
+.map-veil {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  overflow: hidden;
+  background: var(--land);
+  pointer-events: none;
+  transition: background-color 0.3s ease-out;
+}
+
+.map-box > .map-veil {
+  border-radius: var(--radius);
+}
+
+.here-map .map-box > .map-veil {
+  border-radius: 0;
+}
+
+.map-veil span {
+  background: var(--page);
+  box-shadow: inset 0 0 0 0.5px var(--line-soft);
+}
+
+/* Drawn: the land shows through at once, then the squares go. */
+.map-veil.drawn {
+  background-color: transparent;
+}
+
+.map-veil.drawn span {
+  opacity: 0;
+  transition: opacity 0.45s ease-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .map-veil:not(.drawn) span {
+    animation: veil-breathe 1.8s ease-in-out calc(var(--o) * -97ms) infinite;
+  }
+
+  .map-veil.drawn span {
+    transition-delay: calc(var(--o) * 9ms);
+  }
+}
+
+@keyframes veil-breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
