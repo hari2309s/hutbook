@@ -39,30 +39,54 @@ export type ExportOptions = {
   exportedAt: string
   /** Device ID of the person exporting, so their items read "You". */
   me: string
+  /**
+   * A page for someone who only looks (design 09, D30): the days and places,
+   * with no notes, no lines to remember, no names and no tickets. Money is
+   * never on any page.
+   */
+  lookOnly?: boolean
 }
 
 function who(plan: PlanDoc, person: string, me: string): string {
   return person === me ? "You" : plan.members[person]?.name || "Someone"
 }
 
-function itemHtml(plan: PlanDoc, item: PlanItem, me: string): string {
+function itemHtml(plan: PlanDoc, item: PlanItem, me: string, look: boolean): string {
   const e = escapeHtml
   const bits = [item.time ? `<b>${e(item.time.local)}</b>` : "", ITEM_KIND[item.kind] ? `<i>${ITEM_KIND[item.kind]}</i>` : ""].filter(Boolean)
   const lines = [`<p class="t">${bits.length ? bits.join(" · ") + " · " : ""}${e(item.text) || "(no words)"}</p>`]
-  const meta = [`Added by ${e(who(plan, item.by, me))}`]
+  const meta = look ? [] : [`Added by ${e(who(plan, item.by, me))}`]
   if (item.time) meta.push(`time zone ${e(item.time.tz.replaceAll("_", " "))}`)
-  lines.push(`<p class="m">${meta.join(", ")}</p>`)
+  if (meta.length) lines.push(`<p class="m">${look ? "Time " : ""}${meta.join(", ")}</p>`)
   if (item.place) {
     lines.push(`<p class="m">Position from ${e(item.place.source)}: ${item.place.lat}, ${item.place.lon}</p>`)
   }
-  for (const f of itemFiles(item)) {
-    lines.push(`<p class="m">Ticket saved in ${APP_NAME}: ${e(f.name)}</p>`)
+  if (!look) {
+    for (const f of itemFiles(item)) {
+      lines.push(`<p class="m">Ticket saved in ${APP_NAME}: ${e(f.name)}</p>`)
+    }
   }
   return `<li>${lines.join("")}</li>`
 }
 
-function listHtml(plan: PlanDoc, items: PlanItem[], me: string): string {
-  return items.length ? `<ul>${items.map((i) => itemHtml(plan, i, me)).join("")}</ul>` : `<p class="m">Nothing planned.</p>`
+function listHtml(plan: PlanDoc, items: PlanItem[], me: string, look = false): string {
+  const shown = look ? items.filter((i) => i.kind !== "note") : items
+  return shown.length ? `<ul>${shown.map((i) => itemHtml(plan, i, me, look)).join("")}</ul>` : `<p class="m">Nothing planned.</p>`
+}
+
+/** The days and places only, for someone who just looks. */
+function lookHtml(plan: PlanDoc): string {
+  const e = escapeHtml
+  const out: string[] = [`<section><h1>${e(plan.name) || "Trip"}</h1>`]
+  const facts: string[] = [plan.dates ? `${longDay(plan.dates.start)} to ${longDay(plan.dates.end)}` : "No dates yet"]
+  if (plan.where) facts.push(`Where: ${e(plan.where.name)}, position from ${e(plan.where.source)}: ${plan.where.lat}, ${plan.where.lon}`)
+  out.push(`<p class="m">${facts.join("<br>")}</p>`)
+  for (const day of tripDays(plan)) {
+    const title = plan.dayTitles[day]
+    out.push(`<h2>${longDay(day)}${title ? `: ${e(title)}` : ""}</h2>`, listHtml(plan, itemsOn(plan, day), "", true))
+  }
+  out.push(`</section>`)
+  return out.join("\n")
 }
 
 function tripHtml({ plan, archived }: ExportTrip, me: string): string {
@@ -119,8 +143,8 @@ section + section { break-before: page; }
 </style>
 </head>
 <body>
-<header><p>From ${APP_NAME}, made ${stamp}. A copy for reading and printing: changes here don’t go back into the app. Times are the plan, not a live timetable.</p></header>
-${trips.map((t) => tripHtml(t, o.me)).join("\n")}
+<header><p>From ${APP_NAME}, made ${stamp}. ${o.lookOnly ? "A copy to look at: the days and places only, as they were when it was made." : "A copy for reading and printing: changes here don’t go back into the app."} Times are the plan, not a live timetable.</p></header>
+${trips.map((t) => (o.lookOnly ? lookHtml(t.plan) : tripHtml(t, o.me))).join("\n")}
 </body>
 </html>
 `

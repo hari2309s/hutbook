@@ -4,11 +4,11 @@ import { useSyncExternalStore } from "react"
 // and nothing needs a server to route. Trip screens carry the trip's ID and,
 // for one day, its date: #trip/<id> and #trip/<id>/<YYYY-MM-DD>.
 
-export type Screen = "account" | "login" | "welcome" | "name" | "recovery" | "restore" | "trips" | "new" | "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "book" | "climb" | "battery" | "maps" | "emergency" | "card" | "here" | "list" | "sync" | "file" | "settings" | "test" | "install"
+export type Screen = "account" | "login" | "welcome" | "name" | "recovery" | "restore" | "trips" | "new" | "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "book" | "climb" | "battery" | "invite" | "checkin" | "maps" | "emergency" | "card" | "here" | "list" | "sync" | "file" | "settings" | "test" | "install"
 
 export type Route = { screen: Screen; tripId?: string; day?: string; itemId?: string; when?: "yesterday" | "week" | "start" }
 
-const HASHES: Record<Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "book" | "climb" | "battery">, string> = {
+const HASHES: Record<Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "book" | "climb" | "battery" | "invite" | "checkin">, string> = {
   trips: "",
   welcome: "#welcome",
   name: "#name",
@@ -29,7 +29,7 @@ const HASHES: Record<Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost
   install: "#install",
 }
 
-export function hrefFor(screen: Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "book" | "climb" | "battery">): string {
+export function hrefFor(screen: Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "book" | "climb" | "battery" | "invite" | "checkin">): string {
   return HASHES[screen] || "#"
 }
 
@@ -64,6 +64,16 @@ export function packingHref(tripId: string): string {
 /** Ideas and who is in for them (design 37). */
 export function ideasHref(tripId: string): string {
   return `#ideas/${encodeURIComponent(tripId)}`
+}
+
+/** Tell someone you're OK (design 32). */
+export function checkInHref(tripId: string): string {
+  return `#checkin/${encodeURIComponent(tripId)}`
+}
+
+/** Invite someone to a trip (design 09). */
+export function inviteHref(tripId: string): string {
+  return `#invite/${encodeURIComponent(tripId)}`
 }
 
 /** The trip's own hut book for a stay (design 34). */
@@ -109,6 +119,10 @@ export function storyHref(tripId: string): string {
 function routeFromHash(hash: string): Route {
   const history = /^#history\/([^/]+)(?:\/(yesterday|week|start))?$/.exec(hash)
   if (history) return { screen: "history", tripId: decodeURIComponent(history[1]!), ...(history[2] ? { when: history[2] as "yesterday" | "week" | "start" } : {}) }
+  const checkin = /^#checkin\/([^/]+)$/.exec(hash)
+  if (checkin) return { screen: "checkin", tripId: decodeURIComponent(checkin[1]!) }
+  const invite = /^#invite\/([^/]+)$/.exec(hash)
+  if (invite) return { screen: "invite", tripId: decodeURIComponent(invite[1]!) }
   const book = /^#book\/([^/]+)\/([^/]+)$/.exec(hash)
   if (book) return { screen: "book", tripId: decodeURIComponent(book[1]!), itemId: decodeURIComponent(book[2]!) }
   const hut = /^#hut\/([^/]+)\/([^/]+)$/.exec(hash)
@@ -176,7 +190,7 @@ export function useScreen(): Screen {
   return useRoute().screen
 }
 
-export function goTo(screen: Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "book" | "climb" | "battery">) {
+export function goTo(screen: Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "book" | "climb" | "battery" | "invite" | "checkin">) {
   location.hash = HASHES[screen]
 }
 

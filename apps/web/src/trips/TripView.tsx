@@ -19,7 +19,7 @@ import type { DocHandle } from "@automerge/automerge-repo"
 import { motion } from "motion/react"
 import { useEffect, useState } from "react"
 import { appear, expand } from "../motion.js"
-import { batteryHref, climbHref, clashHref, goTo, historyHref, ideasHref, storyHref, driveHref, moneyHref, packingHref, tripHref } from "../nav.js"
+import { batteryHref, checkInHref, climbHref, clashHref, goTo, historyHref, ideasHref, inviteHref, storyHref, driveHref, moneyHref, packingHref, tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
 import { trackSave } from "../sync/saving.js"
@@ -58,12 +58,11 @@ function TripContent({ device, tripId, handle, plan }: { device: Device; tripId:
   const me = device.identity.deviceId
   const [picked, pick] = usePickedDay(tripId, days)
 
-  const toPeople = () => document.getElementById("trip-people")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" })
 
   const between = (
     <>
       {days.length > 0 ? <MonthGrid days={days} picked={picked} onPick={pick} /> : <p className="subtitle trip-dates">No dates yet</p>}
-      <DayPanel tripId={tripId} plan={plan} me={me} day={days.length > 0 ? picked : null} onPeople={toPeople} />
+      <DayPanel tripId={tripId} plan={plan} me={me} day={days.length > 0 ? picked : null} />
       {plan.kinds.remote && days.length > 0 && (
         <a className="day-loose" href={climbHref(tripId, picked)}>
           The climb on this day: heights along your track
@@ -84,6 +83,11 @@ function TripContent({ device, tripId, handle, plan }: { device: Device; tripId:
       {plan.dates && plan.dates.end <= todayString() && (
         <a className="day-loose" href={storyHref(tripId)}>
           The finished trip, and a book to print
+        </a>
+      )}
+      {plan.kinds.remote && (
+        <a className="day-loose" href={checkInHref(tripId)}>
+          Check in: tell someone you’re OK
         </a>
       )}
       {plan.kinds.remote && (
@@ -192,7 +196,7 @@ function weekdayIndex(date: string): number {
 }
 
 /** The picked day: its title, what's planned, the stay, and where to go next. */
-function DayPanel({ tripId, plan, me, day, onPeople }: { tripId: string; plan: PlanDoc; me: string; day: string | null; onPeople: () => void }) {
+function DayPanel({ tripId, plan, me, day }: { tripId: string; plan: PlanDoc; me: string; day: string | null }) {
   const items = itemsOn(plan, day)
   const stays = items.filter((i) => i.kind === "stay")
   // One line, as in the design: the last idea or note of the day. The day has the rest.
@@ -221,9 +225,7 @@ function DayPanel({ tripId, plan, me, day, onPeople }: { tripId: string; plan: P
       <nav className="day-links" aria-label="This day and trip">
         <a href={tripHref(tripId, day ?? "none")}>Open day</a>
         <a href={moneyHref(tripId)}>Money</a>
-        <button type="button" onClick={onPeople}>
-          People
-        </button>
+        <a href={inviteHref(tripId)}>People</a>
       </nav>
     </div>
   )

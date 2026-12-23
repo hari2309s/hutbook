@@ -6,10 +6,10 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 | --- | --- | --- |
 | 02 Trip | Day summary with distance and travel ("About 250 km by train, one night") | Built as the day's title and how many things are planned. Distances wait for real routes (rule 3) |
 | 02 Trip | A solid route, the picked day's part drawn thicker | Straight dotted lines between stops, labelled "Straight lines, not the route". No real routes yet (rule 3) |
-| 02 Trip | People link opens Invite (09) | Scrolls to sharing the trip file. Invite waits for a decision on the server and who can do what |
+| 02 Trip | People link opens Invite (09) | Opens Invite (09) |
 | 03 Day | The plan on an hour scale (09:00, 12:00…) | Times beside each item. The map of the day's places is at the top (Natural Earth, straight lines labelled "Straight lines, not the route") |
 | 23 Opening | The trips table drawn empty while the app opens | "Opening your trips" with a faint band |
-| 17 Welcome | "I have an invite" button | Not shown until invites are built |
+| 17 Welcome | "I have an invite" | Opens a trip file (an invite is a trip file, D30), then carries on with your name and recovery |
 | 08 Plan a trip | One "When" field ("Fri 15 to Sun 17 October") | Two date pickers, First day and Last day |
 | 08 Plan a trip | Each kind names the tools it adds | The same words, but some of those tools aren't built yet: trusted contact, charging stops, guest page and replies |
 | 26 Saving a map | Its own screen, with network, space left, map date and "opened once offline to prove it works" | Progress inside the trip's map box |
@@ -49,3 +49,14 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 | 39 Emergency card | "Show without unlocking" switch | Not shown. A web app can't show anything on the lock screen, and the app has no lock of its own (D28) |
 | 39 Emergency card | "On a trip: Greenland, alone, until Sun 22 Aug" | "Greenland, until Mon 28 Dec", from a trip under way today. No "alone": people are counted by phone, and one person may have two |
 | 39 Emergency card | "Example details for this design." | The person's own details. With none, "No emergency card yet" and "Fill in the card" |
+| 09 Invite | "Share a link" | "Send the trip file" (Plan with us) or "Send a page to look at" (Just look), through the phone's share sheet. There's no server to hold a link (D30) |
+| 09 Invite | "They're next to me, use a code" | Not shown. Syncing a trip side by side isn't tested on two phones yet (only the sync test list is). The hint suggests AirDrop or Nearby Share for the file |
+| 09 Invite | "If you remove them later, new changes stop" | "Their changes reach you when they send a trip file back." Removing someone isn't built |
+| 09 Invite | "You can switch the link off later" | "It shows the trip as it is now. Send a new one after changes." A page file can't be switched off |
+| 09 Invite | "You: Started the trip" | "You: Plans". The plan doesn't record who started it |
+| 09 Invite | "Gets the full trip, including offline maps" | "Gets their own copy of the trip in the app." Maps aren't in the trip file; they save their own |
+| 32 Check in | "She expects to hear from you by Sun 22 Aug, 20:00" | "You planned to be back by …". The app doesn't know what Clara expects, only what you set |
+| 32 Check in | "Not sent yet. Your message is saved and goes out when this app is open and has signal" | "Check that it went": the phone's message app opens with the message, and the app can't see whether it was sent (D29) |
+| 32 Check in | "Clara knows: Nothing new since Sat 14 Aug" | "To: Clara, +49 …", and on the first screen when the last check-in was passed to your messages |
+| 32 Check in | "Clara's alert stays on. If you'll be late, send it from your satellite messenger too." | "Clara isn't alerted automatically. The app watches nothing and tells nobody." The advice line is left out until the owner words it (rule 4) |
+| 32 Check in | Who and when already set | A first screen asks who should hear from you (taking the emergency card's "Call first" if there is one) and when you plan to be back (the trip's last day at 20:00). Kept on this phone only |

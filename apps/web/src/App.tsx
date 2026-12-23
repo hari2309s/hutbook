@@ -34,6 +34,8 @@ import { ClashView } from "./trips/ClashView.js"
 import { DriveView } from "./trips/DriveView.js"
 import { BookView } from "./trips/BookView.js"
 import { HutView } from "./trips/HutView.js"
+import { InviteView } from "./trips/InviteView.js"
+import { CheckInView } from "./trips/CheckInView.js"
 import { BatteryView } from "./trips/BatteryView.js"
 import { ClimbView, dayNumber } from "./trips/ClimbView.js"
 import { HistoryView } from "./trips/HistoryView.js"
@@ -65,6 +67,8 @@ const TITLES: Record<Screen, string> = {
   drive: "The drive",
   hut: "The hut",
   book: "Hut book",
+  invite: "Invite someone",
+  checkin: "Check in",
   battery: "Battery plan",
   climb: "The climb",
   story: "The finished trip",
@@ -141,7 +145,7 @@ export function App() {
         <h1>
           <AnimatePresence mode="wait" initial={false}>
             <motion.span key={location.hash || "#"} className="title-text" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.15 }}>
-          {route.tripId && route.screen !== "ticket" && route.screen !== "emergency" && route.screen !== "money" && route.screen !== "cost" && route.screen !== "packing" && route.screen !== "clash" && route.screen !== "history" && route.screen !== "battery" && route.screen !== "book" && opening.state === "open" ? (
+          {route.tripId && route.screen !== "ticket" && route.screen !== "emergency" && route.screen !== "money" && route.screen !== "cost" && route.screen !== "packing" && route.screen !== "clash" && route.screen !== "history" && route.screen !== "battery" && route.screen !== "book" && route.screen !== "invite" && route.screen !== "checkin" && opening.state === "open" ? (
             <TripTitle device={opening.value} tripId={route.tripId} day={route.day} ideas={screen === "ideas"} drive={screen === "drive"} hut={screen === "hut" ? route.itemId : undefined} climb={screen === "climb"} />
           ) : screen === "history" && route.when ? (
             "The trip as it was"
@@ -184,7 +188,7 @@ export function App() {
             <AnimatePresence mode="wait" initial={false}>
             {screen === "welcome" && (
               <Screen key="welcome">
-                <Welcome />
+                <Welcome device={opening.value} />
               </Screen>
             )}
             {screen === "name" && (
@@ -282,6 +286,16 @@ export function App() {
                 <BookView device={opening.value} tripId={route.tripId} itemId={route.itemId} />
               </Screen>
             )}
+            {screen === "checkin" && route.tripId && (
+              <Screen key={`checkin-${route.tripId}`}>
+                <CheckInView device={opening.value} tripId={route.tripId} />
+              </Screen>
+            )}
+            {screen === "invite" && route.tripId && (
+              <Screen key={`invite-${route.tripId}`}>
+                <InviteView device={opening.value} tripId={route.tripId} />
+              </Screen>
+            )}
             {screen === "battery" && (
               <Screen key={`battery-${route.tripId ?? ""}`}>
                 <BatteryView device={opening.value} tripId={route.tripId} />
@@ -348,6 +362,8 @@ function backFor(route: ReturnType<typeof useRoute>, setupDone: boolean): { href
   if (route.screen === "history" && route.tripId)
     return route.when ? { href: historyHref(route.tripId), label: "Back to what changed" } : { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "book" && route.tripId && route.itemId) return { href: hutHref(route.tripId, route.itemId), label: "Back to the hut" }
+  if (route.screen === "checkin" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
+  if (route.screen === "invite" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "hut" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "battery") return route.tripId ? { href: tripHref(route.tripId), label: "Back to the trip" } : { href: hrefFor("settings"), label: "Back to settings" }
   if (route.screen === "climb" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }

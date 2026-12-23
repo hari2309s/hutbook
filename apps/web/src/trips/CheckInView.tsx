@@ -1,0 +1,261 @@
+import { tripDays, type PlanDoc } from "@hutbook/core"
+import { AnimatePresence, motion } from "motion/react"
+import { useState } from "react"
+import { clock, lastPosition, locate, useMyPosition } from "../maps/myPosition.js"
+import { appear, expand } from "../motion.js"
+import { useCard } from "../platform/card.js"
+import { useCheckIn, writeCheckIn, type CheckInSetup } from "../platform/checkin.js"
+import type { Device } from "../sync/device.js"
+import { useDoc, usePlan } from "../sync/trips.js"
+import { formatDay, todayString } from "./format.js"
+
+// Design 32: tell someone you're OK, through the phone's own messages (D29).
+// The app sends nothing itself, so it never says "sent": it says the message
+// was passed to the message app. Nothing watches for a missed check-in, and
+// the screen says so. No emergency advice is written here (rule 4): the
+// design's advice lines wait for the owner.
+
+export function CheckInView({ device, tripId }: { device: Device; tripId: string }) {
+  const opening = usePlan(device, tripId)
+  const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
+  const setup = useCheckIn(device.slot, tripId)
+  const [editing, setEditing] = useState(false)
+  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (!plan) return null
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      {!setup || editing ? (
+        <Setup key="setup" device={device} tripId={tripId} plan={plan} setup={setup} onDone={() => setEditing(false)} onCancel={setup ? () => setEditing(false) : undefined} />
+      ) : (
+        <CheckIn key="checkin" device={device} tripId={tripId} setup={setup} onEdit={() => setEditing(true)} />
+      )}
+    </AnimatePresence>
+  )
+}
+
+/** "Sun 22 Aug, 20:00" in this phone's time. */
+function when(iso: string): string {
+  const d = new Date(iso)
+  return `${formatDay(todayString(d))}, ${d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
+}
+
+/** A local "YYYY-MM-DDTHH:MM" for a datetime input. */
+function localInput(iso: string): string {
+  const d = new Date(iso)
+  const p = (n: number) => String(n).padStart(2, "0")
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`
+}
+
+function Setup({ device, tripId, plan, setup, onDone, onCancel }: { device: Device; tripId: string; plan: PlanDoc; setup: CheckInSetup | null; onDone: () => void; onCancel?: () => void }) {
+  const card = useCard(device.slot)
+  const last = tripDays(plan).at(-1)
+  const [name, setName] = useState(setup?.name ?? card?.callName ?? "")
+  const [number, setNumber] = useState(setup?.number ?? card?.callNumber ?? "")
+  const [back, setBack] = useState(setup ? localInput(setup.backBy) : last ? `${last}T20:00` : "")
+  const [error, setError] = useState<string>()
+  const keep = () => {
+    setError(undefined)
+    const at = new Date(back)
+    if (!name.trim()) return setError("Add who should hear from you.")
+    if (Number.isNaN(at.getTime())) return setError("Choose when you plan to be back.")
+    try {
+      writeCheckIn(device.slot, tripId, { ...setup, name: name.trim(), number: number.trim() || undefined, backBy: at.toISOString() })
+      onDone()
+    } catch (e) {
+      setError(`Not kept: ${e instanceof Error ? e.message : String(e)}`)
+    }
+  }
+  return (
+    <motion.form
+      className="checkin"
+      {...appear}
+      onSubmit={(e) => {
+        e.preventDefault()
+        keep()
+      }}
+    >
+      <h2 className="checkin-title">Who should hear from you?</h2>
+      <p className="checkin-sub">Your check-ins go to them from your own message app.</p>
+      <label className="field">
+        <span className="field-label">Their name</span>
+        <input className="input" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
+      </label>
+      <label className="field">
+        <span className="field-label">Their phone number</span>
+        <input className="input" type="tel" value={number} maxLength={30} placeholder="+49 30 1234 567" onChange={(e) => setNumber(e.target.value)} />
+      </label>
+      <label className="field">
+        <span className="field-label">When you plan to be back</span>
+        <input className="input" type="datetime-local" value={back} onChange={(e) => setBack(e.target.value)} />
+      </label>
+      <p className="checkin-note">Kept on this phone only. The app doesn’t tell them this time, and doesn’t alert anyone if you’re late.</p>
+      {error && (
+        <p className="alert" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="stack">
+        <button className="button">Keep it</button>
+      </div>
+      {onCancel && (
+        <button type="button" className="text-button wide" onClick={onCancel}>
+          Cancel
+        </button>
+      )}
+    </motion.form>
+  )
+}
+
+type Back = "planned" | "later" | "other"
+
+function CheckIn({ device, tripId, setup, onEdit }: { device: Device; tripId: string; setup: CheckInSetup; onEdit: () => void }) {
+  const pos = useMyPosition()
+  const here = lastPosition(pos)
+  const [back, setBack] = useState<Back>("planned")
+  const [other, setOther] = useState(() => localInput(new Date(new Date(setup.backBy).getTime() + 2 * 86400_000).toISOString()))
+  const [handed, setHanded] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const [error, setError] = useState<string>()
+
+  const later = new Date(new Date(setup.backBy).getTime() + 86400_000).toISOString()
+  const otherAt = new Date(other)
+  const backBy = back === "planned" ? setup.backBy : back === "later" ? later : Number.isNaN(otherAt.getTime()) ? undefined : otherAt.toISOString()
+  const position = here ? `Position from ${clock(here.at)}, within ${Math.round(here.accuracy)} m: ${here.lat.toFixed(5)}, ${here.lon.toFixed(5)}` : undefined
+  const text = [`I’m OK. Back ${backBy ? when(backBy) : "at a new time"}.`, position].filter(Boolean).join(" ")
+
+  const send = async () => {
+    setError(undefined)
+    if (!backBy) return setError("Choose a day and hour.")
+    try {
+      if (setup.number) {
+        const n = setup.number.replace(/[^\d+]/g, "")
+        location.href = `sms:${n}?&body=${encodeURIComponent(text)}`
+      } else if (navigator.share) {
+        await navigator.share({ text })
+      } else {
+        await navigator.clipboard.writeText(text)
+        setCopied(true)
+      }
+      writeCheckIn(device.slot, tripId, { ...setup, lastHandedOver: { at: new Date().toISOString(), backBy } })
+      setHanded(true)
+    } catch (e) {
+      if (e instanceof DOMException && e.name === "AbortError") return
+      setError(`Not passed on: ${e instanceof Error ? e.message : String(e)}`)
+    }
+  }
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied(true)
+    } catch {
+      setError("This phone wouldn’t copy it. Copy the message from above by hand.")
+    }
+  }
+
+  if (handed) {
+    return (
+      <motion.section aria-label="Check in" className="checkin" {...appear}>
+        <h2 className="checkin-title">Check that it went</h2>
+        <p className="checkin-sub">
+          {setup.number
+            ? "Your message app opened with the message. Send it there. It goes out when the phone has signal, and this app can’t see whether it did."
+            : "The message was passed on. This app can’t see whether it was sent or arrived."}
+        </p>
+        <dl className="checkin-table">
+          <div className="checkin-row">
+            <dt>Message</dt>
+            <dd>{text.split(" Position")[0]}</dd>
+          </div>
+          <div className="checkin-row">
+            <dt>Position</dt>
+            <dd>{here ? `From ${clock(here.at)}, within ${Math.round(here.accuracy)} m` : "Not included"}</dd>
+          </div>
+          <div className="checkin-row">
+            <dt>To</dt>
+            <dd>{setup.number ? `${setup.name}, ${setup.number}` : setup.name}</dd>
+          </div>
+        </dl>
+        <h3 className="checkin-heading">{setup.name} isn’t alerted automatically</h3>
+        <p className="checkin-text">The app watches nothing and tells nobody. Only the messages you send reach {setup.name}.</p>
+        {error && (
+          <p className="alert" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="stack">
+          <button type="button" className="button" onClick={() => void copy()}>
+            {copied ? "Copied" : "Copy for my satellite messenger"}
+          </button>
+        </div>
+        <button type="button" className="text-button wide underline" onClick={() => (setHanded(false), setCopied(false))}>
+          Change the message
+        </button>
+      </motion.section>
+    )
+  }
+
+  const choices: { id: Back; name: string; sub: string }[] = [
+    { id: "planned", name: "As planned", sub: when(setup.backBy) },
+    { id: "later", name: "A day later", sub: when(later) },
+    { id: "other", name: "Another time", sub: "Choose a day and hour" },
+  ]
+
+  return (
+    <motion.section aria-label="Check in" className="checkin" {...appear}>
+      <h2 className="checkin-title big">Tell {setup.name} you’re OK</h2>
+      <p className="checkin-sub">
+        You planned to be back by {when(setup.backBy)}.
+        {setup.lastHandedOver ? ` Last check-in passed to your messages ${when(setup.lastHandedOver.at)}.` : ""}
+      </p>
+
+      <h3 className="checkin-heading" id="checkin-back">
+        When will you be back?
+      </h3>
+      <div role="group" aria-labelledby="checkin-back">
+        {choices.map((c) => (
+          <button key={c.id} type="button" className="invite-choice" aria-pressed={back === c.id} onClick={() => setBack(c.id)}>
+            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+              <circle className="invite-ring" cx="12" cy="12" r="10" />
+              <circle className="invite-dot" cx="12" cy="12" r="5.5" />
+            </svg>
+            <span>
+              <span className="invite-name">{c.name}</span>
+              <span className="invite-sub">{c.sub}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+      <AnimatePresence initial={false}>
+        {back === "other" && (
+          <motion.label className="field" {...expand} style={{ overflow: "hidden" }}>
+            <span className="field-label">Back by</span>
+            <input className="input" type="datetime-local" value={other} onChange={(e) => setOther(e.target.value)} />
+          </motion.label>
+        )}
+      </AnimatePresence>
+
+      <p className="checkin-text muted">
+        {here ? `Sends your position from ${clock(here.at)} and how accurate it is.` : "No position in it yet. Find it once, and it goes in the message too."}{" "}
+        <button type="button" className="inline-link" disabled={pos.state === "looking"} onClick={() => void locate()}>
+          {pos.state === "looking" ? "Finding…" : here ? "Find again" : "Find my position"}
+        </button>
+      </p>
+      {pos.state === "failed" && <p className="hint">{pos.message}</p>}
+      {error && (
+        <p className="alert" role="alert">
+          {error}
+        </p>
+      )}
+
+      <div className="stack">
+        <button type="button" className="button checkin-send" onClick={() => void send()}>
+          I’m OK, send it
+        </button>
+      </div>
+      <button type="button" className="text-button wide" onClick={onEdit}>
+        Change who or when
+      </button>
+    </motion.section>
+  )
+}
