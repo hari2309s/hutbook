@@ -7,7 +7,7 @@ import { PlaceInput } from "../places/PlaceInput.js"
 
 // Design 11 (D31): where, when and what kind. "When" is two date boxes side
 // by side, so the phone's own date picker does the work and the days can be
-// listed. The trip is named after its place; rename it on the trip.
+// listed. A name is asked for first; left empty, the trip is named after its place.
 
 /** What each kind adds, in the words of design 08. Some tools are still to come. */
 const KIND_DETAILS: Record<TripKind, string> = {
@@ -49,10 +49,10 @@ export function NameField({ f, set }: { f: TripFields; set: (f: TripFields) => v
         className="input"
         value={f.name}
         maxLength={80}
-        placeholder={f.place.trim() || "Summer in the Alps"}
+        placeholder={f.place.trim().split(",")[0] || "Summer in the Alps"}
         onChange={(e) => set({ ...f, name: e.target.value })}
       />
-      <span className="hint field-hint">You can leave it empty. Then the trip is called after its place.</span>
+      <span className="hint field-hint">Leave it empty to call it after the place.</span>
     </label>
   )
 }
@@ -165,6 +165,7 @@ export function NewTrip({ device }: { device: Device }) {
 
   return (
     <form aria-label="Plan a trip" className="new-trip" onSubmit={submit} noValidate>
+      <NameField f={f} set={set} />
       <WhereField f={f} set={set} />
       <DateFields f={f} set={set} />
       <KindChoices f={f} set={set} />

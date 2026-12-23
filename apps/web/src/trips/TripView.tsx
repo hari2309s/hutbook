@@ -75,7 +75,7 @@ function TripContent({ device, tripId, handle, plan }: { device: Device; tripId:
 
   const between = (
     <>
-      <Headline text={plan.name || "This trip"} />
+      <Headline text={plan.name || "This trip"} scroll />
       {days.length > 0 ? <DayStrip days={days} picked={picked} onPick={pick} /> : <p className="trip-nodates">No dates yet</p>}
       <DayPanel tripId={tripId} plan={plan} me={me} day={days.length > 0 ? picked : null} />
       <ul className="link-rows trip-more" aria-label="More for this trip">
