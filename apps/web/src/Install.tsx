@@ -3,8 +3,8 @@ import { useState } from "react"
 import { appear, quick } from "./motion.js"
 import { goTo } from "./nav.js"
 
-// How to put the app on the home screen. Layout and words follow
-// design/31-Install. Nothing here claims it worked: Settings shows whether
+// How to put the app on the home screen. Layout and words follow design 04
+// (D31). Nothing here claims it worked: Settings shows whether
 // the app is really installed.
 
 type Phone = "iphone" | "android"
@@ -13,7 +13,7 @@ const STEPS: Record<Phone, [string, string][]> = {
   iphone: [
     ["Open the Share menu", "The square with an arrow pointing up."],
     ["Choose Add to Home Screen", "You may need to scroll down to see it."],
-    ["Open the app from its icon", "Then you can close the browser tab."],
+    ["Open the app from its icon", "Then you can delete the browser tab."],
   ],
   android: [
     ["Open the browser menu", "The three dots, usually at the top right."],
@@ -30,8 +30,8 @@ export function Install() {
   const [phone, setPhone] = useState<Phone>(guessPhone)
 
   return (
-    <section aria-label="Install">
-      <p className="lead">In a browser tab, your phone may clear the saved list to free up space. Installed, it’s much safer.</p>
+    <section aria-label="Install" className="setup">
+      <p className="setup-text">In a browser tab, your phone may clear saved trips to free up space. Installed, they’re much safer.</p>
 
       <div className="segmented" role="group" aria-label="Your phone">
         {(["iphone", "android"] as const).map((p) => (
@@ -58,16 +58,16 @@ export function Install() {
         </motion.ol>
       </AnimatePresence>
 
-      <p className="hint spaced">Still save a trip file now and then. A home screen icon isn’t a backup.</p>
+      <p className="setup-text small">Still keep a recovery file. A home screen icon isn’t a backup.</p>
 
-      <div className="stack">
+      <div className="setup-end">
         <button className="button" onClick={() => goTo("settings")}>
           I’ve done this
         </button>
+        <button className="button secondary" onClick={() => goTo("trips")}>
+          Continue in the browser
+        </button>
       </div>
-      <button className="text-button wide underline" onClick={() => goTo("trips")}>
-        Continue in the browser
-      </button>
     </section>
   )
 }

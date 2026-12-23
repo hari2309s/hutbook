@@ -4,9 +4,14 @@
 
 const JOINS = /\s(to|for|and|is|are|owes|with|on|your|you’re|you)\s/i
 
-/** Splits a title into its plain half and its serif half. */
+/**
+ * Splits a title into its plain half and its serif half. "Plain|serif"
+ * splits there; "Plain\nserif" also puts the serif half on its own line.
+ */
 export function splitHeadline(text: string): [string, string] {
   const t = text.trim()
+  const by = t.includes("\n") ? "\n" : t.includes("|") ? "|" : undefined
+  if (by) return t.split(by, 2).map((x) => x.trim()) as [string, string]
   const comma = t.indexOf(", ")
   if (comma > 0) return [t.slice(0, comma + 1), t.slice(comma + 2)]
   const join = JOINS.exec(t)
@@ -18,12 +23,13 @@ export function splitHeadline(text: string): [string, string] {
 
 export function Headline({ text, plain, serif, level = 1, className }: { text?: string; plain?: string; serif?: string; level?: 1 | 2; className?: string }) {
   const [a, b] = text !== undefined ? splitHeadline(text) : [plain ?? "", serif ?? ""]
+  const ownLine = text?.includes("\n")
   const H = level === 1 ? "h1" : "h2"
   return (
     <H className={`headline${className ? ` ${className}` : ""}`}>
       {a}
       {a && b ? " " : ""}
-      {b && <span className="serif">{b}</span>}
+      {b && <span className={ownLine ? "serif own-line" : "serif"}>{b}</span>}
     </H>
   )
 }

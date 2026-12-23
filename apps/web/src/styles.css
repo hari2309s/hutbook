@@ -869,55 +869,45 @@ code {
 
 /* ---------------------------------------------------------------- opening */
 
-.opening-band {
-  margin: -16px -16px 0;
-  padding: 120px 16px 96px;
-  background: var(--light);
-  border-bottom: 1px solid var(--line);
-  text-align: center;
-}
-
+/* Design 07: the headline low in a taller fade, and the trips table
+   drawn empty below it. */
 .opening-title {
-  font-size: 20px;
-  font-weight: 400;
+  margin: 178px 0 0;
+  font-size: 42px;
 }
 
 .opening-sub {
   margin-top: 6px;
   color: var(--muted);
+  font-size: 15px;
 }
 
 .opening-rows {
   margin-top: 14px;
-  border: 1px solid var(--line);
-  background: var(--light);
 }
 
 .skeleton-row {
+  height: 76px;
   display: grid;
-  grid-template-columns: 62px minmax(0, 1fr);
-  height: 60px;
-}
-
-.skeleton-row + .skeleton-row {
-  border-top: 1px solid var(--line);
+  grid-template-columns: 62px 1fr;
+  gap: 38px;
+  align-items: center;
+  border-top: 1px solid var(--line-soft);
 }
 
 .skeleton-date {
-  border-right: 1px solid var(--line);
-  background: var(--date);
+  width: 62px;
+  height: 40px;
+  border-radius: var(--radius);
+  background: var(--bone);
 }
 
 .skeleton-text {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 8px;
-  min-width: 0;
-  padding-left: 12px;
+  display: grid;
+  gap: 10px;
 }
 
-.skeleton-text .bone {
+.bone {
   max-width: 100%;
 }
 
@@ -1053,21 +1043,22 @@ code {
   font-size: 17px;
 }
 
+/* Side-by-side choices (design 04): separate outlined buttons, the chosen one ink. */
 .segmented {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-top: 24px;
-  border: 1px solid var(--field-edge);
-  border-radius: var(--radius);
-  overflow: hidden;
+  gap: 8px;
+  margin-top: 20px;
 }
 
 .segmented button {
   position: relative;
   height: 48px;
   padding: var(--nudge) 0 0;
-  border: 0;
-  background: var(--light);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--page);
   color: var(--ink);
   font-size: 16px;
   font-weight: 400;
@@ -1099,29 +1090,39 @@ code {
   list-style: none;
 }
 
+/* Numbered steps (design 04): a serif figure, then the step. */
 .numbered li {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
-  padding: 12px 0;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 0 12px;
+  padding: 12px 0 10px;
   border-top: 1px solid var(--line-soft);
   line-height: 1.35;
 }
 
+.numbered li:last-child {
+  border-bottom: 1px solid var(--line-soft);
+}
+
 .numbered .number {
-  font-size: 24px;
-  font-weight: 400;
-  line-height: 1.1;
+  font-family: var(--serif-font);
+  font-size: 32px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--figure);
 }
 
 .numbered-title {
   display: block;
-  font-size: 18px;
-  font-weight: 400;
+  padding-top: var(--nudge);
+  font-size: 17px;
 }
 
 .numbered-detail {
   display: block;
-  font-size: 16px;
+  color: var(--muted);
+  font-size: 15px;
 }
 
 /* Two row groups in a row share one line between them. */
@@ -1532,15 +1533,6 @@ code {
 
 /* ---------------------------------------------------------------- setup */
 /* Designs 17-Welcome to 20-Restore. */
-
-.setup {
-  padding-top: 12px;
-}
-
-.title.welcome {
-  font-size: 28px;
-  line-height: 1.25;
-}
 
 .setup .rows {
   margin-top: 20px;
@@ -2354,34 +2346,6 @@ code {
 }
 
 /* ---------------------------------------------------------------- welcome (design 17) */
-
-.welcome-hero {
-  position: relative;
-  height: calc(404px + env(safe-area-inset-top));
-  margin: -28px -16px 18px;
-  padding-top: calc(56px + env(safe-area-inset-top));
-  border-bottom: 1px solid var(--line);
-  background: var(--clay);
-  color: var(--on-clay);
-  text-align: center;
-}
-
-.welcome-hero img {
-  display: block;
-  margin: 0 auto;
-}
-
-.welcome-name {
-  margin-top: 20px;
-  font-size: 38px;
-  font-weight: 400;
-  line-height: 1.3;
-  color: var(--on-clay);
-}
-
-.title.welcome {
-  line-height: 1.3;
-}
 
 .setup .lead {
   font-size: 17px;
@@ -3942,7 +3906,7 @@ code {
   line-height: 1.3;
 }
 
-.invite-choice {
+.choice {
   display: grid;
   grid-template-columns: 38px minmax(0, 1fr);
   align-items: center;
@@ -3960,32 +3924,41 @@ code {
   cursor: pointer;
 }
 
-.invite-choice[aria-pressed="true"] {
-  border-color: var(--action);
+.choice[aria-pressed="true"],
+.choice[aria-checked="true"] {
+  border-color: var(--ink);
 }
 
-.invite-ring {
-  fill: var(--light);
-  stroke: var(--muted);
-  stroke-width: 2;
+.choice-ring {
+  fill: var(--page);
+  stroke: var(--ink);
+  stroke-width: 1.5;
 }
 
-.invite-dot {
+.choice:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.choice-dot {
   fill: transparent;
 }
 
-.invite-choice[aria-pressed="true"] .invite-dot {
+.choice[aria-checked="true"] .choice-dot,
+
+.choice[aria-checked="true"] .choice-dot,
+.choice[aria-pressed="true"] .choice-dot {
   fill: var(--action);
 }
 
-.invite-name {
+.choice-name {
   display: block;
   padding-top: var(--nudge);
   font-size: 18px;
   font-weight: 400;
 }
 
-.invite-sub {
+.choice-sub {
   display: block;
   color: var(--muted);
   font-size: 15px;
@@ -4122,4 +4095,188 @@ code {
 .button.checkin-send {
   min-height: 68px;
   font-size: 20px;
+}
+
+/* ---------------------------------------------------------------- first run (designs 01 to 07, D31) */
+
+.app:has(.setup) .top-fade {
+  height: calc(280px + env(safe-area-inset-top));
+}
+
+.app:has(.welcome) .top-fade {
+  height: calc(420px + env(safe-area-inset-top));
+}
+
+.app:has(.opening) .top-fade {
+  height: calc(340px + env(safe-area-inset-top));
+}
+
+/* No menu while setting up, so the page ends near the bottom. */
+.app.first-run .page {
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+
+.setup {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The page fills the screen, so the buttons sit at the bottom. */
+.app.first-run .page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+.app.first-run .page > div:has(> .setup) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.app.first-run .setup {
+  flex: 1;
+}
+
+.headline .serif.own-line {
+  display: block;
+}
+
+.app:has(.setup) .headline {
+  margin-bottom: 0;
+  font-size: 46px;
+}
+
+.setup-text {
+  margin-top: 24px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.setup-text.quiet {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.setup-text.small {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.setup-heading {
+  margin: 28px 0 0;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.setup-heading + .setup-text {
+  margin-top: 8px;
+}
+
+.setup .field {
+  margin-top: 24px;
+}
+
+.setup .input {
+  font-size: 20px;
+}
+
+.setup .choice {
+  min-height: 0;
+  padding: 8px 14px 6px;
+}
+
+.setup [role="radiogroup"] {
+  margin-top: 20px;
+}
+
+.setup-end {
+  display: grid;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+.button-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.button-pair > * {
+  min-height: 56px;
+  padding: var(--nudge) 6px 0;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.button-pair .file-pick {
+  font-size: 16px;
+}
+
+.button-pair .button.secondary {
+  font-size: 15px;
+}
+
+/* A box in the highlight colour, a little wider than the text (design 05). */
+.setup-box {
+  margin: 24px -8px 0;
+  padding: 14px 16px 6px;
+  border-radius: var(--radius);
+  background: var(--highlight);
+}
+
+.setup-box .setup-heading {
+  margin-top: 0;
+}
+
+.setup-box .setup-text {
+  margin-bottom: 8px;
+}
+
+.setup .button + .setup-text.quiet,
+.setup .file-pick + .setup-text.quiet {
+  margin-bottom: 4px;
+}
+
+.welcome-picture {
+  display: block;
+  margin: -2px auto 0;
+}
+
+.app:has(.setup) .welcome .headline {
+  margin-top: 20px;
+  font-size: 50px;
+}
+
+.welcome .headline .line {
+  display: block;
+}
+
+.welcome-facts {
+  margin: 20px 0 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.welcome-facts > div {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  align-items: baseline;
+  min-height: 44px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+  line-height: 1.35;
+}
+
+.welcome-facts dt {
+  font-size: 17px;
+}
+
+.welcome-facts dd {
+  margin: 0;
+  text-align: right;
+  color: var(--muted);
+  font-size: 15px;
 }

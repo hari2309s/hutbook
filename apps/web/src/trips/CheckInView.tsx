@@ -214,14 +214,14 @@ function CheckIn({ device, tripId, setup, onEdit }: { device: Device; tripId: st
       </h3>
       <div role="group" aria-labelledby="checkin-back">
         {choices.map((c) => (
-          <button key={c.id} type="button" className="invite-choice" aria-pressed={back === c.id} onClick={() => setBack(c.id)}>
+          <button key={c.id} type="button" className="choice" aria-pressed={back === c.id} onClick={() => setBack(c.id)}>
             <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
-              <circle className="invite-ring" cx="12" cy="12" r="10" />
-              <circle className="invite-dot" cx="12" cy="12" r="5.5" />
+              <circle className="choice-ring" cx="12" cy="12" r="10" />
+              <circle className="choice-dot" cx="12" cy="12" r="5.5" />
             </svg>
             <span>
-              <span className="invite-name">{c.name}</span>
-              <span className="invite-sub">{c.sub}</span>
+              <span className="choice-name">{c.name}</span>
+              <span className="choice-sub">{c.sub}</span>
             </span>
           </button>
         ))}

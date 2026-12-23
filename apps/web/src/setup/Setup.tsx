@@ -1,25 +1,23 @@
-import { APP_NAME, TripFileError } from "@hutbook/core"
+import { TripFileError } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useRef, useState } from "react"
 import { appear } from "../motion.js"
 import { goTo } from "../nav.js"
 import { accountsOn } from "../platform/account.js"
 import { finishSetup, noteRecoverySaved, useSetup } from "../platform/setup.js"
-import { NameField } from "../Settings.js"
-import type { Device } from "../sync/device.js"
+import { setDisplayName, type Device } from "../sync/device.js"
 import { makeRecoveryFile, restoreFromFile } from "../sync/recovery.js"
 import { describePlanImport, importPlanFile } from "../sync/planFile.js"
 import { sendFile } from "../sync/tripFile.js"
 
-// First run: designs 17-Welcome, 18-Name, 19-Recovery and 20-Restore.
-// Invites and a second phone come with small groups (build step 4), and say
-// so.
+// First run: designs 01 to 05 (D31). A second phone isn't ready yet, and
+// says so.
 
 export function Welcome({ device }: { device: Device }) {
   const [added, setAdded] = useState<string>()
   const [error, setError] = useState<string>()
   const input = useRef<HTMLInputElement>(null)
-  // "I have an invite" (design 17): an invite is a trip file (D30). Open it
+  // "I have an invite" (design 01): an invite is a trip file (D30). Open it
   // first, then carry on with your name and recovery as usual.
   const open = async (file: File | undefined) => {
     if (!file) return
@@ -34,14 +32,20 @@ export function Welcome({ device }: { device: Device }) {
     }
   }
   return (
-    <motion.section aria-label="Welcome" className="setup" {...appear}>
-      {/* Design 17: the icon and the name on a clay band, no top bar. */}
-      <div className="welcome-hero">
-        <img src="/icons/icon-512.png" alt="" width="248" height="248" />
-        <p className="welcome-name">{APP_NAME}</p>
-      </div>
-      <h2 className="title welcome">Plan trips that still work with no signal</h2>
-      <p className="lead">Your trips live on your phone. No account needed.</p>
+    <motion.section aria-label="Welcome" className="setup welcome" {...appear}>
+      {/* Design 01: the planner from the icon, on the fade. */}
+      <img className="welcome-picture" src="/icons/planner-512.png" alt="" width="230" height="230" />
+      <h1 className="headline">
+        <span className="line">Plan trips that</span> <span className="line">still work</span> <span className="line serif">with no signal</span>
+      </h1>
+      <dl className="welcome-facts">
+        {FACTS.map(([name, text]) => (
+          <div key={name}>
+            <dt>{name}</dt>
+            <dd>{text}</dd>
+          </div>
+        ))}
+      </dl>
       {added && (
         <p className="notice" role="status">
           {added}
@@ -52,52 +56,88 @@ export function Welcome({ device }: { device: Device }) {
           {error}
         </p>
       )}
-      <div className="stack">
+      <div className="setup-end">
         <button className="button" onClick={() => goTo("name")}>
           {added ? "Continue" : "Start"}
         </button>
         {!added && (
-          <label className="file-pick">
-            I have an invite
-            {/* No `accept` filter: iPhones grey out file types they don't know. */}
-            <input ref={input} type="file" onChange={(e) => void open(e.target.files?.[0])} />
-          </label>
-        )}
-      </div>
-      <button className="text-button wide underline" onClick={() => goTo("restore")}>
-        I already use it on another phone
-      </button>
-      {accountsOn && (
-        <div className="welcome-account">
-          <p className="or-line">
-            <span>or keep a copy online</span>
-          </p>
-          <div className="stack tight">
-            <button className="button secondary" onClick={() => goTo("account")}>
-              Sign up with Google or email
+          <div className="button-pair">
+            <label className="file-pick">
+              I have an invite
+              {/* No `accept` filter: iPhones grey out file types they don't know. */}
+              <input ref={input} type="file" onChange={(e) => void open(e.target.files?.[0])} />
+            </label>
+            <button className="button secondary" onClick={() => goTo("restore")}>
+              I’m on another phone already
             </button>
           </div>
-          <button className="text-button wide underline" onClick={() => goTo("login")}>
-            I have an account. Log in
-          </button>
-        </div>
-      )}
+        )}
+        {accountsOn && (
+          <div className="welcome-account">
+            <p className="or-line">
+              <span>or keep a copy online</span>
+            </p>
+            <div className="stack tight">
+              <button className="button secondary" onClick={() => goTo("account")}>
+                Sign up with Google or email
+              </button>
+            </div>
+            <button className="text-button wide underline" onClick={() => goTo("login")}>
+              I have an account. Log in
+            </button>
+          </div>
+        )}
+      </div>
     </motion.section>
   )
 }
 
+const FACTS: [string, string][] = [
+  ["Private", "Your trips live on your phone"],
+  ["Offline", "Works far from any network"],
+  ["Together", "Phone to phone, no account"],
+]
+
+/** Design 02: the name, saved when you carry on. */
 export function NameStep({ device }: { device: Device }) {
+  const [draft, setDraft] = useState(device.identity.displayName)
+  const [error, setError] = useState<string>()
+  const next = async () => {
+    setError(undefined)
+    const name = draft.trim()
+    try {
+      if (name && name !== device.identity.displayName) await setDisplayName(name)
+      goTo("recovery")
+    } catch {
+      setError("Not saved. Try again.")
+    }
+  }
   return (
-    <motion.section aria-label="Your name" className="setup" {...appear}>
-      <h2 className="title large">What should others call you?</h2>
-      <p className="lead">People you plan with see this next to what you add. It stays on this phone until you share a trip.</p>
-      <NameField device={device} />
-      <div className="stack">
-        <button className="button" onClick={() => goTo("recovery")}>
-          Continue
-        </button>
+    <motion.form
+      aria-label="Your name"
+      className="setup"
+      {...appear}
+      onSubmit={(e) => {
+        e.preventDefault()
+        void next()
+      }}
+    >
+      <label className="field">
+        <span className="field-label">Your name</span>
+        <input className="input" value={draft} autoComplete="nickname" maxLength={60} onChange={(e) => setDraft(e.target.value)} />
+      </label>
+      <p className="setup-text quiet">This is all others see. You can change it later.</p>
+      <h2 className="setup-heading">How the app knows it’s you</h2>
+      <p className="setup-text">This phone makes a private key and keeps it here. It proves changes are yours, even with no signal. We never see it.</p>
+      {error && (
+        <p className="alert" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="setup-end">
+        <button className="button">Continue</button>
       </div>
-    </motion.section>
+    </motion.form>
   )
 }
 
@@ -123,7 +163,7 @@ const WAYS: { way: Way; title: string; detail: string; warning: string; cta: str
   {
     way: "later",
     title: "Not now",
-    detail: "Your trips will remind you until you do.",
+    detail: "We’ll remind you before your first offline trip.",
     warning: "Until you do this, losing this phone means losing any trip you haven’t shared.",
     cta: "Skip for now",
     ready: true,
@@ -164,37 +204,28 @@ export function Recovery({ device }: { device: Device }) {
 
   return (
     <motion.section aria-label="If you lose this phone" className="setup" {...appear}>
-      <h2 className="title large">If you lose this phone</h2>
-      <p className="lead">Nobody can reset this for you, including us. Set up one way back in now. Two is better.</p>
-      <div className="rows" role="radiogroup" aria-label="Way back in">
+      <p className="setup-text">Nobody can reset this for you, including us. Set up one way back in now. Two is better.</p>
+      <div role="radiogroup" aria-label="Way back in">
         {WAYS.map((w) => (
-          <label key={w.way} className={`row choice tall${w.ready ? "" : " not-ready"}`}>
+          <button key={w.way} type="button" role="radio" className="choice" aria-checked={way === w.way} disabled={!w.ready} onClick={() => setWay(w.way)}>
+            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+              <circle className="choice-ring" cx="12" cy="12" r="10" />
+              <circle className="choice-dot" cx="12" cy="12" r="5.5" />
+            </svg>
             <span>
-              <span className="row-name">{w.title}</span>
-              <span className="row-sub">{w.detail}</span>
+              <span className="choice-name">{w.title}</span>
+              <span className="choice-sub">{w.ready ? w.detail : `${w.detail} Not ready yet in this version.`}</span>
             </span>
-            <input type="radio" name="way" checked={way === w.way} disabled={!w.ready} onChange={() => setWay(w.way)} />
-            <span className="check-box round" aria-hidden="true" />
-          </label>
+          </button>
         ))}
       </div>
       <AnimatePresence mode="wait">
-        <motion.p key={way} className={way === "later" ? "warning-text" : "hint"} {...appear}>
+        <motion.p key={way} className={way === "later" ? "warning-text" : "setup-text"} {...appear}>
           {chosen.warning}
         </motion.p>
       </AnimatePresence>
-      <div className="stack">
-        <button className="button" disabled={!chosen.ready} onClick={() => void go()}>
-          {chosen.cta}
-        </button>
-        {setup.done && (
-          <button className="text-button wide underline" onClick={() => goTo("trips")}>
-            Go to your trips
-          </button>
-        )}
-      </div>
       {setup.recoverySavedAt && !message && (
-        <p className="hint">Last recovery file: {new Date(setup.recoverySavedAt).toLocaleString()}. Save a new one after adding trips.</p>
+        <p className="setup-text quiet">Last recovery file: {new Date(setup.recoverySavedAt).toLocaleString()}. Save a new one after adding trips.</p>
       )}
       <AnimatePresence>
         {message && (
@@ -208,6 +239,16 @@ export function Recovery({ device }: { device: Device }) {
           </motion.p>
         )}
       </AnimatePresence>
+      <div className="setup-end">
+        <button className="button" disabled={!chosen.ready} onClick={() => void go()}>
+          {chosen.cta}
+        </button>
+        {setup.done && (
+          <button className="button secondary" onClick={() => goTo("trips")}>
+            Go to your trips
+          </button>
+        )}
+      </div>
     </motion.section>
   )
 }
@@ -236,23 +277,20 @@ export function Restore({ device }: { device: Device }) {
 
   return (
     <motion.section aria-label="Get your trips back" className="setup" {...appear}>
-      <h2 className="title large">Get your trips back</h2>
-      <p className="lead">Choose what you have.</p>
-      <div className="rows">
-        <div className="row tall not-ready">
-          <span>
-            <span className="row-name">My other phone</span>
-            <span className="row-sub">Not ready yet in this version. Use a recovery file.</span>
-          </span>
-        </div>
-        <label className="row tall file-row">
-          <span>
-            <span className="row-name">My recovery file</span>
-            <span className="row-sub">{busy ? "Opening…" : "Opens the trips saved with that file."}</span>
-          </span>
+      <p className="setup-text">Choose what you have.</p>
+      <div className="stack">
+        <button type="button" className="button" disabled>
+          My other phone
+        </button>
+      </div>
+      <p className="setup-text quiet">Not ready yet in this version. Use a recovery file.</p>
+      <div className="stack">
+        <label className="file-pick">
+          {busy ? "Opening…" : "My recovery file"}
           <input ref={input} type="file" aria-label="My recovery file" disabled={busy} onChange={(e) => void open(e.target.files?.[0])} />
         </label>
       </div>
+      <p className="setup-text quiet">Opens the trips saved with that file.</p>
       <AnimatePresence>
         {error && (
           <motion.p role="alert" className="alert" {...appear}>
@@ -260,17 +298,21 @@ export function Restore({ device }: { device: Device }) {
           </motion.p>
         )}
       </AnimatePresence>
-      <h3 className="heading spaced-top">I have neither</h3>
-      <p className="hint">We can’t recover your key. But friends still have every trip you shared with them, and they can invite you again.</p>
-      <button
-        className="text-button wide underline"
-        onClick={async () => {
-          await finishSetup()
-          goTo("name")
-        }}
-      >
-        Start fresh and wait for an invite
-      </button>
+      <div className="setup-box">
+        <h2 className="setup-heading">I have neither</h2>
+        <p className="setup-text">We can’t recover your key. But friends still have every trip you shared with them, and they can invite you again.</p>
+      </div>
+      <div className="setup-end">
+        <button
+          className="button secondary"
+          onClick={async () => {
+            await finishSetup()
+            goTo("name")
+          }}
+        >
+          Start fresh and wait for an invite
+        </button>
+      </div>
     </motion.section>
   )
 }
