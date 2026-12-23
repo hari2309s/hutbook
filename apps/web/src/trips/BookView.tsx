@@ -124,10 +124,10 @@ function Book({ device, tripId, plan, item, handle }: { device: Device; tripId: 
           <button className="button" disabled={busy || !text.trim()}>
             Add it to my trip
           </button>
+          <a className="button secondary" href={hutHref(tripId, item.id)}>
+            {added ? "Back to the hut" : "Cancel"}
+          </a>
         </div>
-        <a className="text-button wide" href={hutHref(tripId, item.id)}>
-          {added ? "Back to the hut" : "Cancel"}
-        </a>
       </form>
     </motion.section>
   )

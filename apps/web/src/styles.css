@@ -105,7 +105,8 @@
 
 /* The trail screens and stretch mode (design 37): true black to save
    battery, with a dark fade. */
-:root[data-stretch="on"] {
+:root[data-stretch="on"],
+:root[data-theme="dark"][data-trail="on"] {
   --page: #000;
   --menu: #000;
   --light: #000;
@@ -3884,7 +3885,7 @@ code {
 
 .hut-row {
   display: grid;
-  grid-template-columns: 108px minmax(0, 1fr);
+  grid-template-columns: 104px minmax(0, 1fr);
   min-height: 40px;
   align-items: center;
   padding: 9px 0 7px;
