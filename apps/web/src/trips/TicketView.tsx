@@ -7,6 +7,7 @@ import type { Device } from "../sync/device.js"
 import { useStoredFile } from "../sync/tickets.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
 import { formatDay } from "./format.js"
+import { Headline } from "../Headline.js"
 
 // Design 27-Ticket: a saved ticket, readable with no signal. Every fact says
 // where it came from. The app never reads codes out of a PDF, so it shows
@@ -29,9 +30,9 @@ function TicketBody({ device, handle, itemId }: { device: Device; handle: DocHan
   const me = device.identity.deviceId
 
   return (
-    <section aria-label="Ticket">
-      <h2 className="title">{item.text || "Ticket"}</h2>
-      <p className="subtitle">
+    <section aria-label="Ticket" className="ticket-view">
+      <Headline text={item.text || "Ticket"} />
+      <p className="ticket-sub">
         {item.slot.day ? formatDay(item.slot.day) : "Not on a day yet"}
         {item.time ? `, ${item.time.local}` : ""}
       </p>

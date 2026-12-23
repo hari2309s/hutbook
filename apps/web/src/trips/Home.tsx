@@ -1,4 +1,4 @@
-import { setTripArchived, TRIP_KINDS, tripDays, type PlanDoc } from "@hutbook/core"
+import { setTripArchived, type PlanDoc } from "@hutbook/core"
 import { motion } from "motion/react"
 import { appear, stagger } from "../motion.js"
 import { goTo, tripHref } from "../nav.js"
@@ -7,16 +7,15 @@ import { trackSave } from "../sync/saving.js"
 import { useSetup } from "../platform/setup.js"
 import { hrefFor } from "../nav.js"
 import { useMyTrips } from "../sync/trips.js"
-import { formatDayNumber, formatMonthShort, formatRange, formatWeekday, todayString, tripWhen, type TripWhen } from "./format.js"
-import { KIND_TAGS } from "./NewTrip.js"
+import { formatDay, formatDayNumber, formatMonthShort, formatRange, formatWeekday, todayString, tripWhen, type TripWhen } from "./format.js"
 import { OpenTripFile, SaveAllTrips } from "./TripFiles.js"
 import { Overview } from "../maps/Overview.js"
 import type { OverviewPlace } from "../maps/OverviewMap.js"
 import { tripPoints } from "./points.js"
 import { Headline } from "../Headline.js"
 
-// Your trips: design 01-Home, or 21-Empty when there are none. The designs'
-// map areas wait for real maps (build step 3).
+// Your trips: design 09, or 08 when there are none (D31). The world map at
+// the top shows every trip's places.
 
 export function Home({ device }: { device: Device }) {
   const trips = useMyTrips(device)
@@ -27,16 +26,18 @@ export function Home({ device }: { device: Device }) {
 
   const active = trips.value.filter((t) => !t.archived)
   const archived = trips.value.filter((t) => t.archived)
-  // Now and coming up first, the soonest on top; past trips last, the latest on top.
+  // Under way and coming up first, the soonest on top; then trips with no
+  // dates; past trips last, the latest on top.
   const today = todayString()
-  const grouped = active
+  const order: Record<TripWhen, number> = { now: 0, coming: 1, undated: 2, past: 3 }
+  const sorted = active
     .map((t) => ({ ...t, timing: tripWhen(t.plan.dates, today) }))
     .sort((a, b) => {
       const s = (t: typeof a) => t.plan.dates?.start ?? ""
+      if (a.timing.when !== b.timing.when) return order[a.timing.when] - order[b.timing.when]
       return a.timing.when === "past" ? s(b).localeCompare(s(a)) : s(a).localeCompare(s(b))
     })
-  // The trip under way, else the next one, gets the clay date (design 01).
-  const nextId = (grouped.find((t) => t.timing.when === "now") ?? grouped.find((t) => t.timing.when === "coming"))?.id
+  const nextId = (sorted.find((t) => t.timing.when === "now") ?? sorted.find((t) => t.timing.when === "coming"))?.id
   const restore = (id: string) => void trackSave(device.personal.change(setTripArchived(id, false)))
   const archivedList = archived.length > 0 && (
     <details className="archived">
@@ -56,15 +57,15 @@ export function Home({ device }: { device: Device }) {
 
   if (active.length === 0) {
     return (
-      <motion.section aria-label="Your trips" className="empty-trips" {...appear}>
-        <Overview places={[]} label="World map, no trips yet" />
+      <motion.section aria-label="Your trips" className="home empty-trips" {...appear}>
+        <Overview places={[]} label="World map, no trips yet" locate={false} />
         <Headline plain="No" serif="trips yet" />
-        <p className="lead">Start with a place, or just a month and an idea. You can fill in the rest later.</p>
-        <div className="stack">
+        <p className="home-lead">Start with a place, or just a month and an idea. You can fill in the rest later.</p>
+        <div className="home-end">
           <button className="button" onClick={() => goTo("new")}>
             Plan a trip
           </button>
-          <OpenTripFile device={device} />
+          <OpenTripFile device={device} label="I have an invite" />
         </div>
         {archivedList}
       </motion.section>
@@ -72,29 +73,30 @@ export function Home({ device }: { device: Device }) {
   }
 
   return (
-    <section aria-label="Your trips">
-      <Overview places={overviewPlaces(active)} label="World map with your trips" />
+    <section aria-label="Your trips" className="home">
+      <Overview places={overviewPlaces(active)} label="World map with your trips" locate={false} />
+      <a className="icon-button home-search" href={hrefFor("search")} aria-label="Search">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+          <circle cx="10" cy="10" r="6.5" />
+          <path d="M15 15L19 19" />
+        </svg>
+      </a>
       <Headline plain="Your" serif="trips" />
-      {GROUPS.map(({ when, title }) => {
-        const rows = grouped.filter((t) => t.timing.when === when)
-        if (!rows.length) return null
-        return (
-          <div key={when} className="trip-group">
-            <h2 className="trip-group-title">{title}</h2>
-            <ul className="trip-rows trip-table">
-              {rows.map(({ id, plan, timing }, n) => (
-                <TripRow key={id} id={id} plan={plan} label={timing.label} when={when} me={device.identity.deviceId} n={n} next={id === nextId} />
-              ))}
-            </ul>
-          </div>
-        )
-      })}
-      {!setup.recoverySavedAt && (
-        <p className="notice warning-notice" role="note">
-          If you lose this phone, these trips are gone. <a href={hrefFor("recovery")}>Save a recovery file</a>
-        </p>
-      )}
-      <p className="hint">Trips are kept on this phone. Save a trip file from a trip to keep a copy elsewhere.</p>
+      <ul className="trip-list">
+        {sorted.map(({ id, plan, timing }, n) => (
+          <TripRow key={id} id={id} plan={plan} label={timing.label} when={timing.when} me={device.identity.deviceId} n={n} next={id === nextId} />
+        ))}
+      </ul>
+      <p className="home-saved">
+        Saved on this phone.{" "}
+        {setup.recoverySavedAt ? (
+          `Last backup ${backupWhen(setup.recoverySavedAt)}.`
+        ) : (
+          <>
+            No backup yet. <a href={hrefFor("recovery")}>Save a recovery file</a>
+          </>
+        )}
+      </p>
       <div className="stack">
         <button className="button" onClick={() => goTo("new")}>
           Plan a trip
@@ -107,53 +109,46 @@ export function Home({ device }: { device: Device }) {
   )
 }
 
-const GROUPS: { when: TripWhen; title: string }[] = [
-  { when: "now", title: "On the way" },
-  { when: "coming", title: "Coming up" },
-  { when: "undated", title: "No dates yet" },
-  { when: "past", title: "Past trips" },
-]
+/** "today, 08:10", or "Mon 9 Aug, 08:10". */
+function backupWhen(iso: string): string {
+  const d = new Date(iso)
+  const time = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+  const day = todayString(d)
+  return `${day === todayString() ? "today" : formatDay(day)}, ${time}`
+}
+
+/** "Clara and Jonas", "Clara, Jonas and Mia". */
+export function peopleWords(names: string[]): string {
+  if (names.length === 0) return "Just you"
+  if (names.length === 1) return names[0]!
+  return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`
+}
 
 function TripRow({ id, plan, label, when, me, n, next }: { id: string; plan: PlanDoc; label: string; when: TripWhen; me: string; n: number; next: boolean }) {
   const others = Object.entries(plan.members)
     .filter(([person]) => person !== me)
     .map(([, m]) => m.name)
     .filter(Boolean)
-  const days = tripDays(plan).length
-  const kinds = TRIP_KINDS.filter((k) => plan.kinds[k])
-  const people = others.length ? `with ${others.join(", ")}` : "just you"
+  const people = peopleWords(others)
+  const sub = when === "past" ? label : next ? `${when === "now" ? "Under way" : "Next"}, ${people}` : people
   return (
     <motion.li layout {...stagger(n)}>
-      <a className={`trip-row ${when}`} href={tripHref(id)}>
-        {/* Design 01: a date square, clay for the trip under way or next. */}
-        <span className={`trip-date${next ? " next" : ""}`} aria-label={formatRange(plan.dates)}>
+      <a className="trip-line" href={tripHref(id)} aria-label={`${plan.name}, ${formatRange(plan.dates)}. ${sub}`}>
+        <span className="trip-line-day figure" aria-hidden="true">
+          {plan.dates ? formatDayNumber(plan.dates.start) : "–"}
+        </span>
+        <span className="trip-line-when" aria-hidden="true">
           {plan.dates ? (
             <>
               <span>{formatWeekday(plan.dates.start)}</span>
-              <span className="trip-date-day">{formatDayNumber(plan.dates.start)}</span>
               <span>{formatMonthShort(plan.dates.start)}</span>
             </>
           ) : (
             <span>No dates</span>
           )}
         </span>
-        <span className="trip-info">
-          <span className="trip-name">{plan.name}</span>
-          <span className="trip-who">
-            {next && when === "coming" ? `Next trip, ${people}` : people.charAt(0).toUpperCase() + people.slice(1)}
-            {days ? ` · ${days} ${days === 1 ? "day" : "days"}` : ""}
-          </span>
-          {(when !== "undated" || kinds.length > 0) && (
-            <span className="trip-tags">
-              {when !== "undated" && <span className={`trip-tag when ${when}`}>{label}</span>}
-              {kinds.map((k) => (
-                <span key={k} className="trip-tag">
-                  {KIND_TAGS[k]}
-                </span>
-              ))}
-            </span>
-          )}
-        </span>
+        <span className="trip-line-name">{plan.name}</span>
+        <span className="trip-line-sub">{sub}</span>
       </a>
     </motion.li>
   )

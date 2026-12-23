@@ -44,9 +44,10 @@ import { Areas } from "./maps/AreasScreen.js"
 import { CardView } from "./safety/CardView.js"
 import { Emergency } from "./safety/Emergency.js"
 import { Here } from "./maps/Here.js"
+import { SearchView } from "./trips/SearchView.js"
 
 /** Screens that draw their own headline, under a map or in their own words. */
-const OWN_HEADLINE = new Set<Screen>(["welcome", "trips", "trip", "day", "drive"])
+const OWN_HEADLINE = new Set<Screen>(["welcome", "trips", "trip", "day", "drive", "ticket"])
 /** Screens whose headline is the trip's name, the hut's, or the day's. */
 const TRIP_TITLED = new Set<Screen>(["ideas", "hut", "climb"])
 
@@ -87,6 +88,7 @@ const TITLES: Record<Screen, string> = {
   settings: "Your settings",
   test: "Sync test",
   install: "Put it on your\nhome screen",
+  search: "Search|your trips",
 }
 
 /** Each screen keeps its own place when you come back to it. */
@@ -330,6 +332,11 @@ export function App() {
                 {__SHOW_DRAFTS__ ? <Emergency device={opening.value} tripId={route.tripId} /> : <p className="empty">This page isn’t ready yet.</p>}
               </Screen>
             )}
+            {screen === "search" && (
+              <Screen key="search">
+                <SearchView device={opening.value} />
+              </Screen>
+            )}
             {screen === "install" && (
               <Screen key="install">
                 <Install />
@@ -361,7 +368,7 @@ function Shown({ when, children }: { when: boolean; children: React.ReactNode })
 
 function backFor(route: ReturnType<typeof useRoute>, setupDone: boolean): { href: string; label: string } | null {
   if (route.screen === "test" || route.screen === "install" || route.screen === "list") return { href: hrefFor("settings"), label: "Back to settings" }
-  if (route.screen === "new" || route.screen === "trip") return { href: hrefFor("trips"), label: "Back to your trips" }
+  if (route.screen === "new" || route.screen === "trip" || route.screen === "search") return { href: hrefFor("trips"), label: "Back to your trips" }
   if (route.screen === "ticket" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "history" && route.tripId)
     return route.when ? { href: historyHref(route.tripId), label: "Back to what changed" } : { href: tripHref(route.tripId), label: "Back to the trip" }

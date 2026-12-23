@@ -23,7 +23,7 @@ import { appear, expand, press, settle } from "../motion.js"
 import type { Device } from "../sync/device.js"
 import { useSavesPending } from "../sync/saving.js"
 import { changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
-import { formatDay, KIND_WORDS, whoAdded } from "./format.js"
+import { formatDay, formatMidDay, KIND_WORDS, whoAdded } from "./format.js"
 import { PlaceInput } from "../places/PlaceInput.js"
 import { Overview } from "../maps/Overview.js"
 import { hutHref, ticketHref } from "../nav.js"
@@ -56,7 +56,7 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
   const outside = day !== null && !tripDays(plan).includes(day)
 
   return (
-    <section aria-label={day ? formatDay(day) : "Not on a day yet"}>
+    <section aria-label={day ? formatDay(day) : "Not on a day yet"} className="day-view">
       {/* Design 03: the day's places on the world map, joined by straight lines in their order (rule 3). */}
       {day && stops.length > 0 && (
         <Overview
@@ -65,9 +65,8 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
           label={`Map of the places on ${formatDay(day)}`}
         />
       )}
-      <Headline text={day ? formatDay(day) : "Not on a day yet"} />
+      <Headline text={day ? formatMidDay(day).replace(" ", ", ") : "Not on a day yet"} />
       {day && <DayTitle title={plan.dayTitles[day] ?? ""} onSave={(t) => change(setDayTitle(day, t))} />}
-      <p className="subtitle">Times are your plan, not a live timetable</p>
       {outside && (
         <p className="notice" role="note">
           This day is no longer part of the trip. Everything on it is kept. Move it to another day.
@@ -83,37 +82,31 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
               <motion.li key={item.id} layout {...appear} className="plan-item">
                 {/* Design 03: planned time on the left, each item in a box, who on the right. */}
                 <div className="plan-item-row">
-                  <span className="plan-item-time">{item.time?.local.slice(-5) ?? ""}</span>
-                  <span className={`plan-item-box${item.by === me ? " mine" : ""}${itemFiles(item).length > 0 ? " ticket" : ""}`}>
+                  <span className="plan-item-time figure">{item.time?.local.slice(-5) ?? ""}</span>
+                  <span className={`plan-item-box${itemFiles(item).length > 0 ? " ticket" : ""}`}>
                     <span className="plan-item-main">
                       <span className="plan-item-text">{item.text || "(no words)"}</span>
-                      {item.kind !== "note" && <span className="plan-item-meta">{KIND_WORDS[item.kind]}</span>}
+                      <span className="plan-item-meta">{[item.kind !== "note" ? KIND_WORDS[item.kind] : "", whoAdded(plan, item, me)].filter(Boolean).join(", ")}</span>
                     </span>
                     {itemFiles(item).length > 0 ? (
                       <a className="ticket-link" href={ticketHref(tripId, item.id)}>
-                        Open ticket
+                        Ticket
                       </a>
                     ) : item.kind === "stay" && (plan.kinds.remote || plan.huts?.[item.id]) ? (
                       <a className="ticket-link" href={hutHref(tripId, item.id)}>
-                        Hut details
+                        Hut
                       </a>
-                    ) : (
-                      <span className="plan-item-who">{whoAdded(plan, item, me)}</span>
-                    )}
+                    ) : null}
+                    <button
+                      type="button"
+                      className="change-link"
+                      aria-label={`Change ${item.text || "this item"}`}
+                      aria-expanded={openId === item.id}
+                      onClick={() => setOpenId(openId === item.id ? null : item.id)}
+                    >
+                      Change
+                    </button>
                   </span>
-                  <button
-                    type="button"
-                    className="icon-button more"
-                    aria-label={`More for ${item.text || "this item"}`}
-                    aria-expanded={openId === item.id}
-                    onClick={() => setOpenId(openId === item.id ? null : item.id)}
-                  >
-                    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="currentColor">
-                      <circle cx="5" cy="11" r="1.8" />
-                      <circle cx="11" cy="11" r="1.8" />
-                      <circle cx="17" cy="11" r="1.8" />
-                    </svg>
-                  </button>
                 </div>
                 <AnimatePresence initial={false}>
                 {openId === item.id && (
@@ -153,6 +146,7 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
       <p className="saving" aria-live="polite">
         {saving ? "Saving on this phone…" : ""}
       </p>
+      <p className="day-note">Times are your plan, not a live timetable.</p>
 
       {archived.length > 0 && (
         <details className="archived">

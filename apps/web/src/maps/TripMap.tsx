@@ -64,7 +64,7 @@ export function TripMap({
   }
 
   // No saved map here: the world map, with the offer to save one below (designs 02, 26).
-  const overview = <Overview places={points.map((p) => ({ lat: p.lat, lon: p.lon, label: p.label }))} stops={stops} label={`World map with the places in ${name}`} />
+  const overview = <Overview places={points.map((p) => ({ lat: p.lat, lon: p.lon, label: p.label }))} stops={stops} label={`World map with the places in ${name}`} locate={false} />
 
   if (points.length === 0) {
     return (

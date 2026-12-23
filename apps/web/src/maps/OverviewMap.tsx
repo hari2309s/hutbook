@@ -1,4 +1,4 @@
-import { Map as MapLibre, ScaleControl, setWorkerUrl, type GeoJSONSource, type StyleSpecification, Marker } from "maplibre-gl"
+import { Map as MapLibre, setWorkerUrl, type GeoJSONSource, type StyleSpecification, Marker } from "maplibre-gl"
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
 import "maplibre-gl/dist/maplibre-gl.css"
 import { useEffect, useRef } from "react"
@@ -57,7 +57,7 @@ function style(): StyleSpecification {
   }
 }
 
-export default function OverviewMap({ places, stops = [], label }: { places: OverviewPlace[]; stops?: [number, number][]; label: string }) {
+export default function OverviewMap({ places, stops = [], label, locate: canLocate = true }: { places: OverviewPlace[]; stops?: [number, number][]; label: string; locate?: boolean }) {
   const box = useRef<HTMLDivElement>(null)
   const map = useRef<MapLibre>(undefined)
   const whenReady = useRef<() => void>(undefined)
@@ -78,7 +78,6 @@ export default function OverviewMap({ places, stops = [], label }: { places: Ove
       pitchWithRotate: false,
     })
     m.touchZoomRotate.disableRotation()
-    m.addControl(new ScaleControl({ unit: "metric", maxWidth: 90 }), "bottom-left")
     map.current = m
     let gone = false
     m.on("load", () => {
@@ -183,20 +182,22 @@ export default function OverviewMap({ places, stops = [], label }: { places: Ove
       <div ref={box} className="overview-canvas" role="img" aria-label={label} />
       <figcaption className="overview-source">Map: Natural Earth</figcaption>
       {stops.length > 1 && <span className="overview-note">Straight lines, not the route</span>}
-      <button
-        type="button"
-        className="icon-button overview-locate"
-        aria-label={me.state === "looking" ? "Looking for your position" : here ? `You, found at ${clock(here.at)}. Tap to find again.` : "Where am I"}
-        title={me.state === "failed" ? me.message : undefined}
-        disabled={me.state === "looking"}
-        onClick={() => void locate()}
-      >
-        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-          <circle cx="12" cy="12" r="6" />
-          <path d="M12 2V6M12 18V22M2 12H6M18 12H22" />
-          {here && <circle cx="12" cy="12" r="2" fill="currentColor" />}
-        </svg>
-      </button>
+      {canLocate && (
+        <button
+          type="button"
+          className="icon-button overview-locate"
+          aria-label={me.state === "looking" ? "Looking for your position" : here ? `You, found at ${clock(here.at)}. Tap to find again.` : "Where am I"}
+          title={me.state === "failed" ? me.message : undefined}
+          disabled={me.state === "looking"}
+          onClick={() => void locate()}
+        >
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <circle cx="12" cy="12" r="6" />
+            <path d="M12 2V6M12 18V22M2 12H6M18 12H22" />
+            {here && <circle cx="12" cy="12" r="2" fill="currentColor" />}
+          </svg>
+        </button>
+      )}
       {me.state === "looking" && <span className="overview-status" role="status">Looking for satellites…</span>}
       {me.state === "failed" && <span className="overview-status" role="status">{me.message}</span>}
     </figure>
