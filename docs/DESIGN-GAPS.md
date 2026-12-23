@@ -9,7 +9,7 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 | 02 Trip | People link opens Invite (09) | Opens Invite (09) |
 | 03 Day | A map of the day's stops at the top, and the plan on an hour scale (09:00, 12:00…) | No map on the day; times beside each item |
 | 23 Opening | The trips table drawn empty while the app opens | "Opening your trips" with a faint band |
-| 17 Welcome | "I have an invite" button | Not shown until invites are built |
+| 17 Welcome | "I have an invite" | Opens a trip file (an invite is a trip file, D30), then carries on with your name and recovery |
 | 08 Plan a trip | One "When" field ("Fri 15 to Sun 17 October") | Two date pickers, First day and Last day |
 | 08 Plan a trip | Each kind names the tools it adds | The same words, but some of those tools aren't built yet: trusted contact, charging stops, guest page and replies |
 | 26 Saving a map | Its own screen, with network, space left, map date and "opened once offline to prove it works" | Progress inside the trip's map box |

@@ -188,7 +188,7 @@ export function App() {
             <AnimatePresence mode="wait" initial={false}>
             {screen === "welcome" && (
               <Screen key="welcome">
-                <Welcome />
+                <Welcome device={opening.value} />
               </Screen>
             )}
             {screen === "name" && (
