@@ -22,6 +22,7 @@ import { openTripPage } from "../sync/exportPage.js"
 import { changePlan, createTrip, openPlan, useDoc, usePlan } from "../sync/trips.js"
 import { formatDay, formatDayNumber, formatWeekday } from "./format.js"
 import { listWords, nameOf, tripPeople, ways } from "./money.js"
+import { Headline } from "../Headline.js"
 
 // Design 40: the finished trip as one page, a line to remember each day by,
 // and a book to print. Each person writes their own line for a day, so
@@ -88,7 +89,7 @@ function Story({ device, tripId, plan, handle }: { device: Device; tripId: strin
 
   return (
     <motion.section aria-label="The finished trip" className="story" {...appear}>
-      <h2 className="story-title">{days.length ? `${NUMBERS[days.length] ?? days.length} ${days.length === 1 ? "day" : "days"}, one book` : "One book"}</h2>
+      <Headline text={days.length ? `${NUMBERS[days.length] ?? days.length} ${days.length === 1 ? "day" : "days"}, one book` : "One|book"} />
       {byLine && <p className="story-sub">{byLine}</p>}
 
       {days.length === 0 ? (
@@ -103,8 +104,8 @@ function Story({ device, tripId, plan, handle }: { device: Device; tripId: strin
               <motion.li key={d} {...stagger(n)}>
                 <button type="button" className="story-row" aria-expanded={editing === d} onClick={() => setEditing(editing === d ? undefined : d)}>
                   <span className="story-date" aria-hidden="true">
-                    <span className="story-week">{formatWeekday(d)}</span>
                     <span className="story-num">{formatDayNumber(d)}</span>
+                    <span className="story-week">{formatWeekday(d)}</span>
                   </span>
                   <span className="story-text">
                     <span className="story-day">{plan.dayTitles[d] || first?.text || formatDay(d)}</span>
