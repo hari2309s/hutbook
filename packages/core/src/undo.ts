@@ -70,6 +70,13 @@ export function undoStep(before: Partial<PlanDoc>, after: Partial<PlanDoc>, curr
     }
   }
 
+  // Who drives a leg is one value, replaced whole.
+  for (const key of keys(before.drives, after.drives)) {
+    const bv = obj(before.drives)[key]
+    const av = obj(after.drives)[key]
+    if (!eq(bv, av)) ops.push({ path: ["drives", key], from: av, to: bv })
+  }
+
   const bc = obj(before.costs)
   const ac = obj(after.costs)
   for (const key of keys(bc, ac)) {

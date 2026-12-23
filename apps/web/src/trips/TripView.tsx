@@ -1,6 +1,7 @@
 import {
   activeKinds,
   addDays,
+  dayLegs,
   itemsOn,
   itemsOutsideDates,
   packItems,
@@ -18,13 +19,14 @@ import type { DocHandle } from "@automerge/automerge-repo"
 import { motion } from "motion/react"
 import { useEffect, useState } from "react"
 import { appear, expand } from "../motion.js"
-import { clashHref, goTo, historyHref, ideasHref, moneyHref, packingHref, tripHref } from "../nav.js"
+import { clashHref, driveHref, goTo, historyHref, ideasHref, moneyHref, packingHref, tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
 import { trackSave } from "../sync/saving.js"
 import { countLabel, formatDay, formatDayNumber, formatLongDay, todayString, whoAdded } from "./format.js"
 import { ShareTrip } from "./TripFiles.js"
 import { TripMap } from "../maps/TripMap.js"
+import { kmWords } from "./DriveView.js"
 import { OfflineCheck } from "./OfflineCheck.js"
 import { tripPoints, tripStops } from "./points.js"
 import { useEmergencyLookup } from "../safety/numbers.js"
@@ -62,6 +64,11 @@ function TripContent({ device, tripId, handle, plan }: { device: Device; tripId:
     <>
       {days.length > 0 ? <MonthGrid days={days} picked={picked} onPick={pick} /> : <p className="subtitle trip-dates">No dates yet</p>}
       <DayPanel tripId={tripId} plan={plan} me={me} day={days.length > 0 ? picked : null} onPeople={toPeople} />
+      {plan.kinds.car && days.length > 0 && dayLegs(plan, picked).length > 0 && (
+        <a className="day-loose" href={driveHref(tripId, picked)}>
+          The drive: about {kmWords(dayLegs(plan, picked).reduce((s, l) => s + l.km, 0))} in straight lines
+        </a>
+      )}
       {(plan.kinds.family || packItems(plan).length > 0) && (
         <a className="day-loose" href={packingHref(tripId)}>
           {packItems(plan).length === 0

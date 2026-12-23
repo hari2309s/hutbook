@@ -11,7 +11,7 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 | 23 Opening | The trips table drawn empty while the app opens | "Opening your trips" with a faint band |
 | 17 Welcome | "I have an invite" button | Not shown until invites are built |
 | 08 Plan a trip | One "When" field ("Fri 15 to Sun 17 October") | Two date pickers, First day and Last day |
-| 08 Plan a trip | Each kind names the tools it adds | The same words, but some of those tools aren't built yet: trusted contact, driver swaps, charging stops, guest page and replies |
+| 08 Plan a trip | Each kind names the tools it adds | The same words, but some of those tools aren't built yet: trusted contact, charging stops, guest page and replies |
 | 26 Saving a map | Its own screen, with network, space left, map date and "opened once offline to prove it works" | Progress inside the trip's map box |
 | 27 Ticket | "Open the original PDF" link | Not checked for PDFs yet |
 | 03 Day | Two ideas side by side to pick one ("Dinner, two ideas") | Not built (votes) |
@@ -23,3 +23,6 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 | 10 Two bookings | Price, what's included and cancel terms on each booking; "Ask Clara and Jonas"; the lost cost going into Money | Name, place, who booked and when. Bookings don't have prices or terms yet, and the app can't send messages, so the main button only keeps one. The other is archived |
 | 29 What changed | Every change named by person | Changes made before this version have no name and show as "Someone". The trip's first change is named after the person who started it, if they had a name |
 | 29 What changed | Undo on every row | Undo shows only when it can be done safely: not if the same thing was changed again since, not for corrections in Money, and not for "Started the trip" or people joining |
+| 13 Drive | A road route drawn on the map; "About 300 km by road"; "Main roads only" | Dashed straight lines between the day's stops, labelled "Straight lines, not the route", and "About 240 km in straight lines. Roads are longer." There's no road data, so no route or road distance (rule 3) |
+| 13 Drive | Map with roads | The world map (Natural Earth), which has no roads. A saved trip map isn't shown here yet |
+| 13 Drive | "charging stop" in lower case | Stops show as people named them ("Charging stop") |
