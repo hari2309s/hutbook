@@ -50,3 +50,20 @@ Redeploy. The Welcome screen and Settings then show the account parts.
 ```sh
 SUPABASE_URL=https://<project>.supabase.co VITE_SUPABASE_ANON_KEY=<key> pnpm --filter @hutbook/web dev --port 5199
 ```
+
+## 5. Check it works
+
+Once it's deployed, on a phone:
+
+1. Open the app fresh and tap **Sign up with Google or email**.
+2. Sign up with an email. A confirmation email arrives; open its link on the same phone.
+3. Plan a trip, then **Settings → Online copy → Back up now**. It should say "Copy saved online at …".
+4. On a second phone or a private browser window, tap **I have an account. Log in**, then **Bring my trips back to this phone**.
+5. Repeat with **Continue with Google**.
+
+## Decide before release
+
+- **Confirmation emails.** Supabase's built-in sender allows only a few emails an hour. Add an email-sending service under **Authentication → Emails** (it may be paid).
+- **Privacy of the online copy.** It holds the phone's key and every trip, and our server can read it. Encrypting it on the phone with a passphrase only the person knows would close that. Open in D21.
+- **Google's button rules.** Google asks for its logo and colours on sign-in buttons; our look allows neither. Check Google's branding guidelines before release.
+- **Large uploads.** Copies with many ticket files go through `api/sb.ts`; the size limit there is untested.
