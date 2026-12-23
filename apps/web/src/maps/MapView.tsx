@@ -1,25 +1,31 @@
 import type { Position } from "@hutbook/core"
-import { addProtocol, Map as MapLibre, setWorkerUrl, type GeoJSONSource } from "maplibre-gl"
+import { addProtocol, LngLatBounds, Map as MapLibre, setWorkerUrl, type GeoJSONSource, type Marker } from "maplibre-gl"
 // MapLibre 6 runs its tile work in a separate file; Vite bundles it and gives its address.
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
 import "maplibre-gl/dist/maplibre-gl.css"
 import { pmtilesProtocol } from "./protocol.js"
-import { useEffect, useRef, useState } from "react"
-import { LocationError, phoneLocation } from "../platform/location.js"
+import { useEffect, useMemo, useRef } from "react"
 import type { SavedArea } from "../platform/mapStore.js"
+import { useLatestRecorded, useOnlyWhenTapped } from "../platform/track.js"
 import type { Device } from "../sync/device.js"
 import { areaTiles, covers } from "./areas.js"
 import { readTile } from "./tripArea.js"
 import { addLines, type MapLine } from "./lines.js"
 import { drawHoles, type TileId } from "./holes.js"
+import { addLabels, labelMarker } from "./labels.js"
+import { clock, lastPosition, locate, useMyPosition } from "./myPosition.js"
 import { mapColours, mapStyle } from "./style.js"
 import { useTheme } from "../platform/theme.js"
 
 const NO_LINES: MapLine[] = []
+const NO_STOPS: [number, number][] = []
 
 // A map drawn only from an area saved on this phone (decision D13). Points
 // sit exactly where their source put them. "Where am I" asks the GPS once,
-// when tapped, and shows the answer with its accuracy and time.
+// when tapped, and shows the answer with its accuracy and time. With "Location
+// only when I tap" off, the latest point recorded while the app is open shows
+// too. The view moves to take in your position and the trip's places when
+// you ask, or when you leave the view, never for each small change.
 
 export type MapPoint = { lat: number; lon: number; label: string }
 
@@ -41,6 +47,7 @@ function savedTileProtocol() {
 
 
 const builtLabel = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })
+const builtShort = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })
 
 /** A circle of `metres` around a point, as a polygon: for showing accuracy, never a position. */
 function circle(lat: number, lon: number, metres: number): { type: "Polygon"; coordinates: [number, number][][] } {
@@ -54,21 +61,66 @@ function circle(lat: number, lon: number, metres: number): { type: "Polygon"; co
   return { type: "Polygon", coordinates: [points] }
 }
 
+/** Room round the places when the view fits them. At the top of a screen: under the back button and the credit, above the notes and the fade. */
+const ROOM_TOP = { top: 146, bottom: 84, left: 60, right: 60 }
+const ROOM_BOX = { top: 40, bottom: 40, left: 40, right: 40 }
+/** Past these edges your position has left the view, and the view follows. */
+const EDGE_TOP = { top: 70, bottom: 40, left: 16, right: 16 }
+const EDGE_BOX = { top: 12, bottom: 12, left: 12, right: 12 }
+/** The map's own names, left out at the top of a trip. */
+const QUIET = ["places", "road-labels"]
+/** Short, so the view moves rather than jumps. */
+const EASE_MS = 900
+
+/** The newer of two positions. */
+function newest(a?: Position, b?: Position): Position | undefined {
+  if (!a || !b) return a ?? b
+  return b.at > a.at ? b : a
+}
+
+/** The places, and your position if known, as [lon, lat]. */
+function coordsOf(points: MapPoint[], p?: Position): [number, number][] {
+  return [...points.map((q) => [q.lon, q.lat] as [number, number]), ...(p ? [[p.lon, p.lat] as [number, number]] : [])]
+}
+
+/** How far the map can be moved: the saved area and everything on it, with a margin of blank ground. */
+function limits([w, s, e, n]: SavedArea["bounds"], coords: [number, number][]): [number, number, number, number] {
+  const lons = coords.map((c) => c[0])
+  const lats = coords.map((c) => c[1])
+  return [Math.min(w, ...lons) - 0.5, Math.max(-85, Math.min(s, ...lats) - 0.5), Math.max(e, ...lons) + 0.5, Math.min(85, Math.max(n, ...lats) + 0.5)]
+}
+
+/** Moves the view to take in every coordinate: eased when asked, else at once. */
+function fit(m: MapLibre, coords: [number, number][], room: typeof ROOM_TOP, ease: boolean) {
+  if (coords.length === 0) return
+  const b = coords.reduce((b, c) => b.extend(c), new LngLatBounds(coords[0], coords[0]))
+  m.fitBounds(b, { padding: room, maxZoom: coords.length === 1 ? 11 : 14, duration: ease ? EASE_MS : 0 })
+}
+
 export default function MapView({
   device,
   area,
   points,
+  stops = NO_STOPS,
   findMe: showFindMe = true,
   lines = NO_LINES,
   holes,
+  top = false,
+  short = false,
 }: {
   device: Device
   area: SavedArea
   points: MapPoint[]
+  /** The trip's stops in order, joined by straight lines that say so (rule 3). */
+  stops?: [number, number][]
   findMe?: boolean
   lines?: MapLine[]
   /** Parts not saved yet (design 53). */
   holes?: TileId[]
+  /** Full width at the top of the screen, under the back button, fading into the page (designs 12, 26, 53, 54). */
+  top?: boolean
+  /** Less tall, for a map with a message under it (designs 53, 54). */
+  short?: boolean
 }) {
   const box = useRef<HTMLDivElement>(null)
   const map = useRef<MapLibre>(undefined)
@@ -78,9 +130,29 @@ export default function MapView({
     const m = map.current
     if (m?.loaded() && holes) drawHoles(m, holes, mapColours())
   }, [holes])
-  const [here, setHere] = useState<{ state: "idle" } | { state: "looking" } | { state: "found"; p: Position } | { state: "failed"; message: string }>({
-    state: "idle",
-  })
+
+  // A screen may hand over new arrays with the same places on each render:
+  // the map is made again only when they really change.
+  const pointsKey = JSON.stringify(points)
+  const stopsKey = JSON.stringify(stops)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const places = useMemo(() => points, [pointsKey])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const line = useMemo(() => stops, [stopsKey])
+  const room = top ? ROOM_TOP : ROOM_BOX
+
+  // Your position: the last one asked for, or the latest recorded, whichever is newer.
+  const me = useMyPosition()
+  const recorded = useLatestRecorded()
+  const onlyWhenTapped = useOnlyWhenTapped()
+  const p = showFindMe ? newest(lastPosition(me), recorded) : undefined
+  const here = useRef(p)
+  here.current = p
+  const placesNow = useRef(places)
+  placesNow.current = places
+  /** Set by a tap on Where am I: the next position moves the view. */
+  const asked = useRef(false)
+  const youLabel = useRef<Marker>(undefined)
 
   const theme = useTheme()
   useEffect(() => {
@@ -97,27 +169,43 @@ export default function MapView({
       pmtilesProtocol().add(tiles)
       style = mapStyle({ type: "vector", url: `pmtiles://${tiles.source.getKey()}` })
     }
-    // Places outside the saved area stay on the map, on blank ground past the
-    // dashed line (design 54): the view and its limits take them in.
-    const lons = points.map((p) => p.lon)
-    const lats = points.map((p) => p.lat)
-    const outside = points.some((p) => p.lon < w || p.lon > e || p.lat < s || p.lat > n)
-    const all: [number, number, number, number] = [Math.min(w, ...lons), Math.min(s, ...lats), Math.max(e, ...lons), Math.max(n, ...lats)]
+    // At the top of a trip only the trip's own places are named (designs 12,
+    // 26): the map's town and street names would crowd them. Nothing is moved.
+    if (top) style = { ...style, layers: style.layers.filter((l) => !QUIET.includes(l.id)) }
+    // Places outside the saved area, and your position, stay on the map, on
+    // blank ground past the dashed line (design 54): the view and its limits
+    // take them in.
+    const start = coordsOf(places, here.current)
     const m = new MapLibre({
       container: box.current,
       style,
-      bounds: outside ? [Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)] : points.length ? undefined : [w, s, e, n],
-      fitBoundsOptions: { padding: 40 },
-      center: !outside && points.length ? [points[0]!.lon, points[0]!.lat] : undefined,
-      zoom: !outside && points.length ? 11 : undefined,
-      maxBounds: [all[0] - 0.5, all[1] - 0.5, all[2] + 0.5, all[3] + 0.5],
+      bounds: [w, s, e, n],
+      maxBounds: limits(area.bounds, start),
       attributionControl: false,
       dragRotate: false,
       pitchWithRotate: false,
     })
     m.touchZoomRotate.disableRotation()
+    fit(m, start, room, false)
     map.current = m
+    let labels: Marker[] = []
     m.on("load", () => {
+      // Past the saved area there is no map: blank ground, never invented land or water.
+      m.addSource("unsaved", {
+        type: "geojson",
+        data: {
+          type: "Feature",
+          properties: {},
+          geometry: {
+            type: "Polygon",
+            coordinates: [
+              [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]],
+              [[w, s], [w, n], [e, n], [e, s], [w, s]],
+            ],
+          },
+        },
+      })
+      m.addLayer({ id: "unsaved", type: "fill", source: "unsaved", paint: { "fill-color": C.clay } })
       m.addSource("outline", {
         type: "geojson",
         data: { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] } },
@@ -125,11 +213,16 @@ export default function MapView({
       if (holesNow.current) drawHoles(m, holesNow.current, C)
       m.addLayer({ id: "outline", type: "line", source: "outline", paint: { "line-color": C.muted, "line-width": 1.5, "line-dasharray": [4, 3] } })
       addLines(m, lines, C)
+      // Stops in order, joined by straight lines: not the route (rule 3).
+      if (line.length > 1) {
+        m.addSource("stops", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: line } } })
+        m.addLayer({ id: "stops", type: "line", source: "stops", paint: { "line-color": C.text, "line-width": 2.4, "line-dasharray": [1, 1.5] } })
+      }
       m.addSource("points", {
         type: "geojson",
         data: {
           type: "FeatureCollection",
-          features: points.map((p) => ({ type: "Feature", properties: { label: p.label }, geometry: { type: "Point", coordinates: [p.lon, p.lat] } })),
+          features: places.map((p) => ({ type: "Feature", properties: { label: p.label }, geometry: { type: "Point", coordinates: [p.lon, p.lat] } })),
         },
       })
       m.addLayer({
@@ -138,13 +231,17 @@ export default function MapView({
         source: "points",
         paint: { "circle-radius": 6.5, "circle-color": C.clay, "circle-stroke-color": C.ink, "circle-stroke-width": 2.5 },
       })
-      m.addLayer({
-        id: "point-labels",
-        type: "symbol",
-        source: "points",
-        layout: { "text-field": ["get", "label"], "text-font": ["Noto Sans Medium"], "text-size": 13, "text-offset": [0, 1.3], "text-anchor": "top" },
-        paint: { "text-color": C.text, "text-halo-color": C.halo, "text-halo-width": 2 },
-      })
+      // At the top of a trip, names in the app's font as on the world map
+      // (design 12); elsewhere the map's own labels, which keep clear of its names.
+      if (top) labels = addLabels(m, places)
+      else
+        m.addLayer({
+          id: "point-labels",
+          type: "symbol",
+          source: "points",
+          layout: { "text-field": ["get", "label"], "text-font": ["Noto Sans Medium"], "text-size": 13, "text-offset": [0, 1.3], "text-anchor": "top" },
+          paint: { "text-color": C.text, "text-halo-color": C.halo, "text-halo-width": 2 },
+        })
       m.addSource("here", { type: "geojson", data: { type: "FeatureCollection", features: [] } })
       m.addLayer({ id: "here-accuracy", type: "fill", source: "here", filter: ["==", ["geometry-type"], "Polygon"], paint: { "fill-color": C.text, "fill-opacity": 0.12 } })
       m.addLayer({
@@ -152,33 +249,107 @@ export default function MapView({
         type: "circle",
         source: "here",
         filter: ["==", ["geometry-type"], "Point"],
-        paint: { "circle-radius": 6, "circle-color": C.text, "circle-stroke-color": C.halo, "circle-stroke-width": 2.5 },
+        paint: { "circle-radius": 7, "circle-color": C.text, "circle-stroke-color": C.halo, "circle-stroke-width": 3 },
       })
+      showHere(m, here.current)
     })
     return () => {
+      for (const l of labels) l.remove()
+      youLabel.current?.remove()
+      youLabel.current = undefined
       m.remove()
       map.current = undefined
     }
-  }, [device, area, points, lines, theme])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [device, area, places, line, lines, theme, top])
 
-  const findMe = async () => {
-    setHere({ state: "looking" })
-    try {
-      const p = await phoneLocation.current()
-      setHere({ state: "found", p })
-      const m = map.current
-      const src = m?.getSource("here") as GeoJSONSource | undefined
-      src?.setData({
-        type: "FeatureCollection",
-        features: [
-          { type: "Feature", properties: {}, geometry: circle(p.lat, p.lon, p.accuracy) },
-          { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [p.lon, p.lat] } },
-        ],
-      })
-      if (covers(area, p.lat, p.lon)) m?.flyTo({ center: [p.lon, p.lat], zoom: Math.max(m.getZoom(), 13) })
-    } catch (e) {
-      setHere({ state: "failed", message: e instanceof LocationError ? e.message : "The phone couldn’t find its position." })
-    }
+  /** Puts your position on the map: a dark dot, its accuracy, and when it was found. */
+  function showHere(m: MapLibre, p: Position | undefined) {
+    ;(m.getSource("here") as GeoJSONSource | undefined)?.setData({
+      type: "FeatureCollection",
+      features: p
+        ? [
+            { type: "Feature", properties: {}, geometry: circle(p.lat, p.lon, p.accuracy) },
+            { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [p.lon, p.lat] } },
+          ]
+        : [],
+    })
+    youLabel.current?.remove()
+    youLabel.current = undefined
+    if (!p) return
+    // On the side facing the trip's places, so it stays on the map.
+    const lons = coordsOf(placesNow.current, p).map((c) => c[0])
+    const left = p.lon > (Math.min(...lons) + Math.max(...lons)) / 2
+    youLabel.current = labelMarker(`You, ${clock(p.at)}`, left).setLngLat([p.lon, p.lat]).addTo(m)
+  }
+
+  // A new position: move the dot. Move the view, eased, when you asked or
+  // when the dot has left the view; small changes inside it leave it still.
+  const pKey = p ? `${p.lat} ${p.lon} ${p.accuracy} ${p.at}` : ""
+  useEffect(() => {
+    const m = map.current
+    if (!m?.getSource("here")) return // The map draws it once loaded.
+    const p = here.current
+    showHere(m, p)
+    if (!p) return
+    const all = coordsOf(placesNow.current, p)
+    m.setMaxBounds(limits(area.bounds, all))
+    // Looser than the room a fit leaves, so a dot fitted at the edge can
+    // move a little without the view following it.
+    const at = m.project([p.lon, p.lat])
+    const { clientWidth: width, clientHeight: height } = m.getContainer()
+    const edge = top ? EDGE_TOP : EDGE_BOX
+    const inView = at.x >= edge.left && at.x <= width - edge.right && at.y >= edge.top && at.y <= height - edge.bottom
+    if (asked.current || !inView) fit(m, all, room, true)
+    asked.current = false
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pKey])
+
+  const findMe = () => {
+    asked.current = true
+    void locate()
+  }
+
+  const looking = me.state === "looking"
+  const failed = showFindMe && me.state === "failed" ? me.message : undefined
+  // Short, as on the Here screen, so it fits inside the map.
+  const status = looking
+    ? "Looking for satellites. Stand in the open, away from cliffs. This can take minutes."
+    : p
+      ? `From ${p.source} at ${clock(p.at)}, within ${Math.round(p.accuracy)} m.${covers(area, p.lat, p.lon) ? "" : " Outside the saved map."}${failed ? ` ${failed}` : ""}`
+      : (failed ?? (onlyWhenTapped ? "Uses GPS once, only when you tap." : "Your track is recorded while the app is open."))
+
+  if (top) {
+    return (
+      <figure className={`overview saved-map${short ? " short" : ""}`}>
+        <div ref={box} className="overview-canvas" role="img" aria-label={`Map of ${area.name}`} />
+        <figcaption className="saved-map-credit">
+          Map: © OpenStreetMap contributors
+          <br />
+          Built {builtShort(area.builtAt)}, saved on this phone
+          {line.length > 1 && (
+            <>
+              <br />
+              Straight lines, not the route
+            </>
+          )}
+        </figcaption>
+        {showFindMe && (
+          <button type="button" className="icon-button overview-locate" aria-label="Where am I" disabled={looking} onClick={findMe}>
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <circle cx="12" cy="12" r="6" />
+              <path d="M12 2V6M12 18V22M2 12H6M18 12H22" />
+              {p && <circle cx="12" cy="12" r="2" fill="currentColor" />}
+            </svg>
+          </button>
+        )}
+        {showFindMe && (
+          <p className="saved-map-status" role="status" aria-label="Position">
+            {status}
+          </p>
+        )}
+      </figure>
+    )
   }
 
   return (
@@ -186,19 +357,14 @@ export default function MapView({
       <div ref={box} className="map-canvas" role="img" aria-label={`Map of ${area.name}`} />
       <figcaption className="map-caption">
         Map from {area.source}, built {builtLabel(area.builtAt)}. Saved on this phone. © OpenStreetMap contributors.
+        {line.length > 1 && " Lines between stops are straight, not the route."}
       </figcaption>
       {showFindMe && <div className="map-here">
-        <button type="button" className="outline-button" disabled={here.state === "looking"} onClick={() => void findMe()}>
-          {here.state === "looking" ? "Looking for satellites…" : "Where am I"}
+        <button type="button" className="outline-button" disabled={looking} onClick={findMe}>
+          {looking ? "Looking for satellites…" : "Where am I"}
         </button>
         <p className="hint" role="status" aria-label="Position">
-          {here.state === "looking"
-            ? "Stand in the open, away from cliffs. With no phone signal this can take a few minutes."
-            : here.state === "found"
-              ? `Position from ${here.p.source} at ${new Date(here.p.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}, accurate to about ${Math.round(here.p.accuracy)} m.${covers(area, here.p.lat, here.p.lon) ? "" : " You’re outside this saved map."}`
-              : here.state === "failed"
-                ? here.message
-                : "Uses GPS once, only when you tap."}
+          {status}
         </p>
       </div>}
     </figure>

@@ -2348,6 +2348,39 @@ code {
   text-shadow: 0 0 3px var(--map-halo), 0 0 3px var(--map-halo), 0 0 3px var(--map-halo);
 }
 
+/* A map saved on this phone, at the top of a trip (designs 12, 26, 53, 54):
+   laid out like the world map, with no box. Its credit sits inside it, top
+   right under Where am I; your position, bottom left, above the fade. */
+.saved-map-credit,
+.saved-map-status {
+  position: absolute;
+  z-index: 1;
+  margin: 0;
+  color: var(--ink);
+  text-shadow:
+    -1.5px -1.5px 0 var(--map-halo), 0 -1.75px 0 var(--map-halo), 1.5px -1.5px 0 var(--map-halo), 1.75px 0 0 var(--map-halo),
+    1.5px 1.5px 0 var(--map-halo), 0 1.75px 0 var(--map-halo), -1.5px 1.5px 0 var(--map-halo), -1.75px 0 0 var(--map-halo);
+  pointer-events: none;
+}
+
+.saved-map-credit {
+  top: calc(74px + env(safe-area-inset-top));
+  right: 20px;
+  left: 96px;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: right;
+}
+
+.saved-map-status {
+  bottom: 34px;
+  left: 20px;
+  right: 20px;
+  max-width: 340px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
 /* ---------------------------------------------------------------- motion */
 
 /* The map offer's parts stack with the same gap as the box itself. */
@@ -2820,6 +2853,11 @@ code {
 
 .trip-view .overview::after {
   height: 29px;
+}
+
+/* A saved map with a message under it runs to 300 px (designs 53, 54). */
+.trip-view .overview.short {
+  height: calc(301px + env(safe-area-inset-top));
 }
 
 .trip-view .no-map {

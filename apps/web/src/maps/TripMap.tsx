@@ -44,7 +44,10 @@ export function TripMap({
 
   const ready = areas.filter((a) => a.complete)
   const area = ready.find((a) => points.some((p) => covers(a, p.lat, p.lon)))
-  const loading = <div className="map-canvas loading" aria-label="Opening the map" />
+  // The saved map sits at the top like the world map: full width, under the
+  // back button, fading into the page (designs 12, 26). Shorter when a
+  // message follows it (designs 53, 54).
+  const loading = (short: boolean) => <div className={`overview${short ? " short" : ""}`} aria-label="Opening the map" />
 
   // ---------------------------------------------------------------- a saved map, maybe with places outside (54)
   if (area) {
@@ -52,8 +55,8 @@ export function TripMap({
     const outside = points.length - inside.length
     return (
       <>
-        <Suspense fallback={loading}>
-          <MapView device={device} area={area} points={points} />
+        <Suspense fallback={loading(outside > 0)}>
+          <MapView device={device} area={area} points={points} stops={stops} top short={outside > 0} />
         </Suspense>
         {outside > 0 && (
           <div className="map-state">
@@ -82,8 +85,8 @@ export function TripMap({
     const running = d?.state === "running"
     return (
       <>
-        <Suspense fallback={loading}>
-          <MapView device={device} area={partial} points={points} holes={squares.holes} />
+        <Suspense fallback={loading(true)}>
+          <MapView device={device} area={partial} points={points} stops={stops} holes={squares.holes} top short />
         </Suspense>
         <div className="map-state">
           <h2 className="download-title">
