@@ -54,3 +54,25 @@ export function watchPosition(onPosition: (p: Position) => void, onError: (e: Lo
   )
   return () => navigator.geolocation.clearWatch(id)
 }
+
+// The last position found, kept on this phone so it is still there after a
+// reload, until the next "Find me". Only here: never in a trip, never sent.
+// Always shown with when and how it was found (rule 2).
+const LAST = "hutbook-last-position"
+
+export function keepPosition(p: Position): void {
+  try {
+    localStorage.setItem(LAST, JSON.stringify(p))
+  } catch {
+    // Storage full or blocked: the position still shows for this visit.
+  }
+}
+
+export function keptPosition(): Position | undefined {
+  try {
+    const p = JSON.parse(localStorage.getItem(LAST) ?? "null") as Position | null
+    return p && Number.isFinite(p.lat) && Number.isFinite(p.lon) && Number.isFinite(p.accuracy) && typeof p.at === "string" && typeof p.source === "string" ? p : undefined
+  } catch {
+    return undefined
+  }
+}
