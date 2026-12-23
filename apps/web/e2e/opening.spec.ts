@@ -152,7 +152,8 @@ test("opening a trip's own address goes straight from the opening screen to the 
   ] as const) {
     await page.goto(`/${hash}`)
     await page.reload()
-    await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible()
+    // Exact: "Opening your trips" also contains "your trips".
+    await expect(page.getByRole("heading", { level: 1, name: heading, exact: true })).toBeVisible()
     // Before the first frame there is nothing yet; after that, the opening
     // screen and then the screen itself, with no blank page between them.
     const painted = await page.evaluate(() => window.painted)

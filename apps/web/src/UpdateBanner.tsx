@@ -12,7 +12,8 @@ export function UpdateBanner() {
 
   if (needRefresh) {
     return (
-      <p role="status" aria-label="App update" className="notice banner">
+      // Floats above the bottom menu (outside setup), so nothing at the top of a screen hides it.
+      <p role="status" aria-label="App update" className="notice banner floating">
         <span>A new version of the app is ready.</span>
         <button className="outline-button" onClick={() => void updateServiceWorker(true)}>
           Reload

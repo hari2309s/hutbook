@@ -1,4 +1,5 @@
 import { Map as MapLibre, setWorkerUrl, type GeoJSONSource, type StyleSpecification, type Marker } from "maplibre-gl"
+import { loadWorld, type GeoJSON } from "./world.js"
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
 import "maplibre-gl/dist/maplibre-gl.css"
 import { useLayoutEffect, useRef } from "react"
@@ -17,19 +18,6 @@ import { clock, lastPosition, locate, useMyPosition } from "./myPosition.js"
 setWorkerUrl(workerUrl)
 
 export type OverviewPlace = { lat: number; lon: number; label?: string; tripId?: string }
-
-type World = { source: string; layers: Record<"land" | "borders" | "lakes" | "rivers", GeoJSON> }
-type GeoJSON = { type: "FeatureCollection"; features: unknown[] }
-
-let world: Promise<World> | undefined
-function loadWorld(): Promise<World> {
-  world ??= fetch("/overview/world.json").then((r) => {
-    if (!r.ok) throw new Error("No world map")
-    return r.json() as Promise<World>
-  })
-  world.catch(() => (world = undefined))
-  return world
-}
 
 /** Beyond this the 1:50m map has nothing more to show. */
 const MAX_ZOOM = 7
