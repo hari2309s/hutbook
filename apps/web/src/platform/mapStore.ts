@@ -24,7 +24,20 @@ export type SavedArea = {
    * Set for an area saved tile by tile around a trip (decision D14), instead
    * of one prepared file. `bytes` is then unknown (0) until complete.
    */
-  tiles?: { total: number; done: number; build: string; maxzoom: number }
+  tiles?: {
+    total: number
+    done: number
+    build: string
+    maxzoom: number
+    /** "strip": along the route; "area": the whole box. Older saves have neither. */
+    kind?: "strip" | "area"
+    /** Every tile in the area as "z/x/y", comma separated, so it can be checked later. */
+    list?: string
+    /** When every tile was read back and matched what arrived (design 50). */
+    checkedAt?: string
+  }
+  /** Show "remove it" once this day has passed (design 51), as YYYY-MM-DD. */
+  removeAfter?: string
 }
 
 function request<T>(req: IDBRequest<T>): Promise<T> {
@@ -106,11 +119,29 @@ export class MapStore {
   }
 
   /** Stores one map tile and the area's progress together. */
-  async putTile(area: SavedArea, z: number, x: number, y: number, bytes: ArrayBuffer): Promise<void> {
+  async putTile(area: SavedArea, z: number, x: number, y: number, bytes: ArrayBuffer, hash?: string): Promise<void> {
     const db = await this.#open()
     const tx = db.transaction(["chunks", "areas"], "readwrite")
     tx.objectStore("chunks").put(bytes, `${area.id}:t:${z}/${x}/${y}`)
+    // A fingerprint of the tile as it arrived, to check it later (design 50).
+    if (hash) tx.objectStore("chunks").put(hash, `${area.id}:h:${z}/${x}/${y}`)
     tx.objectStore("areas").put(area)
+    await done(tx)
+  }
+
+  async tileHash(id: string, z: number, x: number, y: number): Promise<string | undefined> {
+    const db = await this.#open()
+    return request<string | undefined>(db.transaction("chunks").objectStore("chunks").get(`${id}:h:${z}/${x}/${y}`))
+  }
+
+  /** Forgets some tiles, so they are fetched again. */
+  async dropTiles(id: string, tiles: [number, number, number][]): Promise<void> {
+    const db = await this.#open()
+    const tx = db.transaction("chunks", "readwrite")
+    for (const [z, x, y] of tiles) {
+      tx.objectStore("chunks").delete(`${id}:t:${z}/${x}/${y}`)
+      tx.objectStore("chunks").delete(`${id}:h:${z}/${x}/${y}`)
+    }
     await done(tx)
   }
 

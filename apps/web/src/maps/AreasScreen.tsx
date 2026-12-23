@@ -177,7 +177,9 @@ export function Areas({ device }: { device: Device }) {
                 <span className="row-name">{a.name}</span>
                 <span className={a.complete ? "row-sub" : "row-sub warn"}>
                   {a.complete
-                    ? `${MB(a.tiles ? a.stored : a.bytes)}, ${age(a.builtAt)}`
+                    ? a.removeAfter && a.removeAfter < new Date().toISOString().slice(0, 10)
+                      ? `${MB(a.tiles ? a.stored : a.bytes)}. Trip finished on ${builtOn(a.removeAfter)}, so it can go`
+                      : `${MB(a.tiles ? a.stored : a.bytes)}, ${age(a.builtAt)}`
                     : a.tiles
                       ? `Not finished, ${a.tiles.done} of ${a.tiles.total} parts. Open its trip to carry on.`
                       : `Not finished, ${MB(a.stored)} of ${MB(a.bytes)}`}

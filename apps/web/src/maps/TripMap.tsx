@@ -1,11 +1,10 @@
 import { AnimatePresence, motion } from "motion/react"
 import { lazy, Suspense, useState } from "react"
 import { quick } from "../motion.js"
-import { hrefFor } from "../nav.js"
+import { hrefFor, saveMapHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { covers, stopDownload, useDownload, useSavedAreas } from "./areas.js"
 import type { MapPoint } from "./MapView.js"
-import { AreaTooBig, saveTripArea } from "./tripArea.js"
 import { Overview } from "./Overview.js"
 import { SaveFacts } from "./SaveFacts.js"
 import { Squares } from "./Squares.js"
@@ -83,54 +82,32 @@ export function TripMap({
   const started = areas.find((a) => a.id === id)
   const done = d?.done ?? started?.tiles?.done ?? 0
   const total = d?.total ?? started?.tiles?.total ?? 0
-  const stored = d?.stored ?? started?.stored ?? 0
-
-  const save = async () => {
-    setError(undefined)
-    try {
-      await saveTripArea(device, id, name, points)
-    } catch (e) {
-      setError(e instanceof AreaTooBig ? "This trip’s places are too far apart for one map. Save an area from Offline maps instead." : e instanceof Error ? e.message : String(e))
-    }
-  }
 
   return (
     <>
     {overview}
     {between}
     <div className="no-map map-offer">
-      <AnimatePresence mode="wait" initial={false}>
-      {d?.state === "running" ? (
-        <motion.div key="saving" className="map-offer-part" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={quick}>
-          <p className="map-offer-lead" role="status" aria-label="Map download">
-            Saving the map: {done} of {total} parts, {MB(stored)}
-          </p>
-          <Squares done={done} total={total} label="Map saved so far" />
-          <p>Keep the app open. Saving stops when your phone locks.</p>
-          <SaveFacts from={`OpenStreetMap, read on ${today()}`} />
-          <button type="button" className="outline-button" onClick={() => stopDownload(id)}>
-            Stop
-          </button>
-        </motion.div>
-      ) : (
-        <motion.div key="offer" className="map-offer-part" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={quick}>
-          <p className="map-offer-lead">
-            {started && !started.complete ? `Map not finished: ${done} of ${total} parts saved` : "No offline map for this trip yet"}
-          </p>
-          <p>
-            {started && !started.complete
-              ? "It can’t be used offline yet."
-              : "Roads, paths, water and places around this trip, from OpenStreetMap. Needs internet once."}
-          </p>
-          {d?.state === "failed" && <p className="error-text">Connection lost. {d.error} What’s saved is kept. This map isn’t ready to use yet.</p>}
-          {started && !started.complete && <SaveFacts from={`OpenStreetMap, read from ${savedOn(started.savedAt)}`} />}
-          {error && <p className="error-text">{error}</p>}
-          <button type="button" className="button" onClick={() => void save()}>
-            {started && !started.complete ? "Carry on saving the map" : "Save the map for this trip"}
-          </button>
-        </motion.div>
-      )}
-      </AnimatePresence>
+      <div className="map-offer-part">
+        <p className="map-offer-lead" role="status" aria-label="Map download">
+          {d?.state === "running"
+            ? `Saving the map: ${done} of ${total} parts`
+            : started && !started.complete
+              ? `Map not finished: ${done} of ${total} parts saved`
+              : started?.complete
+                ? "The map is saved but not checked yet"
+                : "No offline map for this trip yet"}
+        </p>
+        {total > 0 && <Squares done={done} total={total} label="Map saved so far" />}
+        <p>
+          {started && !started.complete
+            ? "It can’t be used offline yet."
+            : "Roads, paths, water and places around this trip, from OpenStreetMap. Needs internet once."}
+        </p>
+        <a className="button" href={saveMapHref(tripId)}>
+          {d?.state === "running" ? "See the download" : started ? "Carry on with the map" : "Save the map for this trip"}
+        </a>
+      </div>
     </div>
     </>
   )
