@@ -139,10 +139,17 @@ export async function saveTripArea(device: Device, id: string, name: string, pla
   const build = await latestBuild()
   const list = listOf(plan.tiles)
   let area = await store.area(id)
-  // A different build or a different choice would mix two maps: start again.
-  if (area && (area.tiles?.build !== build || area.tiles?.list !== list)) {
+  // A different build would mix two dates of map: start again.
+  if (area && area.tiles?.build !== build) {
     await store.remove(id)
     area = undefined
+  }
+  // The same build with a different choice (more places, the whole area):
+  // keep the parts already here and fetch only the rest (design 54).
+  if (area && area.tiles?.list !== list) {
+    let have = 0
+    for (const [z, x, y] of plan.tiles) if (await store.hasTile(id, z, x, y)) have++
+    area = { ...area, about: plan.about, bounds: plan.bounds, complete: false, tiles: { ...area.tiles!, total: plan.tiles.length, done: have, kind: plan.kind, list, checkedAt: undefined } }
   }
   area ??= {
     id,
@@ -238,6 +245,29 @@ async function fetchTiles(device: Device, start: SavedArea): Promise<void> {
     document.removeEventListener("visibilitychange", onHide)
     markChanged()
   }
+}
+
+/**
+ * Design 53: the map in squares, each "here" once every street-level part in
+ * it is stored. The square size is picked so there are at most about 40.
+ */
+export async function savedSquares(device: Device, id: string): Promise<{ holes: Tile[]; here: number; total: number } | undefined> {
+  const store = mapStore(device)
+  const area = await store.area(id)
+  if (!area?.tiles?.list) return undefined
+  const top = tilesOf(area.tiles.list).filter(([z]) => z === area.tiles!.maxzoom)
+  if (top.length === 0) return undefined
+  let g = area.tiles.maxzoom
+  const parent = ([z, x, y]: Tile, at: number): string => `${at}/${x >> (z - at)}/${y >> (z - at)}`
+  while (g > 0 && new Set(top.map((t) => parent(t, g))).size > 40) g--
+  const groups = new Map<string, boolean>()
+  for (const t of top) {
+    const k = parent(t, g)
+    if (groups.get(k) === false) continue
+    groups.set(k, await store.hasTile(id, ...t))
+  }
+  const holes = [...groups].filter(([, ok]) => !ok).map(([k]) => k.split("/").map(Number) as Tile)
+  return { holes, here: groups.size - holes.length, total: groups.size }
 }
 
 export type CheckResult = { total: number; missing: Tile[]; damaged: Tile[] }

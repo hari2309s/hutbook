@@ -1,25 +1,20 @@
-import { AnimatePresence, motion } from "motion/react"
-import { lazy, Suspense, useState } from "react"
-import { quick } from "../motion.js"
+import { lazy, Suspense, useEffect, useState } from "react"
 import { hrefFor, saveMapHref } from "../nav.js"
+import { useNetwork } from "../platform/network.js"
 import type { Device } from "../sync/device.js"
-import { covers, stopDownload, useDownload, useSavedAreas } from "./areas.js"
+import { covers, useDownload, useSavedAreas } from "./areas.js"
+import { savedSquares } from "./tripArea.js"
 import type { MapPoint } from "./MapView.js"
 import { Overview } from "./Overview.js"
-import { SaveFacts } from "./SaveFacts.js"
 import { Squares } from "./Squares.js"
 
 // The map on a trip: drawn from a saved area that covers the trip's places.
-// If there is none, offer to save the map around them (decision D14). The
-// map code loads only when a map is shown.
+// Partly saved, it shows what's here and squares for the rest (design 53).
+// Places outside the saved area are named, never drawn on an invented map
+// (design 54). With none, offer to save the map around them (decision D14).
+// The map code loads only when a map is shown.
 
 const MapView = lazy(() => import("./MapView.js"))
-
-const day = (d: Date) => d.toLocaleDateString(undefined, { day: "numeric", month: "long" })
-const today = () => day(new Date())
-const savedOn = (iso?: string) => (iso ? day(new Date(iso)) : "date unknown")
-
-const MB = (b: number) => `${(b / 1e6).toFixed(b < 1e7 ? 1 : 0)} MB`
 
 /** `between` sits under the map, above the map's notes and offers (design 02). */
 export function TripMap({
@@ -40,25 +35,77 @@ export function TripMap({
   const areas = useSavedAreas(device)
   const id = `trip-${tripId}`
   const d = useDownload(id)
-  const [error, setError] = useState<string>()
+  const net = useNetwork()
+  const [plain, setPlain] = useState(false)
+  const started = areas?.find((a) => a.id === id)
+  const partial = started && !started.complete && started.tiles?.list ? started : undefined
+  const squares = useSquares(device, partial ? id : undefined, d?.done)
   if (!areas) return <>{between}</>
 
   const ready = areas.filter((a) => a.complete)
   const area = ready.find((a) => points.some((p) => covers(a, p.lat, p.lon)))
+  const loading = <div className="map-canvas loading" aria-label="Opening the map" />
+
+  // ---------------------------------------------------------------- a saved map, maybe with places outside (54)
   if (area) {
     const inside = points.filter((p) => covers(area, p.lat, p.lon))
     const outside = points.length - inside.length
     return (
       <>
-        <Suspense fallback={<div className="map-canvas loading" aria-label="Opening the map" />}>
-          <MapView device={device} area={area} points={inside} />
+        <Suspense fallback={loading}>
+          <MapView device={device} area={area} points={points} />
         </Suspense>
-        {between}
         {outside > 0 && (
-          <p className="hint">
-            {outside} {outside === 1 ? "place is" : "places are"} outside this saved map.
-          </p>
+          <div className="map-state">
+            <h2 className="download-title">
+              No map <span className="serif-half">here</span>
+            </h2>
+            <p className="download-text">
+              Past the dashed line there’s no saved map{net.state === "online" ? "" : ", and no internet to load it"}. {outside === 1 ? "One place is" : `${outside} places are`} out there.
+            </p>
+            <div className="notice">
+              <p className="row-name">What still works</p>
+              <p>Your plan, stops and notes. Roads, paths, rivers and heights are missing, so don’t find your way by that part alone.</p>
+            </div>
+            <a className="button secondary" href={saveMapHref(tripId)}>
+              Save this part when I’m online
+            </a>
+          </div>
         )}
+        {between}
+      </>
+    )
+  }
+
+  // ---------------------------------------------------------------- a map partly saved (53)
+  if (partial && squares && !plain) {
+    const running = d?.state === "running"
+    return (
+      <>
+        <Suspense fallback={loading}>
+          <MapView device={device} area={partial} points={points} holes={squares.holes} />
+        </Suspense>
+        <div className="map-state">
+          <h2 className="download-title">
+            Map <span className="serif-half">{running ? "is loading" : "isn’t finished"}</span>
+          </h2>
+          <p className="download-text">
+            {squares.here} of {squares.total} squares are here.{" "}
+            {running ? "The rest fill in as they arrive." : "The rest come when you carry on saving, with internet."}
+          </p>
+          <div className="notice">
+            <p className="row-name">Safe to use already</p>
+            <p>Your plan, stops and notes live on this phone, so they always show first. Only the background is still coming.</p>
+          </div>
+          {!running && <p className="download-text">The rest need internet. Once the whole area is saved, the map opens straight away, with or without signal.</p>}
+          <a className="button" href={saveMapHref(tripId)}>
+            {running ? "See the download" : "Save this area"}
+          </a>
+          <button type="button" className="button secondary" onClick={() => setPlain(true)}>
+            Carry on without the background
+          </button>
+        </div>
+        {between}
       </>
     )
   }
@@ -79,7 +126,6 @@ export function TripMap({
     )
   }
 
-  const started = areas.find((a) => a.id === id)
   const done = d?.done ?? started?.tiles?.done ?? 0
   const total = d?.total ?? started?.tiles?.total ?? 0
 
@@ -111,4 +157,20 @@ export function TripMap({
     </div>
     </>
   )
+}
+
+/** Which squares of a partly saved map are here, read again as parts arrive. */
+function useSquares(device: Device, id: string | undefined, done: number | undefined) {
+  const [squares, setSquares] = useState<{ holes: [number, number, number][]; here: number; total: number }>()
+  // Read again every 25 parts, not on each one.
+  const step = Math.floor((done ?? 0) / 25)
+  useEffect(() => {
+    if (!id) return setSquares(undefined)
+    let live = true
+    void savedSquares(device, id).then((s) => live && setSquares(s))
+    return () => {
+      live = false
+    }
+  }, [device, id, step])
+  return squares
 }

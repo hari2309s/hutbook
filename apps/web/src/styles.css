@@ -5420,3 +5420,28 @@ section[aria-label="Sync"] .button-pair {
 .map-offer .squares {
   margin: 4px 0 8px;
 }
+
+/* ---------------------------------------------------------------- map loading and no map here (designs 53, 54) */
+
+.map-state {
+  display: grid;
+  gap: 12px;
+  margin: 24px 0 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.map-state > * {
+  margin: 0;
+}
+
+.map-state .notice p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.map-state .notice .row-name {
+  margin-bottom: 4px;
+  font-size: 17px;
+}

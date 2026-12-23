@@ -11,10 +11,11 @@ import type { Device } from "../sync/device.js"
 import { areaTiles, covers } from "./areas.js"
 import { readTile } from "./tripArea.js"
 import { addLines, type MapLine } from "./lines.js"
-
-const NO_LINES: MapLine[] = []
+import { drawHoles, type TileId } from "./holes.js"
 import { mapColours, mapStyle } from "./style.js"
 import { useTheme } from "../platform/theme.js"
+
+const NO_LINES: MapLine[] = []
 
 // A map drawn only from an area saved on this phone (decision D13). Points
 // sit exactly where their source put them. "Where am I" asks the GPS once,
@@ -59,15 +60,24 @@ export default function MapView({
   points,
   findMe: showFindMe = true,
   lines = NO_LINES,
+  holes,
 }: {
   device: Device
   area: SavedArea
   points: MapPoint[]
   findMe?: boolean
   lines?: MapLine[]
+  /** Parts not saved yet (design 53). */
+  holes?: TileId[]
 }) {
   const box = useRef<HTMLDivElement>(null)
   const map = useRef<MapLibre>(undefined)
+  const holesNow = useRef(holes)
+  holesNow.current = holes
+  useEffect(() => {
+    const m = map.current
+    if (m?.loaded() && holes) drawHoles(m, holes, mapColours())
+  }, [holes])
   const [here, setHere] = useState<{ state: "idle" } | { state: "looking" } | { state: "found"; p: Position } | { state: "failed"; message: string }>({
     state: "idle",
   })
@@ -87,13 +97,20 @@ export default function MapView({
       pmtilesProtocol().add(tiles)
       style = mapStyle({ type: "vector", url: `pmtiles://${tiles.source.getKey()}` })
     }
+    // Places outside the saved area stay on the map, on blank ground past the
+    // dashed line (design 54): the view and its limits take them in.
+    const lons = points.map((p) => p.lon)
+    const lats = points.map((p) => p.lat)
+    const outside = points.some((p) => p.lon < w || p.lon > e || p.lat < s || p.lat > n)
+    const all: [number, number, number, number] = [Math.min(w, ...lons), Math.min(s, ...lats), Math.max(e, ...lons), Math.max(n, ...lats)]
     const m = new MapLibre({
       container: box.current,
       style,
-      bounds: points.length ? undefined : [w, s, e, n],
-      center: points.length ? [points[0]!.lon, points[0]!.lat] : undefined,
-      zoom: points.length ? 11 : undefined,
-      maxBounds: [w - 0.5, s - 0.5, e + 0.5, n + 0.5],
+      bounds: outside ? [Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)] : points.length ? undefined : [w, s, e, n],
+      fitBoundsOptions: { padding: 40 },
+      center: !outside && points.length ? [points[0]!.lon, points[0]!.lat] : undefined,
+      zoom: !outside && points.length ? 11 : undefined,
+      maxBounds: [all[0] - 0.5, all[1] - 0.5, all[2] + 0.5, all[3] + 0.5],
       attributionControl: false,
       dragRotate: false,
       pitchWithRotate: false,
@@ -105,6 +122,7 @@ export default function MapView({
         type: "geojson",
         data: { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] } },
       })
+      if (holesNow.current) drawHoles(m, holesNow.current, C)
       m.addLayer({ id: "outline", type: "line", source: "outline", paint: { "line-color": C.muted, "line-width": 1.5, "line-dasharray": [4, 3] } })
       addLines(m, lines, C)
       m.addSource("points", {
