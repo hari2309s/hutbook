@@ -5926,3 +5926,60 @@ a.change-link {
   font-size: 14px;
   opacity: 0.85;
 }
+
+/* ---------------------------------------------------------------- your people (design 19) */
+
+.people-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.people-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.people-list .row-name,
+.people-list .row-sub {
+  display: block;
+}
+
+.people-ask {
+  margin-top: 16px;
+  padding: 16px 14px 14px;
+  border-radius: 4px;
+  background: var(--highlight);
+}
+
+.people-ask-title {
+  margin: 0 0 10px;
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.people-ask p {
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.people-ask .button-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.people-invite {
+  margin-top: 24px;
+}
+
+.people-off {
+  margin-top: 24px;
+}

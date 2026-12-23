@@ -119,6 +119,12 @@ export type PlanDoc = {
   huts?: Record<string, HutDetails>
   /** The trip's own hut book, keyed by the stay's item id, then page id (hut.ts). */
   hutBook?: Record<string, Record<string, BookPage>>
+  /**
+   * People taken off the trip (design 19), keyed by person. Phones that have
+   * this stop syncing the trip with them. What they added stays. Bringing
+   * someone back sets `back`; the entry itself stays.
+   */
+  removed?: Record<PersonId, { by: PersonId; at: string; back?: string }>
 }
 
 export type NumberUse = "police" | "ambulance" | "fire" | "general"
@@ -463,6 +469,28 @@ export function setVote(id: string, person: PersonId, vote: 1 | -1 | null): Plan
       if (person in item.votes) delete item.votes[person]
     } else if (item.votes[person] !== vote) item.votes[person] = vote
   }
+}
+
+/** Takes someone off the trip (design 19). */
+export function removePerson(person: PersonId, by: PersonId, at: string): PlanChange {
+  return (d) => {
+    if (!d.removed) d.removed = {}
+    d.removed[person] = { by, at }
+  }
+}
+
+/** Brings someone back onto the trip. */
+export function bringBackPerson(person: PersonId, at: string): PlanChange {
+  return (d) => {
+    const r = d.removed?.[person]
+    if (r && !r.back) r.back = at
+  }
+}
+
+/** Whether someone is off the trip now. */
+export function isRemoved(doc: PlanDoc, person: PersonId): boolean {
+  const r = doc.removed?.[person]
+  return !!r && !r.back
 }
 
 /** Your line for a day, replaced whole. Empty text takes it away. */
