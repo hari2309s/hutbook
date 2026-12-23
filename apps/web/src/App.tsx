@@ -29,6 +29,7 @@ import { TicketView } from "./trips/TicketView.js"
 import { CostView, MoneyView } from "./trips/MoneyView.js"
 import { PackingView } from "./trips/PackingView.js"
 import { IdeasView } from "./trips/IdeasView.js"
+import { ClashView } from "./trips/ClashView.js"
 import { Areas } from "./maps/AreasScreen.js"
 import { Emergency } from "./safety/Emergency.js"
 import { NetworkBadge } from "./NetworkBadge.js"
@@ -50,6 +51,7 @@ const TITLES: Record<Screen, string> = {
   cost: "Add a cost",
   packing: "Packing",
   ideas: "Ideas",
+  clash: "Two bookings",
   maps: "Offline maps",
   emergency: "Emergency",
   here: "Here",
@@ -122,7 +124,7 @@ export function App() {
         <h1>
           <AnimatePresence mode="wait" initial={false}>
             <motion.span key={location.hash || "#"} className="title-text" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.15 }}>
-          {route.tripId && route.screen !== "ticket" && route.screen !== "emergency" && route.screen !== "money" && route.screen !== "cost" && route.screen !== "packing" && opening.state === "open" ? (
+          {route.tripId && route.screen !== "ticket" && route.screen !== "emergency" && route.screen !== "money" && route.screen !== "cost" && route.screen !== "packing" && route.screen !== "clash" && opening.state === "open" ? (
             <TripTitle device={opening.value} tripId={route.tripId} day={route.day} ideas={screen === "ideas"} />
           ) : screen === "cost" && route.itemId ? (
             "Correct a cost"
@@ -231,6 +233,11 @@ export function App() {
                 <IdeasView device={opening.value} tripId={route.tripId} />
               </Screen>
             )}
+            {screen === "clash" && route.tripId && route.day && (
+              <Screen key={`clash-${route.tripId}-${route.day}`}>
+                <ClashView device={opening.value} tripId={route.tripId} day={route.day} />
+              </Screen>
+            )}
             {screen === "maps" && (
               <Screen key="maps">
                 <Areas device={opening.value} />
@@ -278,6 +285,7 @@ function backFor(route: ReturnType<typeof useRoute>, setupDone: boolean): { href
   if (route.screen === "test" || route.screen === "install" || route.screen === "list") return { href: hrefFor("settings"), label: "Back to settings" }
   if (route.screen === "new" || route.screen === "trip") return { href: hrefFor("trips"), label: "Back to your trips" }
   if (route.screen === "ticket" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
+  if (route.screen === "clash" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "ideas" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "packing" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "money" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }

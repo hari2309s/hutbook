@@ -18,7 +18,7 @@ import type { DocHandle } from "@automerge/automerge-repo"
 import { motion } from "motion/react"
 import { useEffect, useState } from "react"
 import { appear, expand } from "../motion.js"
-import { goTo, ideasHref, moneyHref, packingHref, tripHref } from "../nav.js"
+import { clashHref, goTo, ideasHref, moneyHref, packingHref, tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
 import { trackSave } from "../sync/saving.js"
@@ -210,7 +210,7 @@ function stayWords(plan: PlanDoc, stays: PlanItem[], me: string, tripId: string,
   const booked = stays.filter((s) => Object.values(s.claims).includes("booked"))
   if (booked.length >= 2) {
     return (
-      <a className="day-clash" href={tripHref(tripId, day ?? "none")}>
+      <a className="day-clash" href={clashHref(tripId, day ?? "none")}>
         Two bookings, pick one
       </a>
     )
