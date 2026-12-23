@@ -31,6 +31,7 @@ import { PackingView } from "./trips/PackingView.js"
 import { IdeasView } from "./trips/IdeasView.js"
 import { ClashView } from "./trips/ClashView.js"
 import { HistoryView } from "./trips/HistoryView.js"
+import { StoryView } from "./trips/StoryView.js"
 import { Areas } from "./maps/AreasScreen.js"
 import { Emergency } from "./safety/Emergency.js"
 import { NetworkBadge } from "./NetworkBadge.js"
@@ -54,6 +55,7 @@ const TITLES: Record<Screen, string> = {
   ideas: "Ideas",
   clash: "Two bookings",
   history: "What changed",
+  story: "The finished trip",
   maps: "Offline maps",
   emergency: "Emergency",
   here: "Here",
@@ -247,6 +249,11 @@ export function App() {
                 <HistoryView device={opening.value} tripId={route.tripId} when={route.when} />
               </Screen>
             )}
+            {screen === "story" && route.tripId && (
+              <Screen key={`story-${route.tripId}`}>
+                <StoryView device={opening.value} tripId={route.tripId} />
+              </Screen>
+            )}
             {screen === "maps" && (
               <Screen key="maps">
                 <Areas device={opening.value} />
@@ -296,6 +303,7 @@ function backFor(route: ReturnType<typeof useRoute>, setupDone: boolean): { href
   if (route.screen === "ticket" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "history" && route.tripId)
     return route.when ? { href: historyHref(route.tripId), label: "Back to what changed" } : { href: tripHref(route.tripId), label: "Back to the trip" }
+  if (route.screen === "story" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "clash" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "ideas" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "packing" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }

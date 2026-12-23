@@ -1,0 +1,168 @@
+import {
+  activeKinds,
+  addCompanion,
+  addPackItem,
+  addPlanItem,
+  companions,
+  itemsOn,
+  memoriesOn,
+  packItems,
+  setMemory,
+  tripDays,
+  type PlanChange,
+  type PlanDoc,
+} from "@hutbook/core"
+import type { DocHandle } from "@automerge/automerge-repo"
+import { AnimatePresence, motion } from "motion/react"
+import { useState } from "react"
+import { appear, expand, stagger } from "../motion.js"
+import { goToTrip } from "../nav.js"
+import type { Device } from "../sync/device.js"
+import { openTripPage } from "../sync/exportPage.js"
+import { changePlan, createTrip, openPlan, useDoc, usePlan } from "../sync/trips.js"
+import { formatDay, formatDayNumber, formatWeekday } from "./format.js"
+import { listWords, nameOf, tripPeople, ways } from "./money.js"
+
+// Design 40: the finished trip as one page, a line to remember each day by,
+// and a book to print. Each person writes their own line for a day, so
+// lines written on different phones are all kept.
+
+export function StoryView({ device, tripId }: { device: Device; tripId: string }) {
+  const opening = usePlan(device, tripId)
+  const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
+  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (!plan || opening.state !== "open") return null
+  return <Story device={device} tripId={tripId} plan={plan} handle={opening.value} />
+}
+
+const NUMBERS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"]
+
+function Story({ device, tripId, plan, handle }: { device: Device; tripId: string; plan: PlanDoc; handle: DocHandle<PlanDoc, any> }) {
+  const me = device.identity.deviceId
+  const days = tripDays(plan)
+  const people = tripPeople(plan, me)
+  const [editing, setEditing] = useState<string>()
+  const [error, setError] = useState<string>()
+  const [copying, setCopying] = useState(false)
+
+  const run = (fn: PlanChange) => {
+    setError(undefined)
+    return changePlan(handle, fn).catch((e) => setError(`Not kept: ${e instanceof Error ? e.message : String(e)}`))
+  }
+
+  // Who wrote this trip: anyone who added to it or wrote a line.
+  const writers = new Set<string>()
+  for (const i of Object.values(plan.items)) writers.add(i.by)
+  for (const day of Object.values(plan.memories ?? {})) for (const p of Object.keys(day)) writers.add(p)
+  const wrote = people.filter((p) => writers.has(p))
+  const byLine =
+    wrote.length === 0
+      ? ""
+      : people.length > 1 && wrote.length === people.length
+        ? `Written by ${people.length === 2 ? "both" : `all ${ways(people.length).replace(" ways", "")}`} of you`
+        : `Written by ${listWords(wrote.map((p) => (p === me ? "you" : nameOf(plan, p, me))))}`
+
+  const copy = async () => {
+    setCopying(true)
+    setError(undefined)
+    try {
+      const where = plan.where
+      const id = await createTrip(device, { name: `${plan.name} again`, dates: null, kinds: activeKinds(plan), ...(where ? { where } : {}) })
+      const fresh = await openPlan(device, id)
+      const at = new Date().toISOString()
+      // The plan's things come along as ideas (the new trip has no dates yet), and the packing list unticked.
+      const items = Object.values(plan.items).filter((i) => !i.archived)
+      const pack = packItems(plan)
+      const others = companions(plan)
+      await changePlan(fresh, (d) => {
+        for (const i of items) addPlanItem({ id: crypto.randomUUID(), kind: i.kind, text: i.text, day: null, by: me, at, ...(i.place ? { place: i.place } : {}) })(d)
+        for (const c of others) addCompanion({ id: c.id, name: c.name, by: me, at })(d)
+        for (const p of pack) addPackItem({ id: crypto.randomUUID(), text: p.text, note: p.note, who: p.who, by: me, at })(d)
+      })
+      goToTrip(id)
+    } catch (e) {
+      setCopying(false)
+      setError(`No new trip: ${e instanceof Error ? e.message : String(e)}`)
+    }
+  }
+
+  return (
+    <motion.section aria-label="The finished trip" className="story" {...appear}>
+      <h2 className="story-title">{days.length ? `${NUMBERS[days.length] ?? days.length} ${days.length === 1 ? "day" : "days"}, one book` : "One book"}</h2>
+      {byLine && <p className="story-sub">{byLine}</p>}
+
+      {days.length === 0 ? (
+        <p className="empty">This trip has no dates, so there are no days to remember yet.</p>
+      ) : (
+        <ul className="story-table">
+          {days.map((d, n) => {
+            const lines = memoriesOn(plan, d)
+            const latest = lines.at(-1)
+            const first = itemsOn(plan, d)[0]
+            return (
+              <motion.li key={d} {...stagger(n)}>
+                <button type="button" className="story-row" aria-expanded={editing === d} onClick={() => setEditing(editing === d ? undefined : d)}>
+                  <span className="story-date" aria-hidden="true">
+                    <span className="story-week">{formatWeekday(d)}</span>
+                    <span className="story-num">{formatDayNumber(d)}</span>
+                  </span>
+                  <span className="story-text">
+                    <span className="story-day">{plan.dayTitles[d] || first?.text || formatDay(d)}</span>
+                    <span className={latest ? "story-line" : "story-line empty-line"}>{latest ? latest.text : "Add a line to remember"}</span>
+                  </span>
+                </button>
+                <AnimatePresence initial={false}>
+                  {editing === d && <LineEditor key="edit" day={d} plan={plan} me={me} onSave={(text) => void run(setMemory(d, me, text, new Date().toISOString())).then(() => setEditing(undefined))} />}
+                </AnimatePresence>
+              </motion.li>
+            )
+          })}
+        </ul>
+      )}
+
+      <p className="story-note">Each phone it’s shared with keeps its own copy.</p>
+      {error && (
+        <p className="alert" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="stack story-buttons">
+        <button type="button" className="button" onClick={() => openTripPage(device, plan)}>
+          Make a book to print
+        </button>
+        <button type="button" className="button secondary" disabled={copying} onClick={() => void copy()}>
+          {copying ? "Starting the new trip…" : "Start a new trip from this one"}
+        </button>
+      </div>
+      <p className="story-hint">The book opens as a page to print or save.</p>
+    </motion.section>
+  )
+}
+
+function LineEditor({ day, plan, me, onSave }: { day: string; plan: PlanDoc; me: string; onSave: (text: string) => void }) {
+  const lines = memoriesOn(plan, day)
+  const mine = lines.find((l) => l.person === me)
+  const [text, setText] = useState(mine?.text ?? "")
+  return (
+    <motion.form
+      className="story-edit"
+      {...expand}
+      style={{ overflow: "hidden" }}
+      onSubmit={(e) => {
+        e.preventDefault()
+        onSave(text)
+      }}
+    >
+      {lines.filter((l) => l.person !== me).map((l) => (
+        <p key={l.person} className="story-other">
+          “{l.text}”, {nameOf(plan, l.person, me)}
+        </p>
+      ))}
+      <label className="field">
+        <span className="field-label">Your line for {formatDay(day)}</span>
+        <input className="input" value={text} placeholder="Dinner by the river, in the rain" onChange={(e) => setText(e.target.value)} autoFocus enterKeyHint="done" maxLength={140} />
+      </label>
+      <button className="button">{text.trim() ? "Keep this line" : mine ? "Take my line away" : "Keep this line"}</button>
+    </motion.form>
+  )
+}
