@@ -2,7 +2,7 @@ import { orderKeyBetween } from "./list.js"
 import type { Cost } from "./money.js"
 import type { Companion, PackItem } from "./packing.js"
 import type { DriveLeg } from "./drive.js"
-import type { HutDetails } from "./hut.js"
+import type { BookPage, HutDetails } from "./hut.js"
 
 // The plan document: one per trip, shared with everyone planning it.
 // docs/ARCHITECTURE.md, "Data and conflict rules". Rules kept here:
@@ -104,6 +104,8 @@ export type PlanDoc = {
   drives?: Record<string, DriveLeg>
   /** Hut details written by people on the trip, keyed by the stay's item id (hut.ts). */
   huts?: Record<string, HutDetails>
+  /** The trip's own hut book, keyed by the stay's item id, then page id (hut.ts). */
+  hutBook?: Record<string, Record<string, BookPage>>
 }
 
 export type NumberUse = "police" | "ambulance" | "fire" | "general"

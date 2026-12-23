@@ -255,7 +255,7 @@ Your trips, a trip without a saved map, and the empty trips screen all open with
 
 - **No hut database.** A stay on a trip marked Far from roads has "Hut details": sleeps, water, heat, toilet and phone signal, written by anyone on the trip. Each detail is one value with who wrote it and when, replaced whole, so two people changing different details both keep theirs. Added to the plan as `huts`, keyed by the stay. Undo and What changed cover it.
 - **How far:** a straight line from where the phone last was, found only when tapped (rule 6), with the time and accuracy. It says "not along the trail": there's no trail to measure along (rule 3). No walking time or climbing.
-- **Not yet:** the hut book (design 34) and "Latest in the hut book", until that's decided.
+- **Not yet:** a hut book shared beyond the trip (D27).
 
 ## D25. The climb: a GPX track, with heights saved while online
 
@@ -278,3 +278,12 @@ Your trips, a trip without a saved map, and the empty trips screen all open with
 - **When:** sunrise and sunset are worked out on the phone (NOAA approximation, `sun.ts`, also used by the climb). Midnight sun counts as day and polar night as night.
 - **No timers** (rule 6): it's worked out when the app opens, comes back to the front, or changes screen. Open on one screen across sunset, it changes at the next of those.
 - **Remembered:** the last answer and when it runs out (the next sunrise or sunset) are kept on the phone, so the colours are right before the first paint and after a reload, when this visit's GPS fix is gone.
+
+## D27. The hut book, inside the trip
+
+*23 December 2026. From design 34, building only the choice design/README.md allows.*
+
+- **Only people on this trip read it.** Each stay on the trip has its own hut book: pages with the text, who wrote it, when, and the day. Added to the plan as `hutBook`, keyed by the stay, then by page. It syncs like the rest of the trip.
+- **Pages are only added.** Undo in What changed archives a page; nothing is deleted.
+- **The hut screen** shows the newest page under "Latest in the hut book", with a button to read or write in the book.
+- **Not built:** "Anyone who saves this hut". It needs a hut document shared beyond the trip, moderation, and a privacy decision (what a first name reveals, and how a page is taken back once others have it). Waiting for the owner.
