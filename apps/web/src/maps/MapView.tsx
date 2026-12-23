@@ -10,7 +10,8 @@ import type { SavedArea } from "../platform/mapStore.js"
 import type { Device } from "../sync/device.js"
 import { areaTiles, covers } from "./areas.js"
 import { readTile } from "./tripArea.js"
-import { MAP_COLOURS, mapStyle } from "./style.js"
+import { mapColours, mapStyle } from "./style.js"
+import { useTheme } from "../platform/theme.js"
 
 // A map drawn only from an area saved on this phone (decision D13). Points
 // sit exactly where their source put them. "Where am I" asks the GPS once,
@@ -56,8 +57,10 @@ export default function MapView({ device, area, points, findMe: showFindMe = tru
     state: "idle",
   })
 
+  const theme = useTheme()
   useEffect(() => {
     if (!box.current) return
+    const C = mapColours()
     const [w, s, e, n] = area.bounds
     let style
     if (area.tiles) {
@@ -87,7 +90,7 @@ export default function MapView({ device, area, points, findMe: showFindMe = tru
         type: "geojson",
         data: { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] } },
       })
-      m.addLayer({ id: "outline", type: "line", source: "outline", paint: { "line-color": MAP_COLOURS.muted, "line-width": 1.5, "line-dasharray": [4, 3] } })
+      m.addLayer({ id: "outline", type: "line", source: "outline", paint: { "line-color": C.muted, "line-width": 1.5, "line-dasharray": [4, 3] } })
       m.addSource("points", {
         type: "geojson",
         data: {
@@ -99,30 +102,30 @@ export default function MapView({ device, area, points, findMe: showFindMe = tru
         id: "points",
         type: "circle",
         source: "points",
-        paint: { "circle-radius": 6.5, "circle-color": MAP_COLOURS.clay, "circle-stroke-color": MAP_COLOURS.ink, "circle-stroke-width": 2.5 },
+        paint: { "circle-radius": 6.5, "circle-color": C.clay, "circle-stroke-color": C.ink, "circle-stroke-width": 2.5 },
       })
       m.addLayer({
         id: "point-labels",
         type: "symbol",
         source: "points",
         layout: { "text-field": ["get", "label"], "text-font": ["Noto Sans Medium"], "text-size": 13, "text-offset": [0, 1.3], "text-anchor": "top" },
-        paint: { "text-color": MAP_COLOURS.ink, "text-halo-color": MAP_COLOURS.halo, "text-halo-width": 2 },
+        paint: { "text-color": C.text, "text-halo-color": C.halo, "text-halo-width": 2 },
       })
       m.addSource("here", { type: "geojson", data: { type: "FeatureCollection", features: [] } })
-      m.addLayer({ id: "here-accuracy", type: "fill", source: "here", filter: ["==", ["geometry-type"], "Polygon"], paint: { "fill-color": MAP_COLOURS.ink, "fill-opacity": 0.12 } })
+      m.addLayer({ id: "here-accuracy", type: "fill", source: "here", filter: ["==", ["geometry-type"], "Polygon"], paint: { "fill-color": C.text, "fill-opacity": 0.12 } })
       m.addLayer({
         id: "here-dot",
         type: "circle",
         source: "here",
         filter: ["==", ["geometry-type"], "Point"],
-        paint: { "circle-radius": 6, "circle-color": MAP_COLOURS.ink, "circle-stroke-color": MAP_COLOURS.halo, "circle-stroke-width": 2.5 },
+        paint: { "circle-radius": 6, "circle-color": C.text, "circle-stroke-color": C.halo, "circle-stroke-width": 2.5 },
       })
     })
     return () => {
       m.remove()
       map.current = undefined
     }
-  }, [device, area, points])
+  }, [device, area, points, theme])
 
   const findMe = async () => {
     setHere({ state: "looking" })

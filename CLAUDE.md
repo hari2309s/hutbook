@@ -7,7 +7,7 @@ The name comes from the logbook hikers sign in mountain huts: shared, readable w
 ## Read first
 
 - `docs/ARCHITECTURE.md`: the 24 decisions. Four are agreed. The rest are recommendations.
-- `design/README.md`: the 32 screen designs.
+- `design/README.md`: the 40 screen designs, in light and dark.
 - `docs/DECISIONS.md`: anything decided since. Create it when first needed.
 
 If code and a decision disagree, stop and ask. Don't quietly pick one.
@@ -50,7 +50,7 @@ Keep these behind small interfaces, so a native shell can replace them later: `S
 
 ## Look and words
 
-Colours come from the app icon (`design/icon.png`, D20): slate `#464E57` for actions, routes, lines and secondary text; ink `#24282D` for text; clay `#B88E78` for trip days, map stops, header bars and the active tab marker; paper `#E6DDD3` for the menu and date squares; page `#EEE9E3`; light `#F7F2EC` for cards, maps and text on slate; soft clay `#D8C8BB` for selected cards; water `#C4C1BC`; red `#A3182C` for warnings only. Text on clay is always ink, and clay is never a text colour on light backgrounds. No purple, blue, orange or yellow. No illustrations, except the app icon (D19). Font: Overpass (400 and 700) for everything, bundled with the app. Overpass sits slightly high in its line, so nudge button and title labels down about 1.5 px to centre them. Capital I and small l look alike, so show any code people type by hand in a different font. Text 14 px or larger where possible. Touch targets are at least 44 px. Use plain words and short sentences, with no technical terms on screen.
+Colours come from the app icon (`design/icon.png`, D20): slate `#464E57` for actions, routes, lines and secondary text; ink `#24282D` for text; clay `#B88E78` for trip days, map stops, header bars and the active tab marker; paper `#E6DDD3` for the menu and date squares; page `#EEE9E3`; light `#F7F2EC` for cards, maps and text on slate; soft clay `#D8C8BB` for selected cards; water `#C4C1BC`; red `#A3182C` for warnings only. Text on clay is always ink, and clay is never a text colour on light backgrounds. Dark theme (`design/dark/`, D22) is built around clay `#B88E78`: main buttons, header bars, trip days, ticks and the active tab, always with `#1C140F` text or marks on them. Maps are deep clay: land `#6E4F42`, water `#2B1D16`, roads `#8F6D5D`, borders `#AB8874`, routes and stops cream `#F7F2EC`. The selected calendar day is paper `#E6DDD3`. Page `#261B16`, cards `#3A2A22`, menu `#1E1511`, date squares and selected cards `#6A4E41`, card borders `#8A6C5D`, dividers `#4C3A30`, text `#F7F2EC`, secondary text `#D8C8BB`, warnings `#FF9090`, the 112 button `#C2182F`. The trail screens use true black to save battery, with a clay route. QR codes stay dark on light in both themes so they scan. Define colours as named theme values, never fixed in components. No purple, blue, orange or yellow. No illustrations, except the app icon (D19). Font: Overpass (400 and 700) for everything, bundled with the app. Overpass sits slightly high in its line, so nudge button and title labels down about 1.5 px to centre them. Capital I and small l look alike, so show any code people type by hand in a different font. Text 14 px or larger where possible. Touch targets are at least 44 px. Use plain words and short sentences, with no technical terms on screen.
 
 ## Working here
 

@@ -134,8 +134,8 @@ export function OfflineCheck({ device, tripId, plan }: { device: Device; tripId:
 function Done() {
   return (
     <svg className="check-icon" role="img" aria-label="Ready" width="26" height="26" viewBox="0 0 26 26">
-      <circle cx="13" cy="13" r="12" fill="var(--slate)" />
-      <path d="M7.5 13.5l3.5 3.5 7-8" fill="none" stroke="#F7F2EC" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="13" cy="13" r="12" style={{ fill: "var(--action)" }} />
+      <path d="M7.5 13.5l3.5 3.5 7-8" fill="none" style={{ stroke: "var(--on-action)" }} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -143,9 +143,9 @@ function Done() {
 function Warn() {
   return (
     <svg className="check-icon" role="img" aria-label="Not ready" width="26" height="26" viewBox="0 0 26 26">
-      <path d="M13 2.5L25 23.5H1z" fill="var(--red)" />
-      <path d="M13 10v6" stroke="#F7F2EC" strokeWidth="2.6" strokeLinecap="round" />
-      <circle cx="13" cy="19.6" r="1.5" fill="#F7F2EC" />
+      <path d="M13 2.5L25 23.5H1z" style={{ fill: "var(--red-strong)" }} />
+      <path d="M13 10v6" style={{ stroke: "#F7F2EC" }} strokeWidth="2.6" strokeLinecap="round" />
+      <circle cx="13" cy="19.6" r="1.5" style={{ fill: "#F7F2EC" }} />
     </svg>
   )
 }

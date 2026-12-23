@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client"
 import "@fontsource/overpass/400.css"
 import "@fontsource/overpass/700.css"
 import "./styles.css"
+import "./platform/theme.js"
 import { App } from "./App.js"
 
 const root = document.getElementById("root")

@@ -4,7 +4,8 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
 import "maplibre-gl/dist/maplibre-gl.css"
 import { pmtilesProtocol } from "./protocol.js"
 import { useEffect, useRef, useState } from "react"
-import { MAP_COLOURS, mapStyle } from "./style.js"
+import { mapColours, mapStyle } from "./style.js"
+import { useTheme } from "../platform/theme.js"
 import { latestBuild } from "./tripArea.js"
 
 // An online map around a position (design 07), for when no saved map covers
@@ -47,8 +48,10 @@ export default function LiveMap({ p }: { p: Position }) {
     }
   }, [])
 
+  const theme = useTheme()
   useEffect(() => {
     if (!box.current || !build) return
+    const C = mapColours()
     pmtilesProtocol()
     const m = new MapLibre({
       container: box.current,
@@ -71,17 +74,17 @@ export default function LiveMap({ p }: { p: Position }) {
           ],
         },
       })
-      m.addLayer({ id: "here-accuracy", type: "fill", source: "here", filter: ["==", ["geometry-type"], "Polygon"], paint: { "fill-color": MAP_COLOURS.ink, "fill-opacity": 0.12 } })
+      m.addLayer({ id: "here-accuracy", type: "fill", source: "here", filter: ["==", ["geometry-type"], "Polygon"], paint: { "fill-color": C.text, "fill-opacity": 0.12 } })
       m.addLayer({
         id: "here-dot",
         type: "circle",
         source: "here",
         filter: ["==", ["geometry-type"], "Point"],
-        paint: { "circle-radius": 6, "circle-color": MAP_COLOURS.ink, "circle-stroke-color": MAP_COLOURS.halo, "circle-stroke-width": 2.5 },
+        paint: { "circle-radius": 6, "circle-color": C.text, "circle-stroke-color": C.halo, "circle-stroke-width": 2.5 },
       })
     })
     return () => m.remove()
-  }, [build, p])
+  }, [build, p, theme])
 
   if (error) return <p className="no-map">{error}</p>
   return (

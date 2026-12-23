@@ -7,23 +7,36 @@
    the phone's monospace font, where capital I and small l differ. */
 
 :root {
-  /* Colours come from the app icon (design/icon.png), D20. */
-  --slate: #464e57; /* actions, routes, lines, secondary text */
+  /* Colours come from the app icon (design/icon.png), D20. Named by what
+     they do, so the dark theme (D22) swaps them in one place. */
+  --slate: #464e57;
   --ink: #24282d; /* text */
-  --muted: #464e57;
-  --line: #464e57;
-  --line-soft: #d8c8bb;
+  --muted: #464e57; /* secondary text, links */
+  --line: #464e57; /* edges of buttons, fields, boxes */
+  --line-soft: #d8c8bb; /* dividers */
+  --field-edge: #24282d;
+  --action: #464e57; /* main buttons, ticks, the + */
+  --on-action: #f7f2ec; /* text and marks on them */
   --clay: #b88e78; /* trip days, map stops, header bar, active tab */
-  --paper: #e6ddd3; /* menu, date squares */
+  --on-clay: #24282d;
+  --menu: #e6ddd3;
+  --menu-glass: rgb(230 221 211 / 0.92);
+  --date: #e6ddd3; /* date squares */
+  --paper: #e6ddd3;
   --page: #eee9e3;
-  --light: #f7f2ec; /* cards, maps, text on slate */
+  --light: #f7f2ec; /* cards, fields, maps */
   --soft-clay: #d8c8bb; /* selected cards */
   --unpicked: #c7b8ac; /* edges of choices not picked */
   --water: #c4c1bc;
   --band: #b88e78;
+  --band-glass: rgb(184 142 120 / 0.92);
+  --header-edge: 2px solid #464e57;
   --bone: #e6ddd3;
   --waiting: #8e857c;
   --red: #a3182c; /* warnings only */
+  --red-strong: #a3182c; /* the 112 button */
+  --map-halo: #f7f2ec;
+  color-scheme: light;
   --touch: 44px;
   --radius: 6px;
   --nudge: 3px;
@@ -38,6 +51,34 @@
   line-height: 1.3;
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Dark theme (D22, design/dark/): clay leads, on warm dark browns. */
+:root[data-theme="dark"] {
+  --ink: #f7f2ec;
+  --muted: #d8c8bb;
+  --line: #8a6c5d;
+  --line-soft: #4c3a30;
+  --field-edge: #a48d7f;
+  --action: #b88e78;
+  --on-action: #1c140f;
+  --on-clay: #1c140f;
+  --menu: #1e1511;
+  --menu-glass: rgb(30 21 17 / 0.92);
+  --date: #6a4e41;
+  --paper: #6a4e41;
+  --page: #261b16;
+  --light: #3a2a22;
+  --soft-clay: #6a4e41;
+  --unpicked: #5f4a3e;
+  --water: #2b1d16;
+  --header-edge: 3px solid #1c140f;
+  --bone: #4c3a30;
+  --waiting: #ab8874;
+  --red: #ff9090;
+  --red-strong: #c2182f;
+  --map-halo: #3a2a22;
+  color-scheme: dark;
 }
 
 * {
@@ -55,7 +96,7 @@ body {
 }
 
 a {
-  color: var(--slate);
+  color: var(--muted);
   font-weight: 700;
 }
 
@@ -72,7 +113,7 @@ button {
 }
 
 :focus-visible {
-  outline: 3px solid var(--slate);
+  outline: 3px solid var(--muted);
   outline-offset: 2px;
 }
 
@@ -107,7 +148,7 @@ code {
   min-height: calc(var(--header) + env(safe-area-inset-top));
   padding: calc(28px + env(safe-area-inset-top)) 12px 15px;
   background: var(--band);
-  border-bottom: 2px solid var(--line);
+  border-bottom: var(--header-edge);
 }
 
 .app-header h1 {
@@ -163,7 +204,7 @@ code {
   padding: 0 6px env(safe-area-inset-bottom);
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  background: var(--paper);
+  background: var(--menu);
   border-top: 1.5px solid var(--line);
 }
 
@@ -176,10 +217,10 @@ code {
     backdrop-filter: saturate(180%) blur(18px);
   }
   .app-header {
-    background: rgb(184 142 120 / 0.92);
+    background: var(--band-glass);
   }
   .bottom-nav {
-    background: rgb(230 221 211 / 0.92);
+    background: var(--menu-glass);
   }
 }
 
@@ -193,7 +234,7 @@ code {
     background: var(--band);
   }
   .bottom-nav {
-    background: var(--paper);
+    background: var(--menu);
   }
 }
 
@@ -212,7 +253,7 @@ code {
 }
 
 .nav-item.here {
-  color: var(--slate);
+  color: var(--muted);
   font-weight: 700;
 }
 
@@ -235,7 +276,7 @@ code {
   justify-content: center;
   border: 0;
   border-radius: var(--radius);
-  background: var(--slate);
+  background: var(--action);
   cursor: pointer;
 }
 
@@ -302,10 +343,10 @@ code {
   width: 100%;
   min-height: 54px;
   padding: var(--nudge) 16px 0;
-  border: 1.5px solid var(--slate);
+  border: 1.5px solid var(--action);
   border-radius: var(--radius);
-  background: var(--slate);
-  color: var(--light);
+  background: var(--action);
+  color: var(--on-action);
   font-size: 17px;
   font-weight: 700;
   text-decoration: none;
@@ -334,7 +375,7 @@ code {
   min-height: var(--touch);
   min-width: 76px;
   padding: var(--nudge) 14px 0;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--field-edge);
   border-radius: var(--radius);
   background: var(--light);
   color: var(--ink);
@@ -354,7 +395,7 @@ code {
   padding: var(--nudge) 4px 0;
   background: none;
   border: 0;
-  color: var(--slate);
+  color: var(--muted);
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
@@ -393,7 +434,7 @@ code {
   width: 100%;
   min-height: 48px;
   padding: 0 14px;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--field-edge);
   border-radius: var(--radius);
   background: var(--light);
   font-size: 18px;
@@ -409,9 +450,9 @@ code {
 
 .input:focus,
 .textarea:focus {
-  outline: 3px solid var(--slate);
+  outline: 3px solid var(--muted);
   outline-offset: 0;
-  border-color: var(--slate);
+  border-color: var(--line);
 }
 
 .inline-form {
@@ -439,8 +480,8 @@ code {
   padding: var(--nudge) 16px 0;
   border: 0;
   border-radius: var(--radius);
-  background: var(--slate);
-  color: var(--light);
+  background: var(--action);
+  color: var(--on-action);
   font-size: 17px;
   font-weight: 700;
   cursor: pointer;
@@ -453,7 +494,7 @@ code {
   justify-content: center;
   min-height: 54px;
   padding-top: var(--nudge);
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--field-edge);
   border-radius: var(--radius);
   color: var(--ink);
   font-size: 17px;
@@ -470,7 +511,7 @@ code {
 }
 
 .file-pick:focus-within {
-  outline: 3px solid var(--slate);
+  outline: 3px solid var(--muted);
   outline-offset: 2px;
 }
 
@@ -519,7 +560,7 @@ code {
 }
 
 .tick input:focus-visible + svg {
-  outline: 3px solid var(--slate);
+  outline: 3px solid var(--muted);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -679,7 +720,7 @@ code {
 }
 
 .toggle-row input:focus-visible ~ .switch {
-  outline: 3px solid var(--slate);
+  outline: 3px solid var(--muted);
   outline-offset: 2px;
   border-radius: 16px;
 }
@@ -689,7 +730,7 @@ code {
 .qr {
   display: block;
   margin: 14px auto 0;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--field-edge);
   border-radius: var(--radius);
 }
 
@@ -721,7 +762,7 @@ code {
 .notice {
   margin-top: 12px;
   padding: 12px 14px;
-  border-left: 4px solid var(--slate);
+  border-left: 4px solid var(--line);
   background: var(--light);
 }
 
@@ -742,7 +783,7 @@ code {
   display: flex;
   align-items: center;
   padding-top: var(--nudge);
-  color: var(--slate);
+  color: var(--muted);
   font-weight: 700;
   cursor: pointer;
 }
@@ -761,7 +802,7 @@ code {
   height: 216px;
   margin: 0 auto 8px;
   object-fit: cover;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--field-edge);
   border-radius: var(--radius);
   background: var(--ink);
 }
@@ -930,7 +971,7 @@ code {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-top: 24px;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--field-edge);
   border-radius: var(--radius);
   overflow: hidden;
 }
@@ -948,13 +989,18 @@ code {
 }
 
 .segmented button[aria-pressed="true"] {
-  color: var(--light);
+  color: var(--on-action);
 }
 
 .segment-fill {
   position: absolute;
   inset: 0;
-  background: var(--ink);
+  background: var(--action);
+}
+
+.segmented.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 0;
 }
 
 .segment-label {
@@ -1016,7 +1062,7 @@ code {
 }
 
 .plain-list a {
-  color: var(--slate);
+  color: var(--muted);
   font-weight: 700;
 }
 
@@ -1103,13 +1149,13 @@ code {
   flex: none;
   width: 26px;
   height: 26px;
-  border: 2px solid var(--slate);
+  border: 2px solid var(--line);
   border-radius: 6px;
   background: var(--light);
 }
 
 .row.choice input:checked + .check-box {
-  background: var(--slate)
+  background: var(--action)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M7 13.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
     center / 22px no-repeat;
 }
@@ -1205,7 +1251,7 @@ code {
 .day-card-open {
   display: inline-block;
   margin-top: 10px;
-  color: var(--slate);
+  color: var(--muted);
   font-weight: 700;
 }
 
@@ -1322,9 +1368,9 @@ code {
 }
 
 .kind-chip[aria-pressed="true"] {
-  border-color: var(--slate);
-  background: var(--slate);
-  color: var(--light);
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--on-action);
   font-weight: 700;
 }
 
@@ -1429,7 +1475,7 @@ code {
 
 .row.choice input:checked + .check-box.round {
   background: var(--light);
-  box-shadow: inset 0 0 0 5px var(--light), inset 0 0 0 13px var(--slate);
+  box-shadow: inset 0 0 0 5px var(--light), inset 0 0 0 13px var(--action);
 }
 
 .file-row {
@@ -1450,7 +1496,7 @@ code {
 }
 
 .warning-notice a {
-  color: var(--slate);
+  color: var(--muted);
   font-weight: 700;
 }
 
@@ -1467,7 +1513,7 @@ code {
   min-height: 32px;
   margin-top: 2px;
   padding-top: 6px;
-  color: var(--slate);
+  color: var(--muted);
   font-size: 15px;
   font-weight: 700;
 }
@@ -1577,7 +1623,7 @@ code {
 }
 
 .no-map a {
-  color: var(--slate);
+  color: var(--muted);
   font-weight: 700;
 }
 
@@ -1627,7 +1673,7 @@ code {
 .bar span {
   display: block;
   height: 100%;
-  background: var(--slate);
+  background: var(--action);
 }
 
 /* The offer to save a trip's map: one even gap between every part, and a
@@ -1703,7 +1749,7 @@ code {
 }
 
 .check-link .row-name {
-  color: var(--slate);
+  color: var(--muted);
 }
 
 .offline-check .button {
@@ -1757,8 +1803,9 @@ code {
 }
 
 .button.danger {
-  border-color: var(--red);
-  background: var(--red);
+  border-color: var(--red-strong);
+  background: var(--red-strong);
+  color: #f7f2ec;
 }
 
 .check-link .row-sub {
@@ -1777,7 +1824,7 @@ code {
 }
 
 .net-badge.on {
-  color: var(--slate);
+  color: var(--muted);
 }
 
 .net-badge:disabled {
@@ -1879,7 +1926,7 @@ code {
 }
 
 .plan-item-box.mine {
-  border-color: var(--slate);
+  border-color: var(--line);
 }
 
 .plan-item-box.ticket {
@@ -1897,7 +1944,7 @@ code {
 }
 
 .plan-item-box.mine .plan-item-who {
-  color: var(--slate);
+  color: var(--muted);
 }
 
 .plan-item-box .ticket-link {
@@ -1941,7 +1988,7 @@ code {
   bottom: 8px;
   color: var(--muted);
   font-size: 13px;
-  text-shadow: 0 0 3px var(--light), 0 0 3px var(--light);
+  text-shadow: 0 0 3px var(--map-halo), 0 0 3px var(--map-halo);
   pointer-events: none;
 }
 
@@ -1964,7 +2011,7 @@ code {
   background: none;
   color: var(--ink);
   font: 13px Overpass, sans-serif;
-  text-shadow: 0 0 3px var(--light), 0 0 3px var(--light);
+  text-shadow: 0 0 3px var(--map-halo), 0 0 3px var(--map-halo);
 }
 
 .trip-dates {
@@ -1990,7 +2037,7 @@ code {
   color: var(--ink);
   font-size: 14px;
   text-align: right;
-  text-shadow: 0 0 3px var(--light), 0 0 3px var(--light), 0 0 3px var(--light);
+  text-shadow: 0 0 3px var(--map-halo), 0 0 3px var(--map-halo), 0 0 3px var(--map-halo);
 }
 
 /* ---------------------------------------------------------------- motion */
@@ -2024,7 +2071,7 @@ code {
   inset: -1px;
   z-index: -1;
   border-radius: 999px;
-  background: var(--slate);
+  background: var(--action);
 }
 
 .kind-chip-label {
@@ -2126,15 +2173,15 @@ code {
 }
 
 .trip-tag.when.now {
-  border-color: var(--slate);
-  background: var(--slate);
-  color: var(--light);
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--on-action);
   font-weight: 700;
 }
 
 .trip-tag.when.coming {
-  border-color: var(--slate);
-  color: var(--slate);
+  border-color: var(--line);
+  color: var(--muted);
   font-weight: 700;
 }
 
@@ -2178,7 +2225,7 @@ code {
 @keyframes band-in {
   to {
     background: var(--band);
-    border-bottom-color: var(--line);
+    border-bottom: var(--header-edge);
   }
 }
 
@@ -2219,7 +2266,7 @@ code {
   justify-content: center;
   padding-top: var(--nudge);
   border-right: 2px solid var(--line);
-  background: var(--paper);
+  background: var(--date);
   color: var(--ink);
   font-size: 14px;
   line-height: 1;
@@ -2228,6 +2275,7 @@ code {
 
 .trip-date.next {
   background: var(--clay);
+  color: var(--on-clay);
 }
 
 .trip-date-day {
@@ -2273,6 +2321,7 @@ code {
   padding-top: calc(56px + env(safe-area-inset-top));
   border-bottom: 2px solid var(--line);
   background: var(--clay);
+  color: var(--on-clay);
   text-align: center;
 }
 
@@ -2286,7 +2335,7 @@ code {
   font-size: 38px;
   font-weight: 700;
   line-height: 1.3;
-  color: var(--ink);
+  color: var(--on-clay);
 }
 
 .title.welcome {

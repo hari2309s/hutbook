@@ -1,15 +1,36 @@
 import { APP_NAME, TAGLINE } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useState } from "react"
-import { appear } from "./motion.js"
+import { appear, quick } from "./motion.js"
 import { hrefFor } from "./nav.js"
 import { accountsOn, useAccount } from "./platform/account.js"
 import { isInstalled, worksOffline } from "./platform/environment.js"
 import { useSetup } from "./platform/setup.js"
+import { setThemeChoice, useThemeChoice, type ThemeChoice } from "./platform/theme.js"
 import { setDisplayName, type Device } from "./sync/device.js"
 
 // Layout follows design/22-Settings; the name field follows design/18-Name.
 // Your name, no password. It shows to the people you sync with.
+
+/** Light, dark, or as the phone is set (D22). */
+function ColourChoice() {
+  const choice = useThemeChoice()
+  const labels: Record<ThemeChoice, string> = { phone: "Automatic", light: "Light", dark: "Dark" }
+  return (
+    <>
+      <p className="group-label later">Colours</p>
+      <div className="segmented three" role="group" aria-label="Colours">
+        {(["phone", "light", "dark"] as const).map((c) => (
+          <button key={c} type="button" aria-pressed={choice === c} onClick={() => setThemeChoice(c)}>
+            {choice === c && <motion.span className="segment-fill" layoutId="colour-choice" transition={quick} />}
+            <span className="segment-label">{labels[c]}</span>
+          </button>
+        ))}
+      </div>
+      <p className="hint">Automatic follows your phone’s setting. Dark uses less power on many phones.</p>
+    </>
+  )
+}
 
 /** The optional account and its online copy (D21). */
 function AccountRow() {
@@ -30,6 +51,8 @@ export function Settings({ device, visible }: { device: Device; visible: boolean
   return (
     <section aria-label="Settings">
       <NameField device={device} />
+
+      <ColourChoice />
 
       <p className="group-label later">Maps</p>
       <div className="rows">

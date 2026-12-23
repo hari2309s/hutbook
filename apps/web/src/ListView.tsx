@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { appear, expand, quick, settle } from "./motion.js"
 import { useSharedList, type Device, type ListState } from "./sync/device.js"
 import { useSavesPending } from "./sync/saving.js"
+import { usePalette } from "./platform/theme.js"
 
 type Save = (action: Promise<void>) => Promise<boolean>
 
@@ -281,6 +282,7 @@ function Row(props: {
 
 /** The checkbox from the packing design: slate fill and a tick that draws in. */
 function Tick({ on }: { on: boolean }) {
+  const c = usePalette()
   return (
     <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
       <motion.rect
@@ -289,16 +291,16 @@ function Tick({ on }: { on: boolean }) {
         width="20"
         height="20"
         rx="3"
-        stroke="#464E57"
+        stroke={c.action}
         strokeWidth="2"
         initial={false}
-        animate={{ fill: on ? "#464E57" : "#F7F2EC" }}
+        animate={{ fill: on ? c.action : c.card }}
         transition={quick}
       />
       <motion.path
         d="M7 12.5L10.5 16L17 8.5"
         fill="none"
-        stroke="#F7F2EC"
+        stroke={c.onAction}
         strokeWidth="2.6"
         initial={false}
         animate={{ pathLength: on ? 1 : 0, opacity: on ? 1 : 0 }}
