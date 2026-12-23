@@ -147,7 +147,7 @@ export function TripMap({
                 ? "The map is saved but not checked yet"
                 : "No offline map for this trip yet"}
         </p>
-        {total > 0 && <Squares done={done} total={total} label="Map saved so far" />}
+        {total > 0 && <Squares done={done} total={total} label="Map saved so far" running={d?.state === "running"} />}
         <p>
           {started && !started.complete
             ? "It can’t be used offline yet."

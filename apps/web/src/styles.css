@@ -5365,6 +5365,38 @@ section[aria-label="Sync"] .button-pair {
   background: linear-gradient(to top, var(--ink) 50%, var(--page) 50%);
 }
 
+/* The squares fill as parts arrive, and the one being saved breathes, so a
+   download looks alive without claiming more than the count beside it. */
+@media (prefers-reduced-motion: no-preference) {
+  .square {
+    transition: background-color 0.5s ease-out;
+  }
+
+  .square.on {
+    animation: square-in 0.5s ease-out;
+  }
+
+  .square.part {
+    animation: square-saving 1.6s ease-in-out infinite;
+  }
+
+  .squares:not(.running) .square.part {
+    animation: none;
+  }
+}
+
+@keyframes square-in {
+  from {
+    background-color: var(--page);
+  }
+}
+
+@keyframes square-saving {
+  50% {
+    opacity: 0.45;
+  }
+}
+
 .download-title {
   margin: 0;
   color: var(--ink);

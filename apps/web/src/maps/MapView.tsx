@@ -100,7 +100,7 @@ function fit(m: MapLibre, coords: [number, number][], room: typeof ROOM_TOP, eas
 
 export default function MapView({
   device,
-  area,
+  area: given,
   points,
   stops = NO_STOPS,
   findMe: showFindMe = true,
@@ -127,13 +127,29 @@ export default function MapView({
   const map = useRef<MapLibre>(undefined)
   const holesNow = useRef(holes)
   holesNow.current = holes
+  /** Whether the map was whole at the last reading of its squares. */
+  const whole = useRef(!holes?.length)
+  const roomNow = useRef(top ? ROOM_TOP : ROOM_BOX)
+  roomNow.current = top ? ROOM_TOP : ROOM_BOX
   useEffect(() => {
     const m = map.current
-    if (m?.loaded() && holes) drawHoles(m, holes, mapColours())
+    // The squares are first drawn when the map loads; after that each new
+    // reading updates them, even while tiles are still coming in (when
+    // loaded() is false). Once the map is whole, the last ones fade away too,
+    // and the view moves in from the whole area to the trip's places.
+    if (!m?.getSource("holes")) return
+    drawHoles(m, holes ?? [], mapColours())
+    if (!holes?.length && !whole.current) fit(m, coordsOf(placesNow.current, here.current), roomNow.current, true)
+    whole.current = !holes?.length
   }, [holes])
 
   // A screen may hand over new arrays with the same places on each render:
-  // the map is made again only when they really change.
+  // the map is made again only when they really change. The same goes for
+  // the area: while it saves, it is read again as parts arrive, and making
+  // the map again each time meant it never finished drawing (design 53).
+  const areaKey = `${given.id}|${given.bounds.join(",")}|${given.tiles?.build ?? ""}|${given.tiles?.maxzoom ?? ""}`
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const area = useMemo(() => given, [areaKey])
   const pointsKey = JSON.stringify(points)
   const stopsKey = JSON.stringify(stops)
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -187,7 +203,10 @@ export default function MapView({
       pitchWithRotate: false,
     })
     m.touchZoomRotate.disableRotation()
-    fit(m, start, room, false)
+    // Still loading (design 53): the whole area, so its squares can be seen
+    // filling in. Once it's all here the view moves in to the places.
+    if (holesNow.current?.length) fit(m, [[w, s], [e, n]], room, false)
+    else fit(m, start, room, false)
     map.current = m
     let labels: Marker[] = []
     m.on("load", () => {
