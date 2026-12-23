@@ -1,4 +1,5 @@
 import { straightKm } from "./drive.js"
+import { sunTimes } from "./sun.js"
 
 // A day's track and its heights (design 35). The track is a GPX file
 // someone loaded, kept on the phone and never in a trip (data rule). Heights
@@ -78,24 +79,8 @@ export function steepestDown(heights: number[], km: number[], from = 0): { atKm:
   return best
 }
 
-/**
- * Sunset for a place and day, from the NOAA approximation (accurate to a
- * minute or two away from the poles). "none" when the sun doesn't set,
- * "never-up" when it doesn't rise.
- */
+/** Sunset for a place and day (sun.ts). "none" when the sun doesn't set, "never-up" when it doesn't rise. */
 export function sunset(lat: number, lon: number, day: string): Date | "none" | "never-up" {
-  const [y, m, d] = day.split("-").map(Number)
-  const r = Math.PI / 180
-  const start = Date.UTC(y!, 0, 1)
-  const n = Math.round((Date.UTC(y!, m! - 1, d!) - start) / 86_400_000) + 1
-  const g = ((2 * Math.PI) / 365) * (n - 1)
-  const eqTime = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g))
-  const decl =
-    0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g)
-  const cosH = Math.cos(90.833 * r) / (Math.cos(lat * r) * Math.cos(decl)) - Math.tan(lat * r) * Math.tan(decl)
-  if (cosH < -1) return "none"
-  if (cosH > 1) return "never-up"
-  const ha = Math.acos(cosH) / r
-  const minutesUtc = 720 - 4 * (lon - ha) - eqTime
-  return new Date(Date.UTC(y!, m! - 1, d!) + minutesUtc * 60_000)
+  const t = sunTimes(lat, lon, day)
+  return t === "midnight-sun" ? "none" : t === "polar-night" ? "never-up" : t.set
 }

@@ -236,7 +236,7 @@ Your trips, a trip without a saved map, and the empty trips screen all open with
 - **Named roles:** CSS colours are named by what they do (`--action`, `--on-action`, `--muted`, `--line`, `--field-edge`, `--menu`, `--date`…), so one block swaps the theme. Components never fix a colour; drawings that can't read CSS (maps, animated switches and ticks) take theirs from `platform/theme.ts`.
 - **Choosing:** Settings → Colours: Automatic (follows the phone's setting), Light or Dark. Kept on the phone. The phone's change is listened for, never polled (rule 6). A small script in `index.html` picks the theme before the first paint, so nothing flashes.
 - **Maps** redraw in the theme's colours when it changes: deep clay land, dark water, cream routes and stops.
-- **Not yet:** design 22's "Night colours after sunset" (it needs sunset times for where you are) and true black on the trail screens. QR codes stay dark on light.
+- **Not yet:** true black on the trail screens (stretch mode, D23, does it for the whole app). Night colours after sunset came later (D26). QR codes stay dark on light.
 
 ## D23. The battery plan and stretch mode
 
@@ -260,3 +260,13 @@ Your trips, a trip without a saved map, and the empty trips screen all open with
 - **Sunset** is worked out on the phone (the NOAA approximation) for the end of the track, and shown by the phone's clock. Midnight sun and polar night are named.
 - **Credit:** the screen names Terrain Tiles and when the heights were read. Before release, check the attribution its sources ask for (ARCHITECTURE.md's open question).
 - **Not yet:** river crossings and your own notes on the profile, and a walking time.
+
+## D26. Night colours after sunset
+
+*23 December 2026. From design 22.*
+
+- **A switch in Settings → Colours**, kept on the phone. When it's on, the app is dark from sunset to sunrise, whatever the Colours choice; by day the choice applies.
+- **Where:** a trip under way today (today's last stop with a place, or the trip's main place), else the last position found when someone tapped Here this visit. GPS is never asked for it (rule 6). With neither, it says so.
+- **When:** sunrise and sunset are worked out on the phone (NOAA approximation, `sun.ts`, also used by the climb). Midnight sun counts as day and polar night as night.
+- **No timers** (rule 6): it's worked out when the app opens, comes back to the front, or changes screen. Open on one screen across sunset, it changes at the next of those.
+- **Remembered:** the last answer and when it runs out (the next sunrise or sunset) are kept on the phone, so the colours are right before the first paint and after a reload, when this visit's GPS fix is gone.
