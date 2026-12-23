@@ -278,3 +278,26 @@ Your trips, a trip without a saved map, and the empty trips screen all open with
 - **When:** sunrise and sunset are worked out on the phone (NOAA approximation, `sun.ts`, also used by the climb). Midnight sun counts as day and polar night as night.
 - **No timers** (rule 6): it's worked out when the app opens, comes back to the front, or changes screen. Open on one screen across sunset, it changes at the next of those.
 - **Remembered:** the last answer and when it runs out (the next sunrise or sunset) are kept on the phone, so the colours are right before the first paint and after a reload, when this visit's GPS fix is gone.
+
+## D28. The emergency card stays on this phone
+
+*23 December 2026. Agreed by the owner: this phone only.*
+
+- **Kept on this phone only:** never in a trip, never synced, never in the recovery file. Medical details stay on the phone of the person they belong to. Stored in the phone's local storage, separately for each test device slot.
+- **What's on it is what the person typed:** name, allergy, medicine, blood group, languages, what they carry, and who to call first. The one exception is "On a trip", which comes from a trip under way today. The app adds no advice (rule 4).
+- **Settings → Safety → Emergency card**, with "Not filled in" or "Kept on this phone".
+- **Not built:** "Show without unlocking". A web app can't show anything on the lock screen.
+
+## D29. Check-in goes through the phone's own messages
+
+*23 December 2026. Agreed by the owner: phone only. Not built yet.*
+
+- "I'm OK" (design 32) will open the phone's own message or share sheet with the text and position filled in. Nothing goes through our server.
+- So nothing notices a missed check-in automatically. Clara's page (design 16) is a page she keeps, showing the expected time and what to do. Its wording is emergency advice, so it waits for the owner (rule 4).
+
+## D30. Invites use the pair code and trip file
+
+*23 December 2026. Agreed by the owner. Not built yet.*
+
+- "Plan with us" (design 09) uses the existing pair code and trip file. "Just look" makes a read-only page file to send. No new server.
+- Wedding guest pages and replies (designs 14 and 38) wait until the account (D21) is decided.

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { useState } from "react"
 import { appear, quick } from "./motion.js"
 import { batteryHref, hrefFor } from "./nav.js"
+import { cardEmpty, useCard } from "./platform/card.js"
 import { useStretch } from "./platform/stretch.js"
 import { accountsOn, useAccount } from "./platform/account.js"
 import { isInstalled, worksOffline } from "./platform/environment.js"
@@ -60,6 +61,7 @@ function AccountRow() {
 export function Settings({ device, visible }: { device: Device; visible: boolean }) {
   const stretch = useStretch()
   const setup = useSetup()
+  const card = useCard(device.slot)
   return (
     <section aria-label="Settings">
       <NameField device={device} />
@@ -82,6 +84,17 @@ export function Settings({ device, visible }: { device: Device; visible: boolean
         <a className="row link" href={batteryHref()}>
           <span className="row-name">Battery plan</span>
           <span className="row-value">{stretch ? "Stretch mode is on" : "How long this phone will last"}</span>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M7 4L12 9L7 14" />
+          </svg>
+        </a>
+      </div>
+
+      <p className="group-label later">Safety</p>
+      <div className="rows">
+        <a className="row link" href={hrefFor("card")}>
+          <span className="row-name">Emergency card</span>
+          <span className="row-value">{cardEmpty(card) ? "Not filled in" : "Kept on this phone"}</span>
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M7 4L12 9L7 14" />
           </svg>
