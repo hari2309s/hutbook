@@ -10,6 +10,9 @@ import type { SavedArea } from "../platform/mapStore.js"
 import type { Device } from "../sync/device.js"
 import { areaTiles, covers } from "./areas.js"
 import { readTile } from "./tripArea.js"
+import { addLines, type MapLine } from "./lines.js"
+
+const NO_LINES: MapLine[] = []
 import { mapColours, mapStyle } from "./style.js"
 import { useTheme } from "../platform/theme.js"
 
@@ -50,7 +53,19 @@ function circle(lat: number, lon: number, metres: number): { type: "Polygon"; co
   return { type: "Polygon", coordinates: [points] }
 }
 
-export default function MapView({ device, area, points, findMe: showFindMe = true }: { device: Device; area: SavedArea; points: MapPoint[]; findMe?: boolean }) {
+export default function MapView({
+  device,
+  area,
+  points,
+  findMe: showFindMe = true,
+  lines = NO_LINES,
+}: {
+  device: Device
+  area: SavedArea
+  points: MapPoint[]
+  findMe?: boolean
+  lines?: MapLine[]
+}) {
   const box = useRef<HTMLDivElement>(null)
   const map = useRef<MapLibre>(undefined)
   const [here, setHere] = useState<{ state: "idle" } | { state: "looking" } | { state: "found"; p: Position } | { state: "failed"; message: string }>({
@@ -91,6 +106,7 @@ export default function MapView({ device, area, points, findMe: showFindMe = tru
         data: { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] } },
       })
       m.addLayer({ id: "outline", type: "line", source: "outline", paint: { "line-color": C.muted, "line-width": 1.5, "line-dasharray": [4, 3] } })
+      addLines(m, lines, C)
       m.addSource("points", {
         type: "geojson",
         data: {
@@ -125,7 +141,7 @@ export default function MapView({ device, area, points, findMe: showFindMe = tru
       m.remove()
       map.current = undefined
     }
-  }, [device, area, points, theme])
+  }, [device, area, points, lines, theme])
 
   const findMe = async () => {
     setHere({ state: "looking" })

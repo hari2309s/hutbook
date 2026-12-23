@@ -7,6 +7,9 @@ import { useEffect, useRef, useState } from "react"
 import { mapColours, mapStyle } from "./style.js"
 import { useTheme } from "../platform/theme.js"
 import { latestBuild } from "./tripArea.js"
+import { addLines, type MapLine } from "./lines.js"
+
+const NO_LINES: MapLine[] = []
 
 // An online map around a position (design 07), for when no saved map covers
 // it and the phone has internet. Read from Protomaps' OpenStreetMap build
@@ -32,7 +35,7 @@ function circle(lat: number, lon: number, metres: number): [number, number][][] 
   return [pts]
 }
 
-export default function LiveMap({ p }: { p: Position }) {
+export default function LiveMap({ p, lines = NO_LINES }: { p: Position; lines?: MapLine[] }) {
   const box = useRef<HTMLDivElement>(null)
   const [build, setBuild] = useState<string>()
   const [error, setError] = useState<string>()
@@ -64,6 +67,7 @@ export default function LiveMap({ p }: { p: Position }) {
     })
     m.touchZoomRotate.disableRotation()
     m.on("load", () => {
+      addLines(m, lines, C)
       m.addSource("here", {
         type: "geojson",
         data: {
@@ -84,7 +88,7 @@ export default function LiveMap({ p }: { p: Position }) {
       })
     })
     return () => m.remove()
-  }, [build, p, theme])
+  }, [build, p, lines, theme])
 
   if (error) return <p className="no-map">{error}</p>
   return (

@@ -50,9 +50,9 @@ import { Here } from "./maps/Here.js"
 import { SearchView } from "./trips/SearchView.js"
 
 /** Screens that draw their own headline, under a map or in their own words. */
-const OWN_HEADLINE = new Set<Screen>(["welcome", "trips", "trip", "day", "drive", "ticket", "money", "story", "packing", "battery", "here", "checkin", ...(__SHOW_DRAFTS__ ? (["emergency"] as const) : [])])
+const OWN_HEADLINE = new Set<Screen>(["welcome", "trips", "trip", "day", "drive", "ticket", "money", "story", "packing", "battery", "here", "checkin", "climb", ...(__SHOW_DRAFTS__ ? (["emergency"] as const) : [])])
 /** Screens whose headline is the trip's name, the hut's, or the day's. */
-const TRIP_TITLED = new Set<Screen>(["ideas", "hut", "climb"])
+const TRIP_TITLED = new Set<Screen>(["ideas", "hut"])
 
 /** Each screen's headline. "|" splits it by hand into plain words and the serif half; a line break also starts a new line. */
 const TITLES: Record<Screen, string> = {

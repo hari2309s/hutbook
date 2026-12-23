@@ -3,6 +3,7 @@ import { motion } from "motion/react"
 import { useRef, useState } from "react"
 import { clock, lastPosition, locate, useMyPosition } from "../maps/myPosition.js"
 import { appear } from "../motion.js"
+import { Headline } from "../Headline.js"
 import { tripHref } from "../nav.js"
 import { heightsAlong, HEIGHTS_SOURCE, TooFar } from "../platform/heights.js"
 import { readGpx, useTrack, writeTrack, type SavedTrack } from "../platform/trackStore.js"
@@ -11,7 +12,7 @@ import { useDoc, usePlan } from "../sync/trips.js"
 import { kmWords } from "./DriveView.js"
 import { formatDay, todayString } from "./format.js"
 
-// Design 35: the day's climb, from a GPX track someone loaded and heights
+// Design 41: the day's climb, from a GPX track someone loaded and heights
 // read once while online (Terrain Tiles). The line is drawn through the real
 // height samples, never smoothed. Where you are on it comes from one GPS
 // reading when you tap (rule 6).
@@ -94,6 +95,7 @@ function Climb({ device, tripId, day, plan, track }: { device: Device; tripId: s
   if (!track) {
     return (
       <motion.section aria-label="The climb" className="climb" {...appear}>
+        <Headline text={`Day ${dayNumber(plan, day)},|the climb`} />
         <h2 className="climb-title">No track for {formatDay(day)} yet</h2>
         <p className="climb-sub">Load the day’s route as a GPX file. Most hiking sites and watches can save one. It stays on this phone.</p>
         <p className="climb-sub">The heights along it need internet once, so load it while you plan.</p>
@@ -111,6 +113,7 @@ function Climb({ device, tripId, day, plan, track }: { device: Device; tripId: s
   if (!track.heights) {
     return (
       <motion.section aria-label="The climb" className="climb" {...appear}>
+        <Headline text={`Day ${dayNumber(plan, day)},|the climb`} />
         <h2 className="climb-title">Heights need internet once</h2>
         <p className="climb-sub">
           The track “{track.file}” is on this phone, {kmWords(along(track.points).at(-1) ?? 0)} long. Get the heights while you have internet, and the climb works offline.
@@ -181,22 +184,22 @@ function Profile({ plan, day, track }: { plan: PlanDoc; day: string; track: Save
     onTrack === undefined
       ? `${kmWords(total)}, ${ahead.up} m up`
       : ahead.up < 5
-        ? "No more climbing today"
+        ? "No more climbing\ntoday"
         : behind && ahead.up * 2 <= behind.up
-          ? "The big climb is behind you"
+          ? "The big climb\nis behind you"
           : behind && ahead.up < behind.up
-            ? "More than half the climb is behind you"
-            : "Most of the climb is still ahead"
+            ? "More than half the climb\nis behind you"
+            : "Most of the climb\nis still ahead"
   const sub =
     onTrack === undefined
       ? near
         ? `You’re ${kmWords(near.offKm)} from the track, so this shows all of it.`
         : "Find where you are to see what’s left."
-      : `${kmWords(left)} left, ${mostly}`
+      : `Day ${dayNumber(plan, day)}. ${kmWords(left)} left, ${mostly}`
 
   return (
     <>
-      <h2 className="climb-title">{title}</h2>
+      <Headline text={title} />
       <p className="climb-sub">{sub}</p>
 
       <svg className="climb-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Height along the track: ${lo} to ${hi} m over ${kmWords(total)}`}>
