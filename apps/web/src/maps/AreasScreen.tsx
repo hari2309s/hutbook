@@ -70,10 +70,9 @@ export function Areas({ device }: { device: Device }) {
 
   return (
     <section aria-label="Offline maps">
-      <h2 className="title">
-        {saved.length === 0 ? "No map areas saved" : `${saved.length} ${saved.length === 1 ? "area" : "areas"} saved, ${total >= 1e9 ? `${(total / 1e9).toFixed(1)} GB` : MB(total)}`}
-      </h2>
-      <p className="subtitle">Outside the saved outlines there is no map.</p>
+      <p className="areas-sub">
+        {saved.length === 0 ? "No map areas saved." : `${saved.length} ${saved.length === 1 ? "area" : "areas"} saved, ${total >= 1e9 ? `${(total / 1e9).toFixed(1)} GB` : MB(total)}.`} Outside the saved outlines there is no map.
+      </p>
 
       {saved.length > 0 && (
         <ul className="area-rows">
@@ -81,7 +80,7 @@ export function Areas({ device }: { device: Device }) {
             <li key={a.id} className="area-row">
               <span>
                 <span className="row-name">{a.name}</span>
-                <span className="row-sub">
+                <span className={a.complete ? "row-sub" : "row-sub warn"}>
                   {a.complete
                     ? `${MB(a.tiles ? a.stored : a.bytes)}, ${age(a.builtAt)}`
                     : a.tiles

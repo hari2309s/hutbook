@@ -8,7 +8,7 @@ import { USE_LABEL, useTripCountries } from "./numbers.js"
 import { LocationError, phoneLocation } from "../platform/location.js"
 import { recheckNetwork, useNetwork, type NetworkState } from "../platform/network.js"
 
-// DRAFT. Design 15-Emergency. Rule 4: this app is not a rescue device, and
+// DRAFT. Design 46 (was 15). Rule 4: this app is not a rescue device, and
 // emergency advice must not be written or changed without the owner. The
 // wording below is copied from the design exactly, except the design's
 // Greenland police number, left out because it is wrong for other places,
@@ -48,8 +48,8 @@ export function Emergency({ device, tripId }: { device: Device; tripId?: string 
       <p className="draft-flag" role="note">
         Draft: not reviewed by a rescue organisation. Not shown in the released app.
       </p>
-      <h2 className="title welcome">Use your satellite beacon</h2>
-      <p className="lead" role="status" aria-label="Internet">
+      <h1 className="emergency-title">Use your satellite beacon</h1>
+      <p className="emergency-lead" role="status" aria-label="Internet">
         {netLine(net)}
       </p>
 
@@ -87,20 +87,20 @@ export function Emergency({ device, tripId }: { device: Device; tripId?: string 
         ))}
       </ol>
 
-      <p className="heading">If you do get phone signal: 112</p>
+      <p className="emergency-signal">If you do get phone signal: 112</p>
       <div className="stack">
-        <a className="button danger" href="tel:112">
+        <a className="button danger emergency-call" href="tel:112">
           Call 112
         </a>
       </div>
       {tripId && <TripNumbers device={device} tripId={tripId} />}
-      <div className="button-row">
-        <button type="button" className="outline-button" disabled={p.state === "looking"} onClick={() => void update()}>
+      <div className="button-pair emergency-pair">
+        <button type="button" className="button secondary" disabled={p.state === "looking"} onClick={() => void update()}>
           Update position
         </button>
         <button
           type="button"
-          className="outline-button"
+          className="button secondary"
           disabled={!text}
           onClick={() => navigator.clipboard?.writeText(text).then(() => setCopied(true), () => setCopied(false))}
         >

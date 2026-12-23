@@ -1,4 +1,5 @@
 import { tripDays, type PlanDoc } from "@hutbook/core"
+import { Headline } from "../Headline.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useState } from "react"
 import { clock, lastPosition, locate, useMyPosition } from "../maps/myPosition.js"
@@ -74,6 +75,7 @@ function Setup({ device, tripId, plan, setup, onDone, onCancel }: { device: Devi
         keep()
       }}
     >
+      <Headline text="Tell someone|you’re OK" />
       <h2 className="checkin-title">Who should hear from you?</h2>
       <p className="checkin-sub">Your check-ins go to them from your own message app.</p>
       <label className="field">
@@ -156,7 +158,7 @@ function CheckIn({ device, tripId, setup, onEdit }: { device: Device; tripId: st
   if (handed) {
     return (
       <motion.section aria-label="Check in" className="checkin" {...appear}>
-        <h2 className="checkin-title">Check that it went</h2>
+        <Headline text="Check that|it went" />
         <p className="checkin-sub">
           {setup.number
             ? "Your message app opened with the message. Send it there. It goes out when the phone has signal, and this app can’t see whether it did."
@@ -203,7 +205,7 @@ function CheckIn({ device, tripId, setup, onEdit }: { device: Device; tripId: st
 
   return (
     <motion.section aria-label="Check in" className="checkin" {...appear}>
-      <h2 className="checkin-title big">Tell {setup.name} you’re OK</h2>
+      <Headline text={`Tell ${setup.name}|you’re OK`} />
       <p className="checkin-sub">
         You planned to be back by {when(setup.backBy)}.
         {setup.lastHandedOver ? ` Last check-in passed to your messages ${when(setup.lastHandedOver.at)}.` : ""}
@@ -248,7 +250,7 @@ function CheckIn({ device, tripId, setup, onEdit }: { device: Device; tripId: st
         </p>
       )}
 
-      <div className="stack">
+      <div className="stack checkin-end">
         <button type="button" className="button checkin-send" onClick={() => void send()}>
           I’m OK, send it
         </button>

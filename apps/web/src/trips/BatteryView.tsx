@@ -5,11 +5,13 @@ import { appear, stagger } from "../motion.js"
 import { Switch } from "../PairPanel.js"
 import { noteReading, phonePower, useReadings } from "../platform/power.js"
 import { setStretch, useStretch } from "../platform/stretch.js"
+import { setOnlyWhenTapped, useOnlyWhenTapped } from "../platform/track.js"
+import { Headline } from "../Headline.js"
 import type { Device } from "../sync/device.js"
 import { useDoc, usePlan } from "../sync/trips.js"
 import { formatDay, formatDayNumber, formatWeekday, todayString } from "./format.js"
 
-// Design 36: will the battery last the trip? The level comes from the phone
+// Design 37: will the battery last the trip? The level comes from the phone
 // where it tells web apps (Chrome on Android), or from the person (iPhones).
 // How fast it goes down is measured from this phone's own readings, never
 // assumed, so there's no estimate until there are a few hours of them.
@@ -39,6 +41,7 @@ function endName(plan: PlanDoc): string | undefined {
 function Battery({ plan }: { plan?: PlanDoc }) {
   const readings = useReadings()
   const stretch = useStretch()
+  const tapOnly = useOnlyWhenTapped()
   // Undefined while asking the phone; null when it won't say.
   const [phone, setPhone] = useState<BatteryState | null>()
   const [typed, setTyped] = useState<number>(() => readings.filter((r) => r.source === "you").at(-1)?.level ?? 50)
@@ -73,30 +76,33 @@ function Battery({ plan }: { plan?: PlanDoc }) {
   const withStretch = drainPerHour(readings, now, true)
   const without = drainPerHour(readings, now, false)
 
+  const step = (by: number) => {
+    setNoted(false)
+    setTyped((t) => Math.min(100, Math.max(0, Math.round((t + by) / 5) * 5)))
+  }
+
   return (
     <motion.section aria-label="Battery plan" className="battery" {...appear}>
-      <p className="battery-ask">{phone ? "Your phone says" : "What does your phone say now?"}</p>
-      <div className="battery-now">
-        <span className="battery-level" aria-live="polite">
-          {level}%
-        </span>
-        {phone ? (
-          <span className="battery-source">{phone.charging ? "Charging now" : "Read from this phone just now"}</span>
-        ) : (
+      <div className="battery-top">
+        <Headline text={`${level}%|now`} />
+        {!phone && (
           <span className="battery-steps">
-            <button type="button" className="battery-step" aria-label="Less" disabled={typed <= 0} onClick={() => (setNoted(false), setTyped((t) => Math.max(0, t - 1)))}>
-              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+            <button type="button" className="battery-step" aria-label="Lower by 5 percent" disabled={typed <= 0} onClick={() => step(-5)}>
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
                 <path d="M4 11H18" />
               </svg>
             </button>
-            <button type="button" className="battery-step" aria-label="More" disabled={typed >= 100} onClick={() => (setNoted(false), setTyped((t) => Math.min(100, t + 1)))}>
-              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+            <button type="button" className="battery-step" aria-label="Raise by 5 percent" disabled={typed >= 100} onClick={() => step(5)}>
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
                 <path d="M4 11H18M11 4V18" />
               </svg>
             </button>
           </span>
         )}
       </div>
+      <p className="battery-ask" aria-live="polite">
+        {phone ? (phone.charging ? "Battery plan. Your phone is charging now." : "Battery plan. Read from this phone just now.") : "Battery plan. Set what your phone says now."}
+      </p>
 
       {!phone && !lastNoted ? (
         <>
@@ -146,19 +152,25 @@ function Battery({ plan }: { plan?: PlanDoc }) {
         </>
       )}
 
-      <label className="toggle-row battery-toggle">
-        <span>
-          <span className="row-name">Stretch mode</span>
-          <span className="row-sub">{stretchWords(withStretch?.perHour, without?.perHour)}</span>
-        </span>
-        <input type="checkbox" role="switch" checked={stretch} onChange={(e) => setStretch(e.target.checked)} />
-        <Switch on={stretch} />
-      </label>
-      <div className="toggle-row battery-fixed">
-        <span>
-          <span className="row-name">Location only when you tap</span>
-          <span className="row-sub">Always. The app never follows your position.</span>
-        </span>
+      <div className="switch-block">
+        <label className="toggle-row">
+          <span>
+            <span className="row-name">Stretch mode</span>
+            <span className="row-sub">{stretchWords(withStretch?.perHour, without?.perHour)}</span>
+          </span>
+          <input type="checkbox" role="switch" checked={stretch} onChange={(e) => setStretch(e.target.checked)} />
+          <Switch on={stretch} />
+        </label>
+      </div>
+      <div className="switch-block">
+        <label className="toggle-row">
+          <span>
+            <span className="row-name">Location only when I tap</span>
+            <span className="row-sub">{tapOnly ? "Off records a track while the app is open" : "Recording a track while the app is open"}</span>
+          </span>
+          <input type="checkbox" role="switch" checked={tapOnly} onChange={(e) => setOnlyWhenTapped(e.target.checked)} />
+          <Switch on={tapOnly} />
+        </label>
       </div>
 
       <p className="battery-beacon">Your beacon has its own battery. Check it separately, and never rely on this phone for help.</p>
@@ -169,7 +181,7 @@ function Battery({ plan }: { plan?: PlanDoc }) {
       </p>
 
       {!phone && (
-        <div className="stack">
+        <div className="battery-end">
           <button type="button" className="button" disabled={noted} onClick={() => (noteReading({ level: typed, charging: false }, "you"), setNoted(true))}>
             {noted ? `Noted ${typed}%` : "Note this level"}
           </button>
