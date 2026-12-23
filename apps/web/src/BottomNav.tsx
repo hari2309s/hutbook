@@ -77,7 +77,7 @@ export function BottomNav({ current }: { current: Screen }) {
           })
         }}
       >
-        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#F7F2EC" strokeWidth="3" strokeLinecap="round">
+        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none" style={{ stroke: "var(--on-action)" }} strokeWidth="3" strokeLinecap="round">
           <path d="M13 4V22M4 13H22" />
         </svg>
       </button>

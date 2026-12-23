@@ -227,3 +227,13 @@ Your trips, a trip without a saved map, and the empty trips screen all open with
 - **Hidden until set up:** with no `VITE_SUPABASE_ANON_KEY`, no account parts show. Setup steps: `docs/SUPABASE.md`.
 - **Open before release:** an email-sending service for confirmations (Supabase's test sender allows only a few an hour); the size limit of an upload through `api/sb.ts`, untested with large ticket files; Google's sign-in branding rules against our no-logo, no-colour look.
 - **Screen 17** now says "No account needed." instead of "No account, email or password."
+
+## D22. A dark theme
+
+*23 December 2026. Asked for by the owner, from the dark designs in `design/dark/`.*
+
+- **Colours:** as in CLAUDE.md. Clay leads: main buttons, the header, trip days, ticks and the active tab are clay with near-black `#1C140F` on them. Cards, fields and the menu are warm dark browns, with cream text.
+- **Named roles:** CSS colours are named by what they do (`--action`, `--on-action`, `--muted`, `--line`, `--field-edge`, `--menu`, `--date`…), so one block swaps the theme. Components never fix a colour; drawings that can't read CSS (maps, animated switches and ticks) take theirs from `platform/theme.ts`.
+- **Choosing:** Settings → Colours: Automatic (follows the phone's setting), Light or Dark. Kept on the phone. The phone's change is listened for, never polled (rule 6). A small script in `index.html` picks the theme before the first paint, so nothing flashes.
+- **Maps** redraw in the theme's colours when it changes: deep clay land, dark water, cream routes and stops.
+- **Not yet:** design 22's "Night colours after sunset" (it needs sunset times for where you are) and true black on the trail screens. QR codes stay dark on light.

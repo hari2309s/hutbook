@@ -3,7 +3,8 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
 import "maplibre-gl/dist/maplibre-gl.css"
 import { useEffect, useRef } from "react"
 import { goToTrip } from "../nav.js"
-import { MAP_COLOURS as C } from "./style.js"
+import { mapColours } from "./style.js"
+import { useTheme } from "../platform/theme.js"
 import { clock, lastPosition, locate, useMyPosition } from "./myPosition.js"
 
 // The world map at the top of Your trips and a trip (designs 01, 02, 21,
@@ -35,6 +36,7 @@ const MAX_ZOOM = 7
 const empty: GeoJSON = { type: "FeatureCollection", features: [] }
 
 function style(): StyleSpecification {
+  const C = mapColours()
   return {
     version: 8,
     glyphs: "/fonts/{fontstack}/{range}.pbf",
@@ -60,8 +62,10 @@ export default function OverviewMap({ places, stops = [], label }: { places: Ove
   const map = useRef<MapLibre>(undefined)
   const whenReady = useRef<() => void>(undefined)
 
+  const theme = useTheme()
   useEffect(() => {
     if (!box.current) return
+    const C = mapColours()
     const m = new MapLibre({
       container: box.current,
       style: style(),
@@ -84,7 +88,7 @@ export default function OverviewMap({ places, stops = [], label }: { places: Ove
         })
         .catch(() => undefined)
       m.addSource("stops", { type: "geojson", data: empty as never })
-      m.addLayer({ id: "stops", type: "line", source: "stops", paint: { "line-color": C.ink, "line-width": 2.4, "line-dasharray": [1, 1.5] } })
+      m.addLayer({ id: "stops", type: "line", source: "stops", paint: { "line-color": C.text, "line-width": 2.4, "line-dasharray": [1, 1.5] } })
       m.addSource("places", { type: "geojson", data: empty as never })
       m.addLayer({
         id: "places",
@@ -98,21 +102,21 @@ export default function OverviewMap({ places, stops = [], label }: { places: Ove
         source: "places",
         filter: ["has", "label"],
         layout: { "text-field": ["get", "label"], "text-font": ["Noto Sans Medium"], "text-size": 14, "text-anchor": "bottom-left", "text-offset": [0.4, -0.4] },
-        paint: { "text-color": C.ink, "text-halo-color": C.halo, "text-halo-width": 2 },
+        paint: { "text-color": C.text, "text-halo-color": C.halo, "text-halo-width": 2 },
       })
       m.addSource("me", { type: "geojson", data: empty as never })
       m.addLayer({
         id: "me",
         type: "circle",
         source: "me",
-        paint: { "circle-radius": 6, "circle-color": C.ink, "circle-stroke-color": C.halo, "circle-stroke-width": 2.5 },
+        paint: { "circle-radius": 6, "circle-color": C.text, "circle-stroke-color": C.halo, "circle-stroke-width": 2.5 },
       })
       m.addLayer({
         id: "me-label",
         type: "symbol",
         source: "me",
         layout: { "text-field": ["get", "label"], "text-font": ["Noto Sans Medium"], "text-size": 13, "text-anchor": "top-left", "text-offset": [0.5, 0.3] },
-        paint: { "text-color": C.ink, "text-halo-color": C.halo, "text-halo-width": 2 },
+        paint: { "text-color": C.text, "text-halo-color": C.halo, "text-halo-width": 2 },
       })
       m.on("click", "places", (e) => {
         const id = e.features?.[0]?.properties?.tripId as string | undefined
@@ -127,13 +131,13 @@ export default function OverviewMap({ places, stops = [], label }: { places: Ove
       m.remove()
       map.current = undefined
     }
-  }, [])
+  }, [theme])
 
   const me = useMyPosition()
   const here = lastPosition(me)
 
   // Places, lines and your position change without redrawing the map.
-  const key = JSON.stringify([places, stops, here])
+  const key = JSON.stringify([places, stops, here, theme])
   useEffect(() => {
     const m = map.current
     if (!m) return

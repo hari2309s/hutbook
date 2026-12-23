@@ -9,6 +9,7 @@ import { Scanner } from "./qr/Scanner.js"
 import { addAttempt, checkLinksWhenVisible, updateAttempt, useAttempts, type Attempt } from "./sync/attempts.js"
 import { syncOver } from "./sync/device.js"
 import { announce } from "./sync/peerStatus.js"
+import { usePalette } from "./platform/theme.js"
 
 // Sync side by side, no internet: this phone shows a code, the other scans it
 // and shows one back, and this phone scans that. Pasting works too.
@@ -201,6 +202,7 @@ export function PairPanel() {
 
 /** The switch from design/18-Name and 22-Settings. */
 function Switch({ on }: { on: boolean }) {
+  const c = usePalette()
   return (
     <svg aria-hidden="true" width="52" height="30" viewBox="0 0 52 30" className="switch">
       <motion.rect
@@ -211,34 +213,35 @@ function Switch({ on }: { on: boolean }) {
         rx="14"
         strokeWidth="2"
         initial={false}
-        animate={{ fill: on ? "#464E57" : "#F7F2EC", stroke: on ? "#464E57" : "#464E57" }}
+        animate={{ fill: on ? c.action : c.card, stroke: on ? c.action : c.muted }}
         transition={quick}
       />
-      <motion.circle cy="15" r="9" initial={false} animate={{ cx: on ? 36 : 16, fill: on ? "#F7F2EC" : "#464E57" }} transition={settle} />
+      <motion.circle cy="15" r="9" initial={false} animate={{ cx: on ? 36 : 16, fill: on ? c.onAction : c.muted }} transition={settle} />
     </svg>
   )
 }
 
 /** Done, in progress and waiting marks from design/24-Receiving. */
 function StatusIcon({ status }: { status: Attempt["status"] | undefined }) {
+  const c = usePalette()
   if (status === "connected") {
     return (
       <motion.svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" initial={{ scale: 0.6 }} animate={{ scale: 1 }} transition={settle}>
-        <circle cx="12" cy="12" r="10" fill="#464E57" />
-        <motion.path d="M7 12.5L10.5 16L17 8.5" fill="none" stroke="#F7F2EC" strokeWidth="2.4" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={quick} />
+        <circle cx="12" cy="12" r="10" fill={c.action} />
+        <motion.path d="M7 12.5L10.5 16L17 8.5" fill="none" stroke={c.onAction} strokeWidth="2.4" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={quick} />
       </motion.svg>
     )
   }
   if (status === "pairing" || status === "linked") {
     return (
       <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9" fill="none" stroke="#464E57" strokeWidth="2.5" strokeDasharray="28 60" />
+        <circle cx="12" cy="12" r="9" fill="none" stroke={c.action} strokeWidth="2.5" strokeDasharray="28 60" />
       </svg>
     )
   }
   return (
     <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
-      <circle cx="12" cy="12" r="9" fill="none" stroke="#8E857C" strokeWidth="2.5" />
+      <circle cx="12" cy="12" r="9" fill="none" stroke={c.waiting} strokeWidth="2.5" />
     </svg>
   )
 }
