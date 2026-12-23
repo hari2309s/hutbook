@@ -30,3 +30,7 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 | 13 Drive | A road route drawn on the map; "About 300 km by road"; "Main roads only" | Dashed straight lines between the day's stops, labelled "Straight lines, not the route", and "About 240 km in straight lines. Roads are longer." There's no road data, so no route or road distance (rule 3) |
 | 13 Drive | Map with roads | The world map (Natural Earth), which has no roads. A saved trip map isn't shown here yet |
 | 13 Drive | "charging stop" in lower case | Stops show as people named them ("Charging stop") |
+| 33 Hut | "7.5 km ahead. About 3 hours along the trail, 60 m of climbing" | "8.1 km away. In a straight line, not along the trail", from the last position found, with its time and accuracy. No trail, time or climbing yet (rule 3) |
+| 33 Hut | "Last checked: By a hiker" | "Last changed: By Mira, Sun 20 Dec". Writing a detail isn't checking the hut, so it doesn't say "checked" |
+| 33 Hut | "Latest in the hut book" and "Read the hut book" | Left out until the hut book (34) is decided. "Change the details" instead |
+| 33 Hut | "Saved on this phone on Sat 14 Aug" | "Written by people on this trip, and kept on this phone" |

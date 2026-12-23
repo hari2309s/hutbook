@@ -13,6 +13,7 @@ const changedKeys = <T>(a: Record<string, T> | undefined, b: Record<string, T> |
 
 const dayWords = (day: string | null | undefined) => (day ? formatDay(day) : "ideas")
 const itemName = (i: PlanItem | undefined) => (i ? i.text || i.place?.name || "something" : "something")
+const HUT_WORDS: Record<string, string> = { sleeps: "beds", water: "water", heat: "heat", toilet: "the toilet", signal: "phone signal" }
 const clock = (local?: string) => local ?? "no time"
 
 export function describe(before: Some, after: Some, personName: (id: string) => string): string[] {
@@ -88,6 +89,14 @@ export function describe(before: Some, after: Some, personName: (id: string) => 
     const to = itemName(after.items?.[id]).split(",")[0]
     const who = a?.driver ? after.companions?.[a.driver]?.name || personName(a.driver) : ""
     out.push(!a ? `Took who drives off the way to ${to}` : who ? `${who} drives to ${to}` : `Nobody picked to drive to ${to}`)
+  }
+
+  for (const id of changedKeys(before.huts, after.huts)) {
+    const hut = itemName(after.items?.[id])
+    for (const f of changedKeys(before.huts?.[id], after.huts?.[id])) {
+      const a = after.huts?.[id]?.[f as keyof NonNullable<Some["huts"]>[string]]
+      out.push(a?.text ? `Wrote about ${HUT_WORDS[f] ?? f} at ${hut}` : `Cleared ${HUT_WORDS[f] ?? f} at ${hut}`)
+    }
   }
 
   if (!same(before.emergency, after.emergency)) out.push("Saved emergency numbers")
