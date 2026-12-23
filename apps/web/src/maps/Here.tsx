@@ -1,9 +1,11 @@
 import { AnimatePresence, motion } from "motion/react"
 import { lazy, Suspense } from "react"
 import { appear } from "../motion.js"
-import { emergencyHref } from "../nav.js"
+import { checkInHref, emergencyHref } from "../nav.js"
 import { useNetwork } from "../platform/network.js"
 import type { Device } from "../sync/device.js"
+import { useMyTrips } from "../sync/trips.js"
+import { todayString } from "../trips/format.js"
 import { covers, useSavedAreas } from "./areas.js"
 import { clock, lastPosition, locate, useMyPosition } from "./myPosition.js"
 
@@ -63,6 +65,7 @@ export function Here({ device }: { device: Device }) {
         <button type="button" className="button" disabled={me.state === "looking"} onClick={() => void locate()}>
           {me.state === "looking" ? "Looking…" : p ? "Update position" : "Find my position"}
         </button>
+        <CheckInLink device={device} />
         {__SHOW_DRAFTS__ && (
           <a className="text-button wide underline" href={emergencyHref()}>
             Emergency
@@ -70,5 +73,19 @@ export function Here({ device }: { device: Device }) {
         )}
       </div>
     </section>
+  )
+}
+
+/** A trip under way today, far from roads: a way to tell someone you're OK (design 07 and 32). */
+function CheckInLink({ device }: { device: Device }) {
+  const trips = useMyTrips(device)
+  if (trips.state !== "open") return null
+  const today = todayString()
+  const trip = trips.value.find((t) => !t.archived && t.plan.kinds.remote && t.plan.dates && t.plan.dates.start <= today && t.plan.dates.end >= today)
+  if (!trip) return null
+  return (
+    <a className="button secondary" href={checkInHref(trip.id)}>
+      Tell someone you’re OK
+    </a>
   )
 }
