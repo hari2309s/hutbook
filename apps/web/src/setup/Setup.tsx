@@ -8,13 +8,31 @@ import { finishSetup, noteRecoverySaved, useSetup } from "../platform/setup.js"
 import { NameField } from "../Settings.js"
 import type { Device } from "../sync/device.js"
 import { makeRecoveryFile, restoreFromFile } from "../sync/recovery.js"
+import { describePlanImport, importPlanFile } from "../sync/planFile.js"
 import { sendFile } from "../sync/tripFile.js"
 
 // First run: designs 17-Welcome, 18-Name, 19-Recovery and 20-Restore.
 // Invites and a second phone come with small groups (build step 4), and say
 // so.
 
-export function Welcome() {
+export function Welcome({ device }: { device: Device }) {
+  const [added, setAdded] = useState<string>()
+  const [error, setError] = useState<string>()
+  const input = useRef<HTMLInputElement>(null)
+  // "I have an invite" (design 17): an invite is a trip file (D30). Open it
+  // first, then carry on with your name and recovery as usual.
+  const open = async (file: File | undefined) => {
+    if (!file) return
+    setError(undefined)
+    try {
+      const r = await importPlanFile(device, file)
+      setAdded(`${describePlanImport(r)} Next, tell them what to call you.`)
+    } catch (e) {
+      setError(e instanceof TripFileError ? `${e.message} Nothing was changed.` : `Not opened: ${e instanceof Error ? e.message : String(e)}`)
+    } finally {
+      if (input.current) input.current.value = ""
+    }
+  }
   return (
     <motion.section aria-label="Welcome" className="setup" {...appear}>
       {/* Design 17: the icon and the name on a clay band, no top bar. */}
@@ -24,10 +42,27 @@ export function Welcome() {
       </div>
       <h2 className="title welcome">Plan trips that still work with no signal</h2>
       <p className="lead">Your trips live on your phone. No account needed.</p>
+      {added && (
+        <p className="notice" role="status">
+          {added}
+        </p>
+      )}
+      {error && (
+        <p className="alert" role="alert">
+          {error}
+        </p>
+      )}
       <div className="stack">
         <button className="button" onClick={() => goTo("name")}>
-          Start
+          {added ? "Continue" : "Start"}
         </button>
+        {!added && (
+          <label className="file-pick">
+            I have an invite
+            {/* No `accept` filter: iPhones grey out file types they don't know. */}
+            <input ref={input} type="file" onChange={(e) => void open(e.target.files?.[0])} />
+          </label>
+        )}
       </div>
       <button className="text-button wide underline" onClick={() => goTo("restore")}>
         I already use it on another phone
