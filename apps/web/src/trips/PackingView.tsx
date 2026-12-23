@@ -8,6 +8,7 @@ import type { Device } from "../sync/device.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
 import { formatDay } from "./format.js"
 import { listWords, nameOf, tripPeople } from "./money.js"
+import { Headline } from "../Headline.js"
 
 // Design 12: what to pack, grouped by who brings it. Someone without a phone
 // (a child, say) has their own group, and anyone can tick their things.
@@ -62,7 +63,7 @@ function Packing({ device, plan, handle }: { device: Device; plan: PlanDoc; hand
 
   return (
     <motion.section aria-label="Packing" className="packing" {...appear}>
-      <h2 className="title large packing-title">{items.length === 0 ? "Nothing to pack yet" : `${packed} of ${items.length} packed`}</h2>
+      <Headline text={items.length === 0 ? "Nothing to pack|yet" : `${packed} of ${items.length}|packed`} />
       <p className="packing-sub">
         {plan.name}
         {start ? `, ${formatDay(start)}` : ""}

@@ -66,9 +66,8 @@ function Invite({ device, tripId, plan }: { device: Device; tripId: string; plan
 
   return (
     <motion.section aria-label="Invite someone" className="invite" {...appear}>
-      <h2 className="invite-trip">{plan.name || "This trip"}</h2>
       <p className="invite-ask" id="invite-ask">
-        What can they do?
+        {plan.name || "This trip"}. What can they do?
       </p>
       <div role="group" aria-labelledby="invite-ask">
         {CHOICES.map((c) => (
@@ -95,12 +94,14 @@ function Invite({ device, tripId, plan }: { device: Device; tripId: string; plan
         ))}
       </div>
 
-      <h3 className="invite-heading">Before you send it</h3>
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.p key={mode} className="invite-warn" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
-          {WARN[mode]}
-        </motion.p>
-      </AnimatePresence>
+      <div className="invite-before">
+        <h3 className="invite-heading">Before you send it</h3>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.p key={mode} className="invite-warn" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
+            {WARN[mode]}
+          </motion.p>
+        </AnimatePresence>
+      </div>
 
       <h3 className="invite-heading">In the trip now</h3>
       <ul className="invite-people">

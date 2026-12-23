@@ -21,6 +21,8 @@ import { costHref, moneyHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
 import { amount, listWords, money, nameIn, nameOf, parseAmount, tripPeople, ways } from "./money.js"
+import { Headline } from "../Headline.js"
+import { TickBox } from "./NewTrip.js"
 
 // Designs 11 (Money) and 28 (Add a cost). Entries are never overwritten: a
 // correction adds a line that undoes the old one. Who owes what is worked
@@ -97,7 +99,7 @@ function Money({ device, tripId, plan, handle }: { device: Device; tripId: strin
   if (lines.length === 0) {
     return (
       <motion.section aria-label="Money" {...appear}>
-        <h2 className="title large">No costs yet</h2>
+        <Headline text="No costs|yet" />
         <p className="lead">Add what you pay for on this trip. Hutbook works out who owes what.</p>
         <div className="stack">
           <a className="button" href={costHref(tripId)}>
@@ -110,10 +112,10 @@ function Money({ device, tripId, plan, handle }: { device: Device; tripId: strin
 
   return (
     <motion.section aria-label="Money" className="money" {...appear}>
-      <Headline plan={plan} me={me} people={people} debts={debts} total={total} />
+      <MoneyHeadline plan={plan} me={me} people={people} debts={debts} total={total} />
 
       <table className="money-table">
-        <thead>
+        <thead className="sr-only">
           <tr>
             <th scope="col">What</th>
             <th scope="col">Paid by</th>
@@ -192,11 +194,11 @@ function Money({ device, tripId, plan, handle }: { device: Device; tripId: strin
   )
 }
 
-function Headline({ plan, me, people, debts, total }: { plan: PlanDoc; me: PersonId; people: PersonId[]; debts: Debt[]; total: number }) {
+function MoneyHeadline({ plan, me, people, debts, total }: { plan: PlanDoc; me: PersonId; people: PersonId[]; debts: Debt[]; total: number }) {
   if (people.length === 1) {
     return (
       <>
-        <h2 className="title large">{money(total)} spent</h2>
+        <Headline text={`${money(total)}|spent`} />
         <p className="lead">Only you on this trip so far.</p>
       </>
     )
@@ -207,7 +209,7 @@ function Headline({ plan, me, people, debts, total }: { plan: PlanDoc; me: Perso
   if (!first) {
     return (
       <>
-        <h2 className="title large">Everyone is even</h2>
+        <Headline text="Everyone|is even" />
         <p className="lead">Nobody owes anything.{split ? ` ${split}` : ""}</p>
       </>
     )
@@ -215,9 +217,7 @@ function Headline({ plan, me, people, debts, total }: { plan: PlanDoc; me: Perso
   const owes = first.from === me ? "You owe" : `${nameOf(plan, first.from, me)} owes`
   return (
     <>
-      <h2 className="title large">
-        {owes} {money(first.cents)}
-      </h2>
+      <Headline text={`${owes}|${money(first.cents)}`} />
       <p className="lead">
         {first.to.length > 1 ? `${listWords(first.to.map((d) => `${money(d.cents)} to ${nameIn(plan, d.to, me)}`))}.` : `To ${nameIn(plan, first.to[0]!.to, me)}.`}
         {split ? ` ${split}` : ""}
@@ -408,13 +408,13 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
         <span className="field-label">What for</span>
         <input className="input" value={what} placeholder="Dinner in Ljubljana" onChange={(e) => setWhat(e.target.value)} enterKeyHint="next" />
       </label>
-      <label className="field spaced-top">
+      <label className="field">
         <span className="field-label">How much, in euros</span>
         <input className="input cost-amount" value={typed} inputMode="decimal" placeholder="0" autoComplete="off" onChange={(e) => setTyped(e.target.value)} />
       </label>
 
       <fieldset className="cost-people">
-        <legend className="heading">Who paid?</legend>
+        <legend className="field-label">Who paid?</legend>
         <div className="pick-row">
           {people.map((p) => (
             <button key={p} type="button" aria-pressed={paidBy === p} onClick={() => setPaidBy(p)}>
@@ -425,22 +425,21 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
       </fieldset>
 
       <fieldset className="cost-people">
-        <legend className="heading">Split between</legend>
-        <div className="rows">
+        <legend className="field-label">Split between</legend>
+        <div className="kinds-list">
           {people.map((p) => (
-            <label key={p} className="row choice box-first">
-              <input type="checkbox" checked={split.includes(p)} onChange={() => toggle(p)} />
-              <span className="check-box" aria-hidden="true" />
+            <button key={p} type="button" role="checkbox" aria-checked={split.includes(p)} className="tick-row short" onClick={() => toggle(p)}>
               <span>
-                <span className="row-name">{nameOf(plan, p, me)}</span>
-                <span className="row-sub">{!split.includes(p) ? "Not sharing" : each ? money(each.get(p) ?? 0) : "Their share shows here"}</span>
+                <span className="tick-row-name">{nameOf(plan, p, me)}</span>
+                <span className="tick-row-sub">{!split.includes(p) ? "Not sharing" : each ? money(each.get(p) ?? 0) : "Their share shows here"}</span>
               </span>
-            </label>
+              <TickBox on={split.includes(p)} />
+            </button>
           ))}
         </div>
       </fieldset>
 
-      <p className="row-name cost-sum" aria-live="polite">
+      <p className="cost-sum" aria-live="polite">
         {cents === null
           ? "Type how much it was."
           : split.length === 0
@@ -449,7 +448,7 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
               ? `${money(cents)}, all for ${nameIn(plan, split[0]!, me)}.`
               : `${money(cents)}, split ${ways(split.length)}.`}
       </p>
-      <p className="hint">Kept on this phone first. Others see it after you next sync.</p>
+      <p className="cost-hint">Kept on this phone first. Others see it after you next sync.</p>
 
       <AnimatePresence>
         {error && (
@@ -468,10 +467,10 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
             Take this cost out
           </button>
         )}
+        <a className="button secondary" href={moneyHref(tripId)}>
+          Cancel
+        </a>
       </div>
-      <a className="text-button wide underline" href={moneyHref(tripId)}>
-        Cancel
-      </a>
     </motion.form>
   )
 }

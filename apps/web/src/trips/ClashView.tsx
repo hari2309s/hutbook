@@ -71,7 +71,7 @@ function Clash({ device, tripId, day, plan, handle }: { device: Device; tripId: 
 
   return (
     <motion.section aria-label="Two bookings" className="clash" {...appear}>
-      <h2 className="clash-title">{when} is booked twice</h2>
+      <p className="clash-title">{when} is booked twice.</p>
       <p className="clash-sub">
         {allBookers.length > 1 ? `${listWords(allBookers.map(cap))} ${allBookers.length === 2 ? "both" : "all"} booked a stay for ${when}.` : `${cap(allBookers[0] ?? "someone")} booked ${stays.length} stays for ${when}.`}
       </p>

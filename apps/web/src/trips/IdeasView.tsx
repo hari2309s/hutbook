@@ -63,7 +63,7 @@ function Ideas({ device, tripId, plan, handle }: { device: Device; tripId: strin
 
   return (
     <motion.section aria-label="Ideas" className="ideas" {...appear}>
-      <h2 className="ideas-title">{people.length > 1 ? "What do we all want?" : "What do you want to do?"}</h2>
+      <p className="ideas-title">{people.length > 1 ? "What do we all want?" : "What do you want to do?"}</p>
       <p className="ideas-sub">{ideas.length === 0 ? "No ideas yet. Add the first one below." : `${countIdeas(ideas.length)}, not on a day yet`}</p>
 
       <ul className="ideas-list">

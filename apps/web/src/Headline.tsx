@@ -25,8 +25,11 @@ export function Headline({ text, plain, serif, level = 1, className }: { text?: 
   const [a, b] = text !== undefined ? splitHeadline(text) : [plain ?? "", serif ?? ""]
   const ownLine = text?.includes("\n")
   const H = level === 1 ? "h1" : "h2"
+  // Each line is about 350 px wide: shorter headlines are set bigger.
+  const n = a.length + b.length + 1
+  const size = n <= 11 ? "s" : n <= 15 ? "m" : n <= 19 ? "l" : n <= 22 ? "xl" : "xxl"
   return (
-    <H className={`headline${className ? ` ${className}` : ""}`}>
+    <H className={`headline${className ? ` ${className}` : ""}`} data-size={size}>
       {a}
       {a && b ? " " : ""}
       {b && <span className={ownLine ? "serif own-line" : "serif"}>{b}</span>}
