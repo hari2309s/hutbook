@@ -94,6 +94,11 @@ export type PlanDoc = {
   packing?: Record<string, PackItem>
   /** People on the trip without a phone, keyed by id. */
   companions?: Record<string, Companion>
+  /**
+   * A line to remember each day by (design 40), keyed by day, then by who
+   * wrote it. Each person writes only their own line.
+   */
+  memories?: Record<DateString, Record<PersonId, { text: string; at: string }>>
   /** Who drives into each stop, keyed by the stop's item id (drive.ts). */
   drives?: Record<string, DriveLeg>
 }
@@ -376,6 +381,28 @@ export function setVote(id: string, person: PersonId, vote: 1 | -1 | null): Plan
       if (person in item.votes) delete item.votes[person]
     } else if (item.votes[person] !== vote) item.votes[person] = vote
   }
+}
+
+/** Your line for a day, replaced whole. Empty text takes it away. */
+export function setMemory(day: DateString, person: PersonId, text: string, at: string): PlanChange {
+  return (d) => {
+    const t = text.trim()
+    if (!t) {
+      if (d.memories?.[day]?.[person]) delete d.memories[day]![person]
+      return
+    }
+    d.memories ??= {}
+    d.memories[day] ??= {}
+    if (d.memories[day]![person]?.text === t) return
+    d.memories[day]![person] = { text: t, at }
+  }
+}
+
+/** A day's lines to remember, oldest first. */
+export function memoriesOn(doc: PlanDoc, day: DateString): { person: PersonId; text: string; at: string }[] {
+  return Object.entries(doc.memories?.[day] ?? {})
+    .map(([person, m]) => ({ person, text: m.text, at: m.at }))
+    .sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : a.person < b.person ? -1 : 1))
 }
 
 export function setPlanName(name: string): PlanChange {
