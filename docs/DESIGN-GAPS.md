@@ -46,3 +46,6 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 | 35 Climb | "River crossing: In 1.5 km. Your note: cross early" | Not shown. The app doesn't know where rivers cross the track, and notes on the profile aren't built yet |
 | 35 Climb | "Sunset: About 23:00, so there's time" | "About 22:58, by this phone's clock". There's no walking time, so it doesn't judge whether there's time |
 | 35 Climb | "Back to the map" | "Back to the trip", with "Find where I am" for your place on the profile |
+| 39 Emergency card | "Show without unlocking" switch | Not shown. A web app can't show anything on the lock screen, and the app has no lock of its own (D28) |
+| 39 Emergency card | "On a trip: Greenland, alone, until Sun 22 Aug" | "Greenland, until Mon 28 Dec", from a trip under way today. No "alone": people are counted by phone, and one person may have two |
+| 39 Emergency card | "Example details for this design." | The person's own details. With none, "No emergency card yet" and "Fill in the card" |

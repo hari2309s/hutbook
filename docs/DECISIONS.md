@@ -287,3 +287,26 @@ Your trips, a trip without a saved map, and the empty trips screen all open with
 - **Pages are only added.** Undo in What changed archives a page; nothing is deleted.
 - **The hut screen** shows the newest page under "Latest in the hut book", with a button to read or write in the book.
 - **Not built:** "Anyone who saves this hut". It needs a hut document shared beyond the trip, moderation, and a privacy decision (what a first name reveals, and how a page is taken back once others have it). Waiting for the owner.
+
+## D28. The emergency card stays on this phone
+
+*23 December 2026. Agreed by the owner: this phone only.*
+
+- **Kept on this phone only:** never in a trip, never synced, never in the recovery file. Medical details stay on the phone of the person they belong to. Stored in the phone's local storage, separately for each test device slot.
+- **What's on it is what the person typed:** name, allergy, medicine, blood group, languages, what they carry, and who to call first. The one exception is "On a trip", which comes from a trip under way today. The app adds no advice (rule 4).
+- **Settings → Safety → Emergency card**, with "Not filled in" or "Kept on this phone".
+- **Not built:** "Show without unlocking". A web app can't show anything on the lock screen.
+
+## D29. Check-in goes through the phone's own messages
+
+*23 December 2026. Agreed by the owner: phone only. Not built yet.*
+
+- "I'm OK" (design 32) will open the phone's own message or share sheet with the text and position filled in. Nothing goes through our server.
+- So nothing notices a missed check-in automatically. Clara's page (design 16) is a page she keeps, showing the expected time and what to do. Its wording is emergency advice, so it waits for the owner (rule 4).
+
+## D30. Invites use the pair code and trip file
+
+*23 December 2026. Agreed by the owner. Not built yet.*
+
+- "Plan with us" (design 09) uses the existing pair code and trip file. "Just look" makes a read-only page file to send. No new server.
+- Wedding guest pages and replies (designs 14 and 38) wait until the account (D21) is decided.

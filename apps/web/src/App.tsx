@@ -39,6 +39,7 @@ import { ClimbView, dayNumber } from "./trips/ClimbView.js"
 import { HistoryView } from "./trips/HistoryView.js"
 import { StoryView } from "./trips/StoryView.js"
 import { Areas } from "./maps/AreasScreen.js"
+import { CardView } from "./safety/CardView.js"
 import { Emergency } from "./safety/Emergency.js"
 import { NetworkBadge } from "./NetworkBadge.js"
 import { Here } from "./maps/Here.js"
@@ -69,6 +70,7 @@ const TITLES: Record<Screen, string> = {
   story: "The finished trip",
   maps: "Offline maps",
   emergency: "Emergency",
+  card: "Emergency card",
   here: "Here",
   list: "Sync test list",
   sync: "Sync",
@@ -290,6 +292,11 @@ export function App() {
                 <ClimbView device={opening.value} tripId={route.tripId} day={route.day} />
               </Screen>
             )}
+            {screen === "card" && (
+              <Screen key="card">
+                <CardView device={opening.value} />
+              </Screen>
+            )}
             {screen === "maps" && (
               <Screen key="maps">
                 <Areas device={opening.value} />
@@ -356,6 +363,7 @@ function backFor(route: ReturnType<typeof useRoute>, setupDone: boolean): { href
   if (route.screen === "account" || route.screen === "login") return setupDone ? { href: hrefFor("settings"), label: "Back to settings" } : { href: hrefFor("welcome"), label: "Back" }
   if (route.screen === "recovery") return setupDone ? { href: hrefFor("settings"), label: "Back to settings" } : { href: hrefFor("name"), label: "Back" }
   if (route.screen === "emergency") return route.tripId ? { href: tripHref(route.tripId), label: "Back to the trip" } : { href: hrefFor("trips"), label: "Back to your trips" }
+  if (route.screen === "card") return { href: hrefFor("settings"), label: "Back to settings" }
   if (route.screen === "maps") return { href: hrefFor("settings"), label: "Back to settings" }
   if (route.screen === "file") return { href: hrefFor("sync"), label: "Back to sync" }
   return null
