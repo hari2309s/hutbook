@@ -53,6 +53,11 @@ function changed() {
   for (const l of [...listeners]) l()
 }
 
+// The list as last read, so a screen shown again has it on its first frame
+// instead of drawing without its map and then again with it. Used only if
+// nothing has changed since it was read.
+const lastRead = new Map<string, { version: number; areas: SavedArea[] }>()
+
 /** Areas on this phone, refreshed whenever one changes. */
 export function useSavedAreas(device: Device): SavedArea[] | undefined {
   const v = useSyncExternalStore(
@@ -62,16 +67,21 @@ export function useSavedAreas(device: Device): SavedArea[] | undefined {
     },
     () => version,
   )
-  const [areas, setAreas] = useState<SavedArea[]>()
+  const slot = device.slot ?? ""
+  const [areas, setAreas] = useState<SavedArea[] | undefined>(() => (lastRead.get(slot)?.version === v ? lastRead.get(slot)?.areas : undefined))
   useEffect(() => {
     let stale = false
     mapStore(device)
       .areas()
-      .then((a) => !stale && setAreas(a.sort((x, y) => x.name.localeCompare(y.name))))
+      .then((a) => {
+        const sorted = a.sort((x, y) => x.name.localeCompare(y.name))
+        lastRead.set(slot, { version: v, areas: sorted })
+        if (!stale) setAreas(sorted)
+      })
     return () => {
       stale = true
     }
-  }, [device, v])
+  }, [device, slot, v])
   return areas
 }
 
