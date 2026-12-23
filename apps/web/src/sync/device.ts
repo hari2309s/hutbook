@@ -60,8 +60,14 @@ export async function setDisplayName(name: string): Promise<void> {
 export type Device = Awaited<ReturnType<typeof openDevice>>
 
 let device: Promise<Device> | undefined
+// The device once it has opened, so anything shown later gets it at once and
+// never passes through "Opening your trips" again.
+let opened: Opening<Device> | undefined
 export function getDevice(): Promise<Device> {
-  device ??= openDevice()
+  device ??= openDevice().then((value) => {
+    opened = { state: "open", value }
+    return value
+  })
   return device
 }
 
@@ -88,10 +94,14 @@ export type ListState = {
 
 export type Opening<T> = { state: "opening" } | { state: "open"; value: T } | { state: "failed"; error: string }
 
-/** The device, once open. Opening can fail (storage refused, damaged key): say so. */
+/**
+ * The device, once open. Opening can fail (storage refused, damaged key): say
+ * so. "opening" only while this phone's storage opens for the first time.
+ */
 export function useDevice(): Opening<Device> {
-  const [result, setResult] = useState<Opening<Device>>({ state: "opening" })
+  const [result, setResult] = useState<Opening<Device>>(() => opened ?? { state: "opening" })
   useEffect(() => {
+    if (opened) return setResult(opened)
     let cancelled = false
     getDevice().then(
       (value) => !cancelled && setResult({ state: "open", value }),

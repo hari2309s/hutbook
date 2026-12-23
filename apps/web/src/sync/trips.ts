@@ -47,33 +47,48 @@ export function useDoc<T>(handle: DocHandle<T, any> | undefined): T | undefined 
 
 // Open plan handles, shared by every screen that shows the same trip.
 const plans = new Map<string, Promise<DocHandle<PlanDoc, any>>>()
+// The same handles once they have opened, so a screen shown again has its
+// trip at once instead of an empty frame while a promise settles.
+const openPlans = new Map<string, Opening<DocHandle<PlanDoc, any>>>()
+
+function keepOpen(id: string, handle: DocHandle<PlanDoc, any>) {
+  openPlans.set(id, { state: "open", value: handle })
+}
 
 export function openPlan(device: Device, id: string): Promise<DocHandle<PlanDoc, any>> {
   let p = plans.get(id)
   if (!p) {
     p = device.repo.find<PlanDoc>(id as DocumentId) as Promise<DocHandle<PlanDoc, any>>
-    // A failed open may succeed later (a peer brings it): don't keep the failure.
-    p.catch(() => plans.delete(id))
+    p.then(
+      (handle) => keepOpen(id, handle),
+      // A failed open may succeed later (a peer brings it): don't keep the failure.
+      () => plans.delete(id),
+    )
     plans.set(id, p)
   }
   return p
 }
 
+const OPENING: Opening<never> = { state: "opening" }
+
 export function usePlan(device: Device, id: string | undefined): Opening<DocHandle<PlanDoc, any>> {
-  const [result, setResult] = useState<Opening<DocHandle<PlanDoc, any>>>({ state: "opening" })
+  // What the last open of this screen's trip came to, for the trip it was for.
+  const [settled, setSettled] = useState<{ id: string; result: Opening<DocHandle<PlanDoc, any>> }>()
+  const cached = id ? openPlans.get(id) : undefined
   useEffect(() => {
-    if (!id) return
+    if (!id || openPlans.has(id)) return
     let cancelled = false
-    setResult({ state: "opening" })
     openPlan(device, id).then(
-      (value) => !cancelled && setResult({ state: "open", value }),
-      () => !cancelled && setResult({ state: "failed", error: "This trip isn’t on this phone." }),
+      (value) => !cancelled && setSettled({ id, result: { state: "open", value } }),
+      () => !cancelled && setSettled({ id, result: { state: "failed", error: "This trip isn’t on this phone." } }),
     )
     return () => {
       cancelled = true
     }
   }, [device, id])
-  return result
+  if (cached) return cached
+  if (id && settled?.id === id) return settled.result
+  return OPENING
 }
 
 /** Makes a new trip on this phone and adds it to your list. Resolves with its ID. */
@@ -83,6 +98,7 @@ export async function createTrip(device: Device, fields: Omit<NewPlan, "by" | "b
     device.repo.create<PlanDoc>(newPlan({ ...fields, by: identity.deviceId, byName: identity.displayName ?? "" })),
   )
   plans.set(handle.documentId, Promise.resolve(handle as DocHandle<PlanDoc, any>))
+  keepOpen(handle.documentId, handle as DocHandle<PlanDoc, any>)
   await trackSave(device.personal.change(addTrip(handle.documentId, new Date().toISOString())))
   return handle.documentId
 }
@@ -94,20 +110,35 @@ export function changePlan(handle: DocHandle<PlanDoc, any>, fn: PlanChange, note
 /** Your trips with their plans, for the home screen. Trips not yet on this phone are left out. */
 export type TripSummary = { id: string; plan: PlanDoc; archived: boolean }
 
+function summaries(handles: DocHandle<PlanDoc, any>[], personal: PersonalDoc): TripSummary[] {
+  const archived = new Set(archivedTrips(personal).map((t) => t.id))
+  return handles.map((h) => ({ id: h.documentId as string, plan: h.doc(), archived: archived.has(h.documentId) }))
+}
+
+/** Your trips straight away, if every one of them is already open; else nothing yet. */
+function tripsIfOpen(personal: PersonalDoc | undefined): Opening<TripSummary[]> {
+  if (!personal) return OPENING
+  const handles: DocHandle<PlanDoc, any>[] = []
+  for (const r of [...myTrips(personal), ...archivedTrips(personal)]) {
+    const open = openPlans.get(r.id)
+    if (open?.state !== "open") return OPENING
+    handles.push(open.value)
+  }
+  return { state: "open", value: summaries(handles, personal) }
+}
+
 export function useMyTrips(device: Device): Opening<TripSummary[]> {
   const personal = useDoc<PersonalDoc>(device.personal)
-  const [result, setResult] = useState<Opening<TripSummary[]>>({ state: "opening" })
+  const [result, setResult] = useState<Opening<TripSummary[]>>(() => tripsIfOpen(personal))
 
   useEffect(() => {
     if (!personal) return
     let cancelled = false
     const handles: DocHandle<PlanDoc, any>[] = []
     const refs = [...myTrips(personal), ...archivedTrips(personal)]
-    const archived = new Set(archivedTrips(personal).map((t) => t.id))
     const read = () => {
       if (cancelled) return
-      const trips = handles.map((h) => ({ id: h.documentId as string, plan: h.doc(), archived: archived.has(h.documentId) }))
-      setResult({ state: "open", value: trips })
+      setResult({ state: "open", value: summaries(handles, personal) })
     }
     Promise.allSettled(refs.map((r) => openPlan(device, r.id))).then((settled) => {
       for (const s of settled) if (s.status === "fulfilled") handles.push(s.value)
