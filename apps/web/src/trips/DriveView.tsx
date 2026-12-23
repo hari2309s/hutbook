@@ -11,7 +11,7 @@ import { formatDay } from "./format.js"
 import { nameOf, tripPeople } from "./money.js"
 import { Headline } from "../Headline.js"
 
-// Design 13: a day's drive for the passenger. The day's stops with a
+// Designs 13 and 26: a day's drive for the passenger. The day's stops with a
 // position, joined by straight lines, and who drives each leg. The app has
 // no road data, so distances are straight lines and say so (rule 3), and
 // there are no driving times or directions.
@@ -83,8 +83,7 @@ function Drive({ device, tripId, day, plan, handle }: { device: Device; tripId: 
         </>
       ) : (
         <>
-          <h2 className="drive-title">About {kmWords(total)} in straight lines</h2>
-          <p className="drive-sub">Roads are longer. Driving time needs live traffic.</p>
+          <p className="drive-sub">About {kmWords(total)} in straight lines. Roads are longer, and driving time needs live traffic.</p>
           <ul className="drive-legs">
             {legs.map((leg, n) => {
               const set = plan.drives?.[leg.to.id]
