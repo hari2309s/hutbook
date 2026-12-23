@@ -1,9 +1,8 @@
-import { motion } from "motion/react"
-import { appear } from "./motion.js"
 
 // While the trips open from this phone's storage. Layout follows design 07
 // (D31): the headline low in the fade, and the trips table drawn empty below
-// it, date squares and all. Nothing here moves on a timer.
+// it, date squares and all. It shows only if opening is slow (see .opening
+// in styles.css). Nothing here moves on a timer.
 
 const rows = [
   [140, 190],
@@ -14,7 +13,7 @@ const rows = [
 
 export function Opening() {
   return (
-    <motion.div className="opening" aria-busy="true" {...appear}>
+    <div className="opening" aria-busy="true">
       <h1 className="headline opening-title">
         Opening <span className="serif">your trips</span>
       </h1>
@@ -32,6 +31,6 @@ export function Opening() {
           </div>
         ))}
       </div>
-    </motion.div>
+    </div>
   )
 }
