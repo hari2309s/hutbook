@@ -5,6 +5,7 @@ import {
   ITEM_KINDS,
   itemsOn,
   moveToSlot,
+  placedStops,
   setDayTitle,
   setItemArchived,
   setItemText,
@@ -24,6 +25,7 @@ import { useSavesPending } from "../sync/saving.js"
 import { changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
 import { formatDay, KIND_WORDS, whoAdded } from "./format.js"
 import { PlaceInput } from "../places/PlaceInput.js"
+import { Overview } from "../maps/Overview.js"
 import { hutHref, ticketHref } from "../nav.js"
 import { addTicket, FileTooBig } from "../sync/tickets.js"
 
@@ -46,6 +48,7 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
   if (!plan) return null
 
   const items = itemsOn(plan, day)
+  const stops = day ? placedStops(plan, day) : []
   const archived = archivedPlanItems(plan).filter((i) => i.slot.day === day)
   const me = device.identity.deviceId
   const change = (fn: (d: PlanDoc) => void) => void changePlan(handle, fn)
@@ -53,6 +56,14 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
 
   return (
     <section aria-label={day ? formatDay(day) : "Not on a day yet"}>
+      {/* Design 03: the day's places on the world map, joined by straight lines in their order (rule 3). */}
+      {day && stops.length > 0 && (
+        <Overview
+          places={stops.map((i) => ({ lat: i.place!.lat, lon: i.place!.lon, label: (i.text || i.place!.name).split(",")[0]! }))}
+          stops={stops.map((i) => [i.place!.lon, i.place!.lat] as [number, number])}
+          label={`Map of the places on ${formatDay(day)}`}
+        />
+      )}
       {day && <DayTitle title={plan.dayTitles[day] ?? ""} onSave={(t) => change(setDayTitle(day, t))} />}
       <p className="subtitle">Times are your plan, not a live timetable</p>
       {outside && (
