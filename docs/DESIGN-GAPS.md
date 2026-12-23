@@ -30,3 +30,8 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 | 13 Drive | A road route drawn on the map; "About 300 km by road"; "Main roads only" | Dashed straight lines between the day's stops, labelled "Straight lines, not the route", and "About 240 km in straight lines. Roads are longer." There's no road data, so no route or road distance (rule 3) |
 | 13 Drive | Map with roads | The world map (Natural Earth), which has no roads. A saved trip map isn't shown here yet |
 | 13 Drive | "charging stop" in lower case | Stops show as people named them ("Charging stop") |
+| 35 Climb | "Placeholder terrain, not real Greenland" | Real heights from Terrain Tiles along a GPX track the person loads, read once while online (D25). Without a track it asks for one |
+| 35 Climb | Smooth curves | Straight lines between the real height samples, about 50 m apart, never smoothed (rule 3) |
+| 35 Climb | "River crossing: In 1.5 km. Your note: cross early" | Not shown. The app doesn't know where rivers cross the track, and notes on the profile aren't built yet |
+| 35 Climb | "Sunset: About 23:00, so there's time" | "About 22:58, by this phone's clock". There's no walking time, so it doesn't judge whether there's time |
+| 35 Climb | "Back to the map" | "Back to the trip", with "Find where I am" for your place on the profile |

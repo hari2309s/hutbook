@@ -11,6 +11,10 @@
     {
       "source": "/tiles/basemap/:file",
       "destination": "https://build.protomaps.com/:file"
+    },
+    {
+      "source": "/heights/:z/:x/:y",
+      "destination": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/:z/:x/:y"
     }
   ]
 }
