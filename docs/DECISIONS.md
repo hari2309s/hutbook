@@ -299,10 +299,12 @@ Your trips, a trip without a saved map, and the empty trips screen all open with
 
 ## D29. Check-in goes through the phone's own messages
 
-*23 December 2026. Agreed by the owner: phone only. Not built yet.*
+*23 December 2026. Agreed by the owner: phone only.*
 
 - "I'm OK" (design 32) will open the phone's own message or share sheet with the text and position filled in. Nothing goes through our server.
 - So nothing notices a missed check-in automatically. Clara's page (design 16) is a page she keeps, showing the expected time and what to do. Its wording is emergency advice, so it waits for the owner (rule 4).
+- **Built (design 32):** who to tell (name, number) and when you plan to be back, kept on this phone only for each trip. "I'm OK, send it" opens the phone's message app with "I'm OK. Back <when>." and, if found when tapped, the position with its time and accuracy. Without a number it uses the share sheet. The screen never says "sent", and says plainly that nobody is alerted automatically. "Copy for my satellite messenger" copies the same text. Linked from far-from-roads trips and from Here while such a trip is under way.
+- **Not yet:** design 16, and the design's advice line ("If you'll be late, send it from your satellite messenger too"), until the owner words them.
 
 ## D30. Invites use the pair code and trip file
 
