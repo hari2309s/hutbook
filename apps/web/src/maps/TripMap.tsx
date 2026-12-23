@@ -8,6 +8,7 @@ import type { MapPoint } from "./MapView.js"
 import { AreaTooBig, saveTripArea } from "./tripArea.js"
 import { Overview } from "./Overview.js"
 import { SaveFacts } from "./SaveFacts.js"
+import { Squares } from "./Squares.js"
 
 // The map on a trip: drawn from a saved area that covers the trip's places.
 // If there is none, offer to save the map around them (decision D14). The
@@ -104,9 +105,7 @@ export function TripMap({
           <p className="map-offer-lead" role="status" aria-label="Map download">
             Saving the map: {done} of {total} parts, {MB(stored)}
           </p>
-          <div className="bar" aria-hidden="true">
-            <motion.span initial={false} animate={{ width: `${total ? (done / total) * 100 : 0}%` }} transition={quick} />
-          </div>
+          <Squares done={done} total={total} label="Map saved so far" />
           <p>Keep the app open. Saving stops when your phone locks.</p>
           <SaveFacts from={`OpenStreetMap, read on ${today()}`} />
           <button type="button" className="outline-button" onClick={() => stopDownload(id)}>
@@ -123,7 +122,7 @@ export function TripMap({
               ? "It can’t be used offline yet."
               : "Roads, paths, water and places around this trip, from OpenStreetMap. Needs internet once."}
           </p>
-          {d?.state === "failed" && <p className="error-text">{d.error} What’s saved is kept.</p>}
+          {d?.state === "failed" && <p className="error-text">Connection lost. {d.error} What’s saved is kept. This map isn’t ready to use yet.</p>}
           {started && !started.complete && <SaveFacts from={`OpenStreetMap, read from ${savedOn(started.savedAt)}`} />}
           {error && <p className="error-text">{error}</p>}
           <button type="button" className="button" onClick={() => void save()}>
