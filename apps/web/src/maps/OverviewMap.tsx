@@ -1,9 +1,10 @@
-import { Map as MapLibre, setWorkerUrl, type GeoJSONSource, type StyleSpecification, Marker } from "maplibre-gl"
+import { Map as MapLibre, setWorkerUrl, type GeoJSONSource, type StyleSpecification, type Marker } from "maplibre-gl"
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
 import "maplibre-gl/dist/maplibre-gl.css"
 import { useLayoutEffect, useRef } from "react"
 import { goToTrip } from "../nav.js"
 import { mapColours } from "./style.js"
+import { addLabels } from "./labels.js"
 import { useTheme } from "../platform/theme.js"
 import { clock, lastPosition, locate, useMyPosition } from "./myPosition.js"
 
@@ -214,17 +215,9 @@ export default function OverviewMap({ places, stops = [], label, locate: canLoca
         type: "FeatureCollection",
         features: places.map((p) => ({ type: "Feature", properties: { label: p.label, tripId: p.tripId }, geometry: { type: "Point", coordinates: [p.lon, p.lat] } })),
       })
-      // Names in the app's own font (design 02), each on the side away
-      // from its nearest neighbour so it stays clear of the line.
+      // Names in the app's own font (design 02), clear of the line.
       for (const l of live.labels) l.remove()
-      live.labels = places.flatMap((p) => {
-        if (!p.label) return []
-        const el = document.createElement("span")
-        const left = labelGoesLeft(p, places)
-        el.className = "map-label"
-        el.textContent = p.label
-        return [new Marker({ element: el, anchor: left ? "right" : "left", offset: [left ? -12 : 12, -3] }).setLngLat([p.lon, p.lat]).addTo(m)]
-      })
+      live.labels = addLabels(m, places)
       ;(m.getSource("stops") as GeoJSONSource | undefined)?.setData({
         type: "FeatureCollection",
         features: stops.length > 1 ? [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: stops } }] : [],
@@ -282,19 +275,4 @@ export default function OverviewMap({ places, stops = [], label, locate: canLoca
       {me.state === "failed" && <span className="overview-status" role="status">{me.message}</span>}
     </figure>
   )
-}
-
-/** Left of the dot, unless the nearest other place is to its left. */
-function labelGoesLeft(p: OverviewPlace, all: OverviewPlace[]): boolean {
-  let near: OverviewPlace | undefined
-  let best = Infinity
-  for (const q of all) {
-    if (q === p) continue
-    const d = (q.lat - p.lat) ** 2 + ((q.lon - p.lon) * Math.cos((p.lat * Math.PI) / 180)) ** 2
-    if (d < best) {
-      best = d
-      near = q
-    }
-  }
-  return !near || near.lon >= p.lon
 }
