@@ -854,7 +854,7 @@ code {
 
 /* The update notice floats just above the bottom menu, on every screen, so a
    map or anything else at the top can't hide it. */
-.notice.banner {
+.notice.banner.floating {
   position: fixed;
   z-index: 4;
   left: 0;
@@ -868,8 +868,15 @@ code {
   box-sizing: border-box;
 }
 
-.app.first-run .notice.banner {
-  bottom: calc(16px + env(safe-area-inset-bottom));
+.app.first-run .notice.banner.floating {
+  position: static;
+  width: auto;
+  margin: 0 0 16px;
+}
+
+/* Room below the last thing on a screen, so the notice never covers it. */
+.app:not(.first-run):has(.banner.floating) .page {
+  padding-bottom: calc(var(--nav) + 24px + 76px + env(safe-area-inset-bottom));
 }
 
 .fallback {
