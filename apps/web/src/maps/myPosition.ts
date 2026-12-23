@@ -6,7 +6,7 @@ import { LocationError, phoneLocation } from "../platform/location.js"
 // someone taps (rule 6), once, never watched. Kept in memory for this visit
 // only, always shown with the time it was found (rule 2).
 
-export type MyPosition = { state: "none" } | { state: "looking"; last?: Position } | { state: "found"; p: Position } | { state: "failed"; message: string; last?: Position }
+export type MyPosition = { state: "none" } | { state: "looking"; last?: Position } | { state: "found"; p: Position } | { state: "failed"; message: string; denied?: boolean; last?: Position }
 
 let current: MyPosition = { state: "none" }
 const listeners = new Set<() => void>()
@@ -26,7 +26,12 @@ export async function locate(): Promise<void> {
   try {
     set({ state: "found", p: await phoneLocation.current() })
   } catch (e) {
-    set({ state: "failed", message: e instanceof LocationError ? e.message : "The phone couldn’t find its position.", last })
+    set({
+      state: "failed",
+      message: e instanceof LocationError ? e.message : "The phone couldn’t find its position.",
+      denied: e instanceof LocationError && e.reason === "denied",
+      last,
+    })
   }
 }
 

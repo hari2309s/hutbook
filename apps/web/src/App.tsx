@@ -47,7 +47,7 @@ import { Here } from "./maps/Here.js"
 import { SearchView } from "./trips/SearchView.js"
 
 /** Screens that draw their own headline, under a map or in their own words. */
-const OWN_HEADLINE = new Set<Screen>(["welcome", "trips", "trip", "day", "drive", "ticket", "money", "story", "packing"])
+const OWN_HEADLINE = new Set<Screen>(["welcome", "trips", "trip", "day", "drive", "ticket", "money", "story", "packing", "battery", "here", "checkin", ...(__SHOW_DRAFTS__ ? (["emergency"] as const) : [])])
 /** Screens whose headline is the trip's name, the hut's, or the day's. */
 const TRIP_TITLED = new Set<Screen>(["ideas", "hut", "climb"])
 
@@ -352,7 +352,8 @@ export function App() {
         )}
       </main>
 
-      {!firstRun && <BottomNav current={screen} />}
+      {/* Design 46 has no menu: nothing to tap by mistake. */}
+      {!firstRun && screen !== "emergency" && <BottomNav current={screen} />}
       {opening.state === "open" && <NightColours device={opening.value} />}
     </div>
   )

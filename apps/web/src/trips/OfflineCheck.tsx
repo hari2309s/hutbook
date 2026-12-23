@@ -85,13 +85,17 @@ export function OfflineCheck({ device, tripId, plan }: { device: Device; tripId:
 
   return (
     <section className="offline-check" aria-labelledby="offline-check-title">
-      <h2 id="offline-check-title" className="title large">
+      <h2 id="offline-check-title" className={allOk ? "offline-status" : "offline-status warn"}>
         {allOk ? "Ready to go offline" : "Not ready to go offline yet"}
       </h2>
-      <p className="subtitle">Checked just now, from this phone’s storage only.</p>
+      <p className="offline-sub">Checked just now, from this phone’s storage only.</p>
       <ul className="check-lines">
         {lines.map((l, n) => (
           <motion.li key={l.name} {...stagger(n)}>
+            <span>
+              <span className="row-name">{l.name}</span>
+              <span className={l.ok ? "row-sub" : "row-sub warn"}>{l.detail}</span>
+            </span>
             <AnimatePresence mode="wait" initial={false}>
               <motion.span
                 key={l.ok ? "ok" : "warn"}
@@ -103,15 +107,10 @@ export function OfflineCheck({ device, tripId, plan }: { device: Device; tripId:
                 {l.ok ? <Done /> : <Warn />}
               </motion.span>
             </AnimatePresence>
-            <span>
-              <span className="row-name">{l.name}</span>
-              <span className={l.ok ? "row-sub" : "row-sub warn"}>{l.detail}</span>
-            </span>
           </motion.li>
         ))}
         {__SHOW_DRAFTS__ && (
           <li>
-            <span className="check-icon" aria-hidden="true" />
             <a className="check-link" href={emergencyHref(tripId)}>
               <span className="row-name">Emergency page</span>
               <span className="row-sub">Draft, not reviewed. Not in the released app.</span>
@@ -134,8 +133,8 @@ export function OfflineCheck({ device, tripId, plan }: { device: Device; tripId:
 function Done() {
   return (
     <svg className="check-icon" role="img" aria-label="Ready" width="26" height="26" viewBox="0 0 26 26">
-      <circle cx="13" cy="13" r="12" style={{ fill: "var(--action)" }} />
-      <path d="M7.5 13.5l3.5 3.5 7-8" fill="none" style={{ stroke: "var(--on-action)" }} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="2" y="2" width="22" height="22" rx="3" style={{ fill: "var(--day-picked)" }} />
+      <path d="M7.5 13.5l3.5 3.5 7-8" fill="none" style={{ stroke: "var(--on-day-picked)" }} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
