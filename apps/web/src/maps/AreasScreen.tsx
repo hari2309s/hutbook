@@ -1,8 +1,9 @@
 import { motion } from "motion/react"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { appear } from "../motion.js"
 import type { SavedArea } from "../platform/mapStore.js"
 import type { Device } from "../sync/device.js"
+import { SaveFacts } from "./SaveFacts.js"
 import { downloadArea, fetchCatalogue, removeArea, stopDownload, useDownload, useSavedAreas, type AreaInfo } from "./areas.js"
 
 // Designs 30-Areas and 26-Download: the map areas saved on this phone, and
@@ -19,16 +20,6 @@ function age(iso: string): string {
 function Progress({ device, info, saved }: { device: Device; info: AreaInfo; saved?: SavedArea }) {
   const d = useDownload(info.id)
   const stored = d?.stored ?? saved?.stored ?? 0
-  const [space, setSpace] = useState<string>("…")
-  useEffect(() => {
-    navigator.storage?.estimate?.().then(
-      (e) => setSpace(e.quota && e.usage !== undefined ? `${(Math.max(0, e.quota - e.usage - (info.bytes - stored)) / 1e9).toFixed(1)} GB after this map` : "Unknown"),
-      () => setSpace("Unknown"),
-    )
-  }, [info.bytes, stored])
-  const net = (navigator as Navigator & { connection?: { type?: string; effectiveType?: string } }).connection
-  const network = !navigator.onLine ? "None" : net?.type === "wifi" ? "Wi-Fi" : net?.type === "cellular" ? "Mobile data" : "Connected"
-
   return (
     <motion.div className="download" {...appear}>
       <h3 className="title">{info.name}</h3>
@@ -46,22 +37,7 @@ function Progress({ device, info, saved }: { device: Device; info: AreaInfo; sav
             ? `${d.error} What you have is safe.`
             : "What you have is safe, but this map isn’t ready to use. Don’t leave without finishing it."}
       </p>
-      <dl className="facts">
-        <div>
-          <dt>Network</dt>
-          <dd>{network}</dd>
-        </div>
-        <div>
-          <dt>Space left</dt>
-          <dd>{space}</dd>
-        </div>
-        <div>
-          <dt>Map from</dt>
-          <dd>
-            {info.source}, {builtOn(info.builtAt)}
-          </dd>
-        </div>
-      </dl>
+      <SaveFacts remaining={info.bytes - stored} from={`${info.source}, ${builtOn(info.builtAt)}`} />
       <div className="stack">
         {d?.state === "running" ? (
           <button className="button secondary" onClick={() => stopDownload(info.id)}>
