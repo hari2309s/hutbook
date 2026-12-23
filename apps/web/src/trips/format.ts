@@ -20,6 +20,12 @@ export function formatDay(date: string): string {
   return `${parts.weekday} ${parts.day} ${parts.month?.slice(0, 3)}`
 }
 
+/** "Saturday 4 September", for screen readers. */
+export function formatLongDay(date: string): string {
+  return longDay.format(at(date))
+}
+const longDay = fmt({ weekday: "long", day: "numeric", month: "long" })
+
 export function formatWeekday(date: string): string {
   return weekday.format(at(date))
 }

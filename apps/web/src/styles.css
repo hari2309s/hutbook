@@ -36,6 +36,10 @@
   --red: #a3182c; /* warnings only */
   --red-strong: #a3182c; /* the 112 button */
   --map-halo: #f7f2ec;
+  --edge-width: 2px; /* under a map that opens a screen */
+  --edge-colour: #464e57;
+  --day-picked: #464e57; /* the picked day in design 02 */
+  --on-day-picked: #f7f2ec;
   color-scheme: light;
   --touch: 44px;
   --radius: 6px;
@@ -78,6 +82,10 @@
   --red: #ff9090;
   --red-strong: #c2182f;
   --map-halo: #3a2a22;
+  --edge-width: 3px;
+  --edge-colour: #b88e78;
+  --day-picked: #e6ddd3;
+  --on-day-picked: #3a2a22;
   color-scheme: dark;
 }
 
@@ -2384,4 +2392,488 @@ code {
 
 .stack.tight {
   margin-top: 0;
+}
+
+/* ---------------------------------------------------------------- money (designs 11, 28) */
+
+.money-link {
+  margin-top: 12px;
+}
+
+.money-table {
+  width: 100%;
+  margin-top: 24px;
+  border-collapse: collapse;
+  font-size: 16px;
+}
+
+.money-table th,
+.money-table td {
+  padding: 14px 0 12px;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+  vertical-align: top;
+}
+
+.money-table thead th {
+  padding: 0 0 10px;
+  border-bottom: 1.5px solid var(--ink);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.money-table tbody th {
+  width: 52%;
+  padding-right: 12px;
+  font-weight: 700;
+}
+
+.money-table tbody th a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.money-table tbody th .row-sub {
+  display: block;
+  font-weight: 400;
+}
+
+.money-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.money-table tfoot th,
+.money-table tfoot td {
+  border-bottom: 0;
+  font-weight: 700;
+}
+
+.money-table tr.undone th,
+.money-table tr.undone td:last-child {
+  color: var(--muted);
+}
+
+.money-table tr.not-counted td:last-child,
+.money-paid li.not-counted {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.money-also {
+  margin-top: 6px;
+}
+
+.money-paid li {
+  padding: 8px 0;
+  font-size: 16px;
+}
+
+.money-paid .text-button {
+  display: block;
+  min-height: var(--touch);
+}
+
+.money-changed {
+  margin-top: 24px;
+}
+
+.money-changed p {
+  margin: 6px 0 0;
+  font-size: 16px;
+}
+
+.money-rule {
+  margin-top: 28px;
+}
+
+.cost-amount {
+  height: 64px;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.cost-people {
+  margin: 24px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.cost-people legend {
+  padding: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.cost-people .rows {
+  margin-top: 8px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.pick-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.pick-row button {
+  min-height: 48px;
+  padding: var(--nudge) 8px 0;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--light);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pick-row button[aria-pressed="true"] {
+  border: 2.5px solid var(--ink);
+  background: var(--soft-clay);
+}
+
+.cost-sum {
+  margin-top: 24px;
+}
+
+/* ---------------------------------------------------------------- trip screen (design 02) */
+
+/* The map runs to 404 px (418 px on a trip), then the page starts with its edge. */
+.overview {
+  height: calc(404px + var(--edge-width) + env(safe-area-inset-top));
+  border-bottom: var(--edge-width) solid var(--edge-colour);
+}
+
+.trip-view .overview {
+  height: calc(418px + var(--edge-width) + env(safe-area-inset-top));
+  margin-bottom: calc(10px - var(--edge-width));
+}
+
+.trip-view .no-map {
+  margin-top: 24px;
+}
+
+.month-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  height: 20px;
+  padding: 0 2px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+}
+
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border: 1px solid var(--line);
+}
+
+.month-cell,
+.month-day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  margin: 0;
+  padding: var(--nudge) 0 0;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--light);
+  color: var(--muted);
+  font: inherit;
+  font-size: 18px;
+}
+
+.month-day {
+  background: var(--clay);
+  color: var(--on-clay);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.month-day[aria-pressed="true"] {
+  background: var(--day-picked);
+  color: var(--on-day-picked);
+}
+
+.day-panel {
+  margin-top: 10px;
+}
+
+.day-panel-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.day-panel-sub {
+  margin: 1px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.day-line {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 12px;
+  margin: 9px 0 0;
+  padding: 10px 0 3px;
+  border-top: 1px solid var(--unpicked);
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.day-line + .day-line {
+  margin-top: 0;
+}
+
+.day-line-label {
+  min-width: 52px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.day-line > span:last-child {
+  padding-bottom: 10px;
+}
+
+.day-clash {
+  color: var(--red);
+  font-weight: 700;
+}
+
+.day-links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 2px;
+  border-top: 1px solid var(--unpicked);
+}
+
+.day-links a,
+.day-links button {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  padding: var(--nudge) 0 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.day-links > :nth-child(2) {
+  justify-content: center;
+}
+
+.day-links > :nth-child(3) {
+  justify-content: flex-end;
+}
+
+.day-loose {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch);
+  color: var(--muted);
+  font-size: 16px;
+}
+
+/* Place names on the overview map: Overpass, with a halo so they read on land and water. */
+.map-label {
+  color: var(--ink);
+  font-family: Overpass, system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow:
+    -1.5px -1.5px 0 var(--map-halo), 0 -1.75px 0 var(--map-halo), 1.5px -1.5px 0 var(--map-halo), 1.75px 0 0 var(--map-halo),
+    1.5px 1.5px 0 var(--map-halo), 0 1.75px 0 var(--map-halo), -1.5px 1.5px 0 var(--map-halo), -1.75px 0 0 var(--map-halo);
+}
+
+/* ---------------------------------------------------------------- packing (design 12) */
+
+.packing-title {
+  margin-top: 0;
+  font-size: 24px;
+  line-height: 1.3;
+}
+
+.packing-sub {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.packing-group {
+  margin: 0;
+  padding: 14px 0 8px;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.packing-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.packing-row {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 38px minmax(0, 1fr);
+  align-items: center;
+  min-height: 54px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+
+.packing-name {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.packing-note {
+  display: block;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.packing-hint {
+  margin: 22px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.packing .stack {
+  margin-top: 28px;
+}
+
+.packing-foot {
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------- ideas (design 37) */
+
+.ideas-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.ideas-sub {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.ideas-list {
+  margin: 7px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ideas-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px;
+  gap: 10px;
+  align-items: center;
+  min-height: 84px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.ideas-name,
+.ideas-from,
+.ideas-who {
+  display: block;
+}
+
+.ideas-name {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.ideas-from {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.ideas-who {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.ideas-vote {
+  height: 48px;
+  padding: var(--nudge) 0 0;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--light);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.ideas-vote[aria-pressed="true"] {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--on-action);
+}
+
+.ideas-add {
+  margin-top: 18px;
+}
+
+.ideas-add .field-label {
+  font-size: 15px;
+}
+
+.ideas-hint {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.ideas .stack {
+  margin-top: 39px;
 }

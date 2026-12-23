@@ -4,8 +4,9 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 
 | Design | What the design shows | What the app does now |
 | --- | --- | --- |
-| 02 Trip | One selected day under the day buttons: its title, a summary and rows such as "Stay: Two bookings, pick one", with Open day, Money and People links | Every day as a card, each linking to its day |
-| 02 Trip | The days as a month grid (Mon to Sun), trip days in bold, the days around them faint | A row of day buttons |
+| 02 Trip | Day summary with distance and travel ("About 250 km by train, one night") | Built as the day's title and how many things are planned. Distances wait for real routes (rule 3) |
+| 02 Trip | A solid route, the picked day's part drawn thicker | Straight dotted lines between stops, labelled "Straight lines, not the route". No real routes yet (rule 3) |
+| 02 Trip | People link opens Invite (09) | Scrolls to sharing the trip file. Invite waits for a decision on the server and who can do what |
 | 03 Day | A map of the day's stops at the top, and the plan on an hour scale (09:00, 12:00…) | No map on the day; times beside each item |
 | 23 Opening | The trips table drawn empty while the app opens | "Opening your trips" with a faint band |
 | 17 Welcome | "I have an invite" button | Not shown until invites are built |
@@ -15,3 +16,7 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 | 27 Ticket | "Open the original PDF" link | Not checked for PDFs yet |
 | 03 Day | Two ideas side by side to pick one ("Dinner, two ideas") | Not built (votes) |
 | 07 Here | Position age ("Position is 2 minutes old"), forecast age, "Tell Clara you're OK" | Position time and accuracy only. Check-ins and forecasts aren't built |
+| 11 Money, 28 Add a cost | Euros only | Every cost is stored with its currency, but only euros can be typed. Other currencies and exchange rates need a decision |
+| 11 Money | "Mark Jonas as paid up" | Asks first, then adds a "Paid back" line for each payment. It can be taken back, which adds another line |
+| 37 Ideas | A line saying when the ideas are for ("Two free half days, Thu 9 and Fri 10 September") | How many ideas are not on a day yet. Free time isn't something the plan knows |
+| 37 Ideas | "7 km away" | "7.7 km from Trieste in a straight line", only when the idea and the trip's Where both have a position. No road distances (rule 3) |

@@ -1,4 +1,6 @@
 import { orderKeyBetween } from "./list.js"
+import type { Cost } from "./money.js"
+import type { Companion, PackItem } from "./packing.js"
 
 // The plan document: one per trip, shared with everyone planning it.
 // docs/ARCHITECTURE.md, "Data and conflict rules". Rules kept here:
@@ -85,6 +87,12 @@ export type PlanDoc = {
    * whole. Added by D16.
    */
   emergency?: Record<string, CountryNumbers>
+  /** Money: entries only ever added, keyed by id. Balances are calculated (money.ts). */
+  costs?: Record<string, Cost>
+  /** The packing list, keyed by id. Archived, never removed (packing.ts). */
+  packing?: Record<string, PackItem>
+  /** People on the trip without a phone, keyed by id. */
+  companions?: Record<string, Companion>
 }
 
 export type NumberUse = "police" | "ambulance" | "fire" | "general"
@@ -350,6 +358,20 @@ export function moveToSlot(id: string, day: DateString | null, toIndex: number):
     const before = others[index - 1]?.slot.order ?? null
     const after = others[index]?.slot.order ?? null
     item.slot = { day, order: orderKeyBetween(before, after, id) }
+  }
+}
+
+/**
+ * Your vote on an item (design 37), or null to take it back. Each person
+ * writes only their own key, so votes made apart never overwrite each other.
+ */
+export function setVote(id: string, person: PersonId, vote: 1 | -1 | null): PlanChange {
+  return (d) => {
+    const item = d.items[id]
+    if (!item) return
+    if (vote === null) {
+      if (person in item.votes) delete item.votes[person]
+    } else if (item.votes[person] !== vote) item.votes[person] = vote
   }
 }
 
