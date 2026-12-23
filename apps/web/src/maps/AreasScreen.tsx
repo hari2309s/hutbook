@@ -1,12 +1,13 @@
 import { motion } from "motion/react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { appear } from "../motion.js"
 import type { SavedArea } from "../platform/mapStore.js"
 import type { Device } from "../sync/device.js"
 import { SaveFacts } from "./SaveFacts.js"
+import { Squares } from "./Squares.js"
 import { downloadArea, fetchCatalogue, removeArea, stopDownload, useDownload, useSavedAreas, type AreaInfo } from "./areas.js"
 
-// Designs 30-Areas and 26-Download: the map areas saved on this phone, and
+// Designs 35 (areas), 34, 48 and 49 (downloads): the map areas saved on this phone, and
 // saving another. Progress counts only what is written to the phone.
 
 const MB = (b: number) => `${Math.round(b / 1e6)} MB`
@@ -20,38 +21,132 @@ function age(iso: string): string {
 function Progress({ device, info, saved }: { device: Device; info: AreaInfo; saved?: SavedArea }) {
   const d = useDownload(info.id)
   const stored = d?.stored ?? saved?.stored ?? 0
+  const [asked, setAsked] = useState(false)
+  const free = useFreeSpace()
+  const start = () => void downloadArea(device, info)
+  const needed = info.bytes - stored
+
+  // Design 36: not enough room. Read from the phone, never assumed.
+  if (d?.state !== "running" && free !== undefined && free < needed) {
+    return (
+      <motion.div className="download" {...appear}>
+        <h3 className="download-title">
+          This phone <span className="serif-half">is full</span>
+        </h3>
+        <p className="download-text">
+          The map needs {MB(needed)} more, but only {MB(free)} is free for this app. Don’t set off until it’s finished.
+        </p>
+        {stored > 0 && <p className="download-text warn">{info.name}: {MB(stored)} of {MB(info.bytes)} saved. Not ready to use offline.</p>}
+        <p className="download-text">Remove a map you don’t need above, or free up space in your phone’s settings. Your plans and notes stay.</p>
+      </motion.div>
+    )
+  }
+
+  // Design 48: before a big first download, ask about Wi-Fi. Phones don't
+  // tell web apps which connection they're on, so we can't check.
+  if (!d && stored === 0 && info.bytes > BIG && !asked) {
+    return (
+      <motion.div className="download" {...appear}>
+        <h3 className="download-title">
+          Are you <span className="serif-half">on Wi-Fi?</span>
+        </h3>
+        <p className="download-text">This map is {MB(info.bytes)}. That’s a lot on mobile data, and it can cost extra abroad.</p>
+        <div className="notice download-why">
+          <p className="row-name">Why we ask</p>
+          <p>Some phones, iPhones included, don’t tell web apps which connection they’re using. Look for the Wi-Fi sign at the top of your screen.</p>
+        </div>
+        <p className="download-heading">Before you start</p>
+        <ol className="numbered download-steps" aria-label="Before you start">
+          {BEFORE.map(([title, detail], i) => (
+            <li key={title}>
+              <span className="number" aria-hidden="true">
+                {i + 1}
+              </span>
+              <span>
+                <span className="numbered-title">{title}</span>
+                {detail && <span className="numbered-detail">{detail}</span>}
+              </span>
+            </li>
+          ))}
+        </ol>
+        <div className="stack">
+          <button className="button" onClick={() => (setAsked(true), start())}>
+            Yes, download now
+          </button>
+        </div>
+      </motion.div>
+    )
+  }
+
+  const running = d?.state === "running"
+  const failed = d?.state === "failed"
   return (
     <motion.div className="download" {...appear}>
-      <h3 className="title">{info.name}</h3>
-      <p className="subtitle">{info.about}</p>
-      <p className="download-count" role="status" aria-label="Download progress">
-        {d?.state === "stopped" || (d?.state !== "running" && stored > 0) ? `Stopped at ${MB(stored)}` : `${MB(stored)} of ${MB(info.bytes)}`}
-      </p>
-      <div className="bar" aria-hidden="true">
-        <span style={{ width: `${Math.min(100, (stored / info.bytes) * 100)}%` }} />
-      </div>
-      <p className={d?.state === "running" ? "hint" : "warning-text"}>
-        {d?.state === "running"
+      <h3 className="download-title" role="status" aria-label="Download progress">
+        {failed ? (
+          <>
+            Connection <span className="serif-half">lost</span>
+          </>
+        ) : !running && stored > 0 ? (
+          <>
+            Stopped at <span className="serif-half">{MB(stored)}</span>
+          </>
+        ) : (
+          <>
+            {Math.round(stored / 1e6)} of <span className="serif-half">{MB(info.bytes)}</span>
+          </>
+        )}
+      </h3>
+      <p className="download-name">{info.name}</p>
+      <p className="download-about">{failed || (!running && stored > 0) ? `${MB(stored)} of ${MB(info.bytes)}. What you have is safe.` : info.about}</p>
+      <Squares done={stored} total={info.bytes} label="Map saved so far" />
+      <p className={running ? "download-text" : "download-text warn"}>
+        {running
           ? "Keep the app open. Downloads stop when your phone locks."
-          : d?.state === "failed"
-            ? `${d.error} What you have is safe.`
-            : "What you have is safe, but this map isn’t ready to use. Don’t leave without finishing it."}
+          : failed
+            ? `${(d.error ?? "").replace(/([^.])$/, "$1.")} This map isn’t ready to use yet. Don’t leave without finishing it.`
+            : "This map isn’t ready to use yet. Don’t leave without finishing it."}
       </p>
       <SaveFacts remaining={info.bytes - stored} from={`${info.source}, ${builtOn(info.builtAt)}`} />
       <div className="stack">
-        {d?.state === "running" ? (
-          <button className="button secondary" onClick={() => stopDownload(info.id)}>
-            Stop
+        {running ? (
+          <button className="button" onClick={() => stopDownload(info.id)}>
+            Pause
           </button>
         ) : (
-          <button className="button" onClick={() => void downloadArea(device, info)}>
-            {stored > 0 ? "Carry on" : "Download"}
+          <button className="button" onClick={start}>
+            {failed ? "Try again now" : stored > 0 ? "Carry on" : "Download"}
           </button>
         )}
       </div>
     </motion.div>
   )
 }
+
+/** Bytes this app may still store, as the phone reports it. */
+function useFreeSpace(): number | undefined {
+  const [free, setFree] = useState<number>()
+  useEffect(() => {
+    let live = true
+    navigator.storage?.estimate?.().then(
+      (e) => live && e.quota !== undefined && e.usage !== undefined && setFree(Math.max(0, e.quota - e.usage)),
+      () => undefined,
+    )
+    return () => {
+      live = false
+    }
+  }, [])
+  return free
+}
+
+/** Over this, the first download asks about Wi-Fi first (design 48). */
+const BIG = 100e6
+
+const BEFORE: [string, string?][] = [
+  ["Plug in, or have plenty of battery"],
+  ["Keep Hutbook open until it’s done", "Downloads stop when your phone locks."],
+  ["Do it at home, not at the trailhead"],
+]
 
 export function Areas({ device }: { device: Device }) {
   const saved = useSavedAreas(device)
