@@ -4,11 +4,11 @@ import { useSyncExternalStore } from "react"
 // and nothing needs a server to route. Trip screens carry the trip's ID and,
 // for one day, its date: #trip/<id> and #trip/<id>/<YYYY-MM-DD>.
 
-export type Screen = "account" | "login" | "welcome" | "name" | "recovery" | "restore" | "trips" | "new" | "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "climb" | "battery" | "maps" | "emergency" | "here" | "list" | "sync" | "file" | "settings" | "test" | "install"
+export type Screen = "account" | "login" | "welcome" | "name" | "recovery" | "restore" | "trips" | "new" | "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "climb" | "battery" | "maps" | "emergency" | "here" | "list" | "sync" | "file" | "settings" | "test" | "install"
 
 export type Route = { screen: Screen; tripId?: string; day?: string; itemId?: string; when?: "yesterday" | "week" | "start" }
 
-const HASHES: Record<Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "climb" | "battery">, string> = {
+const HASHES: Record<Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "climb" | "battery">, string> = {
   trips: "",
   welcome: "#welcome",
   name: "#name",
@@ -28,7 +28,7 @@ const HASHES: Record<Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost
   install: "#install",
 }
 
-export function hrefFor(screen: Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "climb" | "battery">): string {
+export function hrefFor(screen: Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "climb" | "battery">): string {
   return HASHES[screen] || "#"
 }
 
@@ -65,6 +65,11 @@ export function ideasHref(tripId: string): string {
   return `#ideas/${encodeURIComponent(tripId)}`
 }
 
+/** A hut's details (design 33). */
+export function hutHref(tripId: string, itemId: string): string {
+  return `#hut/${encodeURIComponent(tripId)}/${encodeURIComponent(itemId)}`
+}
+
 /** The battery plan (design 36), for a trip or on its own. */
 export function batteryHref(tripId?: string): string {
   return tripId ? `#battery/${encodeURIComponent(tripId)}` : "#battery"
@@ -98,6 +103,8 @@ export function storyHref(tripId: string): string {
 function routeFromHash(hash: string): Route {
   const history = /^#history\/([^/]+)(?:\/(yesterday|week|start))?$/.exec(hash)
   if (history) return { screen: "history", tripId: decodeURIComponent(history[1]!), ...(history[2] ? { when: history[2] as "yesterday" | "week" | "start" } : {}) }
+  const hut = /^#hut\/([^/]+)\/([^/]+)$/.exec(hash)
+  if (hut) return { screen: "hut", tripId: decodeURIComponent(hut[1]!), itemId: decodeURIComponent(hut[2]!) }
   const battery = /^#battery(?:\/([^/]+))?$/.exec(hash)
   if (battery) return battery[1] ? { screen: "battery", tripId: decodeURIComponent(battery[1]) } : { screen: "battery" }
   const climb = /^#climb\/([^/]+)\/(\d{4}-\d{2}-\d{2})$/.exec(hash)
@@ -161,7 +168,7 @@ export function useScreen(): Screen {
   return useRoute().screen
 }
 
-export function goTo(screen: Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "climb" | "battery">) {
+export function goTo(screen: Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "climb" | "battery">) {
   location.hash = HASHES[screen]
 }
 

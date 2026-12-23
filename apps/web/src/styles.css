@@ -3586,3 +3586,78 @@ code {
 .climb-buttons {
   margin-top: 16px;
 }
+
+/* ---------------------------------------------------------------- hut (design 33) */
+
+.hut-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.hut-sub {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.hut-locate {
+  margin-top: 12px;
+}
+
+.inline-link {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.hut-table {
+  margin: 18px 0 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.hut-row {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  min-height: 40px;
+  align-items: center;
+  padding: 9px 0 7px;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.hut-row dt {
+  color: var(--muted);
+}
+
+.hut-row dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+.hut-row dd.unknown {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.hut-note {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.hut-edit {
+  display: grid;
+  gap: 12px;
+}

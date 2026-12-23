@@ -77,6 +77,13 @@ export function undoStep(before: Partial<PlanDoc>, after: Partial<PlanDoc>, curr
     if (!eq(bv, av)) ops.push({ path: ["drives", key], from: av, to: bv })
   }
 
+  // Each hut detail is one value, replaced whole.
+  for (const item of keys(before.huts, after.huts)) {
+    const bh = obj(obj(before.huts)[item])
+    const ah = obj(obj(after.huts)[item])
+    for (const f of keys(bh, ah)) if (!eq(bh[f], ah[f])) ops.push({ path: ["huts", item, f], from: ah[f], to: bh[f] })
+  }
+
   const bc = obj(before.costs)
   const ac = obj(after.costs)
   for (const key of keys(bc, ac)) {
