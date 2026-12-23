@@ -26,6 +26,12 @@ export function formatLongDay(date: string): string {
 }
 const longDay = fmt({ weekday: "long", day: "numeric", month: "long" })
 
+/** "Wed 8 September". */
+export function formatMidDay(date: string): string {
+  return midDay.format(at(date))
+}
+const midDay = fmt({ weekday: "short", day: "numeric", month: "long" })
+
 export function formatWeekday(date: string): string {
   return weekday.format(at(date))
 }

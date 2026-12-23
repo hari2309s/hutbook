@@ -26,6 +26,7 @@ const UNDER: Partial<Record<Screen, Place>> = {
   battery: "settings",
   card: "settings",
   new: "trips",
+  search: "trips",
   trip: "trips",
   day: "trips",
   ticket: "trips",

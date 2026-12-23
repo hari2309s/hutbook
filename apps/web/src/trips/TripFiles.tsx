@@ -67,7 +67,7 @@ export function ShareTrip({ device, tripId, plan }: { device: Device; tripId: st
   )
 }
 
-export function OpenTripFile({ device }: { device: Device }) {
+export function OpenTripFile({ device, label = "Open a trip file" }: { device: Device; label?: string }) {
   const input = useRef<HTMLInputElement>(null)
   const [message, setMessage] = useState<string>()
   const [error, setError] = useState<string>()
@@ -88,7 +88,7 @@ export function OpenTripFile({ device }: { device: Device }) {
   return (
     <>
       <label className="file-pick">
-        Open a trip file
+        {label}
         {/* No `accept` filter: iPhones grey out file types they don't know. */}
         <input ref={input} type="file" onChange={(e) => void open(e.target.files?.[0])} />
       </label>

@@ -5,9 +5,9 @@ import type { Device } from "../sync/device.js"
 import { createTrip } from "../sync/trips.js"
 import { PlaceInput } from "../places/PlaceInput.js"
 
-// Design 08-New. "When" is two date fields, so the phone's own date picker
-// does the work and the days can be listed. The name is its own field: left
-// empty, the trip is named after its place.
+// Design 11 (D31): where, when and what kind. "When" is two date boxes side
+// by side, so the phone's own date picker does the work and the days can be
+// listed. The trip is named after its place; rename it on the trip.
 
 /** What each kind adds, in the words of design 08. Some tools are still to come. */
 const KIND_DETAILS: Record<TripKind, string> = {
@@ -70,14 +70,16 @@ export function WhereField({ f, set }: { f: TripFields; set: (f: TripFields) => 
   )
 }
 
-/** The name to store: the one typed, else the place. */
+/** The name to store: the one typed, else the place, else the month. */
 export function tripName(f: TripFields): string {
-  return f.name.trim() || f.place.trim()
+  const start = f.start || f.end
+  const month = start ? new Date(`${start}T12:00:00`).toLocaleDateString("en-GB", { month: "long" }) : ""
+  return f.name.trim() || f.place.trim() || (month ? `A trip in ${month}` : "")
 }
 
 /** Checks the fields. Returns words for the person, or the dates to store. */
 export function checkFields(f: TripFields): { error: string } | { dates: { start: string; end: string } | null } {
-  if (!tripName(f)) return { error: "Give the trip a name or a place." }
+  if (!tripName(f)) return { error: "Add where, or when, to start." }
   if (!f.start && !f.end) return { dates: null }
   const start = f.start || f.end
   const end = f.end || f.start
@@ -87,17 +89,20 @@ export function checkFields(f: TripFields): { error: string } | { dates: { start
   return { dates: { start, end } }
 }
 
+/** "When": the first and last day, side by side under one label. */
 export function DateFields({ f, set }: { f: TripFields; set: (f: TripFields) => void }) {
   return (
-    <div className="date-pair">
-      <label className="field">
-        <span className="field-label">First day</span>
-        <input className="input" type="date" value={f.start} onChange={(e) => set({ ...f, start: e.target.value })} />
-      </label>
-      <label className="field">
-        <span className="field-label">Last day</span>
-        <input className="input" type="date" value={f.end} min={f.start || undefined} onChange={(e) => set({ ...f, end: e.target.value })} />
-      </label>
+    <div className="field when-field" role="group" aria-labelledby="when-label">
+      <span className="field-label" id="when-label">
+        When
+      </span>
+      <div className="date-pair">
+        <input className="input" type="date" aria-label="First day" value={f.start} onChange={(e) => set({ ...f, start: e.target.value })} />
+        <span className="date-to" aria-hidden="true">
+          to
+        </span>
+        <input className="input" type="date" aria-label="Last day" value={f.end} min={f.start || undefined} onChange={(e) => set({ ...f, end: e.target.value })} />
+      </div>
     </div>
   )
 }
@@ -106,25 +111,34 @@ export function KindChoices({ f, set }: { f: TripFields; set: (f: TripFields) =>
   const toggle = (k: TripKind) => set({ ...f, kinds: f.kinds.includes(k) ? f.kinds.filter((x) => x !== k) : [...f.kinds, k] })
   return (
     <fieldset className="kinds">
-      <legend className="heading">What kind of trip is it?</legend>
-      <p className="subtitle">Pick any that fit. Each one adds its tools.</p>
-      <div className="rows">
+      <legend className="kinds-title">What kind of trip is it?</legend>
+      <p className="kinds-sub">Pick any that fit. Each one adds its tools.</p>
+      <div className="kinds-list">
         {TRIP_KINDS.map((k) => (
-          <label key={k} className="row choice box-first">
-            <input type="checkbox" checked={f.kinds.includes(k)} onChange={() => toggle(k)} />
-            <span className="check-box" aria-hidden="true" />
+          <button key={k} type="button" role="checkbox" aria-checked={f.kinds.includes(k)} className="tick-row" onClick={() => toggle(k)}>
             <span>
-              <span className="row-name">{KIND_LABELS[k]}</span>
-              <span className="row-sub">{KIND_DETAILS[k]}</span>
+              <span className="tick-row-name">{KIND_LABELS[k]}</span>
+              <span className="tick-row-sub">{KIND_DETAILS[k]}</span>
             </span>
-          </label>
+            <TickBox on={f.kinds.includes(k)} />
+          </button>
         ))}
       </div>
-      <p className="hint" aria-live="polite">
-        {f.kinds.length === 0 ? "Nothing chosen: you get a plain plan" : `${f.kinds.length} ${f.kinds.length === 1 ? "kind" : "kinds"} chosen`}.
-        {" "}You can change this at any time.
+      <p className="kinds-sum" aria-live="polite">
+        {f.kinds.length === 0 ? "Nothing chosen: you get a plain plan" : `${f.kinds.length} ${f.kinds.length === 1 ? "kind" : "kinds"} chosen`}. You can change this at any time.
       </p>
     </fieldset>
+  )
+}
+
+/** The square tick box from the designs: ink when ticked, with a light tick. */
+export function TickBox({ on }: { on: boolean }) {
+  return (
+    <span className={`tick-box${on ? " on" : ""}`} aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M3 9.5L7.5 14L15 4.5" />
+      </svg>
+    </span>
   )
 }
 
@@ -150,10 +164,8 @@ export function NewTrip({ device }: { device: Device }) {
   }
 
   return (
-    <form aria-label="Plan a trip" onSubmit={submit} noValidate>
-      <NameField f={f} set={set} />
+    <form aria-label="Plan a trip" className="new-trip" onSubmit={submit} noValidate>
       <WhereField f={f} set={set} />
-      <p className="group-label spaced-top">When (you can leave this for later)</p>
       <DateFields f={f} set={set} />
       <KindChoices f={f} set={set} />
       {error && (

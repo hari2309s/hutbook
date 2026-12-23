@@ -1,6 +1,5 @@
 import {
   activeKinds,
-  addDays,
   dayLegs,
   itemsOn,
   itemsOutsideDates,
@@ -17,13 +16,13 @@ import {
 } from "@hutbook/core"
 import type { DocHandle } from "@automerge/automerge-repo"
 import { motion } from "motion/react"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { appear, expand } from "../motion.js"
 import { batteryHref, checkInHref, climbHref, clashHref, goTo, historyHref, ideasHref, inviteHref, storyHref, driveHref, moneyHref, packingHref, tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
 import { trackSave } from "../sync/saving.js"
-import { countLabel, formatDay, formatDayNumber, formatLongDay, todayString, whoAdded } from "./format.js"
+import { countLabel, formatDay, formatDayNumber, formatLongDay, formatMidDay, formatWeekday, todayString, whoAdded } from "./format.js"
 import { ShareTrip } from "./TripFiles.js"
 import { TripMap } from "../maps/TripMap.js"
 import { kmWords } from "./DriveView.js"
@@ -33,8 +32,9 @@ import { useEmergencyLookup } from "../safety/numbers.js"
 import { checkFields, DateFields, KindChoices, NameField, tripName, WhereField, type TripFields } from "./NewTrip.js"
 import { Headline } from "../Headline.js"
 
-// Design 02-Trip: a strip of days, then a card per day. The design's map and
-// distances wait for real maps (build step 3): nothing here is made up.
+// Design 12 (D31): the map, the trip's name, a strip of days and the picked
+// day, then Day, Money and People. The trip's other tools are listed below.
+// Distances wait for real route data: nothing here is made up.
 
 export function TripView({ device, tripId }: { device: Device; tripId: string }) {
   const opening = usePlan(device, tripId)
@@ -60,48 +60,35 @@ function TripContent({ device, tripId, handle, plan }: { device: Device; tripId:
   const [picked, pick] = usePickedDay(tripId, days)
 
 
+  const packed = packItems(plan)
+  const legs = days.length > 0 ? dayLegs(plan, picked) : []
+  const more: [string, string, string][] = [
+    [ideasHref(tripId), "Ideas", loose.length === 0 ? "None yet" : `${loose.length} not on a day`],
+    ...(plan.kinds.family || packed.length > 0 ? [[packingHref(tripId), "Packing", packed.length === 0 ? "Nothing yet" : `${packed.filter((i) => i.packed).length} of ${packed.length} packed`] as [string, string, string]] : []),
+    ...(plan.kinds.remote && days.length > 0 ? [[climbHref(tripId, picked), "The climb", formatDay(picked)] as [string, string, string]] : []),
+    ...(plan.kinds.car && legs.length > 0 ? [[driveHref(tripId, picked), "The drive", `About ${kmWords(legs.reduce((s, l) => s + l.km, 0))}`] as [string, string, string]] : []),
+    ...(plan.kinds.remote ? [[checkInHref(tripId), "Check in", "Tell someone you’re OK"] as [string, string, string]] : []),
+    ...(plan.kinds.remote ? [[batteryHref(tripId), "Battery plan", "Will this phone last?"] as [string, string, string]] : []),
+    [historyHref(tripId), "What changed", "And who changed it"],
+    ...(plan.dates && plan.dates.end <= todayString() ? [[storyHref(tripId), "The finished trip", "A book to print"] as [string, string, string]] : []),
+  ]
+
   const between = (
     <>
-      {days.length > 0 ? <MonthGrid days={days} picked={picked} onPick={pick} /> : <p className="subtitle trip-dates">No dates yet</p>}
+      <Headline text={plan.name || "This trip"} />
+      {days.length > 0 ? <DayStrip days={days} picked={picked} onPick={pick} /> : <p className="trip-nodates">No dates yet</p>}
       <DayPanel tripId={tripId} plan={plan} me={me} day={days.length > 0 ? picked : null} />
-      {plan.kinds.remote && days.length > 0 && (
-        <a className="day-loose" href={climbHref(tripId, picked)}>
-          The climb on this day: heights along your track
-        </a>
-      )}
-      {plan.kinds.car && days.length > 0 && dayLegs(plan, picked).length > 0 && (
-        <a className="day-loose" href={driveHref(tripId, picked)}>
-          The drive: about {kmWords(dayLegs(plan, picked).reduce((s, l) => s + l.km, 0))} in straight lines
-        </a>
-      )}
-      {(plan.kinds.family || packItems(plan).length > 0) && (
-        <a className="day-loose" href={packingHref(tripId)}>
-          {packItems(plan).length === 0
-            ? "Packing list: nothing on it yet"
-            : `Packing list: ${packItems(plan).filter((i) => i.packed).length} of ${packItems(plan).length} packed`}
-        </a>
-      )}
-      {plan.dates && plan.dates.end <= todayString() && (
-        <a className="day-loose" href={storyHref(tripId)}>
-          The finished trip, and a book to print
-        </a>
-      )}
-      {plan.kinds.remote && (
-        <a className="day-loose" href={checkInHref(tripId)}>
-          Check in: tell someone you’re OK
-        </a>
-      )}
-      {plan.kinds.remote && (
-        <a className="day-loose" href={batteryHref(tripId)}>
-          Battery plan: will this phone last the trip?
-        </a>
-      )}
-      <a className="day-loose" href={historyHref(tripId)}>
-        What changed, and who changed it
-      </a>
-      <a className="day-loose" href={ideasHref(tripId)}>
-        {loose.length === 0 ? "Ideas: none yet. Add one and see who’s in" : `Ideas: ${loose.length} not on a day yet. See who’s in`}
-      </a>
+      <ul className="link-rows trip-more" aria-label="More for this trip">
+        {more.map(([href, name, value]) => (
+          <li key={name}>
+            <a className="link-row" href={href}>
+              <span className="link-row-name">{name}</span>
+              <span className="link-row-value">{value}</span>
+              <Chevron />
+            </a>
+          </li>
+        ))}
+      </ul>
     </>
   )
 
@@ -110,7 +97,6 @@ function TripContent({ device, tripId, handle, plan }: { device: Device; tripId:
       <div id="trip-map">
         <TripMap device={device} tripId={tripId} name={plan.name} points={tripPoints(plan)} stops={tripStops(plan)} between={between} />
       </div>
-      <Headline text={plan.name || "This trip"} />
 
       {outside.length > 0 && (
         <div className="notice" role="note">
@@ -141,7 +127,7 @@ function TripContent({ device, tripId, handle, plan }: { device: Device; tripId:
   )
 }
 
-// ---------------------------------------------------------------- design 02: the month and the picked day
+// ---------------------------------------------------------------- design 12: the days and the picked day
 
 /** The picked day, kept while you open a day and come back. Today if it's a trip day, else the first. */
 const pickedDays = new Map<string, string>()
@@ -159,42 +145,36 @@ function usePickedDay(tripId: string, days: string[]): [string, (d: string) => v
   ]
 }
 
-/** Monday to Sunday, every week the trip touches. Trip days are buttons. */
-function MonthGrid({ days, picked, onPick }: { days: string[]; picked: string; onPick: (d: string) => void }) {
-  const inTrip = new Set(days)
-  const first = addDays(days[0]!, -weekdayIndex(days[0]!))
-  const last = addDays(days.at(-1)!, 6 - weekdayIndex(days.at(-1)!))
-  const cells: string[] = []
-  for (let d = first; d <= last; d = addDays(d, 1)) cells.push(d)
+export function Chevron() {
   return (
-    <div className="month">
-      <div className="month-week" aria-hidden="true">
-        {WEEK.map((w) => (
-          <span key={w}>{w}</span>
-        ))}
-      </div>
-      <div className="month-grid" role="group" aria-label="Days of the trip">
-        {cells.map((d) =>
-          inTrip.has(d) ? (
-            <button key={d} type="button" className="month-day" aria-pressed={d === picked} aria-label={formatLongDay(d)} onClick={() => onPick(d)}>
-              {formatDayNumber(d)}
-            </button>
-          ) : (
-            <span key={d} className="month-cell" aria-label={formatLongDay(d)}>
-              {formatDayNumber(d)}
-            </span>
-          ),
-        )}
-      </div>
-    </div>
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M7 4L12 9L7 14" />
+    </svg>
   )
 }
 
-const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-
-/** 0 for Monday … 6 for Sunday. */
-function weekdayIndex(date: string): number {
-  return (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7
+/** Every day of the trip as a square, its weekday above. Longer trips scroll sideways. */
+function DayStrip({ days, picked, onPick }: { days: string[]; picked: string; onPick: (d: string) => void }) {
+  const strip = useRef<HTMLDivElement>(null)
+  // Bring the picked day into view when the screen opens.
+  useEffect(() => {
+    strip.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest", inline: "center" })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  return (
+    <div className="day-strip-row" ref={strip} role="group" aria-label="Days of the trip">
+      {days.map((d) => (
+        <div key={d} className="day-strip-day">
+          <span className="day-strip-week" aria-hidden="true">
+            {formatWeekday(d)}
+          </span>
+          <button type="button" className="day-square" aria-pressed={d === picked} aria-label={formatLongDay(d)} onClick={() => onPick(d)}>
+            <span>{formatDayNumber(d)}</span>
+          </button>
+        </div>
+      ))}
+    </div>
+  )
 }
 
 /** The picked day: its title, what's planned, the stay, and where to go next. */
@@ -203,8 +183,8 @@ function DayPanel({ tripId, plan, me, day }: { tripId: string; plan: PlanDoc; me
   const stays = items.filter((i) => i.kind === "stay")
   // One line, as in the design: the last idea or note of the day. The day has the rest.
   const notes = items.filter((i) => i.kind !== "stay").slice(-1)
-  const title = day ? plan.dayTitles[day] || formatDay(day) : "Not on a day yet"
-  const sub = day && plan.dayTitles[day] ? `${formatDay(day)}. ${countLabel(items.length)}` : countLabel(items.length)
+  const title = day ? plan.dayTitles[day] || formatMidDay(day) : "Not on a day yet"
+  const sub = day && plan.dayTitles[day] ? `${formatMidDay(day)}. ${countLabel(items.length)}` : countLabel(items.length)
 
   return (
     <div className="day-panel">
@@ -212,22 +192,22 @@ function DayPanel({ tripId, plan, me, day }: { tripId: string; plan: PlanDoc; me
         <h2 className="day-panel-title">{title}</h2>
         <p className="day-panel-sub">{sub}</p>
         {notes.map((i) => (
-          <p key={i.id} className="day-line">
-            <span className="day-line-label">{whoAdded(plan, i, me)}</span>
-            <span>{i.text || i.place?.name || "(no words)"}</span>
+          <p key={i.id} className="day-panel-sub">
+            {whoAdded(plan, i, me)}: {i.text || i.place?.name || "(no words)"}
           </p>
         ))}
-        {stays.length > 0 && (
-          <p className="day-line">
-            <span className="day-line-label">Stay</span>
-            <span>{stayWords(plan, stays, me, tripId, day)}</span>
-          </p>
-        )}
+        {stays.length > 0 && <p className="day-panel-stay">{stayWords(plan, stays, me, tripId, day)}</p>}
       </motion.div>
-      <nav className="day-links" aria-label="This day and trip">
-        <a href={tripHref(tripId, day ?? "none")}>Open day</a>
-        <a href={moneyHref(tripId)}>Money</a>
-        <a href={inviteHref(tripId)}>People</a>
+      <nav className="day-buttons" aria-label="This day and trip">
+        <a className="button secondary" href={tripHref(tripId, day ?? "none")}>
+          Day
+        </a>
+        <a className="button secondary" href={moneyHref(tripId)}>
+          Money
+        </a>
+        <a className="button secondary" href={inviteHref(tripId)}>
+          People
+        </a>
       </nav>
     </div>
   )
@@ -286,7 +266,6 @@ function TripDetails({ device, tripId, handle, plan }: { device: Device; tripId:
         <motion.form onSubmit={save} noValidate {...expand} style={{ overflow: "hidden" }}>
           <NameField f={f} set={set} />
           <WhereField f={f} set={set} />
-          <p className="group-label spaced-top">When</p>
           <DateFields f={f} set={set} />
           <KindChoices f={f} set={set} />
           {error && (
