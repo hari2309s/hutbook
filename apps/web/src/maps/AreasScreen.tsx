@@ -99,7 +99,7 @@ function Progress({ device, info, saved }: { device: Device; info: AreaInfo; sav
       </h3>
       <p className="download-name">{info.name}</p>
       <p className="download-about">{failed || (!running && stored > 0) ? `${MB(stored)} of ${MB(info.bytes)}. What you have is safe.` : info.about}</p>
-      <Squares done={stored} total={info.bytes} label="Map saved so far" />
+      <Squares done={stored} total={info.bytes} label="Map saved so far" running={running} />
       <p className={running ? "download-text" : "download-text warn"}>
         {running
           ? "Keep the app open. Downloads stop when your phone locks."

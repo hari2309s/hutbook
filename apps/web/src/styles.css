@@ -4710,7 +4710,7 @@ code {
 .trip-line {
   display: grid;
   grid-template-columns: 48px 52px minmax(0, 1fr);
-  grid-template-rows: auto auto;
+  grid-template-rows: auto auto auto;
   align-content: start;
   min-height: 76px;
   padding: 17px 0 8px;
@@ -4720,14 +4720,14 @@ code {
 }
 
 .trip-line-day {
-  grid-row: 1 / 3;
+  grid-row: 1 / span 3;
   padding-top: 3px;
   font-size: 40px;
   letter-spacing: -0.03em;
 }
 
 .trip-line-when {
-  grid-row: 1 / 3;
+  grid-row: 1 / span 3;
   display: flex;
   flex-direction: column;
   padding-top: 3px;
@@ -4737,6 +4737,7 @@ code {
 }
 
 .trip-line-name {
+  grid-column: 3;
   font-size: 20px;
   line-height: 1.35;
   overflow: hidden;
@@ -4745,9 +4746,29 @@ code {
 }
 
 .trip-line-sub {
+  grid-column: 3;
   color: var(--muted);
   font-size: 14px;
   line-height: 1.35;
+}
+
+/* The places a trip goes to, now its name can be anything. */
+.trip-line-tags {
+  grid-column: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 3px 0 5px;
+}
+
+.place-tag {
+  padding: 3px 8px 1px;
+  border-radius: 2px;
+  background: var(--highlight);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.35;
+  white-space: nowrap;
 }
 
 .home-saved {
@@ -5342,6 +5363,38 @@ section[aria-label="Sync"] .button-pair {
 
 .square.part {
   background: linear-gradient(to top, var(--ink) 50%, var(--page) 50%);
+}
+
+/* The squares fill as parts arrive, and the one being saved breathes, so a
+   download looks alive without claiming more than the count beside it. */
+@media (prefers-reduced-motion: no-preference) {
+  .square {
+    transition: background-color 0.5s ease-out;
+  }
+
+  .square.on {
+    animation: square-in 0.5s ease-out;
+  }
+
+  .square.part {
+    animation: square-saving 1.6s ease-in-out infinite;
+  }
+
+  .squares:not(.running) .square.part {
+    animation: none;
+  }
+}
+
+@keyframes square-in {
+  from {
+    background-color: var(--page);
+  }
+}
+
+@keyframes square-saving {
+  50% {
+    opacity: 0.45;
+  }
 }
 
 .download-title {

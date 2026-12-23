@@ -62,6 +62,35 @@ export class AreaTooBig extends Error {}
 
 /** How far either side of the route a strip reaches. */
 export const STRIP_KM = 3
+/** How far past the trip's places the whole area reaches, widest first. */
+const AREA_KM = [15, 10, 6]
+
+/** The number of tiles `tilesFor` would give, without listing them. */
+function tileCount([w, s, e, n]: Bounds, maxzoom = MAX_ZOOM): number {
+  let count = 0
+  for (let z = 0; z <= maxzoom; z++) count += (lon2x(e, z) - lon2x(w, z) + 1) * (lat2y(s, z) - lat2y(n, z) + 1)
+  return count
+}
+
+/** Bounds widened by `km` on every side. */
+function widen([w, s, e, n]: Bounds, km: number): Bounds {
+  const lat = km / 111
+  const lon = km / (111 * Math.max(0.2, Math.cos((((s + n) / 2) * Math.PI) / 180)))
+  return [Math.max(-180, w - lon), Math.max(-85, s - lat), Math.min(180, e + lon), Math.min(85, n + lat)]
+}
+
+/**
+ * The whole area: room for a detour well past the strip on every side. As
+ * wide as still fits in one map, and never smaller than the strip's box.
+ */
+function areaBounds(points: MapPoint[]): Bounds {
+  const box = boundsAround(points)
+  for (const km of AREA_KM) {
+    const b = widen(box, km)
+    if (tileCount(b) <= MAX_TILES) return b
+  }
+  return widen(box, STRIP_KM)
+}
 /**
  * Used only to say about how big a map will be before saving it: OpenStreetMap
  * tiles vary a lot, so it is shown as "about", and the real size as it saves.
@@ -101,16 +130,13 @@ function kmToLine(lat: number, lon: number, line: { lat: number; lon: number }[]
 export function planArea(kind: "strip" | "area", points: MapPoint[], tracks: { lat: number; lon: number }[][]): AreaPlan {
   const all = [...points, ...tracks.flat().map((p) => ({ ...p, label: "" }))]
   if (kind === "area") {
-    const bounds = boundsAround(all)
+    const bounds = areaBounds(all)
     const tiles = tilesFor(bounds)
     return { kind, bounds, tiles, about: "The whole area around the trip’s places", estimate: tiles.length * TYPICAL_TILE }
   }
   const lines = tracks.length > 0 ? tracks : [points]
-  const [w0, s0, e0, n0] = boundsAround(all)
   // Widen the box so the strip fits at its ends.
-  const padLat = STRIP_KM / 111
-  const padLon = STRIP_KM / (111 * Math.max(0.2, Math.cos((((s0 + n0) / 2) * Math.PI) / 180)))
-  const bounds: Bounds = [Math.max(-180, w0 - padLon), Math.max(-85, s0 - padLat), Math.min(180, e0 + padLon), Math.min(85, n0 + padLat)]
+  const bounds = widen(boundsAround(all), STRIP_KM)
   const tiles: Tile[] = []
   for (const [z, x, y] of tilesFor(bounds)) {
     const lat = tileLat(y + 0.5, z)
@@ -193,13 +219,14 @@ async function fetchTiles(device: Device, start: SavedArea): Promise<void> {
   setDownload(id, { state: "running", stored: start.stored, bytes: 0, done: start.tiles!.done, total: list.length }, abort)
 
   const remote = new PMTiles(new FetchSource(`/tiles/basemap/${start.tiles!.build}`))
+  const order = fetchOrder(list, start.tiles!.maxzoom)
   let next = 0
   let current = start
   // Writes are serialised so progress and tiles always agree.
   let writing = Promise.resolve()
   const work = async () => {
     while (next < list.length && !abort.signal.aborted) {
-      const [z, x, y] = list[next++]!
+      const [z, x, y] = order[next++]!
       if (await store.hasTile(id, z, x, y)) continue
       const tile = await remote.getZxy(z, x, y, abort.signal)
       const bytes = tile?.data ?? new ArrayBuffer(0)
@@ -247,6 +274,30 @@ async function fetchTiles(device: Device, start: SavedArea): Promise<void> {
   }
 }
 
+/** Parent of a tile at a lower zoom, as "z/x/y". */
+const parentKey = ([z, x, y]: Tile, at: number): string => `${at}/${x >> (z - at)}/${y >> (z - at)}`
+
+/** The zoom whose tiles are design 53's squares: at most about 40 of them. */
+function squareZoom(top: Tile[], maxzoom: number): number {
+  let g = maxzoom
+  while (g > 0 && new Set(top.map((t) => parentKey(t, g))).size > 40) g--
+  return g
+}
+
+/**
+ * The order to fetch in: the overview zooms first, then street level one
+ * square at a time, row by row, so each square of design 53 fills in on its
+ * own rather than a whole column at the end.
+ */
+function fetchOrder(list: Tile[], maxzoom: number): Tile[] {
+  const low = list.filter(([z]) => z < maxzoom)
+  const top = list.filter(([z]) => z === maxzoom)
+  const g = squareZoom(top, maxzoom)
+  const k = maxzoom - g
+  top.sort((a, b) => (a[2] >> k) - (b[2] >> k) || (a[1] >> k) - (b[1] >> k) || a[2] - b[2] || a[1] - b[1])
+  return [...low, ...top]
+}
+
 /**
  * Design 53: the map in squares, each "here" once every street-level part in
  * it is stored. The square size is picked so there are at most about 40.
@@ -257,12 +308,10 @@ export async function savedSquares(device: Device, id: string): Promise<{ holes:
   if (!area?.tiles?.list) return undefined
   const top = tilesOf(area.tiles.list).filter(([z]) => z === area.tiles!.maxzoom)
   if (top.length === 0) return undefined
-  let g = area.tiles.maxzoom
-  const parent = ([z, x, y]: Tile, at: number): string => `${at}/${x >> (z - at)}/${y >> (z - at)}`
-  while (g > 0 && new Set(top.map((t) => parent(t, g))).size > 40) g--
+  const g = squareZoom(top, area.tiles.maxzoom)
   const groups = new Map<string, boolean>()
   for (const t of top) {
-    const k = parent(t, g)
+    const k = parentKey(t, g)
     if (groups.get(k) === false) continue
     groups.set(k, await store.hasTile(id, ...t))
   }

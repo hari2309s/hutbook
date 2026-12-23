@@ -131,9 +131,10 @@ function TripRow({ id, plan, label, when, me, n, next }: { id: string; plan: Pla
     .filter(Boolean)
   const people = peopleWords(others)
   const sub = when === "past" ? label : next ? `${when === "now" ? "Under way" : "Next"}, ${people}` : people
+  const places = placeTags(plan)
   return (
     <motion.li layout {...stagger(n)}>
-      <a className="trip-line" href={tripHref(id)} aria-label={`${plan.name}, ${formatRange(plan.dates)}. ${sub}`}>
+      <a className="trip-line" href={tripHref(id)} aria-label={`${plan.name}, ${formatRange(plan.dates)}.${places.length ? ` ${places.join(", ")}.` : ""} ${sub}`}>
         <span className="trip-line-day figure" aria-hidden="true">
           {plan.dates ? formatDayNumber(plan.dates.start) : "–"}
         </span>
@@ -148,10 +149,41 @@ function TripRow({ id, plan, label, when, me, n, next }: { id: string; plan: Pla
           )}
         </span>
         <span className="trip-line-name">{plan.name}</span>
+        {places.length > 0 && (
+          <span className="trip-line-tags" aria-hidden="true">
+            {places.map((p) => (
+              <span key={p} className="place-tag">
+                {p}
+              </span>
+            ))}
+          </span>
+        )}
         <span className="trip-line-sub">{sub}</span>
       </a>
     </motion.li>
   )
+}
+
+/**
+ * The towns a trip goes to, as tags under its name: its Where, then each
+ * place in the plan in day order, once each. Three at most, then "+ 2 more".
+ * A place already in the trip's name isn't repeated.
+ */
+function placeTags(plan: PlanDoc): string[] {
+  const items = Object.values(plan.items)
+    .filter((i) => !i.archived && i.place)
+    .sort((a, b) => (a.slot.day ?? "~").localeCompare(b.slot.day ?? "~") || a.slot.order.localeCompare(b.slot.order))
+  const title = plan.name.toLocaleLowerCase()
+  const seen = new Set<string>()
+  const names: string[] = []
+  for (const full of [plan.where?.name, ...items.map((i) => i.place!.name)]) {
+    const name = full?.split(",")[0]?.trim()
+    const k = name?.toLocaleLowerCase()
+    if (!name || !k || seen.has(k)) continue
+    seen.add(k)
+    if (!title.includes(k)) names.push(name)
+  }
+  return names.length > 3 ? [...names.slice(0, 3), `+ ${names.length - 3} more`] : names
 }
 
 /** Every trip's places, the first one named after the trip. Tapping opens it. */

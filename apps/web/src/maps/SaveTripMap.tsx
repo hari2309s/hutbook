@@ -164,7 +164,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
       <motion.section aria-label="Checking the map" className="savemap" {...appear}>
         <Headline text="Checking|the map" />
         <p className="download-text">Everything arrived. Now every part is read back from this phone and compared with what arrived.</p>
-        <Squares done={done} total={check.total || 1} label="Parts checked" />
+        <Squares done={done} total={check.total || 1} label="Parts checked" running />
         <ul className="check-lines savemap-checks">
           <li>
             <span>
@@ -203,7 +203,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
         <p className="download-about">
           {stored > 0 ? `${MB(stored)} so far.` : "Nothing saved yet."} {failed || !running ? "Nothing you have is lost." : area.about}
         </p>
-        <Squares done={done} total={total} label="Map saved so far" />
+        <Squares done={done} total={total} label="Map saved so far" running={running} />
         <p className={running ? "download-text" : "download-text warn"}>
           {running ? "Keep the app open. Downloads stop when your phone locks." : "This map isn’t ready to use yet. Don’t leave without finishing it."}
         </p>
