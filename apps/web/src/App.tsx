@@ -42,6 +42,9 @@ import { HistoryView } from "./trips/HistoryView.js"
 import { StoryView } from "./trips/StoryView.js"
 import { Areas } from "./maps/AreasScreen.js"
 import { CardView } from "./safety/CardView.js"
+import { LockScreen } from "./LockScreen.js"
+import { useLock } from "./platform/lock.js"
+import { deviceSlot } from "./platform/slot.js"
 import { Emergency } from "./safety/Emergency.js"
 import { Here } from "./maps/Here.js"
 import { SearchView } from "./trips/SearchView.js"
@@ -122,6 +125,7 @@ export function App() {
   const { screen } = route
   useScrollPerScreen(screen)
   const setup = useSetup()
+  const lock = useLock(deviceSlot())
   const back = backFor(route, setup.done)
 
   // First open: welcome, unless this phone already has trips.
@@ -143,6 +147,20 @@ export function App() {
     else delete document.documentElement.dataset.trail
   }, [screen])
   const firstRun = !setup.done && (screen === "welcome" || screen === "name" || screen === "recovery" || screen === "restore" || screen === "account" || screen === "login")
+
+  if (lock.locked) {
+    return (
+      <div className="app first-run">
+        <div className="top-fade" aria-hidden="true" />
+        <div className="top-bar">
+          <span className="wordmark">{APP_NAME}</span>
+        </div>
+        <main className="page">
+          <LockScreen slot={deviceSlot()} device={opening.state === "open" ? opening.value : undefined} />
+        </main>
+      </div>
+    )
+  }
 
   return (
     <div className={`app${firstRun ? " first-run" : ""}`}>

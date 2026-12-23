@@ -1,9 +1,11 @@
 import { TripFileError } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { appear } from "../motion.js"
 import { goTo } from "../nav.js"
 import { accountsOn } from "../platform/account.js"
+import { canLock, LockError, turnOffLock, turnOnLock, useLock } from "../platform/lock.js"
+import { Switch } from "../PairPanel.js"
 import { finishSetup, noteRecoverySaved, useSetup } from "../platform/setup.js"
 import { setDisplayName, type Device } from "../sync/device.js"
 import { makeRecoveryFile, restoreFromFile } from "../sync/recovery.js"
@@ -99,6 +101,56 @@ const FACTS: [string, string][] = [
 ]
 
 /** Design 02: the name, saved when you carry on. */
+/** Design 02: lock the app with the phone's own face, fingerprint or code. */
+export function LockSwitch({ device, name }: { device: Device; name: string }) {
+  const lock = useLock(device.slot)
+  const [able, setAble] = useState<boolean>()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string>()
+  useEffect(() => {
+    let live = true
+    void canLock().then((a) => live && setAble(a))
+    return () => {
+      live = false
+    }
+  }, [])
+  if (able === undefined) return null
+  const flip = async (on: boolean) => {
+    setError(undefined)
+    if (!on) return turnOffLock(device.slot)
+    setBusy(true)
+    try {
+      await turnOnLock(device.slot, name || device.identity.displayName)
+    } catch (e) {
+      setError(e instanceof LockError ? e.message : "The lock is still off.")
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <>
+      <div className="switch-block lock-block">
+        <label className="toggle-row">
+          <span>
+            <span className="row-name">Lock the app</span>
+            <span className="row-sub">{able ? "Ask for your face, fingerprint or phone code" : "This phone can’t lock web apps"}</span>
+          </span>
+          <input type="checkbox" role="switch" checked={lock.on} disabled={!able || busy} onChange={(e) => void flip(e.target.checked)} />
+          <Switch on={lock.on} />
+        </label>
+      </div>
+      <p className="setup-text quiet">
+        {lock.on && !lock.showCard ? "The emergency card is locked too. Change that on the card." : "Emergency info stays reachable without unlocking."}
+      </p>
+      {error && (
+        <p className="alert" role="alert">
+          {error}
+        </p>
+      )}
+    </>
+  )
+}
+
 export function NameStep({ device }: { device: Device }) {
   // From Settings after setup, the same screen changes the name and goes back.
   const done = useSetup().done
@@ -131,6 +183,7 @@ export function NameStep({ device }: { device: Device }) {
       <p className="setup-text quiet">This is all others see. You can change it later.</p>
       <h2 className="setup-heading">How the app knows it’s you</h2>
       <p className="setup-text">This phone makes a private key and keeps it here. It proves changes are yours, even with no signal. We never see it.</p>
+      <LockSwitch device={device} name={draft.trim()} />
       {error && (
         <p className="alert" role="alert">
           {error}

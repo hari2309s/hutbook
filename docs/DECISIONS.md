@@ -331,3 +331,17 @@ Your trips, a trip without a saved map, and the empty trips screen all open with
   - Rule 3: routes may follow roads and rails, but only as real map data has them. Until there is such data, routes stay straight lines and say so. Adding a routing source needs the owner's yes first (a dependency or a server).
 - **Removed, because the designs don't have them:** the internet badge and the spinning icon in the top bar.
 - **Built in stacked pull requests**, screen group by screen group, starting with this foundation.
+
+## D32. The app lock uses the phone's own check
+
+*23 December 2026. Owner asked to build the designs' app lock (02, 31, 32): "build them all properly".*
+
+- **How:**
+  - "Lock the app" uses WebAuthn with the phone's platform authenticator: face, fingerprint or phone code.
+  - The key stays in the phone's secure hardware. The app keeps only the public half, in local storage, and checks each unlock itself: the challenge, "user verified", and the signature.
+  - No server and no dependency.
+- **When it locks:** on open, and on return after being hidden for a minute or more. This is read from the time the app was hidden, with no timers (rule 6).
+- **What it isn't:** encryption. It keeps people out of the app on an unlocked phone, and the lock screen says so (rule 2).
+- **The emergency card** stays reachable from the lock screen unless the person turns off "Show without unlocking".
+- **If the phone's check stops working,** the recovery file unlocks instead, because it holds this phone's key. It turns the lock off and changes nothing else.
+- **Phones that can't** verify for web apps see the switch greyed out, with "This phone can't lock web apps".
