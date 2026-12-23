@@ -14,6 +14,7 @@ import {
 import { useEffect, useState } from "react"
 import type { Device, Opening } from "./device.js"
 import { trackSave } from "./saving.js"
+import { changeOptions, type ChangeNote } from "./history.js"
 
 // Your trip list (the personal document) and the trips in it. Each trip is
 // its own plan document; the list only says which plans are yours.
@@ -86,8 +87,8 @@ export async function createTrip(device: Device, fields: Omit<NewPlan, "by" | "b
   return handle.documentId
 }
 
-export function changePlan(handle: DocHandle<PlanDoc, any>, fn: PlanChange): Promise<unknown> {
-  return trackSave(handle.change(fn))
+export function changePlan(handle: DocHandle<PlanDoc, any>, fn: PlanChange, note?: ChangeNote): Promise<unknown> {
+  return trackSave(handle.change(fn, changeOptions(note)))
 }
 
 /** Your trips with their plans, for the home screen. Trips not yet on this phone are left out. */
