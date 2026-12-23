@@ -34,6 +34,10 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 | 36 Battery plan | "Uses half as much" for stretch mode | A figure measured on this phone ("2% an hour, against 4% without"), shown once there are readings with it on and off |
 | 36 Battery plan | "Save the plan" | "Note this level" on phones that don't report their battery. Elsewhere there's nothing to save: the phone's own reading is used |
 | 36 Battery plan | An estimate straight away | "No estimate yet" until there are a few hours of readings (D23) |
+| 33 Hut | "7.5 km ahead. About 3 hours along the trail, 60 m of climbing" | "8.1 km away. In a straight line, not along the trail", from the last position found, with its time and accuracy. No trail, time or climbing yet (rule 3) |
+| 33 Hut | "Last checked: By a hiker" | "Last changed: By Mira, Sun 20 Dec". Writing a detail isn't checking the hut, so it doesn't say "checked" |
+| 33 Hut | "Latest in the hut book" and "Read the hut book" | Left out until the hut book (34) is decided. "Change the details" instead |
+| 33 Hut | "Saved on this phone on Sat 14 Aug" | "Written by people on this trip, and kept on this phone" |
 | 35 Climb | "Placeholder terrain, not real Greenland" | Real heights from Terrain Tiles along a GPX track the person loads, read once while online (D25). Without a track it asks for one |
 | 35 Climb | Smooth curves | Straight lines between the real height samples, about 50 m apart, never smoothed (rule 3) |
 | 35 Climb | "River crossing: In 1.5 km. Your note: cross early" | Not shown. The app doesn't know where rivers cross the track, and notes on the profile aren't built yet |

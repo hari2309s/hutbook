@@ -249,6 +249,14 @@ Your trips, a trip without a saved map, and the empty trips screen all open with
 - **Stretch mode:** true black behind everything, with clay kept for actions and edges, and the dark theme forced. The app stops checking for internet by itself (a tap still checks) and holds syncing until it's turned off. Its figure ("2% an hour, against 4% without") shows only once both modes have readings.
 - **Location** stays "only when you tap" (D17). It is shown, not offered as a switch, and without design 36's "about 1%", which isn't measured.
 
+## D24. Hut details written by people on the trip
+
+*23 December 2026. Agreed by the owner: people fill it in.*
+
+- **No hut database.** A stay on a trip marked Far from roads has "Hut details": sleeps, water, heat, toilet and phone signal, written by anyone on the trip. Each detail is one value with who wrote it and when, replaced whole, so two people changing different details both keep theirs. Added to the plan as `huts`, keyed by the stay. Undo and What changed cover it.
+- **How far:** a straight line from where the phone last was, found only when tapped (rule 6), with the time and accuracy. It says "not along the trail": there's no trail to measure along (rule 3). No walking time or climbing.
+- **Not yet:** the hut book (design 34) and "Latest in the hut book", until that's decided.
+
 ## D25. The climb: a GPX track, with heights saved while online
 
 *23 December 2026. Agreed by the owner: AWS Terrain Tiles for heights, saved while the trip is planned; the line comes from a GPX track people load.*

@@ -1,0 +1,176 @@
+import { HUT_FIELDS, hutDetails, hutLastChecked, setHutDetail, straightKm, type HutField, type PlanDoc, type PlanItem } from "@hutbook/core"
+import type { DocHandle } from "@automerge/automerge-repo"
+import { AnimatePresence, motion } from "motion/react"
+import { useState } from "react"
+import { clock, lastPosition, locate, useMyPosition } from "../maps/myPosition.js"
+import { appear, expand, stagger } from "../motion.js"
+import { tripHref } from "../nav.js"
+import type { Device } from "../sync/device.js"
+import { changePlan, useDoc, usePlan } from "../sync/trips.js"
+import { kmWords } from "./DriveView.js"
+import { formatDay, todayString } from "./format.js"
+import { nameOf } from "./money.js"
+
+// Design 33: a hut on the way, as people on this trip described it. There's
+// no hut database, so every detail says who wrote it and when. Distance is a
+// straight line from where the phone last was, found only when tapped
+// (rule 6), and says so: the app has no trail to measure along (rule 3).
+
+export function HutView({ device, tripId, itemId }: { device: Device; tripId: string; itemId: string }) {
+  const opening = usePlan(device, tripId)
+  const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
+  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (!plan || opening.state !== "open") return null
+  const item = plan.items[itemId]
+  if (!item) {
+    return (
+      <motion.section aria-label="Hut" {...appear}>
+        <p className="lead">This hut isn’t in the trip on this phone.</p>
+        <div className="stack">
+          <a className="button" href={tripHref(tripId)}>
+            Back to the trip
+          </a>
+        </div>
+      </motion.section>
+    )
+  }
+  return <Hut device={device} plan={plan} item={item} handle={opening.value} />
+}
+
+const LABELS: Record<HutField, string> = { sleeps: "Sleeps", water: "Water", heat: "Heat", toilet: "Toilet", signal: "Phone signal" }
+const EXAMPLES: Record<HutField, string> = { sleeps: "6, first come", water: "From the lake, 40 m. Boil it", heat: "A stove, but no fuel", toilet: "Behind the hut", signal: "None" }
+
+function Hut({ device, plan, item, handle }: { device: Device; plan: PlanDoc; item: PlanItem; handle: DocHandle<PlanDoc, any> }) {
+  const me = device.identity.deviceId
+  const details = hutDetails(plan, item.id)
+  const last = hutLastChecked(plan, item.id)
+  const [editing, setEditing] = useState(false)
+  const [error, setError] = useState<string>()
+
+  const keep = async (texts: Record<HutField, string>) => {
+    setError(undefined)
+    const at = new Date().toISOString()
+    const changed = HUT_FIELDS.filter((f) => texts[f].trim() !== (details[f]?.text ?? ""))
+    if (changed.length === 0) return setEditing(false)
+    try {
+      await changePlan(handle, (d) => {
+        for (const f of changed) setHutDetail(item.id, f, { text: texts[f], by: me, at })(d)
+      })
+      setEditing(false)
+    } catch (e) {
+      setError(`Not kept: ${e instanceof Error ? e.message : String(e)}`)
+    }
+  }
+
+  return (
+    <motion.section aria-label={item.text || "Hut"} className="hut" {...appear}>
+      <HowFar item={item} />
+
+      <dl className="hut-table">
+        {HUT_FIELDS.map((f, n) => (
+          <motion.div key={f} className="hut-row" {...stagger(n)}>
+            <dt>{LABELS[f]}</dt>
+            <dd className={details[f]?.text ? undefined : "unknown"}>{details[f]?.text || "Nobody has said"}</dd>
+          </motion.div>
+        ))}
+        <div className="hut-row">
+          <dt>Last changed</dt>
+          <dd className={last ? undefined : "unknown"}>{last ? `By ${nameOf(plan, last.by, me) === "You" ? "you" : nameOf(plan, last.by, me)}, ${when(last.at)}` : "Never"}</dd>
+        </div>
+      </dl>
+
+      <p className="hut-note">Written by people on this trip, and kept on this phone. Things may have changed since.</p>
+
+      {error && (
+        <p className="alert" role="alert">
+          {error}
+        </p>
+      )}
+      <AnimatePresence initial={false} mode="wait">
+        {editing ? (
+          <HutEditor key="edit" details={details} onKeep={(t) => void keep(t)} onCancel={() => setEditing(false)} />
+        ) : (
+          <motion.div key="button" className="stack" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <button type="button" className="button" onClick={() => setEditing(true)}>
+              {last ? "Change the details" : "Add what you know"}
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.section>
+  )
+}
+
+/** "7.5 km ahead" in a straight line from the last position found, or the button to find it. */
+function HowFar({ item }: { item: PlanItem }) {
+  const pos = useMyPosition()
+  const here = lastPosition(pos)
+  if (!item.place) {
+    return (
+      <>
+        <h2 className="hut-title">How far is it?</h2>
+        <p className="hut-sub">This hut has no position yet. Pick its place on the day, and the app can say how far it is.</p>
+      </>
+    )
+  }
+  if (!here) {
+    return (
+      <>
+        <h2 className="hut-title">How far is it?</h2>
+        <p className="hut-sub">{pos.state === "failed" ? pos.message : "Find where you are, and the app gives the distance in a straight line."}</p>
+        <div className="stack hut-locate">
+          <button type="button" className="button secondary" disabled={pos.state === "looking"} onClick={() => void locate()}>
+            {pos.state === "looking" ? "Finding where you are…" : "Find where I am"}
+          </button>
+        </div>
+      </>
+    )
+  }
+  const km = straightKm(here, item.place)
+  return (
+    <>
+      <h2 className="hut-title">{km < 0.1 ? "You’re here" : `${kmWords(km)} away`}</h2>
+      <p className="hut-sub">
+        In a straight line, not along the trail. From where you were at {clock(here.at)}, within {Math.round(here.accuracy)} m.{" "}
+        <button type="button" className="inline-link" disabled={pos.state === "looking"} onClick={() => void locate()}>
+          {pos.state === "looking" ? "Finding…" : "Find again"}
+        </button>
+      </p>
+    </>
+  )
+}
+
+function HutEditor({ details, onKeep, onCancel }: { details: ReturnType<typeof hutDetails>; onKeep: (t: Record<HutField, string>) => void; onCancel: () => void }) {
+  const [texts, setTexts] = useState(() => Object.fromEntries(HUT_FIELDS.map((f) => [f, details[f]?.text ?? ""])) as Record<HutField, string>)
+  return (
+    <motion.form
+      className="hut-edit"
+      {...expand}
+      style={{ overflow: "hidden" }}
+      onSubmit={(e) => {
+        e.preventDefault()
+        onKeep(texts)
+      }}
+    >
+      {HUT_FIELDS.map((f, n) => (
+        <label key={f} className="field">
+          <span className="field-label">{LABELS[f]}</span>
+          <input className="input" value={texts[f]} placeholder={EXAMPLES[f]} maxLength={120} autoFocus={n === 0} onChange={(e) => setTexts({ ...texts, [f]: e.target.value })} />
+        </label>
+      ))}
+      <p className="hint">Only what changed is kept, with your name and today’s date.</p>
+      <div className="stack">
+        <button className="button">Keep these details</button>
+      </div>
+      <button type="button" className="text-button wide" onClick={onCancel}>
+        Cancel
+      </button>
+    </motion.form>
+  )
+}
+
+/** "today", or "Mon 9 Aug". */
+function when(iso: string): string {
+  const d = new Date(iso)
+  return todayString(d) === todayString() ? "today" : formatDay(todayString(d))
+}

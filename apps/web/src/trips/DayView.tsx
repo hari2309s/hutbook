@@ -24,7 +24,7 @@ import { useSavesPending } from "../sync/saving.js"
 import { changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
 import { formatDay, KIND_WORDS, whoAdded } from "./format.js"
 import { PlaceInput } from "../places/PlaceInput.js"
-import { ticketHref } from "../nav.js"
+import { hutHref, ticketHref } from "../nav.js"
 import { addTicket, FileTooBig } from "../sync/tickets.js"
 
 // Design 03-Day: one day's plan, in order. Times are what people planned,
@@ -79,6 +79,10 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
                     {itemFiles(item).length > 0 ? (
                       <a className="ticket-link" href={ticketHref(tripId, item.id)}>
                         Open ticket
+                      </a>
+                    ) : item.kind === "stay" && (plan.kinds.remote || plan.huts?.[item.id]) ? (
+                      <a className="ticket-link" href={hutHref(tripId, item.id)}>
+                        Hut details
                       </a>
                     ) : (
                       <span className="plan-item-who">{whoAdded(plan, item, me)}</span>
