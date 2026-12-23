@@ -361,6 +361,20 @@ export function moveToSlot(id: string, day: DateString | null, toIndex: number):
   }
 }
 
+/**
+ * Your vote on an item (design 37), or null to take it back. Each person
+ * writes only their own key, so votes made apart never overwrite each other.
+ */
+export function setVote(id: string, person: PersonId, vote: 1 | -1 | null): PlanChange {
+  return (d) => {
+    const item = d.items[id]
+    if (!item) return
+    if (vote === null) {
+      if (person in item.votes) delete item.votes[person]
+    } else if (item.votes[person] !== vote) item.votes[person] = vote
+  }
+}
+
 export function setPlanName(name: string): PlanChange {
   return (d) => {
     if (d.name !== name) d.name = name

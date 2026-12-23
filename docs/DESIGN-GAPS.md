@@ -18,3 +18,5 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 | 07 Here | Position age ("Position is 2 minutes old"), forecast age, "Tell Clara you're OK" | Position time and accuracy only. Check-ins and forecasts aren't built |
 | 11 Money, 28 Add a cost | Euros only | Every cost is stored with its currency, but only euros can be typed. Other currencies and exchange rates need a decision |
 | 11 Money | "Mark Jonas as paid up" | Asks first, then adds a "Paid back" line for each payment. It can be taken back, which adds another line |
+| 37 Ideas | A line saying when the ideas are for ("Two free half days, Thu 9 and Fri 10 September") | How many ideas are not on a day yet. Free time isn't something the plan knows |
+| 37 Ideas | "7 km away" | "7.7 km from Trieste in a straight line", only when the idea and the trip's Where both have a position. No road distances (rule 3) |
