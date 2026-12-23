@@ -75,7 +75,7 @@ function Invite({ device, tripId, plan }: { device: Device; tripId: string; plan
           <button
             key={c.mode}
             type="button"
-            className="invite-choice"
+            className="choice"
             aria-pressed={mode === c.mode}
             onClick={() => {
               setMode(c.mode)
@@ -84,12 +84,12 @@ function Invite({ device, tripId, plan }: { device: Device; tripId: string; plan
             }}
           >
             <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
-              <circle className="invite-ring" cx="12" cy="12" r="10" />
-              <circle className="invite-dot" cx="12" cy="12" r="5.5" />
+              <circle className="choice-ring" cx="12" cy="12" r="10" />
+              <circle className="choice-dot" cx="12" cy="12" r="5.5" />
             </svg>
             <span>
-              <span className="invite-name">{c.name}</span>
-              <span className="invite-sub">{c.sub}</span>
+              <span className="choice-name">{c.name}</span>
+              <span className="choice-sub">{c.sub}</span>
             </span>
           </button>
         ))}

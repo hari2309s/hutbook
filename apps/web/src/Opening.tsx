@@ -1,31 +1,33 @@
 import { motion } from "motion/react"
 import { appear } from "./motion.js"
 
-// While the list opens from this phone's storage. Layout follows
-// design/23-Opening: a calm band with two lines, and the trips table drawn
-// empty below it, date squares and all. Nothing here moves on a timer.
+// While the trips open from this phone's storage. Layout follows design 07
+// (D31): the headline low in the fade, and the trips table drawn empty below
+// it, date squares and all. Nothing here moves on a timer.
 
 const rows = [
-  [126, 172],
-  [156, 130],
-  [164, 212],
-  [140, 116],
+  [140, 190],
+  [176, 140],
+  [158, 210],
+  [150, 126],
 ]
 
 export function Opening() {
   return (
     <motion.div className="opening" aria-busy="true" {...appear}>
-      <div className="opening-band">
-        <p className="opening-title">Opening your trips</p>
-        <p className="opening-sub">From this phone, no internet needed</p>
-      </div>
+      <h1 className="headline opening-title">
+        Opening <span className="serif">your trips</span>
+      </h1>
+      <p className="opening-sub" role="status">
+        From this phone, no internet needed
+      </p>
       <div className="opening-rows" aria-hidden="true">
         {rows.map(([a, b], i) => (
           <div className="skeleton-row" key={i}>
             <span className="skeleton-date" />
             <span className="skeleton-text">
-              <span className="bone" style={{ width: a, height: 15 }} />
-              <span className="bone" style={{ width: b, height: 11 }} />
+              <span className="bone" style={{ width: a, height: 16 }} />
+              <span className="bone" style={{ width: b, height: 12 }} />
             </span>
           </div>
         ))}

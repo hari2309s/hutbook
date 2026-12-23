@@ -50,13 +50,14 @@ const OWN_HEADLINE = new Set<Screen>(["welcome", "trips", "trip", "day", "drive"
 /** Screens whose headline is the trip's name, the hut's, or the day's. */
 const TRIP_TITLED = new Set<Screen>(["ideas", "hut", "climb"])
 
+/** Each screen's headline. "|" splits it by hand into plain words and the serif half; a line break also starts a new line. */
 const TITLES: Record<Screen, string> = {
   account: "Account",
   login: "Log in",
   welcome: APP_NAME,
-  name: "Your name",
-  recovery: "If you lose this phone",
-  restore: "Get your trips back",
+  name: "What do friends\ncall you?",
+  recovery: "If you lose\nthis phone",
+  restore: "Get your\ntrips back",
   trips: "Your trips",
   new: "Plan a trip",
   trip: "Trip",
@@ -81,11 +82,11 @@ const TITLES: Record<Screen, string> = {
   card: "Emergency card",
   here: "Where you are",
   list: "Sync test list",
-  sync: "No internet needed",
+  sync: "No internet|needed",
   file: "Send a trip file",
   settings: "Your settings",
   test: "Sync test",
-  install: "Put it on your home screen",
+  install: "Put it on your\nhome screen",
 }
 
 /** Each screen keeps its own place when you come back to it. */
@@ -136,7 +137,7 @@ export function App() {
   const firstRun = !setup.done && (screen === "welcome" || screen === "name" || screen === "recovery" || screen === "restore" || screen === "account" || screen === "login")
 
   return (
-    <div className="app">
+    <div className={`app${firstRun ? " first-run" : ""}`}>
       <div className="top-fade" aria-hidden="true" />
       <div className="top-bar">
         {back ? (
