@@ -2385,3 +2385,149 @@ code {
 .stack.tight {
   margin-top: 0;
 }
+
+/* ---------------------------------------------------------------- money (designs 11, 28) */
+
+.money-link {
+  margin-top: 12px;
+}
+
+.money-table {
+  width: 100%;
+  margin-top: 24px;
+  border-collapse: collapse;
+  font-size: 16px;
+}
+
+.money-table th,
+.money-table td {
+  padding: 14px 0 12px;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+  vertical-align: top;
+}
+
+.money-table thead th {
+  padding: 0 0 10px;
+  border-bottom: 1.5px solid var(--ink);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.money-table tbody th {
+  width: 52%;
+  padding-right: 12px;
+  font-weight: 700;
+}
+
+.money-table tbody th a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.money-table tbody th .row-sub {
+  display: block;
+  font-weight: 400;
+}
+
+.money-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.money-table tfoot th,
+.money-table tfoot td {
+  border-bottom: 0;
+  font-weight: 700;
+}
+
+.money-table tr.undone th,
+.money-table tr.undone td:last-child {
+  color: var(--muted);
+}
+
+.money-table tr.not-counted td:last-child,
+.money-paid li.not-counted {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.money-also {
+  margin-top: 6px;
+}
+
+.money-paid li {
+  padding: 8px 0;
+  font-size: 16px;
+}
+
+.money-paid .text-button {
+  display: block;
+  min-height: var(--touch);
+}
+
+.money-changed {
+  margin-top: 24px;
+}
+
+.money-changed p {
+  margin: 6px 0 0;
+  font-size: 16px;
+}
+
+.money-rule {
+  margin-top: 28px;
+}
+
+.cost-amount {
+  height: 64px;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.cost-people {
+  margin: 24px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.cost-people legend {
+  padding: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.cost-people .rows {
+  margin-top: 8px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.pick-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.pick-row button {
+  min-height: 48px;
+  padding: var(--nudge) 8px 0;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--light);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pick-row button[aria-pressed="true"] {
+  border: 2.5px solid var(--ink);
+  background: var(--soft-clay);
+}
+
+.cost-sum {
+  margin-top: 24px;
+}
