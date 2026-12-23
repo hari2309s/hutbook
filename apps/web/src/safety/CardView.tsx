@@ -4,6 +4,8 @@ import { useState } from "react"
 import { appear, expand, stagger } from "../motion.js"
 import { CARD_FIELDS, cardEmpty, useCard, writeCard, type CardField, type EmergencyCard } from "../platform/card.js"
 import type { Device } from "../sync/device.js"
+import { setShowCard, useLock } from "../platform/lock.js"
+import { Switch } from "../PairPanel.js"
 import { useMyTrips } from "../sync/trips.js"
 import { formatDay, todayString } from "../trips/format.js"
 
@@ -35,6 +37,7 @@ const SHOWN: CardField[] = ["allergy", "medicine", "blood", "speaks"]
 
 export function CardView({ device }: { device: Device }) {
   const card = useCard(device.slot)
+  const lock = useLock(device.slot)
   const [editing, setEditing] = useState(false)
   const [error, setError] = useState<string>()
   const empty = cardEmpty(card)
@@ -68,6 +71,18 @@ export function CardView({ device }: { device: Device }) {
         ) : (
           <motion.div key="card" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <Card device={device} card={card!} />
+            {lock.on && (
+              <div className="switch-block card-unlock">
+                <label className="toggle-row">
+                  <span>
+                    <span className="row-name">Show without unlocking</span>
+                    <span className="row-sub">For the app’s own lock only</span>
+                  </span>
+                  <input type="checkbox" role="switch" checked={lock.showCard} onChange={(e) => setShowCard(device.slot, e.target.checked)} />
+                  <Switch on={lock.showCard} />
+                </label>
+              </div>
+            )}
             <div className="stack">
               <button type="button" className="button secondary" onClick={() => setEditing(true)}>
                 Edit the card
@@ -80,7 +95,7 @@ export function CardView({ device }: { device: Device }) {
   )
 }
 
-function Card({ device, card }: { device: Device; card: EmergencyCard }) {
+export function Card({ device, card }: { device: Device; card: EmergencyCard }) {
   const trip = useTripToday(device)
   const rows: [string, string][] = [
     ...SHOWN.filter((f) => card[f]).map((f): [string, string] => [LABELS[f], card[f]!]),

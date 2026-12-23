@@ -5328,3 +5328,52 @@ section[aria-label="Sync"] .button-pair {
 .map-offer .squares {
   margin: 0;
 }
+
+/* ---------------------------------------------------------------- app lock (designs 02, 31, 32) */
+
+.lock {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.lock-text {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.lock-note {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.lock-file {
+  margin-top: 20px;
+}
+
+.lock-end {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 28px;
+}
+
+.lock-emergency.button {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.lock-block {
+  margin-top: 20px;
+}
+
+.lock-block + .setup-text {
+  margin-top: 8px;
+}
+
+.card-unlock {
+  margin-top: 12px;
+}

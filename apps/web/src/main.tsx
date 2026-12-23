@@ -9,6 +9,8 @@ import "./platform/theme.js"
 import { App } from "./App.js"
 import { startBatteryNotes } from "./platform/power.js"
 import { startTrack } from "./platform/track.js"
+import { startLock } from "./platform/lock.js"
+import { deviceSlot } from "./platform/slot.js"
 
 const root = document.getElementById("root")
 if (!root) throw new Error("Missing #root element")
@@ -16,6 +18,7 @@ if (!root) throw new Error("Missing #root element")
 // Notes the battery on open and on the phone's own change events (design 36).
 startBatteryNotes()
 startTrack()
+startLock(deviceSlot())
 
 createRoot(root).render(
   <StrictMode>

@@ -13,6 +13,7 @@ import { setDisplayName, type Device } from "./sync/device.js"
 import { useSavedAreas } from "./maps/areas.js"
 import { setOnlyWhenTapped, useOnlyWhenTapped, useTrackError } from "./platform/track.js"
 import { deleteEverything } from "./platform/wipe.js"
+import { useLock } from "./platform/lock.js"
 import { makeAllTripsPage } from "./sync/exportPage.js"
 import { sendFile } from "./sync/tripFile.js"
 
@@ -65,9 +66,10 @@ export function Settings({ device, visible }: { device: Device; visible: boolean
   const saved = areas?.filter((a) => a.complete) ?? []
   const bytes = saved.reduce((n, a) => n + a.bytes, 0)
   const name = device.identity.displayName
+  const lock = useLock(device.slot)
 
   const top: [string, string, string][] = [
-    [name || "Your name", "Your name", hrefFor("name")],
+    [name || "Your name", lock.on ? "Name, app locked" : "Name and app lock", hrefFor("name")],
     ["Way back in", setup.recoverySavedAt ? `File saved ${ago(setup.recoverySavedAt)}` : "Not saved yet", hrefFor("recovery")],
     ["Trusted contact", card?.callName || "Not set", hrefFor("card")],
     ["Emergency card", cardEmpty(card) ? "Fill it in" : "Open", hrefFor("card")],
