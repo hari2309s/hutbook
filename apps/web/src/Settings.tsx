@@ -4,21 +4,26 @@ import { useState } from "react"
 import { appear, quick } from "./motion.js"
 import { batteryHref, hrefFor } from "./nav.js"
 import { cardEmpty, useCard } from "./platform/card.js"
-import { useStretch } from "./platform/stretch.js"
 import { accountsOn, useAccount } from "./platform/account.js"
 import { isInstalled, worksOffline } from "./platform/environment.js"
 import { useSetup } from "./platform/setup.js"
 import { setNightColours, setThemeChoice, useNightColours, useThemeChoice, type ThemeChoice } from "./platform/theme.js"
 import { Switch } from "./PairPanel.js"
 import { setDisplayName, type Device } from "./sync/device.js"
+import { useSavedAreas } from "./maps/areas.js"
+import { setOnlyWhenTapped, useOnlyWhenTapped, useTrackError } from "./platform/track.js"
+import { deleteEverything } from "./platform/wipe.js"
+import { makeAllTripsPage } from "./sync/exportPage.js"
+import { sendFile } from "./sync/tripFile.js"
 
-// Layout follows design/22-Settings; the name field follows design/18-Name.
-// Your name, no password. It shows to the people you sync with.
+// Design 31 (D31): your name, the way back in and safety first, then three
+// switches, then maps, battery, export and units. Things the design doesn't
+// show (colours, the online copy, facts about this phone, test pages) stay
+// below.
 
 /** Light, dark, or as the phone is set (D22). */
 function ColourChoice() {
   const choice = useThemeChoice()
-  const night = useNightColours()
   const labels: Record<ThemeChoice, string> = { phone: "Automatic", light: "Light", dark: "Dark" }
   return (
     <>
@@ -32,14 +37,6 @@ function ColourChoice() {
         ))}
       </div>
       <p className="hint">Automatic follows your phone’s setting. Dark uses less power on many phones.</p>
-      <label className="toggle-row night-row">
-        <span>
-          <span className="row-name">Night colours after sunset</span>
-          <span className="row-sub">{nightWords(night)}</span>
-        </span>
-        <input type="checkbox" role="switch" checked={night.on} onChange={(e) => setNightColours(e.target.checked)} />
-        <Switch on={night.on} />
-      </label>
     </>
   )
 }
@@ -59,92 +56,207 @@ function AccountRow() {
 }
 
 export function Settings({ device, visible }: { device: Device; visible: boolean }) {
-  const stretch = useStretch()
   const setup = useSetup()
   const card = useCard(device.slot)
+  const night = useNightColours()
+  const tapOnly = useOnlyWhenTapped()
+  const trackError = useTrackError()
+  const areas = useSavedAreas(device)
+  const saved = areas?.filter((a) => a.complete) ?? []
+  const bytes = saved.reduce((n, a) => n + a.bytes, 0)
+  const name = device.identity.displayName
+
+  const top: [string, string, string][] = [
+    [name || "Your name", "Your name", hrefFor("name")],
+    ["Way back in", setup.recoverySavedAt ? `File saved ${ago(setup.recoverySavedAt)}` : "Not saved yet", hrefFor("recovery")],
+    ["Trusted contact", card?.callName || "Not set", hrefFor("card")],
+    ["Emergency card", cardEmpty(card) ? "Fill it in" : "Open", hrefFor("card")],
+  ]
+
   return (
-    <section aria-label="Settings">
-      <NameField device={device} />
+    <section aria-label="Settings" className="settings">
+      <ul className="link-rows plain">
+        {top.map(([label, value, href]) => (
+          <li key={label}>
+            <a className="link-row" href={href}>
+              <span className="link-row-name">{label}</span>
+              <span className="link-row-value">{value}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <div className="switch-block">
+        <label className="toggle-row">
+          <span>
+            <span className="row-name">Location only when I tap</span>
+            <span className="row-sub">{trackError ?? (tapOnly ? "Off records a track while the app is open" : "Recording a track while the app is open")}</span>
+          </span>
+          <input type="checkbox" role="switch" checked={tapOnly} onChange={(e) => setOnlyWhenTapped(e.target.checked)} />
+          <Switch on={tapOnly} />
+        </label>
+        <label className="toggle-row">
+          <span>
+            <span className="row-name">Sync only when I ask</span>
+            <span className="row-sub">This version never syncs by itself</span>
+          </span>
+          <input type="checkbox" role="switch" checked disabled />
+          <Switch on />
+        </label>
+        <label className="toggle-row">
+          <span>
+            <span className="row-name">Night colours after sunset</span>
+            <span className="row-sub">{nightWords(night)}</span>
+          </span>
+          <input type="checkbox" role="switch" checked={night.on} onChange={(e) => setNightColours(e.target.checked)} />
+          <Switch on={night.on} />
+        </label>
+      </div>
+
+      <ul className="link-rows plain">
+        <li>
+          <a className="link-row" href={hrefFor("maps")}>
+            <span className="link-row-name">Offline maps</span>
+            <span className="link-row-value">{saved.length === 0 ? "None saved" : `${size(bytes)}, ${saved.length} ${saved.length === 1 ? "area" : "areas"}`}</span>
+          </a>
+        </li>
+        <li>
+          <a className="link-row" href={batteryHref()}>
+            <span className="link-row-name">Battery plan</span>
+            <span className="link-row-value">How long it lasts</span>
+          </a>
+        </li>
+        <li>
+          <ExportEverything device={device} />
+        </li>
+        <li>
+          <div className="link-row">
+            <span className="link-row-name">Units</span>
+            <span className="link-row-value">Kilometres, metres</span>
+          </div>
+        </li>
+      </ul>
+
+      <DeleteEverything device={device} />
 
       <ColourChoice />
 
-      <p className="group-label later">Maps</p>
-      <div className="rows">
-        <a className="row link" href={hrefFor("maps")}>
-          <span className="row-name">Offline maps</span>
-          <span className="row-value">Areas saved on this phone</span>
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M7 4L12 9L7 14" />
-          </svg>
-        </a>
-      </div>
+      {accountsOn && (
+        <ul className="link-rows plain spaced">
+          <li>
+            <AccountRow />
+          </li>
+        </ul>
+      )}
 
-      <p className="group-label later">Battery</p>
-      <div className="rows">
-        <a className="row link" href={batteryHref()}>
-          <span className="row-name">Battery plan</span>
-          <span className="row-value">{stretch ? "Stretch mode is on" : "How long this phone will last"}</span>
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M7 4L12 9L7 14" />
-          </svg>
-        </a>
-      </div>
-
-      <p className="group-label later">Safety</p>
-      <div className="rows">
-        <a className="row link" href={hrefFor("card")}>
-          <span className="row-name">Emergency card</span>
-          <span className="row-value">{cardEmpty(card) ? "Not filled in" : "Kept on this phone"}</span>
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M7 4L12 9L7 14" />
-          </svg>
-        </a>
-      </div>
-
-      <p className="group-label later">If you lose this phone</p>
-      <div className="rows">
-        <a className="row link" href={hrefFor("recovery")}>
-          <span className="row-name">Recovery file</span>
-          <span className="row-value">
-            {setup.recoverySavedAt ? `Last saved ${new Date(setup.recoverySavedAt).toLocaleDateString()}` : "Not saved yet"}
-          </span>
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M7 4L12 9L7 14" />
-          </svg>
-        </a>
-        {accountsOn && <AccountRow />}
-      </div>
-
-      <p className="group-label later">
-        On this phone
-      </p>
+      <p className="group-label later">On this phone</p>
       {/* Read again each time the screen shows; nothing is polled. */}
       {visible && <PhoneFacts device={device} />}
 
-      <p className="group-label later">
-        For testing
-      </p>
-      <div className="rows">
-        <a className="row link" href={hrefFor("test")}>
-          <span className="row-name">Sync test</span>
-          <span className="row-value">Steps and a report</span>
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M7 4L12 9L7 14" />
-          </svg>
-        </a>
-        <a className="row link" href={hrefFor("list")}>
-          <span className="row-name">Sync test list</span>
-          <span className="row-value">A list two phones share</span>
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M7 4L12 9L7 14" />
-          </svg>
-        </a>
-      </div>
+      <p className="group-label later">For testing</p>
+      <ul className="link-rows plain">
+        <li>
+          <a className="link-row" href={hrefFor("test")}>
+            <span className="link-row-name">Sync test</span>
+            <span className="link-row-value">Steps and a report</span>
+          </a>
+        </li>
+        <li>
+          <a className="link-row" href={hrefFor("list")}>
+            <span className="link-row-name">Sync test list</span>
+            <span className="link-row-value">A list two phones share</span>
+          </a>
+        </li>
+      </ul>
 
       <p className="footer-note">
         {APP_NAME}. {TAGLINE}
       </p>
     </section>
+  )
+}
+
+/** "today", "yesterday", "3 days ago", or the date. */
+function ago(iso: string): string {
+  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000)
+  if (days <= 0) return "today"
+  if (days === 1) return "yesterday"
+  if (days < 30) return `${days} days ago`
+  return `on ${new Date(iso).toLocaleDateString()}`
+}
+
+function size(bytes: number): string {
+  return bytes >= 1e9 ? `${(bytes / 1e9).toFixed(1)} GB` : `${Math.round(bytes / 1e6)} MB`
+}
+
+/** Every trip as one readable page file, to keep or print without the app. */
+function ExportEverything({ device }: { device: Device }) {
+  const [message, setMessage] = useState<string>()
+  const save = async () => {
+    setMessage(undefined)
+    try {
+      const file = await makeAllTripsPage(device)
+      const result = await sendFile(file)
+      setMessage(result === "shared" ? "Passed on. Check that it arrived." : result === "downloading" ? `Saving ${file.name}.` : "Not saved.")
+    } catch (e) {
+      setMessage(`No file made: ${e instanceof Error ? e.message : String(e)}`)
+    }
+  }
+  return (
+    <>
+      <button type="button" className="link-row" onClick={() => void save()}>
+        <span className="link-row-name">Export everything</span>
+        <span className="link-row-value">One file</span>
+      </button>
+      {message && (
+        <p className="link-row-note" role="status">
+          {message}
+        </p>
+      )}
+    </>
+  )
+}
+
+/** Design 31: delete everything, after asking once. */
+function DeleteEverything({ device }: { device: Device }) {
+  const [asking, setAsking] = useState(false)
+  const [error, setError] = useState<string>()
+  const go = async () => {
+    setError(undefined)
+    try {
+      await deleteEverything(device.slot)
+      location.hash = ""
+      location.reload()
+    } catch (e) {
+      setError(`Not everything was deleted: ${e instanceof Error ? e.message : String(e)}`)
+    }
+  }
+  return (
+    <div className="delete-all">
+      {!asking ? (
+        <button type="button" className="delete-link" onClick={() => setAsking(true)}>
+          Delete everything on this phone
+        </button>
+      ) : (
+        <motion.div className="notice" role="group" aria-label="Delete everything" {...appear}>
+          <p className="row-name">Delete everything on this phone?</p>
+          <p>Your trips, your key and your settings go from this phone. Trips you shared stay with the others. Without a recovery file, nobody can bring the rest back.</p>
+          {error && (
+            <p className="alert" role="alert">
+              {error}
+            </p>
+          )}
+          <div className="button-pair spaced">
+            <button type="button" className="button danger" onClick={() => void go()}>
+              Delete everything
+            </button>
+            <button type="button" className="button secondary" onClick={() => setAsking(false)}>
+              Keep it
+            </button>
+          </div>
+        </motion.div>
+      )}
+    </div>
   )
 }
 

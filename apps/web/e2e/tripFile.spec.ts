@@ -34,8 +34,11 @@ test("a trip file merges, and opening it twice changes nothing", async ({ browse
   const a = await device(browser)
   const b = await device(browser)
   await go(a, "Settings")
-  await a.getByLabel("Your name", { exact: true }).fill("Asha")
-  await a.getByRole("button", { name: "Save name" }).click()
+  await a.goto("/#name")
+  await a.getByRole("textbox", { name: "Your name" }).fill("Asha")
+  // A new test phone hasn't finished setup, so the button says Continue.
+  await a.getByRole("button", { name: /^(Save name|Continue)$/ }).click()
+  await expect(a.getByRole("form", { name: "Your name" })).toBeHidden()
   await add(a, "Tent")
   await add(a, "Stove")
   await add(b, "Map")

@@ -8,12 +8,14 @@ import "./styles.css"
 import "./platform/theme.js"
 import { App } from "./App.js"
 import { startBatteryNotes } from "./platform/power.js"
+import { startTrack } from "./platform/track.js"
 
 const root = document.getElementById("root")
 if (!root) throw new Error("Missing #root element")
 
 // Notes the battery on open and on the phone's own change events (design 36).
 startBatteryNotes()
+startTrack()
 
 createRoot(root).render(
   <StrictMode>

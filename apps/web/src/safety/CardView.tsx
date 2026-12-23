@@ -69,7 +69,7 @@ export function CardView({ device }: { device: Device }) {
           <motion.div key="card" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <Card device={device} card={card!} />
             <div className="stack">
-              <button type="button" className="button" onClick={() => setEditing(true)}>
+              <button type="button" className="button secondary" onClick={() => setEditing(true)}>
                 Edit the card
               </button>
             </div>
@@ -82,8 +82,8 @@ export function CardView({ device }: { device: Device }) {
 
 function Card({ device, card }: { device: Device; card: EmergencyCard }) {
   const trip = useTripToday(device)
-  const rows: [string, string, boolean?][] = [
-    ...SHOWN.filter((f) => card[f]).map((f): [string, string, boolean] => [LABELS[f], card[f]!, f === "allergy" && !/^none$/i.test(card[f]!)]),
+  const rows: [string, string][] = [
+    ...SHOWN.filter((f) => card[f]).map((f): [string, string] => [LABELS[f], card[f]!]),
     ...(trip ? [["On a trip", trip] as [string, string]] : []),
     ...(card.carrying ? [["Carrying", card.carrying] as [string, string]] : []),
   ]
@@ -92,28 +92,30 @@ function Card({ device, card }: { device: Device; card: EmergencyCard }) {
     <>
       <h2 className="card-name">{card.name || "Emergency card"}</h2>
       <p className="card-sub">Shown to anyone helping you</p>
-      {rows.length > 0 && (
+      {(rows.length > 0 || call) && (
         <dl className="card-table">
-          {rows.map(([label, value, strong], n) => (
+          {rows.map(([label, value], n) => (
             <motion.div key={label} className="card-row" {...stagger(n)}>
               <dt>{label}</dt>
-              <dd>{strong ? <strong>{value}</strong> : value}</dd>
+              <dd>
+                <strong>{value}</strong>
+              </dd>
             </motion.div>
           ))}
+          {call && (
+            <motion.div className="card-row" {...stagger(rows.length)}>
+              <dt>Call first</dt>
+              <dd>
+                <strong>{[card.callName, card.callWho].filter(Boolean).join(", ")}</strong>
+                {card.callNumber && (
+                  <a className="card-call-number" href={`tel:${card.callNumber.replace(/[^\d+]/g, "")}`}>
+                    {card.callNumber}
+                  </a>
+                )}
+              </dd>
+            </motion.div>
+          )}
         </dl>
-      )}
-      {call && (
-        <>
-          <h3 className="card-call-title">Call first</h3>
-          <div className="card-call">
-            <strong className="card-call-name">{[card.callName, card.callWho].filter(Boolean).join(", ")}</strong>
-            {card.callNumber && (
-              <a className="card-call-number" href={`tel:${card.callNumber.replace(/[^\d+]/g, "")}`}>
-                {card.callNumber}
-              </a>
-            )}
-          </div>
-        </>
       )}
       <p className="card-note">Anyone holding your unlocked phone can read this card. Fill in only what helps.</p>
       <p className="card-note">Kept only on this phone, never in a trip. Last changed {card.changedAt ? when(card.changedAt) : "never"}.</p>
