@@ -29,3 +29,10 @@ export async function makeAllTripsPage(device: Device, now = new Date()): Promis
   const html = exportPage(trips, { exportedAt: now.toISOString(), me: device.identity.deviceId })
   return new File([html], `${APP_NAME.toLowerCase()}-trips-${now.toISOString().slice(0, 10)}.html`, { type: "text/html" })
 }
+
+/** One trip's days and places as a page file, for someone who only looks (design 09). */
+export function makeLookPage(plan: PlanDoc, now = new Date()): File {
+  const html = exportPage([{ plan }], { exportedAt: now.toISOString(), me: "", lookOnly: true })
+  const slug = (plan.name || "trip").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "trip"
+  return new File([html], `${slug}-${now.toISOString().slice(0, 10)}.html`, { type: "text/html" })
+}

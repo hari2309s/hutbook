@@ -306,7 +306,9 @@ Your trips, a trip without a saved map, and the empty trips screen all open with
 
 ## D30. Invites use the pair code and trip file
 
-*23 December 2026. Agreed by the owner. Not built yet.*
+*23 December 2026. Agreed by the owner.*
 
 - "Plan with us" (design 09) uses the existing pair code and trip file. "Just look" makes a read-only page file to send. No new server.
+- **Built:** the trip's People link opens Invite. "Plan with us" sends the trip file. "Just look" sends a page with the days and places only: no notes, lines to remember, names or tickets (`exportPage` with `lookOnly`). Money is never on any page. Nothing claims the file arrived.
+- **Not yet:** "They're next to me, use a code" for a trip. Side-by-side sync is only tested with the sync test list, so it's not offered until a trip is tested on two phones.
 - Wedding guest pages and replies (designs 14 and 38) wait until the account (D21) is decided.
