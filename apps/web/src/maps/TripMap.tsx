@@ -16,12 +16,27 @@ const MapView = lazy(() => import("./MapView.js"))
 
 const MB = (b: number) => `${(b / 1e6).toFixed(b < 1e7 ? 1 : 0)} MB`
 
-export function TripMap({ device, tripId, name, points, stops }: { device: Device; tripId: string; name: string; points: MapPoint[]; stops: [number, number][] }) {
+/** `between` sits under the map, above the map's notes and offers (design 02). */
+export function TripMap({
+  device,
+  tripId,
+  name,
+  points,
+  stops,
+  between,
+}: {
+  device: Device
+  tripId: string
+  name: string
+  points: MapPoint[]
+  stops: [number, number][]
+  between?: React.ReactNode
+}) {
   const areas = useSavedAreas(device)
   const id = `trip-${tripId}`
   const d = useDownload(id)
   const [error, setError] = useState<string>()
-  if (!areas) return null
+  if (!areas) return <>{between}</>
 
   const ready = areas.filter((a) => a.complete)
   const area = ready.find((a) => points.some((p) => covers(a, p.lat, p.lon)))
@@ -33,6 +48,7 @@ export function TripMap({ device, tripId, name, points, stops }: { device: Devic
         <Suspense fallback={<div className="map-canvas loading" aria-label="Opening the map" />}>
           <MapView device={device} area={area} points={inside} />
         </Suspense>
+        {between}
         {outside > 0 && (
           <p className="hint">
             {outside} {outside === 1 ? "place is" : "places are"} outside this saved map.
@@ -49,6 +65,7 @@ export function TripMap({ device, tripId, name, points, stops }: { device: Devic
     return (
       <>
       {overview}
+      {between}
       <p className="no-map">
         Pick a place from the suggestions for Where, or add a Place to a day, and the trip can have an offline map.{" "}
         <a href={hrefFor("maps")}>Offline maps</a>
@@ -74,6 +91,7 @@ export function TripMap({ device, tripId, name, points, stops }: { device: Devic
   return (
     <>
     {overview}
+    {between}
     <div className="no-map map-offer">
       <AnimatePresence mode="wait" initial={false}>
       {d?.state === "running" ? (
