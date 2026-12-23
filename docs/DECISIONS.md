@@ -237,3 +237,14 @@ Your trips, a trip without a saved map, and the empty trips screen all open with
 - **Choosing:** Settings → Colours: Automatic (follows the phone's setting), Light or Dark. Kept on the phone. The phone's change is listened for, never polled (rule 6). A small script in `index.html` picks the theme before the first paint, so nothing flashes.
 - **Maps** redraw in the theme's colours when it changes: deep clay land, dark water, cream routes and stops.
 - **Not yet:** design 22's "Night colours after sunset" (it needs sunset times for where you are) and true black on the trail screens. QR codes stay dark on light.
+
+## D23. The battery plan and stretch mode
+
+*23 December 2026. Agreed by the owner: read the battery from the phone, and give a figure for stretch mode where one can be measured.*
+
+- **The level** comes from the phone where it tells web apps (the Battery Status API, Chrome on Android), behind the `Power` interface. iPhones don't, so there people set the level with − and + and tap "Note this level". The estimate starts only from a level the phone gave or someone noted, never from the number still being set.
+- **Readings** are noted when the app opens, when it comes back to the front, and when the phone reports a change: never on a timer (rule 6). They are kept on this phone (`hutbook-battery`, the last 300), never in a trip.
+- **The rate** is measured, never assumed: pairs of readings in a row from the last 72 hours, not charging, the level not rising, at most 24 hours apart. There is no estimate until there are two hours and a 2% drop to go on. The rate for the mode the phone is in comes first.
+- **Each evening** is 21:00. "Not enough" when an evening falls below 10%.
+- **Stretch mode:** true black behind everything, with clay kept for actions and edges, and the dark theme forced. The app stops checking for internet by itself (a tap still checks) and holds syncing until it's turned off. Its figure ("2% an hour, against 4% without") shows only once both modes have readings.
+- **Location** stays "only when you tap" (D17). It is shown, not offered as a switch, and without design 36's "about 1%", which isn't measured.

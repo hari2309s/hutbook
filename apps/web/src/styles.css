@@ -89,6 +89,20 @@
   color-scheme: dark;
 }
 
+/* Stretch mode (design 36): true black behind everything to save battery,
+   with clay kept for actions and edges. */
+:root[data-stretch="on"] {
+  --page: #000;
+  --menu: #000;
+  --menu-glass: rgb(0 0 0 / 0.92);
+  --band: #000;
+  --band-glass: rgb(0 0 0 / 0.92);
+  --header-edge: 2px solid #b88e78;
+  --light: #120d0a;
+  --water: #000;
+  --map-halo: #000;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -3301,6 +3315,157 @@ code {
 
 .drive-hint {
   margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+/* ---------------------------------------------------------------- battery plan (design 36) */
+
+.battery-ask {
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.battery-now {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  margin-top: 4px;
+}
+
+.battery-level {
+  padding-top: var(--nudge);
+  color: var(--ink);
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.battery-source {
+  color: var(--muted);
+  font-size: 15px;
+  text-align: right;
+}
+
+.battery-steps {
+  display: flex;
+  gap: 12px;
+}
+
+.battery-step {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  background: var(--light);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.battery-step:disabled {
+  opacity: 0.4;
+}
+
+.battery-verdict {
+  margin: 20px 0 0;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.battery-verdict.warn {
+  color: var(--red);
+}
+
+.battery-why {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.battery-label {
+  margin: 22px 0 6px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.battery-days {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--line);
+  list-style: none;
+}
+
+.battery-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 70px;
+  padding-top: var(--nudge);
+  background: var(--clay);
+  color: var(--on-clay);
+  line-height: 1.2;
+}
+
+.battery-day + .battery-day {
+  border-left: 2px solid var(--line);
+}
+
+.battery-day.low {
+  background: var(--light);
+  color: var(--red);
+}
+
+.battery-day-name {
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.battery-day-level {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.battery-more {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.battery-toggle {
+  margin-top: 10px;
+}
+
+.battery-fixed {
+  border-top: 0;
+  cursor: default;
+}
+
+.battery .row-sub {
+  display: block;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.battery-beacon {
+  margin: 16px 0 0;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.battery-note {
+  margin: 12px 0 0;
   color: var(--muted);
   font-size: 15px;
   line-height: 1.3;

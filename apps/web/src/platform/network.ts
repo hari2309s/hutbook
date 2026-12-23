@@ -1,4 +1,5 @@
 import { useEffect, useSyncExternalStore } from "react"
+import { isStretch } from "./stretch.js"
 
 // Does this phone have internet right now? One answer for the whole app,
 // checked when the app opens or comes back to the front, when the phone
@@ -43,20 +44,22 @@ export function recheckNetwork() {
   void checkNetwork().then((r) => n === latest && set(r))
 }
 
-const onVisible = () => document.visibilityState === "visible" && recheckNetwork()
+/** Checks the app starts by itself, which stretch mode holds back. A tap still checks. */
+const autoCheck = () => !isStretch() && recheckNetwork()
+const onVisible = () => document.visibilityState === "visible" && autoCheck()
 
 function subscribe(cb: () => void) {
   if (listeners.size === 0) {
-    addEventListener("online", recheckNetwork)
-    addEventListener("offline", recheckNetwork)
+    addEventListener("online", autoCheck)
+    addEventListener("offline", autoCheck)
     document.addEventListener("visibilitychange", onVisible)
   }
   listeners.add(cb)
   return () => {
     listeners.delete(cb)
     if (listeners.size === 0) {
-      removeEventListener("online", recheckNetwork)
-      removeEventListener("offline", recheckNetwork)
+      removeEventListener("online", autoCheck)
+      removeEventListener("offline", autoCheck)
       document.removeEventListener("visibilitychange", onVisible)
     }
   }

@@ -30,3 +30,7 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 | 13 Drive | A road route drawn on the map; "About 300 km by road"; "Main roads only" | Dashed straight lines between the day's stops, labelled "Straight lines, not the route", and "About 240 km in straight lines. Roads are longer." There's no road data, so no route or road distance (rule 3) |
 | 13 Drive | Map with roads | The world map (Natural Earth), which has no roads. A saved trip map isn't shown here yet |
 | 13 Drive | "charging stop" in lower case | Stops show as people named them ("Charging stop") |
+| 36 Battery plan | "Location only when I tap" as a switch, "Each look uses about 1%" | A fixed line: always only when you tap (D17). The 1% isn't measured, so it isn't shown |
+| 36 Battery plan | "Uses half as much" for stretch mode | A figure measured on this phone ("2% an hour, against 4% without"), shown once there are readings with it on and off |
+| 36 Battery plan | "Save the plan" | "Note this level" on phones that don't report their battery. Elsewhere there's nothing to save: the phone's own reading is used |
+| 36 Battery plan | An estimate straight away | "No estimate yet" until there are a few hours of readings (D23) |

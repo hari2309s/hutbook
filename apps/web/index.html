@@ -15,6 +15,11 @@
       try {
         var t = localStorage.getItem("hutbook-theme")
         if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+        // Stretch mode (design 36): dark, with true black behind everything.
+        if (localStorage.getItem("hutbook-stretch") === "on") {
+          t = "dark"
+          document.documentElement.dataset.stretch = "on"
+        }
         document.documentElement.dataset.theme = t
       } catch (e) {}
     </script>

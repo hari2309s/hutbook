@@ -19,7 +19,7 @@ import type { DocHandle } from "@automerge/automerge-repo"
 import { motion } from "motion/react"
 import { useEffect, useState } from "react"
 import { appear, expand } from "../motion.js"
-import { clashHref, goTo, historyHref, ideasHref, storyHref, driveHref, moneyHref, packingHref, tripHref } from "../nav.js"
+import { batteryHref, clashHref, goTo, historyHref, ideasHref, storyHref, driveHref, moneyHref, packingHref, tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
 import { trackSave } from "../sync/saving.js"
@@ -79,6 +79,11 @@ function TripContent({ device, tripId, handle, plan }: { device: Device; tripId:
       {plan.dates && plan.dates.end <= todayString() && (
         <a className="day-loose" href={storyHref(tripId)}>
           The finished trip, and a book to print
+        </a>
+      )}
+      {plan.kinds.remote && (
+        <a className="day-loose" href={batteryHref(tripId)}>
+          Battery plan: will this phone last the trip?
         </a>
       )}
       <a className="day-loose" href={historyHref(tripId)}>

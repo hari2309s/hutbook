@@ -26,3 +26,17 @@ export type Position = { lat: number; lon: number; accuracy: number; at: string;
 export interface Location {
   current(): Promise<Position>
 }
+
+/** The battery as the phone reports it: a level from 0 to 100. */
+export type BatteryState = { level: number; charging: boolean }
+
+/**
+ * The phone's battery. Read when asked or when the phone reports a change:
+ * never polled (rule 6). `read` gives null where the phone won't tell web
+ * apps (iPhones), so people type the level instead.
+ */
+export interface Power {
+  read(): Promise<BatteryState | null>
+  /** Calls back when the phone reports a change. Returns a function that stops listening. */
+  onChange(cb: (s: BatteryState) => void): () => void
+}
