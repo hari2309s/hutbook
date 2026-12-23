@@ -7,12 +7,17 @@ import { covers, stopDownload, useDownload, useSavedAreas } from "./areas.js"
 import type { MapPoint } from "./MapView.js"
 import { AreaTooBig, saveTripArea } from "./tripArea.js"
 import { Overview } from "./Overview.js"
+import { SaveFacts } from "./SaveFacts.js"
 
 // The map on a trip: drawn from a saved area that covers the trip's places.
 // If there is none, offer to save the map around them (decision D14). The
 // map code loads only when a map is shown.
 
 const MapView = lazy(() => import("./MapView.js"))
+
+const day = (d: Date) => d.toLocaleDateString(undefined, { day: "numeric", month: "long" })
+const today = () => day(new Date())
+const savedOn = (iso?: string) => (iso ? day(new Date(iso)) : "date unknown")
 
 const MB = (b: number) => `${(b / 1e6).toFixed(b < 1e7 ? 1 : 0)} MB`
 
@@ -103,6 +108,7 @@ export function TripMap({
             <motion.span initial={false} animate={{ width: `${total ? (done / total) * 100 : 0}%` }} transition={quick} />
           </div>
           <p>Keep the app open. Saving stops when your phone locks.</p>
+          <SaveFacts from={`OpenStreetMap, read on ${today()}`} />
           <button type="button" className="outline-button" onClick={() => stopDownload(id)}>
             Stop
           </button>
@@ -118,6 +124,7 @@ export function TripMap({
               : "Roads, paths, water and places around this trip, from OpenStreetMap. Needs internet once."}
           </p>
           {d?.state === "failed" && <p className="error-text">{d.error} What’s saved is kept.</p>}
+          {started && !started.complete && <SaveFacts from={`OpenStreetMap, read from ${savedOn(started.savedAt)}`} />}
           {error && <p className="error-text">{error}</p>}
           <button type="button" className="button" onClick={() => void save()}>
             {started && !started.complete ? "Carry on saving the map" : "Save the map for this trip"}

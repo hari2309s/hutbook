@@ -11,7 +11,7 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 | 17 Welcome | "I have an invite" | Opens a trip file (an invite is a trip file, D30), then carries on with your name and recovery |
 | 08 Plan a trip | One "When" field ("Fri 15 to Sun 17 October") | Two date pickers, First day and Last day |
 | 08 Plan a trip | Each kind names the tools it adds | The same words, but some of those tools aren't built yet: trusted contact, charging stops, guest page and replies |
-| 26 Saving a map | Its own screen, with network, space left, map date and "opened once offline to prove it works" | Progress inside the trip's map box |
+| 26 Saving a map | Its own screen, with network, space left, map date and "opened once offline to prove it works" | Progress inside the trip's map box, with network, space left, and "OpenStreetMap, read on <date>" (the same facts as Offline maps). No "opened once offline" check: a web app can't turn the network off (D15) |
 | 27 Ticket | "Open the original PDF" link | Not checked for PDFs yet |
 | 03 Day | Two ideas side by side to pick one ("Dinner, two ideas") | Not built (votes) |
 | 07 Here | Position age ("Position is 2 minutes old"), forecast age, "Tell Clara you're OK" | Position time and accuracy only. Check-ins and forecasts aren't built |
