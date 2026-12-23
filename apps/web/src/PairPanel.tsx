@@ -7,8 +7,9 @@ import { withCameraOn } from "./platform/camera.js"
 import { QrCode } from "./qr/QrCode.js"
 import { Scanner } from "./qr/Scanner.js"
 import { addAttempt, checkLinksWhenVisible, updateAttempt, useAttempts, type Attempt } from "./sync/attempts.js"
-import { syncOver } from "./sync/device.js"
-import { announce } from "./sync/peerStatus.js"
+import { startArrivals, stopArrivals, useArrivals, type Syncing } from "./sync/arrivals.js"
+import { getDevice, syncOver } from "./sync/device.js"
+import { announce, usePeerName } from "./sync/peerStatus.js"
 import { usePalette } from "./platform/theme.js"
 import { setStretch, useStretch } from "./platform/stretch.js"
 
@@ -48,7 +49,9 @@ export function PairPanel() {
           if (s === "connected") {
             updateAttempt(attempt.id, { status: "connected", connectedAt: Date.now() })
             announce()
+            void getDevice().then(startArrivals)
           }
+          if (s === "closed") stopArrivals()
           if (s === "closed") updateAttempt(attempt.id, { status: "closed", ...(adapter.error && { error: adapter.error.message }) })
         })
       },
@@ -98,6 +101,44 @@ export function PairPanel() {
   const shown = error ?? current?.error
   const idle = phase.kind === "idle"
   const stretch = useStretch()
+  const arrivals = useArrivals()
+  const peer = usePeerName()
+
+  // Stop: what has arrived is written to storage first, then the link closes.
+  const stopHere = () =>
+    run(async () => {
+      const { repo } = await getDevice()
+      await repo.flush()
+      for (const l of links.current) l.close()
+      links.current = new Set()
+      stopArrivals()
+      setPhase({ kind: "idle" })
+    })
+
+  // Design 55: while connected, what is arriving.
+  if (current?.status === "connected" && arrivals) {
+    return (
+      <section aria-label="Sync">
+        <SyncingView arrivals={arrivals} peer={peer ?? "the other phone"} />
+        <div className="status-row">
+          <StatusIcon status={current.status} />
+          <p role="status" aria-label="Sync status">
+            {statusText(current)}
+          </p>
+        </div>
+        {shown && (
+          <p role="alert" className="alert">
+            {shown}
+          </p>
+        )}
+        <div className="stack">
+          <button className="button secondary" onClick={stopHere}>
+            Stop here
+          </button>
+        </div>
+      </section>
+    )
+  }
 
   return (
     <section aria-label="Sync">
@@ -239,6 +280,55 @@ export function PairPanel() {
 }
 
 /** Numbered steps with serif numbers (designs 29, 30). */
+function SyncingView({ arrivals, peer }: { arrivals: Syncing; peer: string }) {
+  const From = peer.charAt(0).toUpperCase() + peer.slice(1)
+  const recent = arrivals.recent.slice(0, 5)
+  const oneTrip = new Set(recent.map((a) => a.trip)).size <= 1
+  return (
+    <div className="syncing">
+      <p className="sync-lead">Keep both phones close, with Hutbook open.</p>
+      <div className="syncing-count" role="status" aria-label="Changes arrived">
+        <span>From {peer}</span>
+        <span className="serif-half">{arrivals.count === 0 ? "nothing yet" : `${arrivals.count} ${arrivals.count === 1 ? "change" : "changes"}`}</span>
+      </div>
+      {recent.length > 0 ? (
+        <>
+          <h2 className="sync-heading">Just arrived</h2>
+          <ul className="syncing-list">
+            {recent.map((a) => (
+              <li key={a.key}>
+                <span>
+                  <span className="row-name">{a.text}</span>
+                  <span className="row-sub">
+                    {a.who}, {arrivedWhen(a.time)}
+                    {!oneTrip && a.trip ? `, ${a.trip}` : ""}
+                  </span>
+                </span>
+                <span className="syncing-tick" aria-label="Arrived">
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <p className="hint">{From}’s changes show here as they arrive. If both phones already had the same, nothing comes.</p>
+      )}
+      {arrivals.count > 0 && <p className="hint">What has arrived is on this phone now. Stop here saves it before closing.</p>}
+    </div>
+  )
+}
+
+/** When a change was made, by the clock of the phone that made it. */
+function arrivedWhen(ms: number) {
+  const d = new Date(ms)
+  const time = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`
+  const today = new Date().toDateString() === d.toDateString()
+  return today ? `today ${time}` : `${d.toLocaleDateString(undefined, { day: "numeric", month: "short" })} ${time}`
+}
+
 function Steps({ steps }: { steps: string[] }) {
   return (
     <ol className="numbered sync-steps" aria-label="Steps">

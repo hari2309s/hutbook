@@ -16,7 +16,9 @@ import { Settings } from "./Settings.js"
 import { TestPage } from "./testPage/TestPage.js"
 import { TripFilePanel } from "./TripFilePanel.js"
 import { UpdateBanner } from "./UpdateBanner.js"
+import { useArrivals } from "./sync/arrivals.js"
 import { useDevice, type Device } from "./sync/device.js"
+import { usePeerName } from "./sync/peerStatus.js"
 import { useDoc, usePlan } from "./sync/trips.js"
 import { DayView } from "./trips/DayView.js"
 import { formatDay } from "./trips/format.js"
@@ -123,6 +125,8 @@ function Screen({ children }: { children: React.ReactNode }) {
 
 export function App() {
   const opening = useDevice()
+  const syncing = useArrivals()
+  const peerName = usePeerName()
   const route = useRoute()
   const { screen } = route
   useScrollPerScreen(screen)
@@ -189,7 +193,7 @@ export function App() {
               {route.tripId && TRIP_TITLED.has(screen) ? (
                 <TripTitle device={opening.value} tripId={route.tripId} day={route.day} ideas={screen === "ideas"} hut={screen === "hut" ? route.itemId : undefined} climb={screen === "climb"} />
               ) : (
-                <Headline text={screen === "history" && route.when ? "The trip as it was" : screen === "cost" && route.itemId ? "Correct a cost" : TITLES[screen]} />
+                <Headline text={screen === "sync" && syncing ? `Syncing|with ${peerName ?? "the other phone"}` : screen === "history" && route.when ? "The trip as it was" : screen === "cost" && route.itemId ? "Correct a cost" : TITLES[screen]} />
               )}
             </motion.div>
           </AnimatePresence>

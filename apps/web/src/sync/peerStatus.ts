@@ -71,3 +71,9 @@ export function usePeerStatus(): Readonly<Record<string, PeerStatus>> {
     () => peers,
   )
 }
+
+/** The name of the phone heard from most recently, if it gave one. */
+export function usePeerName(): string | undefined {
+  const all = Object.values(usePeerStatus()).sort((a, b) => b.receivedAt - a.receivedAt)
+  return all[0]?.name.trim() || undefined
+}
