@@ -238,6 +238,17 @@ Your trips, a trip without a saved map, and the empty trips screen all open with
 - **Maps** redraw in the theme's colours when it changes: deep clay land, dark water, cream routes and stops.
 - **Not yet:** design 22's "Night colours after sunset" (it needs sunset times for where you are) and true black on the trail screens. QR codes stay dark on light.
 
+## D23. The battery plan and stretch mode
+
+*23 December 2026. Agreed by the owner: read the battery from the phone, and give a figure for stretch mode where one can be measured.*
+
+- **The level** comes from the phone where it tells web apps (the Battery Status API, Chrome on Android), behind the `Power` interface. iPhones don't, so there people set the level with − and + and tap "Note this level". The estimate starts only from a level the phone gave or someone noted, never from the number still being set.
+- **Readings** are noted when the app opens, when it comes back to the front, and when the phone reports a change: never on a timer (rule 6). They are kept on this phone (`hutbook-battery`, the last 300), never in a trip.
+- **The rate** is measured, never assumed: pairs of readings in a row from the last 72 hours, not charging, the level not rising, at most 24 hours apart. There is no estimate until there are two hours and a 2% drop to go on. The rate for the mode the phone is in comes first.
+- **Each evening** is 21:00. "Not enough" when an evening falls below 10%.
+- **Stretch mode:** true black behind everything, with clay kept for actions and edges, and the dark theme forced. The app stops checking for internet by itself (a tap still checks) and holds syncing until it's turned off. Its figure ("2% an hour, against 4% without") shows only once both modes have readings.
+- **Location** stays "only when you tap" (D17). It is shown, not offered as a switch, and without design 36's "about 1%", which isn't measured.
+
 ## D24. Hut details written by people on the trip
 
 *23 December 2026. Agreed by the owner: people fill it in.*
@@ -245,3 +256,15 @@ Your trips, a trip without a saved map, and the empty trips screen all open with
 - **No hut database.** A stay on a trip marked Far from roads has "Hut details": sleeps, water, heat, toilet and phone signal, written by anyone on the trip. Each detail is one value with who wrote it and when, replaced whole, so two people changing different details both keep theirs. Added to the plan as `huts`, keyed by the stay. Undo and What changed cover it.
 - **How far:** a straight line from where the phone last was, found only when tapped (rule 6), with the time and accuracy. It says "not along the trail": there's no trail to measure along (rule 3). No walking time or climbing.
 - **Not yet:** the hut book (design 34) and "Latest in the hut book", until that's decided.
+
+## D25. The climb: a GPX track, with heights saved while online
+
+*23 December 2026. Agreed by the owner: AWS Terrain Tiles for heights, saved while the trip is planned; the line comes from a GPX track people load.*
+
+- **The line** is a GPX file someone loads for a day (track points, or route points if there's no track), thinned to points about 50 m apart, each a real point of the file. It's kept on this phone in its own IndexedDB database (`hutbook-tracks`), never in a trip (data rule). Each phone loads its own copy.
+- **Heights** come from Terrain Tiles (Mapzen's elevation data on AWS, Terrarium PNGs, zoom 12, about 30 m detail in most places). Phones ask only our own address, `/heights/…`, which `vercel.json` passes on (Vite's proxy does the same locally), so AWS sees our server, not the phone. This adds to the D9 and D14 exceptions. Heights are read once, when the track is loaded online, and only the height at each track point is kept, so the climb works offline. At most 120 tiles a track.
+- **Drawing:** straight lines between the real samples, never smoothed. Climbs and descents ignore changes under 5 m, so noise doesn't add up. "Steepest" is the 500 m stretch that drops most.
+- **Where you are:** one GPS reading when tapped (D17), matched to the nearest track point. More than 500 m off the track, it says so and shows the whole day.
+- **Sunset** is worked out on the phone (the NOAA approximation) for the end of the track, and shown by the phone's clock. Midnight sun and polar night are named.
+- **Credit:** the screen names Terrain Tiles and when the heights were read. Before release, check the attribution its sources ask for (ARCHITECTURE.md's open question).
+- **Not yet:** river crossings and your own notes on the profile, and a walking time.

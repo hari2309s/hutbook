@@ -19,7 +19,7 @@ import type { DocHandle } from "@automerge/automerge-repo"
 import { motion } from "motion/react"
 import { useEffect, useState } from "react"
 import { appear, expand } from "../motion.js"
-import { clashHref, goTo, historyHref, ideasHref, storyHref, driveHref, moneyHref, packingHref, tripHref } from "../nav.js"
+import { batteryHref, climbHref, clashHref, goTo, historyHref, ideasHref, storyHref, driveHref, moneyHref, packingHref, tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
 import { trackSave } from "../sync/saving.js"
@@ -64,6 +64,11 @@ function TripContent({ device, tripId, handle, plan }: { device: Device; tripId:
     <>
       {days.length > 0 ? <MonthGrid days={days} picked={picked} onPick={pick} /> : <p className="subtitle trip-dates">No dates yet</p>}
       <DayPanel tripId={tripId} plan={plan} me={me} day={days.length > 0 ? picked : null} onPeople={toPeople} />
+      {plan.kinds.remote && days.length > 0 && (
+        <a className="day-loose" href={climbHref(tripId, picked)}>
+          The climb on this day: heights along your track
+        </a>
+      )}
       {plan.kinds.car && days.length > 0 && dayLegs(plan, picked).length > 0 && (
         <a className="day-loose" href={driveHref(tripId, picked)}>
           The drive: about {kmWords(dayLegs(plan, picked).reduce((s, l) => s + l.km, 0))} in straight lines
@@ -79,6 +84,11 @@ function TripContent({ device, tripId, handle, plan }: { device: Device; tripId:
       {plan.dates && plan.dates.end <= todayString() && (
         <a className="day-loose" href={storyHref(tripId)}>
           The finished trip, and a book to print
+        </a>
+      )}
+      {plan.kinds.remote && (
+        <a className="day-loose" href={batteryHref(tripId)}>
+          Battery plan: will this phone last the trip?
         </a>
       )}
       <a className="day-loose" href={historyHref(tripId)}>

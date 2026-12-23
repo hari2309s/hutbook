@@ -43,8 +43,8 @@ export function BottomNav({ current }: { current: Screen }) {
   const link = ({ screen, label }: (typeof places)[number]) => {
     const here =
       current === screen ||
-      (screen === "settings" && (current === "test" || current === "install" || current === "maps" || current === "list" || current === "account" || current === "login")) ||
-      (screen === "trips" && (current === "new" || current === "trip" || current === "day" || current === "ticket" || current === "money" || current === "cost" || current === "packing" || current === "ideas" || current === "clash" || current === "history" || current === "story" || current === "drive" || current === "hut" || current === "emergency")) ||
+      (screen === "settings" && (current === "test" || current === "install" || current === "maps" || current === "list" || current === "account" || current === "login" || current === "battery")) ||
+      (screen === "trips" && (current === "new" || current === "trip" || current === "day" || current === "ticket" || current === "money" || current === "cost" || current === "packing" || current === "ideas" || current === "clash" || current === "history" || current === "story" || current === "drive" || current === "hut" || current === "climb" || current === "emergency")) ||
       (screen === "sync" && current === "file")
     return (
       <a key={screen} href={hrefFor(screen)} className={`nav-item${here ? " here" : ""}`} aria-current={here ? "page" : undefined}>

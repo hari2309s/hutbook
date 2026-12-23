@@ -32,6 +32,8 @@ import { IdeasView } from "./trips/IdeasView.js"
 import { ClashView } from "./trips/ClashView.js"
 import { DriveView } from "./trips/DriveView.js"
 import { HutView } from "./trips/HutView.js"
+import { BatteryView } from "./trips/BatteryView.js"
+import { ClimbView, dayNumber } from "./trips/ClimbView.js"
 import { HistoryView } from "./trips/HistoryView.js"
 import { StoryView } from "./trips/StoryView.js"
 import { Areas } from "./maps/AreasScreen.js"
@@ -59,6 +61,8 @@ const TITLES: Record<Screen, string> = {
   history: "What changed",
   drive: "The drive",
   hut: "The hut",
+  battery: "Battery plan",
+  climb: "The climb",
   story: "The finished trip",
   maps: "Offline maps",
   emergency: "Emergency",
@@ -132,8 +136,8 @@ export function App() {
         <h1>
           <AnimatePresence mode="wait" initial={false}>
             <motion.span key={location.hash || "#"} className="title-text" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.15 }}>
-          {route.tripId && route.screen !== "ticket" && route.screen !== "emergency" && route.screen !== "money" && route.screen !== "cost" && route.screen !== "packing" && route.screen !== "clash" && route.screen !== "history" && opening.state === "open" ? (
-            <TripTitle device={opening.value} tripId={route.tripId} day={route.day} ideas={screen === "ideas"} drive={screen === "drive"} hut={screen === "hut" ? route.itemId : undefined} />
+          {route.tripId && route.screen !== "ticket" && route.screen !== "emergency" && route.screen !== "money" && route.screen !== "cost" && route.screen !== "packing" && route.screen !== "clash" && route.screen !== "history" && route.screen !== "battery" && opening.state === "open" ? (
+            <TripTitle device={opening.value} tripId={route.tripId} day={route.day} ideas={screen === "ideas"} drive={screen === "drive"} hut={screen === "hut" ? route.itemId : undefined} climb={screen === "climb"} />
           ) : screen === "history" && route.when ? (
             "The trip as it was"
           ) : screen === "cost" && route.itemId ? (
@@ -268,6 +272,16 @@ export function App() {
                 <HutView device={opening.value} tripId={route.tripId} itemId={route.itemId} />
               </Screen>
             )}
+            {screen === "battery" && (
+              <Screen key={`battery-${route.tripId ?? ""}`}>
+                <BatteryView device={opening.value} tripId={route.tripId} />
+              </Screen>
+            )}
+            {screen === "climb" && route.tripId && route.day && (
+              <Screen key={`climb-${route.tripId}-${route.day}`}>
+                <ClimbView device={opening.value} tripId={route.tripId} day={route.day} />
+              </Screen>
+            )}
             {screen === "maps" && (
               <Screen key="maps">
                 <Areas device={opening.value} />
@@ -318,6 +332,8 @@ function backFor(route: ReturnType<typeof useRoute>, setupDone: boolean): { href
   if (route.screen === "history" && route.tripId)
     return route.when ? { href: historyHref(route.tripId), label: "Back to what changed" } : { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "hut" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
+  if (route.screen === "battery") return route.tripId ? { href: tripHref(route.tripId), label: "Back to the trip" } : { href: hrefFor("settings"), label: "Back to settings" }
+  if (route.screen === "climb" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "drive" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "story" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "clash" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
@@ -336,12 +352,16 @@ function backFor(route: ReturnType<typeof useRoute>, setupDone: boolean): { href
 }
 
 /** The trip's name, or the day, as the header title. */
-function TripTitle({ device, tripId, day, ideas, drive, hut }: { device: Device; tripId: string; day?: string; ideas?: boolean; drive?: boolean; hut?: string }) {
+function TripTitle({ device, tripId, day, ideas, drive, hut, climb }: { device: Device; tripId: string; day?: string; ideas?: boolean; drive?: boolean; hut?: string; climb?: boolean }) {
   const opening = usePlan(device, tripId)
   const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
   if (hut) {
     const item = plan?.items[hut]
     return <>{item ? item.text || item.place?.name.split(",")[0] || "The hut" : "The hut"}</>
+  }
+  if (climb && day) {
+    const n = plan ? dayNumber(plan, day) : 0
+    return <>{n > 0 ? `Day ${n}, the climb` : "The climb"}</>
   }
   if (drive && day) {
     const last = plan ? placedStops(plan, day).at(-1) : undefined

@@ -64,7 +64,7 @@ export default defineConfig({
         navigateFallback: "/index.html",
         // Place search (D9) is a server answer, never the app page, and so is
         // the account server (D21): its sign-in pages must reach Google.
-        navigateFallbackDenylist: [/^\/api\//, /^\/maps\//, /^\/sb\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/maps\//, /^\/sb\//, /^\/heights\//],
         cleanupOutdatedCaches: true,
         // No runtime caching: the only other request is place search, which is live only.
         runtimeCaching: [],
@@ -93,5 +93,7 @@ function tileProxy() {
     ...(sb ? { "/sb": { target: sb, changeOrigin: true, rewrite: (p: string) => p.replace(/^\/sb/, "") } } : {}),
     "/tiles/builds.json": { target: "https://build-metadata.protomaps.dev", changeOrigin: true, rewrite: () => "/builds.json" },
     "/tiles/basemap": { target: "https://build.protomaps.com", changeOrigin: true, rewrite: (p: string) => p.replace(/^\/tiles\/basemap/, "") },
+    // Heights for the climb profile (design 35), from Terrain Tiles on AWS.
+    "/heights": { target: "https://s3.amazonaws.com", changeOrigin: true, rewrite: (p: string) => p.replace(/^\/heights/, "/elevation-tiles-prod/terrarium") },
   }
 }
