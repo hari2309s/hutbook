@@ -1,5 +1,5 @@
 import { APP_NAME, myTrips, type PlanDoc } from "@hutbook/core"
-import { AnimatePresence, motion, PresenceContext } from "motion/react"
+import { motion } from "motion/react"
 import { useEffect, useLayoutEffect, useRef } from "react"
 import { AccountScreen } from "./AccountScreen.js"
 import { openAccount } from "./platform/account.js"
@@ -111,16 +111,12 @@ function useScrollPerScreen(screen: Screen) {
 }
 
 /**
- * One screen, fading in and out. Only the screen itself fades out: blocks
- * inside it don't run their own exits, because an exit interrupted while it
- * was still coming in could leave the change stuck on a blank page.
+ * One screen. The next one replaces it in the same frame: nothing waits for
+ * the old one to fade out, so moving between screens never shows a blank
+ * page (see `screen` in motion.ts).
  */
 function Screen({ children }: { children: React.ReactNode }) {
-  return (
-    <motion.div {...screenMotion}>
-      <PresenceContext.Provider value={null}>{children}</PresenceContext.Provider>
-    </motion.div>
-  )
+  return <motion.div {...screenMotion}>{children}</motion.div>
 }
 
 export function App() {
@@ -188,15 +184,13 @@ export function App() {
       <main className="page">
         <UpdateBanner />
         {!OWN_HEADLINE.has(screen) && opening.state === "open" && (
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={location.hash || "#"} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.15 }}>
-              {route.tripId && TRIP_TITLED.has(screen) ? (
-                <TripTitle device={opening.value} tripId={route.tripId} day={route.day} ideas={screen === "ideas"} hut={screen === "hut" ? route.itemId : undefined} climb={screen === "climb"} />
-              ) : (
-                <Headline text={screen === "sync" && syncing ? `Syncing|with ${peerName ?? "the other phone"}` : screen === "history" && route.when ? "The trip as it was" : screen === "cost" && route.itemId ? "Correct a cost" : TITLES[screen]} />
-              )}
-            </motion.div>
-          </AnimatePresence>
+          <motion.div key={location.hash || "#"} {...screenMotion}>
+            {route.tripId && TRIP_TITLED.has(screen) ? (
+              <TripTitle device={opening.value} tripId={route.tripId} day={route.day} ideas={screen === "ideas"} hut={screen === "hut" ? route.itemId : undefined} climb={screen === "climb"} />
+            ) : (
+              <Headline text={screen === "sync" && syncing ? `Syncing|with ${peerName ?? "the other phone"}` : screen === "history" && route.when ? "The trip as it was" : screen === "cost" && route.itemId ? "Correct a cost" : TITLES[screen]} />
+            )}
+          </motion.div>
         )}
         {/* Only while this phone's storage opens, and gone the moment it has:
             fading out, it sat over the first screen and pushed it down. */}
@@ -221,7 +215,6 @@ export function App() {
             <Shown when={screen === "settings"}>
               <Settings device={opening.value} visible={screen === "settings"} />
             </Shown>
-            <AnimatePresence mode="wait" initial={false}>
             {screen === "welcome" && (
               <Screen key="welcome">
                 <Welcome device={opening.value} />
@@ -382,7 +375,6 @@ export function App() {
                 <TestPage device={opening.value} />
               </Screen>
             )}
-            </AnimatePresence>
           </>
         )}
       </main>
@@ -396,7 +388,8 @@ export function App() {
 
 function Shown({ when, children }: { when: boolean; children: React.ReactNode }) {
   return (
-    <motion.div hidden={!when} initial={false} animate={when ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }} transition={appear.transition}>
+    // No fade: shown again, it is there at once, like any other screen.
+    <motion.div hidden={!when} initial={false} animate={when ? { y: 0 } : { y: 6 }} transition={appear.transition}>
       {children}
     </motion.div>
   )
