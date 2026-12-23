@@ -11,7 +11,7 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 | 23 Opening | The trips table drawn empty while the app opens | "Opening your trips" with a faint band |
 | 17 Welcome | "I have an invite" button | Not shown until invites are built |
 | 08 Plan a trip | One "When" field ("Fri 15 to Sun 17 October") | Two date pickers, First day and Last day |
-| 08 Plan a trip | Each kind names the tools it adds | The same words, but some of those tools aren't built yet: trusted contact, driver swaps, charging stops, guest page and replies |
+| 08 Plan a trip | Each kind names the tools it adds | The same words, but some of those tools aren't built yet: trusted contact, charging stops, guest page and replies |
 | 26 Saving a map | Its own screen, with network, space left, map date and "opened once offline to prove it works" | Progress inside the trip's map box |
 | 27 Ticket | "Open the original PDF" link | Not checked for PDFs yet |
 | 03 Day | Two ideas side by side to pick one ("Dinner, two ideas") | Not built (votes) |
@@ -27,3 +27,6 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 | 40 The finished trip | "Everyone keeps a full copy on their own phone." | "Each phone it's shared with keeps its own copy." A phone that hasn't synced lately has an older copy, so "full" would overstate it |
 | 40 The finished trip | "Notes marked private stay out of the book." | "The book opens as a page to print or save." Notes can't be marked private yet |
 | 40 The finished trip | Each day's line | Everyone can write their own line for a day. The row shows the newest, and tapping it shows the rest. The printed book has all of them |
+| 13 Drive | A road route drawn on the map; "About 300 km by road"; "Main roads only" | Dashed straight lines between the day's stops, labelled "Straight lines, not the route", and "About 240 km in straight lines. Roads are longer." There's no road data, so no route or road distance (rule 3) |
+| 13 Drive | Map with roads | The world map (Natural Earth), which has no roads. A saved trip map isn't shown here yet |
+| 13 Drive | "charging stop" in lower case | Stops show as people named them ("Charging stop") |

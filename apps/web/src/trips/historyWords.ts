@@ -83,6 +83,13 @@ export function describe(before: Some, after: Some, personName: (id: string) => 
     out.push(before.members?.[id] ? `Changed their name to ${a.name}` : `Joined as ${a.name}`)
   }
 
+  for (const id of changedKeys(before.drives, after.drives)) {
+    const a = after.drives?.[id]
+    const to = itemName(after.items?.[id]).split(",")[0]
+    const who = a?.driver ? after.companions?.[a.driver]?.name || personName(a.driver) : ""
+    out.push(!a ? `Took who drives off the way to ${to}` : who ? `${who} drives to ${to}` : `Nobody picked to drive to ${to}`)
+  }
+
   if (!same(before.emergency, after.emergency)) out.push("Saved emergency numbers")
   return out
 }

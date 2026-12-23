@@ -1,6 +1,7 @@
 import { orderKeyBetween } from "./list.js"
 import type { Cost } from "./money.js"
 import type { Companion, PackItem } from "./packing.js"
+import type { DriveLeg } from "./drive.js"
 
 // The plan document: one per trip, shared with everyone planning it.
 // docs/ARCHITECTURE.md, "Data and conflict rules". Rules kept here:
@@ -98,6 +99,8 @@ export type PlanDoc = {
    * wrote it. Each person writes only their own line.
    */
   memories?: Record<DateString, Record<PersonId, { text: string; at: string }>>
+  /** Who drives into each stop, keyed by the stop's item id (drive.ts). */
+  drives?: Record<string, DriveLeg>
 }
 
 export type NumberUse = "police" | "ambulance" | "fire" | "general"

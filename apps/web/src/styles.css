@@ -3233,3 +3233,75 @@ code {
 .as-it-was-day {
   margin-top: 8px;
 }
+
+/* ---------------------------------------------------------------- the drive (design 13) */
+
+.drive .overview {
+  height: calc(400px + var(--edge-width) + env(safe-area-inset-top));
+  margin-bottom: 12px;
+}
+
+.drive-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.drive-sub {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.drive-legs {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.drive-legs li {
+  border-top: 1px solid var(--line-soft);
+}
+
+.drive-leg {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 17px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.drive-leg-name {
+  font-weight: 700;
+}
+
+.drive-leg-who {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.drive-edit {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 14px;
+}
+
+.drive-hint {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.3;
+}
