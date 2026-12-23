@@ -1,4 +1,4 @@
-import { APP_NAME, BRAND_GREEN, INK } from "./brand.js"
+import { APP_NAME, SLATE, INK } from "./brand.js"
 import {
   activeKinds,
   itemFiles,
@@ -102,16 +102,16 @@ export function exportPage(trips: ExportTrip[], o: ExportOptions): string {
 <title>${APP_NAME}: ${trips.length === 1 ? escapeHtml(trips[0]!.plan.name) : "your trips"}</title>
 <style>
 body { margin: 0 auto; max-width: 720px; padding: 24px 16px 48px; color: ${INK}; font: 16px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif; }
-h1 { margin: 32px 0 4px; font-size: 26px; color: ${BRAND_GREEN}; }
-h2 { margin: 24px 0 6px; font-size: 18px; border-bottom: 1px solid #C5CFC9; padding-bottom: 4px; }
+h1 { margin: 32px 0 4px; font-size: 26px; color: ${SLATE}; }
+h2 { margin: 24px 0 6px; font-size: 18px; border-bottom: 1px solid #C7B8AC; padding-bottom: 4px; }
 ul { margin: 0; padding: 0; list-style: none; }
-li { padding: 8px 0; border-bottom: 1px solid #DFE5E1; break-inside: avoid; }
+li { padding: 8px 0; border-bottom: 1px solid #D8C8BB; break-inside: avoid; }
 p { margin: 0; }
 .t { font-weight: 700; }
-.t i { font-style: normal; color: #4A5F59; font-weight: 400; }
-.m { color: #4A5F59; font-size: 14px; }
-small { font-size: 15px; color: #4A5F59; font-weight: 400; }
-header p { color: #4A5F59; font-size: 14px; }
+.t i { font-style: normal; color: #464E57; font-weight: 400; }
+.m { color: #464E57; font-size: 14px; }
+small { font-size: 15px; color: #464E57; font-weight: 400; }
+header p { color: #464E57; font-size: 14px; }
 section + section { break-before: page; }
 </style>
 </head>

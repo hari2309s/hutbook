@@ -279,7 +279,7 @@ function Row(props: {
   )
 }
 
-/** The checkbox from the packing design: green fill and a tick that draws in. */
+/** The checkbox from the packing design: slate fill and a tick that draws in. */
 function Tick({ on }: { on: boolean }) {
   return (
     <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
@@ -289,16 +289,16 @@ function Tick({ on }: { on: boolean }) {
         width="20"
         height="20"
         rx="3"
-        stroke="#0A6244"
+        stroke="#464E57"
         strokeWidth="2"
         initial={false}
-        animate={{ fill: on ? "#0A6244" : "#FFFFFF" }}
+        animate={{ fill: on ? "#464E57" : "#F7F2EC" }}
         transition={quick}
       />
       <motion.path
         d="M7 12.5L10.5 16L17 8.5"
         fill="none"
-        stroke="#FFFFFF"
+        stroke="#F7F2EC"
         strokeWidth="2.6"
         initial={false}
         animate={{ pathLength: on ? 1 : 0, opacity: on ? 1 : 0 }}

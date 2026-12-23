@@ -1,21 +1,29 @@
 /* Measurements follow design/ (390 x 844 screens): 05-Sync, 12-Packing,
    18-Name, 22-Settings, 23-Opening, 24-Receiving, 29-History.
-   Green for actions, ink for text, muted for secondary text, red for
-   warnings only. Touch targets at least 44 px. Overpass for everything;
+   Slate for actions, ink for text, clay for trip days and the header,
+   red for warnings only. Touch targets at least 44 px. Overpass for everything;
    it sits high in its line, so button and title labels get 3 px of top
    padding (a 1.5 px nudge once centred). Codes people may type by hand use
    the phone's monospace font, where capital I and small l differ. */
 
 :root {
-  --green: #0a6244;
-  --ink: #14302a;
-  --muted: #4a5f59;
-  --line: #c5cfc9;
-  --line-soft: #dfe5e1;
-  --band: #f8f9f7;
-  --bone: #e3e8e5;
-  --waiting: #8c9a92;
-  --red: #b3142b;
+  /* Colours come from the app icon (design/icon.png), D20. */
+  --slate: #464e57; /* actions, routes, lines, secondary text */
+  --ink: #24282d; /* text */
+  --muted: #464e57;
+  --line: #464e57;
+  --line-soft: #d8c8bb;
+  --clay: #b88e78; /* trip days, map stops, header bar, active tab */
+  --paper: #e6ddd3; /* menu, date squares */
+  --page: #eee9e3;
+  --light: #f7f2ec; /* cards, maps, text on slate */
+  --soft-clay: #d8c8bb; /* selected cards */
+  --unpicked: #c7b8ac; /* edges of choices not picked */
+  --water: #c4c1bc;
+  --band: #b88e78;
+  --bone: #e6ddd3;
+  --waiting: #8e857c;
+  --red: #a3182c; /* warnings only */
   --touch: 44px;
   --radius: 6px;
   --nudge: 3px;
@@ -24,7 +32,7 @@
   --mono: ui-monospace, "SF Mono", Menlo, "Roboto Mono", "Droid Sans Mono", monospace;
 
   color: var(--ink);
-  background: #fff;
+  background: var(--page);
   font-family: "Overpass", system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.3;
@@ -47,7 +55,7 @@ body {
 }
 
 a {
-  color: var(--green);
+  color: var(--slate);
   font-weight: 700;
 }
 
@@ -64,7 +72,7 @@ button {
 }
 
 :focus-visible {
-  outline: 3px solid var(--green);
+  outline: 3px solid var(--slate);
   outline-offset: 2px;
 }
 
@@ -99,7 +107,7 @@ code {
   min-height: calc(var(--header) + env(safe-area-inset-top));
   padding: calc(28px + env(safe-area-inset-top)) 12px 15px;
   background: var(--band);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 2px solid var(--line);
 }
 
 .app-header h1 {
@@ -108,8 +116,8 @@ code {
   padding: var(--nudge) 12px 0;
   display: flex;
   align-items: center;
-  background: #fff;
-  border: 1px solid var(--line);
+  background: var(--light);
+  border: 1.5px solid var(--line);
   border-radius: var(--radius);
   font-size: 20px;
   font-weight: 700;
@@ -130,8 +138,8 @@ code {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #fff;
-  border: 1px solid var(--line);
+  background: var(--light);
+  border: 1.5px solid var(--line);
   border-radius: var(--radius);
   color: var(--ink);
   text-decoration: none;
@@ -155,8 +163,8 @@ code {
   padding: 0 6px env(safe-area-inset-bottom);
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  background: #fff;
-  border-top: 1px solid var(--line);
+  background: var(--paper);
+  border-top: 1.5px solid var(--line);
 }
 
 /* Frosted bars: the page shows through, blurred. Solid where the browser
@@ -168,10 +176,10 @@ code {
     backdrop-filter: saturate(180%) blur(18px);
   }
   .app-header {
-    background: rgb(248 249 247 / 0.8);
+    background: rgb(184 142 120 / 0.92);
   }
   .bottom-nav {
-    background: rgb(255 255 255 / 0.8);
+    background: rgb(230 221 211 / 0.92);
   }
 }
 
@@ -185,7 +193,7 @@ code {
     background: var(--band);
   }
   .bottom-nav {
-    background: #fff;
+    background: var(--paper);
   }
 }
 
@@ -204,7 +212,7 @@ code {
 }
 
 .nav-item.here {
-  color: var(--green);
+  color: var(--slate);
   font-weight: 700;
 }
 
@@ -213,8 +221,8 @@ code {
   top: 0;
   left: 0;
   right: 0;
-  height: 3px;
-  background: var(--green);
+  height: 5px;
+  background: var(--clay);
 }
 
 .nav-add {
@@ -227,7 +235,7 @@ code {
   justify-content: center;
   border: 0;
   border-radius: var(--radius);
-  background: var(--green);
+  background: var(--slate);
   cursor: pointer;
 }
 
@@ -294,10 +302,10 @@ code {
   width: 100%;
   min-height: 54px;
   padding: var(--nudge) 16px 0;
-  border: 1.5px solid var(--green);
+  border: 1.5px solid var(--slate);
   border-radius: var(--radius);
-  background: var(--green);
-  color: #fff;
+  background: var(--slate);
+  color: var(--light);
   font-size: 17px;
   font-weight: 700;
   text-decoration: none;
@@ -306,7 +314,7 @@ code {
 
 .button.secondary {
   border-color: var(--ink);
-  background: #fff;
+  background: var(--light);
   color: var(--ink);
 }
 
@@ -328,7 +336,7 @@ code {
   padding: var(--nudge) 14px 0;
   border: 1.5px solid var(--ink);
   border-radius: var(--radius);
-  background: #fff;
+  background: var(--light);
   color: var(--ink);
   font-size: 15px;
   font-weight: 700;
@@ -346,7 +354,7 @@ code {
   padding: var(--nudge) 4px 0;
   background: none;
   border: 0;
-  color: var(--green);
+  color: var(--slate);
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
@@ -387,7 +395,7 @@ code {
   padding: 0 14px;
   border: 1.5px solid var(--ink);
   border-radius: var(--radius);
-  background: #fff;
+  background: var(--light);
   font-size: 18px;
 }
 
@@ -401,9 +409,9 @@ code {
 
 .input:focus,
 .textarea:focus {
-  outline: 3px solid var(--green);
+  outline: 3px solid var(--slate);
   outline-offset: 0;
-  border-color: var(--green);
+  border-color: var(--slate);
 }
 
 .inline-form {
@@ -431,8 +439,8 @@ code {
   padding: var(--nudge) 16px 0;
   border: 0;
   border-radius: var(--radius);
-  background: var(--green);
-  color: #fff;
+  background: var(--slate);
+  color: var(--light);
   font-size: 17px;
   font-weight: 700;
   cursor: pointer;
@@ -462,7 +470,7 @@ code {
 }
 
 .file-pick:focus-within {
-  outline: 3px solid var(--green);
+  outline: 3px solid var(--slate);
   outline-offset: 2px;
 }
 
@@ -476,7 +484,7 @@ code {
 
 .item {
   border-top: 1px solid var(--line-soft);
-  background: #fff;
+  background: var(--light);
 }
 
 .item-row {
@@ -511,7 +519,7 @@ code {
 }
 
 .tick input:focus-visible + svg {
-  outline: 3px solid var(--green);
+  outline: 3px solid var(--slate);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -549,7 +557,7 @@ code {
 }
 
 .more[aria-expanded="true"] {
-  background: var(--band);
+  background: var(--light);
   color: var(--ink);
 }
 
@@ -671,7 +679,7 @@ code {
 }
 
 .toggle-row input:focus-visible ~ .switch {
-  outline: 3px solid var(--green);
+  outline: 3px solid var(--slate);
   outline-offset: 2px;
   border-radius: 16px;
 }
@@ -705,7 +713,7 @@ code {
   margin-top: 12px;
   padding: 12px 14px;
   border-left: 4px solid var(--red);
-  background: #fff;
+  background: var(--light);
   color: var(--red);
   font-weight: 700;
 }
@@ -713,8 +721,8 @@ code {
 .notice {
   margin-top: 12px;
   padding: 12px 14px;
-  border-left: 4px solid var(--green);
-  background: var(--band);
+  border-left: 4px solid var(--slate);
+  background: var(--light);
 }
 
 .banner {
@@ -734,7 +742,7 @@ code {
   display: flex;
   align-items: center;
   padding-top: var(--nudge);
-  color: var(--green);
+  color: var(--slate);
   font-weight: 700;
   cursor: pointer;
 }
@@ -763,8 +771,8 @@ code {
 .opening-band {
   margin: -16px -16px 0;
   padding: 120px 16px 96px;
-  background: var(--band);
-  border-bottom: 1px solid var(--line);
+  background: var(--light);
+  border-bottom: 1.5px solid var(--line);
   text-align: center;
 }
 
@@ -797,7 +805,7 @@ code {
 .attempt {
   margin-top: 12px;
   padding: 12px 14px;
-  border: 1px solid var(--line);
+  border: 1.5px solid var(--line);
   border-radius: var(--radius);
 }
 
@@ -830,9 +838,9 @@ code {
 .status {
   margin-top: 8px;
   padding: 12px 14px;
-  border: 1px solid var(--line);
+  border: 1.5px solid var(--line);
   border-radius: var(--radius);
-  background: var(--band);
+  background: var(--light);
   font-weight: 700;
 }
 
@@ -845,9 +853,9 @@ code {
 .report {
   margin: 12px 0 0;
   padding: 12px;
-  border: 1px solid var(--line);
+  border: 1.5px solid var(--line);
   border-radius: var(--radius);
-  background: var(--band);
+  background: var(--light);
   font-family: var(--mono);
   font-size: 14px;
   white-space: pre-wrap;
@@ -932,7 +940,7 @@ code {
   height: 48px;
   padding: var(--nudge) 0 0;
   border: 0;
-  background: #fff;
+  background: var(--light);
   color: var(--ink);
   font-size: 16px;
   font-weight: 700;
@@ -940,7 +948,7 @@ code {
 }
 
 .segmented button[aria-pressed="true"] {
-  color: #fff;
+  color: var(--light);
 }
 
 .segment-fill {
@@ -1008,7 +1016,7 @@ code {
 }
 
 .plain-list a {
-  color: var(--green);
+  color: var(--slate);
   font-weight: 700;
 }
 
@@ -1095,13 +1103,13 @@ code {
   flex: none;
   width: 26px;
   height: 26px;
-  border: 2px solid var(--green);
+  border: 2px solid var(--slate);
   border-radius: 6px;
-  background: #fff;
+  background: var(--light);
 }
 
 .row.choice input:checked + .check-box {
-  background: var(--green)
+  background: var(--slate)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M7 13.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
     center / 22px no-repeat;
 }
@@ -1129,9 +1137,9 @@ code {
   align-items: center;
   justify-content: center;
   padding-top: var(--nudge);
-  border: 1px solid var(--line);
+  border: 1.5px solid var(--line);
   border-radius: var(--radius);
-  background: #fff;
+  background: var(--light);
   color: var(--ink);
   text-decoration: none;
 }
@@ -1157,9 +1165,9 @@ code {
 .day-card {
   display: block;
   padding: 14px 16px;
-  border: 1px solid var(--line);
+  border: 1.5px solid var(--line);
   border-radius: var(--radius);
-  background: #fff;
+  background: var(--light);
   color: var(--ink);
   text-decoration: none;
 }
@@ -1197,7 +1205,7 @@ code {
 .day-card-open {
   display: inline-block;
   margin-top: 10px;
-  color: var(--green);
+  color: var(--slate);
   font-weight: 700;
 }
 
@@ -1304,9 +1312,9 @@ code {
 .kind-chip {
   min-height: var(--touch);
   padding: var(--nudge) 14px 0;
-  border: 1px solid var(--line);
+  border: 1.5px solid var(--line);
   border-radius: 999px;
-  background: #fff;
+  background: var(--light);
   color: var(--ink);
   font: inherit;
   font-size: 15px;
@@ -1314,9 +1322,9 @@ code {
 }
 
 .kind-chip[aria-pressed="true"] {
-  border-color: var(--green);
-  background: var(--green);
-  color: #fff;
+  border-color: var(--slate);
+  background: var(--slate);
+  color: var(--light);
   font-weight: 700;
 }
 
@@ -1337,9 +1345,9 @@ code {
 
 .suggestions {
   margin-top: 6px;
-  border: 1px solid var(--line);
+  border: 1.5px solid var(--line);
   border-radius: var(--radius);
-  background: #fff;
+  background: var(--light);
 }
 
 .suggestions ul {
@@ -1363,7 +1371,7 @@ code {
 }
 
 .suggestion:active {
-  background: var(--band);
+  background: var(--light);
 }
 
 .suggestion-name {
@@ -1420,8 +1428,8 @@ code {
 }
 
 .row.choice input:checked + .check-box.round {
-  background: #fff;
-  box-shadow: inset 0 0 0 5px #fff, inset 0 0 0 13px var(--green);
+  background: var(--light);
+  box-shadow: inset 0 0 0 5px var(--light), inset 0 0 0 13px var(--slate);
 }
 
 .file-row {
@@ -1442,7 +1450,7 @@ code {
 }
 
 .warning-notice a {
-  color: var(--green);
+  color: var(--slate);
   font-weight: 700;
 }
 
@@ -1459,7 +1467,7 @@ code {
   min-height: 32px;
   margin-top: 2px;
   padding-top: 6px;
-  color: var(--green);
+  color: var(--slate);
   font-size: 15px;
   font-weight: 700;
 }
@@ -1472,9 +1480,9 @@ code {
   display: block;
   width: 100%;
   padding: 12px;
-  border: 1px solid var(--line);
+  border: 1.5px solid var(--line);
   border-radius: var(--radius);
-  background: #fff;
+  background: var(--light);
   cursor: zoom-in;
 }
 
@@ -1536,10 +1544,10 @@ code {
 
 .map-canvas {
   height: 280px;
-  border: 1px solid var(--line);
+  border: 1.5px solid var(--line);
   border-radius: var(--radius);
   overflow: hidden;
-  background: var(--band);
+  background: var(--light);
 }
 
 .map-caption {
@@ -1569,7 +1577,7 @@ code {
 }
 
 .no-map a {
-  color: var(--green);
+  color: var(--slate);
   font-weight: 700;
 }
 
@@ -1612,14 +1620,14 @@ code {
 .bar {
   height: 8px;
   border-radius: 4px;
-  background: var(--soft, #dfe5e1);
+  background: var(--line-soft);
   overflow: hidden;
 }
 
 .bar span {
   display: block;
   height: 100%;
-  background: var(--green);
+  background: var(--slate);
 }
 
 /* The offer to save a trip's map: one even gap between every part, and a
@@ -1695,7 +1703,7 @@ code {
 }
 
 .check-link .row-name {
-  color: var(--green);
+  color: var(--slate);
 }
 
 .offline-check .button {
@@ -1769,7 +1777,7 @@ code {
 }
 
 .net-badge.on {
-  color: var(--green);
+  color: var(--slate);
 }
 
 .net-badge:disabled {
@@ -1867,15 +1875,15 @@ code {
   padding: 6px 12px 4px;
   border: 1.5px solid var(--line);
   border-radius: var(--radius);
-  background: #fff;
+  background: var(--light);
 }
 
 .plan-item-box.mine {
-  border-color: var(--green);
+  border-color: var(--slate);
 }
 
 .plan-item-box.ticket {
-  background: #e4efe9;
+  background: var(--soft-clay);
 }
 
 .plan-item-box .plan-item-text {
@@ -1889,7 +1897,7 @@ code {
 }
 
 .plan-item-box.mine .plan-item-who {
-  color: var(--green);
+  color: var(--slate);
 }
 
 .plan-item-box .ticket-link {
@@ -1918,8 +1926,8 @@ code {
   position: relative;
   height: calc(404px + env(safe-area-inset-top));
   margin: calc(-16px - var(--header) - env(safe-area-inset-top)) -16px 16px;
-  border-bottom: 1px solid var(--line);
-  background: var(--band);
+  border-bottom: 1.5px solid var(--line);
+  background: var(--water);
 }
 
 .overview-canvas {
@@ -1933,7 +1941,7 @@ code {
   bottom: 8px;
   color: var(--muted);
   font-size: 13px;
-  text-shadow: 0 0 3px #fff, 0 0 3px #fff;
+  text-shadow: 0 0 3px var(--light), 0 0 3px var(--light);
   pointer-events: none;
 }
 
@@ -1956,7 +1964,7 @@ code {
   background: none;
   color: var(--ink);
   font: 13px Overpass, sans-serif;
-  text-shadow: 0 0 3px #fff, 0 0 3px #fff;
+  text-shadow: 0 0 3px var(--light), 0 0 3px var(--light);
 }
 
 .trip-dates {
@@ -1982,7 +1990,7 @@ code {
   color: var(--ink);
   font-size: 14px;
   text-align: right;
-  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff;
+  text-shadow: 0 0 3px var(--light), 0 0 3px var(--light), 0 0 3px var(--light);
 }
 
 /* ---------------------------------------------------------------- motion */
@@ -2001,14 +2009,14 @@ code {
   display: inline-block;
 }
 
-/* Kind chips: one green pill slides to the chosen chip. */
+/* Kind chips: one slate pill slides to the chosen chip. */
 .kind-chip {
   position: relative;
   isolation: isolate;
 }
 
 .kind-chip[aria-pressed="true"] {
-  background: #fff;
+  background: var(--light);
 }
 
 .kind-pill {
@@ -2016,7 +2024,7 @@ code {
   inset: -1px;
   z-index: -1;
   border-radius: 999px;
-  background: var(--green);
+  background: var(--slate);
 }
 
 .kind-chip-label {
@@ -2052,7 +2060,7 @@ code {
   .trip-row:active,
   .row.link:active,
   .suggestion:active {
-    background-color: var(--band);
+    background-color: var(--light);
   }
 
   .check-box {
@@ -2110,7 +2118,7 @@ code {
 .trip-tag {
   display: inline-block;
   padding: calc(3px + var(--nudge) / 2) 8px calc(3px - var(--nudge) / 2);
-  border: 1px solid var(--line);
+  border: 1.5px solid var(--line);
   border-radius: 999px;
   color: var(--muted);
   font-size: 14px;
@@ -2118,15 +2126,15 @@ code {
 }
 
 .trip-tag.when.now {
-  border-color: var(--green);
-  background: var(--green);
-  color: #fff;
+  border-color: var(--slate);
+  background: var(--slate);
+  color: var(--light);
   font-weight: 700;
 }
 
 .trip-tag.when.coming {
-  border-color: var(--green);
-  color: var(--green);
+  border-color: var(--slate);
+  color: var(--slate);
   font-weight: 700;
 }
 
@@ -2146,4 +2154,145 @@ code {
 
 .app-mark img {
   display: block;
+}
+
+
+/* ---------------------------------------------------------------- over a map (D20) */
+/* Designs 01, 02 and 21: on a screen that opens with the world map, the top
+   bar has no band and its buttons float on the map. Once the map scrolls
+   away the clay band fades back in. Browsers that can't tie that to
+   scrolling keep the clay band throughout. */
+
+@supports (animation-timeline: scroll()) {
+  .app:has(.overview) .app-header {
+    background: transparent;
+    border-bottom-color: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    animation: band-in linear both;
+    animation-timeline: scroll(root);
+    animation-range: 260px 340px;
+  }
+}
+
+@keyframes band-in {
+  to {
+    background: var(--band);
+    border-bottom-color: var(--line);
+  }
+}
+
+/* ---------------------------------------------------------------- trip table (design 01) */
+
+.overview {
+  border-bottom-width: 2px;
+}
+
+.trip-table {
+  border: 2px solid var(--line);
+  background: var(--light);
+}
+
+.trip-table li + li .trip-row {
+  border-top: 2px solid var(--line);
+}
+
+.trip-table .trip-row,
+.trip-table li:first-child .trip-row {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  align-items: stretch;
+  min-height: 60px;
+  padding: 0;
+  border-bottom: 0;
+  line-height: 1.15;
+}
+
+.trip-table li:first-child .trip-row {
+  border-top: 0;
+}
+
+.trip-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: var(--nudge);
+  border-right: 2px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1;
+  text-align: center;
+}
+
+.trip-date.next {
+  background: var(--clay);
+}
+
+.trip-date-day {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.trip-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: calc(8px + var(--nudge)) 12px 8px;
+}
+
+.trip-table .trip-name {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.trip-table .trip-who {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.trip-table .trip-tags {
+  margin-top: 4px;
+}
+
+/* ---------------------------------------------------------------- welcome (design 17) */
+
+.app-header.bare {
+  display: none;
+}
+
+.welcome-hero {
+  position: relative;
+  height: calc(404px + env(safe-area-inset-top));
+  margin: -28px -16px 18px;
+  padding-top: calc(56px + env(safe-area-inset-top));
+  border-bottom: 2px solid var(--line);
+  background: var(--clay);
+  text-align: center;
+}
+
+.welcome-hero img {
+  display: block;
+  margin: 0 auto;
+}
+
+.welcome-name {
+  margin-top: 20px;
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.title.welcome {
+  line-height: 1.3;
+}
+
+.setup .lead {
+  font-size: 17px;
 }

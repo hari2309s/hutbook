@@ -1,4 +1,4 @@
-import { TripFileError } from "@hutbook/core"
+import { APP_NAME, TripFileError } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useRef, useState } from "react"
 import { appear } from "../motion.js"
@@ -9,13 +9,18 @@ import type { Device } from "../sync/device.js"
 import { makeRecoveryFile, restoreFromFile } from "../sync/recovery.js"
 import { sendFile } from "../sync/tripFile.js"
 
-// First run: designs 17-Welcome, 18-Name, 19-Recovery and 20-Restore. The
-// welcome design's map waits for real maps (build step 3). Invites and a
-// second phone come with small groups (build step 4), and say so.
+// First run: designs 17-Welcome, 18-Name, 19-Recovery and 20-Restore.
+// Invites and a second phone come with small groups (build step 4), and say
+// so.
 
 export function Welcome() {
   return (
     <motion.section aria-label="Welcome" className="setup" {...appear}>
+      {/* Design 17: the icon and the name on a clay band, no top bar. */}
+      <div className="welcome-hero">
+        <img src="/icons/icon-512.png" alt="" width="248" height="248" />
+        <p className="welcome-name">{APP_NAME}</p>
+      </div>
       <h2 className="title welcome">Plan trips that still work with no signal</h2>
       <p className="lead">Your trips live on your phone. No account, email or password.</p>
       <div className="stack">

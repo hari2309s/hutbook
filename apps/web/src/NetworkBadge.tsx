@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "motion/react"
 import { recheckNetwork, settled, useNetwork } from "./platform/network.js"
 
-// Top bar: does this phone have internet right now? A green globe for yes,
+// Top bar: does this phone have internet right now? A slate globe for yes,
 // a grey one struck through for no. Tap to check again. Being offline is
 // normal on a trail, so it is quiet, never red. Screen readers hear it all.
 

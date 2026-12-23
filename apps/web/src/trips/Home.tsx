@@ -7,7 +7,7 @@ import { trackSave } from "../sync/saving.js"
 import { useSetup } from "../platform/setup.js"
 import { hrefFor } from "../nav.js"
 import { useMyTrips } from "../sync/trips.js"
-import { formatDay, formatRange, todayString, tripWhen, type TripWhen } from "./format.js"
+import { formatDayNumber, formatMonthShort, formatRange, formatWeekday, todayString, tripWhen, type TripWhen } from "./format.js"
 import { KIND_TAGS } from "./NewTrip.js"
 import { OpenTripFile, SaveAllTrips } from "./TripFiles.js"
 import { Overview } from "../maps/Overview.js"
@@ -34,6 +34,8 @@ export function Home({ device }: { device: Device }) {
       const s = (t: typeof a) => t.plan.dates?.start ?? ""
       return a.timing.when === "past" ? s(b).localeCompare(s(a)) : s(a).localeCompare(s(b))
     })
+  // The trip under way, else the next one, gets the clay date (design 01).
+  const nextId = (grouped.find((t) => t.timing.when === "now") ?? grouped.find((t) => t.timing.when === "coming"))?.id
   const restore = (id: string) => void trackSave(device.personal.change(setTripArchived(id, false)))
   const archivedList = archived.length > 0 && (
     <details className="archived">
@@ -77,9 +79,9 @@ export function Home({ device }: { device: Device }) {
         return (
           <div key={when} className="trip-group">
             <h2 className="trip-group-title">{title}</h2>
-            <ul className="trip-rows">
+            <ul className="trip-rows trip-table">
               {rows.map(({ id, plan, timing }, n) => (
-                <TripRow key={id} id={id} plan={plan} label={timing.label} when={when} me={device.identity.deviceId} n={n} />
+                <TripRow key={id} id={id} plan={plan} label={timing.label} when={when} me={device.identity.deviceId} n={n} next={id === nextId} />
               ))}
             </ul>
           </div>
@@ -110,33 +112,45 @@ const GROUPS: { when: TripWhen; title: string }[] = [
   { when: "past", title: "Past trips" },
 ]
 
-function TripRow({ id, plan, label, when, me, n }: { id: string; plan: PlanDoc; label: string; when: TripWhen; me: string; n: number }) {
+function TripRow({ id, plan, label, when, me, n, next }: { id: string; plan: PlanDoc; label: string; when: TripWhen; me: string; n: number; next: boolean }) {
   const others = Object.entries(plan.members)
     .filter(([person]) => person !== me)
     .map(([, m]) => m.name)
     .filter(Boolean)
   const days = tripDays(plan).length
   const kinds = TRIP_KINDS.filter((k) => plan.kinds[k])
+  const people = others.length ? `with ${others.join(", ")}` : "just you"
   return (
     <motion.li layout {...stagger(n)}>
       <a className={`trip-row ${when}`} href={tripHref(id)}>
-        <span className="trip-when" aria-label={formatRange(plan.dates)}>
-          {plan.dates ? formatDay(plan.dates.start) : "No dates"}
+        {/* Design 01: a date square, clay for the trip under way or next. */}
+        <span className={`trip-date${next ? " next" : ""}`} aria-label={formatRange(plan.dates)}>
+          {plan.dates ? (
+            <>
+              <span>{formatWeekday(plan.dates.start)}</span>
+              <span className="trip-date-day">{formatDayNumber(plan.dates.start)}</span>
+              <span>{formatMonthShort(plan.dates.start)}</span>
+            </>
+          ) : (
+            <span>No dates</span>
+          )}
         </span>
-        <span>
+        <span className="trip-info">
           <span className="trip-name">{plan.name}</span>
           <span className="trip-who">
-            {others.length ? `With ${others.join(", ")}` : "Just you"}
+            {next && when === "coming" ? `Next trip, ${people}` : people.charAt(0).toUpperCase() + people.slice(1)}
             {days ? ` · ${days} ${days === 1 ? "day" : "days"}` : ""}
           </span>
-          <span className="trip-tags">
-            {when !== "undated" && <span className={`trip-tag when ${when}`}>{label}</span>}
-            {kinds.map((k) => (
-              <span key={k} className="trip-tag">
-                {KIND_TAGS[k]}
-              </span>
-            ))}
-          </span>
+          {(when !== "undated" || kinds.length > 0) && (
+            <span className="trip-tags">
+              {when !== "undated" && <span className={`trip-tag when ${when}`}>{label}</span>}
+              {kinds.map((k) => (
+                <span key={k} className="trip-tag">
+                  {KIND_TAGS[k]}
+                </span>
+              ))}
+            </span>
+          )}
         </span>
       </a>
     </motion.li>

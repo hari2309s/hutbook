@@ -99,14 +99,14 @@ export default function MapView({ device, area, points, findMe: showFindMe = tru
         id: "points",
         type: "circle",
         source: "points",
-        paint: { "circle-radius": 7, "circle-color": MAP_COLOURS.green, "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 2 },
+        paint: { "circle-radius": 6.5, "circle-color": MAP_COLOURS.clay, "circle-stroke-color": MAP_COLOURS.ink, "circle-stroke-width": 2.5 },
       })
       m.addLayer({
         id: "point-labels",
         type: "symbol",
         source: "points",
         layout: { "text-field": ["get", "label"], "text-font": ["Noto Sans Medium"], "text-size": 13, "text-offset": [0, 1.3], "text-anchor": "top" },
-        paint: { "text-color": MAP_COLOURS.ink, "text-halo-color": "#FFFFFF", "text-halo-width": 2 },
+        paint: { "text-color": MAP_COLOURS.ink, "text-halo-color": MAP_COLOURS.halo, "text-halo-width": 2 },
       })
       m.addSource("here", { type: "geojson", data: { type: "FeatureCollection", features: [] } })
       m.addLayer({ id: "here-accuracy", type: "fill", source: "here", filter: ["==", ["geometry-type"], "Polygon"], paint: { "fill-color": MAP_COLOURS.ink, "fill-opacity": 0.12 } })
@@ -115,7 +115,7 @@ export default function MapView({ device, area, points, findMe: showFindMe = tru
         type: "circle",
         source: "here",
         filter: ["==", ["geometry-type"], "Point"],
-        paint: { "circle-radius": 6, "circle-color": MAP_COLOURS.ink, "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 2.5 },
+        paint: { "circle-radius": 6, "circle-color": MAP_COLOURS.ink, "circle-stroke-color": MAP_COLOURS.halo, "circle-stroke-width": 2.5 },
       })
     })
     return () => {
