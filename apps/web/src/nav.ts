@@ -4,11 +4,11 @@ import { useSyncExternalStore } from "react"
 // and nothing needs a server to route. Trip screens carry the trip's ID and,
 // for one day, its date: #trip/<id> and #trip/<id>/<YYYY-MM-DD>.
 
-export type Screen = "account" | "login" | "welcome" | "name" | "recovery" | "restore" | "trips" | "new" | "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "book" | "climb" | "battery" | "invite" | "checkin" | "maps" | "emergency" | "card" | "here" | "list" | "sync" | "file" | "settings" | "test" | "install" | "search" | "savemap"
+export type Screen = "account" | "login" | "welcome" | "name" | "recovery" | "restore" | "trips" | "new" | "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "book" | "climb" | "battery" | "invite" | "checkin" | "maps" | "emergency" | "card" | "here" | "list" | "sync" | "file" | "settings" | "test" | "install" | "search" | "savemap" | "stop" | "add"
 
 export type Route = { screen: Screen; tripId?: string; day?: string; itemId?: string; when?: "yesterday" | "week" | "start" }
 
-const HASHES: Record<Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "book" | "climb" | "battery" | "invite" | "checkin" | "savemap">, string> = {
+const HASHES: Record<Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "book" | "climb" | "battery" | "invite" | "checkin" | "savemap" | "stop" | "add">, string> = {
   trips: "",
   welcome: "#welcome",
   name: "#name",
@@ -30,7 +30,7 @@ const HASHES: Record<Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost
   search: "#search",
 }
 
-export function hrefFor(screen: Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "book" | "climb" | "battery" | "invite" | "checkin" | "savemap">): string {
+export function hrefFor(screen: Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "book" | "climb" | "battery" | "invite" | "checkin" | "savemap" | "stop" | "add">): string {
   return HASHES[screen] || "#"
 }
 
@@ -41,6 +41,16 @@ export function tripHref(tripId: string, day?: string): string {
 /** The emergency page, opened from a trip so Back returns to it. */
 export function emergencyHref(tripId?: string): string {
   return tripId ? `#emergency/${encodeURIComponent(tripId)}` : "#emergency"
+}
+
+/** Changing one stop (design 15). `day` is where to go back to. */
+export function stopHref(tripId: string, day: string | null, itemId: string): string {
+  return `#stop/${encodeURIComponent(tripId)}/${day ?? "none"}/${encodeURIComponent(itemId)}`
+}
+
+/** Adding to the trip in your own words (design 14), from a day or from the trip. */
+export function addHref(tripId: string, day?: string | null): string {
+  return `#add/${encodeURIComponent(tripId)}${day === undefined ? "" : `/${day ?? "none"}`}`
 }
 
 export function ticketHref(tripId: string, itemId: string): string {
@@ -153,6 +163,10 @@ function routeFromHash(hash: string): Route {
   if (money) return { screen: "money", tripId: decodeURIComponent(money[1]!) }
   const cost = /^#cost\/([^/]+)(?:\/([^/]+))?$/.exec(hash)
   if (cost) return { screen: "cost", tripId: decodeURIComponent(cost[1]!), ...(cost[2] ? { itemId: decodeURIComponent(cost[2]) } : {}) }
+  const stop = /^#stop\/([^/]+)\/(\d{4}-\d{2}-\d{2}|none)\/([^/]+)$/.exec(hash)
+  if (stop) return { screen: "stop", tripId: decodeURIComponent(stop[1]!), day: stop[2]!, itemId: decodeURIComponent(stop[3]!) }
+  const add = /^#add\/([^/]+)(?:\/(\d{4}-\d{2}-\d{2}|none))?$/.exec(hash)
+  if (add) return { screen: "add", tripId: decodeURIComponent(add[1]!), ...(add[2] ? { day: add[2] } : {}) }
   const ticket = /^#ticket\/([^/]+)\/([^/]+)$/.exec(hash)
   if (ticket) return { screen: "ticket", tripId: decodeURIComponent(ticket[1]!), itemId: decodeURIComponent(ticket[2]!) }
   const emergency = /^#emergency\/([^/]+)$/.exec(hash)
@@ -198,7 +212,7 @@ export function useScreen(): Screen {
   return useRoute().screen
 }
 
-export function goTo(screen: Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "book" | "climb" | "battery" | "invite" | "checkin" | "savemap">) {
+export function goTo(screen: Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "book" | "climb" | "battery" | "invite" | "checkin" | "savemap" | "stop" | "add">) {
   location.hash = HASHES[screen]
 }
 

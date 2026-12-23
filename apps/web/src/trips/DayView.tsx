@@ -2,14 +2,14 @@ import {
   addPlanItem,
   archivedPlanItems,
   itemFiles,
+  itemOptions,
   ITEM_KINDS,
   itemsOn,
   moveToSlot,
   placedStops,
   setDayTitle,
   setItemArchived,
-  setItemText,
-  setItemTime,
+  setPick,
   tripDays,
   type ItemKind,
   type Place,
@@ -26,8 +26,8 @@ import { changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
 import { formatDay, formatMidDay, KIND_WORDS, whoAdded } from "./format.js"
 import { PlaceInput } from "../places/PlaceInput.js"
 import { Overview } from "../maps/Overview.js"
-import { hutHref, ticketHref } from "../nav.js"
-import { addTicket, FileTooBig } from "../sync/tickets.js"
+import { addHref, hutHref, stopHref, ticketHref } from "../nav.js"
+import { nameOf } from "./money.js"
 import { Headline } from "../Headline.js"
 
 // Design 03-Day: one day's plan, in order. Times are what people planned,
@@ -44,7 +44,6 @@ export function DayView({ device, tripId, day }: { device: Device; tripId: strin
 function DayBody({ device, tripId, handle, day }: { device: Device; tripId: string; handle: DocHandle<PlanDoc, any>; day: string | null }) {
   const plan = useDoc<PlanDoc>(handle)
   useEffect(() => noteMyName(device, handle), [device, handle])
-  const [openId, setOpenId] = useState<string | null>(null)
   const saving = useSavesPending()
   if (!plan) return null
 
@@ -97,30 +96,12 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
                         Hut
                       </a>
                     ) : null}
-                    <button
-                      type="button"
-                      className="change-link"
-                      aria-label={`Change ${item.text || "this item"}`}
-                      aria-expanded={openId === item.id}
-                      onClick={() => setOpenId(openId === item.id ? null : item.id)}
-                    >
+                    <a className="change-link" aria-label={`Change ${item.text || "this item"}`} href={stopHref(tripId, day, item.id)}>
                       Change
-                    </button>
+                    </a>
                   </span>
                 </div>
-                <AnimatePresence initial={false}>
-                {openId === item.id && (
-                  <ItemTools key="tools"
-                    plan={plan}
-                    item={item}
-                    index={i}
-                    count={items.length}
-                    change={change}
-                    attach={(file) => addTicket(device, handle, item.id, file)}
-                    done={() => setOpenId(null)}
-                  />
-                )}
-                </AnimatePresence>
+                {itemOptions(item).length > 0 && <Choice plan={plan} item={item} me={me} pick={(o) => change(setPick(item.id, me, o))} />}
               </motion.li>
             ))}
           </AnimatePresence>
@@ -143,6 +124,9 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
           )
         }
       />
+      <a className="text-button wide underline" href={addHref(tripId, day)}>
+        Or write it any way you like
+      </a>
       <p className="saving" aria-live="polite">
         {saving ? "Saving on this phone…" : ""}
       </p>
@@ -210,131 +194,6 @@ function DayTitle({ title, onSave }: { title: string; onSave: (t: string) => voi
   )
 }
 
-function ItemTools({
-  plan,
-  item,
-  index,
-  count,
-  change,
-  attach,
-  done,
-}: {
-  plan: PlanDoc
-  item: PlanItem
-  index: number
-  count: number
-  change: (fn: (d: PlanDoc) => void) => void
-  attach: (file: File) => Promise<void>
-  done: () => void
-}) {
-  const [fileState, setFileState] = useState<"idle" | "saving" | "saved" | "too big" | "failed">("idle")
-  const [text, setText] = useState(item.text)
-  const [time, setTime] = useState(item.time?.local ?? "")
-  const day = item.slot.day
-  const days = tripDays(plan)
-  const tz = item.time?.tz ?? Intl.DateTimeFormat().resolvedOptions().timeZone
-
-  return (
-    <motion.form
-      className="item-tools"
-      {...expand}
-      style={{ overflow: "hidden" }}
-      onSubmit={(e) => {
-        e.preventDefault()
-        change((d) => {
-          setItemText(item.id, text)(d)
-          setItemTime(item.id, time ? { local: time, tz } : null)(d)
-        })
-        done()
-      }}
-    >
-      <label className="field">
-        <span className="field-label">Words</span>
-        <input className="input" value={text} onChange={(e) => setText(e.target.value)} />
-      </label>
-      <label className="field">
-        <span className="field-label">Planned time (optional)</span>
-        <input className="input" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
-      </label>
-      {item.place && (
-        <p className="hint">
-          Position from {item.place.source}: {item.place.lat}, {item.place.lon}
-        </p>
-      )}
-      <p className="hint">Times are in this phone’s time zone when first set ({tz.replaceAll("_", " ")}).</p>
-      <div className="button-row">
-        <button className="button">Save</button>
-        <button type="button" className="outline-button" disabled={index === 0} onClick={() => change(moveToSlot(item.id, day, index - 1))}>
-          Up
-        </button>
-        <button type="button" className="outline-button" disabled={index === count - 1} onClick={() => change(moveToSlot(item.id, day, index + 1))}>
-          Down
-        </button>
-      </div>
-      <label className="field">
-        <span className="field-label">Move to</span>
-        <select
-          className="input"
-          value={day ?? "none"}
-          onChange={(e) => {
-            const to = e.target.value === "none" ? null : e.target.value
-            change(moveToSlot(item.id, to, Number.MAX_SAFE_INTEGER))
-            done()
-          }}
-        >
-          {days.map((d) => (
-            <option key={d} value={d}>
-              {formatDay(d)}
-              {plan.dayTitles[d] ? `: ${plan.dayTitles[d]}` : ""}
-            </option>
-          ))}
-          {day && !days.includes(day) && <option value={day}>{formatDay(day)} (no longer in the trip)</option>}
-          <option value="none">Not on a day yet</option>
-        </select>
-      </label>
-      <label className="file-pick outline">
-        {fileState === "saving" ? "Saving the file on this phone…" : "Save a ticket or photo"}
-        {/* No `accept` filter: iPhones grey out file types they don't know. */}
-        <input
-          type="file"
-          disabled={fileState === "saving"}
-          onChange={async (e) => {
-            const f = e.target.files?.[0]
-            e.target.value = ""
-            if (!f) return
-            setFileState("saving")
-            try {
-              await attach(f)
-              setFileState("saved")
-            } catch (err) {
-              setFileState(err instanceof FileTooBig ? "too big" : "failed")
-            }
-          }}
-        />
-      </label>
-      <p className={fileState === "too big" || fileState === "failed" ? "error-text" : "hint"} role="status">
-        {fileState === "saved"
-          ? "Saved on this phone. It opens with no internet."
-          : fileState === "too big"
-            ? "That file is over 20 MB. Nothing was saved."
-            : fileState === "failed"
-              ? "This phone couldn’t store the file. Nothing was saved."
-              : "Stays on this phone. Not passports or card details."}
-      </p>
-      <button
-        type="button"
-        className="outline-button"
-        onClick={() => {
-          change(setItemArchived(item.id, true))
-          done()
-        }}
-      >
-        Archive
-      </button>
-    </motion.form>
-  )
-}
-
 function AddPlanItem({ onAdd }: { onAdd: (text: string, kind: ItemKind, place: Place | null) => Promise<unknown> }) {
   const [text, setText] = useState("")
   const [place, setPlace] = useState<Place | null>(null)
@@ -396,5 +255,33 @@ function AddPlanItem({ onAdd }: { onAdd: (text: string, kind: ItemKind, place: P
         </p>
       )}
     </form>
+  )
+}
+
+/**
+ * Design 13: two or more ideas for one time. Each person picks one; the
+ * picks show under each idea. Nothing is decided for anyone.
+ */
+function Choice({ plan, item, me, pick }: { plan: PlanDoc; item: PlanItem; me: string; pick: (optionId: string | null) => void }) {
+  const ideas = itemOptions(item)
+  const mine = item.picks?.[me]
+  return (
+    <div className="pick-one" role="group" aria-label={`Pick one for ${item.text}`}>
+      <p className="pick-one-lead">{ideas.length === 1 ? "One idea so far." : `${ideas.length === 2 ? "Two" : ideas.length} ideas. Pick one.`}</p>
+      <div className="pick-one-options">
+        {ideas.map((o) => {
+          const who = Object.entries(item.picks ?? {})
+            .filter(([, id]) => id === o.id)
+            .map(([p]) => nameOf(plan, p, me))
+          return (
+            <button key={o.id} type="button" className="pick-one-option" aria-pressed={mine === o.id} onClick={() => pick(mine === o.id ? null : o.id)}>
+              <span className="pick-one-text">{o.text}</span>
+              <span className="pick-one-who">{nameOf(plan, o.by, me)}</span>
+              {who.length > 0 && <span className="pick-one-who">Picked: {who.join(", ")}</span>}
+            </button>
+          )
+        })}
+      </div>
+    </div>
   )
 }

@@ -29,6 +29,8 @@ import { goTo } from "./nav.js"
 import { NewTrip } from "./trips/NewTrip.js"
 import { TripView } from "./trips/TripView.js"
 import { TicketView } from "./trips/TicketView.js"
+import { StopView } from "./trips/StopView.js"
+import { AddView } from "./trips/AddView.js"
 import { CostView, MoneyView } from "./trips/MoneyView.js"
 import { PackingView } from "./trips/PackingView.js"
 import { IdeasView } from "./trips/IdeasView.js"
@@ -53,7 +55,7 @@ import { Here } from "./maps/Here.js"
 import { SearchView } from "./trips/SearchView.js"
 
 /** Screens that draw their own headline, under a map or in their own words. */
-const OWN_HEADLINE = new Set<Screen>(["savemap", "welcome", "trips", "trip", "day", "drive", "ticket", "money", "story", "packing", "battery", "here", "checkin", "climb", ...(__SHOW_DRAFTS__ ? (["emergency"] as const) : [])])
+const OWN_HEADLINE = new Set<Screen>(["stop", "add", "savemap", "welcome", "trips", "trip", "day", "drive", "ticket", "money", "story", "packing", "battery", "here", "checkin", "climb", ...(__SHOW_DRAFTS__ ? (["emergency"] as const) : [])])
 /** Screens whose headline is the trip's name, the hut's, or the day's. */
 const TRIP_TITLED = new Set<Screen>(["ideas", "hut"])
 
@@ -84,6 +86,8 @@ const TITLES: Record<Screen, string> = {
   battery: "Battery plan",
   climb: "The climb",
   savemap: "Offline map",
+  stop: "Change|this stop",
+  add: "Add|to the trip",
   story: "The finished trip",
   maps: "Offline maps",
   emergency: "Emergency",
@@ -260,6 +264,16 @@ export function App() {
                 <DayView device={opening.value} tripId={route.tripId} day={route.day} />
               </Screen>
             )}
+            {screen === "stop" && route.tripId && route.itemId && route.day && (
+              <Screen key={`stop-${route.itemId}`}>
+                <StopView device={opening.value} tripId={route.tripId} day={route.day} itemId={route.itemId} />
+              </Screen>
+            )}
+            {screen === "add" && route.tripId && (
+              <Screen key={`add-${route.tripId}-${route.day ?? ""}`}>
+                <AddView device={opening.value} tripId={route.tripId} day={route.day} />
+              </Screen>
+            )}
             {screen === "ticket" && route.tripId && route.itemId && (
               <Screen key={`ticket-${route.itemId}`}>
                 <TicketView device={opening.value} tripId={route.tripId} itemId={route.itemId} />
@@ -398,6 +412,7 @@ function Shown({ when, children }: { when: boolean; children: React.ReactNode })
 function backFor(route: ReturnType<typeof useRoute>, setupDone: boolean): { href: string; label: string } | null {
   if (route.screen === "test" || route.screen === "install" || route.screen === "list") return { href: hrefFor("settings"), label: "Back to settings" }
   if (route.screen === "new" || route.screen === "trip" || route.screen === "search") return { href: hrefFor("trips"), label: "Back to your trips" }
+  if ((route.screen === "stop" || route.screen === "add") && route.tripId) return { href: tripHref(route.tripId, route.day), label: route.day ? "Back to the day" : "Back to the trip" }
   if (route.screen === "ticket" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "history" && route.tripId)
     return route.when ? { href: historyHref(route.tripId), label: "Back to what changed" } : { href: tripHref(route.tripId), label: "Back to the trip" }

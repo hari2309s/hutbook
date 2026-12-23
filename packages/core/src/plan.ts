@@ -68,7 +68,20 @@ export type PlanItem = {
   /** Who added it, and when (their phone's clock, ISO). Added by D8. */
   by: PersonId
   addedAt: string
+  /** When it ends, as typed, in the same time zone as `time` (design 15). */
+  until?: PlannedTime
+  /** A note for everyone on the trip (design 15), kept as written. */
+  note?: string
+  /**
+   * Ideas to pick one from, for this time (design 13), keyed by id. Each is
+   * written once and archived, never removed.
+   */
+  options?: Record<string, ItemOption>
+  /** Which idea each person picked, keyed by person. Each writes only their own. */
+  picks?: Record<PersonId, string>
 }
+
+export type ItemOption = { id: string; text: string; by: PersonId; addedAt: string; archived?: boolean }
 
 export type PlanDoc = {
   schemaVersion: number
@@ -284,6 +297,70 @@ export function setItemTime(id: string, time: PlannedTime | null): PlanChange {
       item.time = copyTime(time)
     }
   }
+}
+
+/** Sets or clears when an item ends, as one value. */
+export function setItemUntil(id: string, until: PlannedTime | null): PlanChange {
+  return (d) => {
+    const item = d.items[id]
+    if (!item) return
+    if (until === null) {
+      if (item.until) delete item.until
+    } else if (!sameTime(item.until, until)) {
+      item.until = copyTime(until)
+    }
+  }
+}
+
+/** Replaces the note for everyone. Empty text takes it away. */
+export function setItemNote(id: string, note: string): PlanChange {
+  return (d) => {
+    const item = d.items[id]
+    if (!item) return
+    if (!note) {
+      if (item.note !== undefined) delete item.note
+    } else if (item.note !== note) item.note = note
+  }
+}
+
+/** Adds an idea to pick from (design 13). */
+export function addItemOption(id: string, o: ItemOption): PlanChange {
+  return (d) => {
+    const item = d.items[id]
+    if (!item) return
+    if (!item.options) item.options = {}
+    if (!item.options[o.id]) item.options[o.id] = { id: o.id, text: o.text, by: o.by, addedAt: o.addedAt }
+  }
+}
+
+export function setOptionArchived(id: string, optionId: string, archived: boolean): PlanChange {
+  return (d) => {
+    const o = d.items[id]?.options?.[optionId]
+    if (!o) return
+    if (archived) o.archived = true
+    else if (o.archived) delete o.archived
+  }
+}
+
+/** Your pick among an item's ideas, or null to take it back. */
+export function setPick(id: string, person: PersonId, optionId: string | null): PlanChange {
+  return (d) => {
+    const item = d.items[id]
+    if (!item) return
+    if (optionId === null) {
+      if (item.picks && person in item.picks) delete item.picks[person]
+      return
+    }
+    if (!item.picks) item.picks = {}
+    if (item.picks[person] !== optionId) item.picks[person] = optionId
+  }
+}
+
+/** An item's ideas still on offer, oldest first. */
+export function itemOptions(item: PlanItem): ItemOption[] {
+  return Object.values(item.options ?? {})
+    .filter((o) => !o.archived)
+    .sort((a, b) => a.addedAt.localeCompare(b.addedAt) || a.id.localeCompare(b.id))
 }
 
 /** Sets or clears an item's place, as one value. */

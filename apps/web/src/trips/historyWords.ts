@@ -51,6 +51,17 @@ export function describe(before: Some, after: Some, personName: (id: string) => 
       out.push(c === "booked" ? `Booked ${name}` : c === "booking" ? `Is booking ${name}` : `Stopped booking ${name}`)
     }
     for (const p of changedKeys(b.votes, a.votes)) out.push(a.votes[p] === 1 ? `In for ${name}` : a.votes[p] === -1 ? `Not keen on ${name}` : `Took back their vote on ${name}`)
+    if (!same(b.until, a.until)) out.push(a.until ? `Set ${name} to end at ${clock(a.until.local)}` : `Took the end time off ${name}`)
+    if ((b.note ?? "") !== (a.note ?? "")) out.push(a.note ? `Wrote a note on ${name}` : `Took the note off ${name}`)
+    for (const o of changedKeys(b.options, a.options)) {
+      const opt = a.options?.[o]
+      if (!opt) continue
+      out.push(!b.options?.[o] ? `Suggested ${opt.text} for ${name}` : opt.archived ? `Took ${opt.text} off ${name}` : `Brought back ${opt.text} for ${name}`)
+    }
+    for (const p of changedKeys(b.picks, a.picks)) {
+      const pick = a.picks?.[p]
+      out.push(pick ? `Picked ${a.options?.[pick]?.text ?? "an idea"} for ${name}` : `Took back their pick for ${name}`)
+    }
     for (const f of changedKeys(b.files, a.files)) out.push(a.files?.[f]?.archived ? `Archived a file on ${name}` : `Added a ticket or photo to ${name}`)
   }
 
