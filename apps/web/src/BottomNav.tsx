@@ -43,7 +43,7 @@ export function BottomNav({ current }: { current: Screen }) {
   const link = ({ screen, label }: (typeof places)[number]) => {
     const here =
       current === screen ||
-      (screen === "settings" && (current === "test" || current === "install" || current === "maps" || current === "list")) ||
+      (screen === "settings" && (current === "test" || current === "install" || current === "maps" || current === "list" || current === "account" || current === "login")) ||
       (screen === "trips" && (current === "new" || current === "trip" || current === "day" || current === "ticket" || current === "emergency")) ||
       (screen === "sync" && current === "file")
     return (

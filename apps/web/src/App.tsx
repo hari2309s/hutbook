@@ -1,7 +1,9 @@
 import { APP_NAME, myTrips, type PlanDoc } from "@hutbook/core"
 import { AnimatePresence, motion, PresenceContext } from "motion/react"
 import { useEffect, useLayoutEffect, useRef } from "react"
+import { AccountScreen } from "./AccountScreen.js"
 import { AppMark } from "./AppMark.js"
+import { openAccount } from "./platform/account.js"
 import { BottomNav } from "./BottomNav.js"
 import { ListView } from "./ListView.js"
 import { appear, screen as screenMotion } from "./motion.js"
@@ -30,6 +32,8 @@ import { NetworkBadge } from "./NetworkBadge.js"
 import { Here } from "./maps/Here.js"
 
 const TITLES: Record<Screen, string> = {
+  account: "Account",
+  login: "Log in",
   welcome: APP_NAME,
   name: "Your name",
   recovery: "Way back in",
@@ -88,7 +92,14 @@ export function App() {
     if (opening.state !== "open" || setup.done || screen !== "trips") return
     if (myTrips(opening.value.personal.doc()).length === 0) goTo("welcome")
   }, [opening, setup.done, screen])
-  const firstRun = !setup.done && (screen === "welcome" || screen === "name" || screen === "recovery" || screen === "restore")
+  // An account, only if someone is signed in or just came back from signing
+  // in (D21). Then go where the sign-in started.
+  useEffect(() => {
+    void openAccount().then((after) => {
+      if (after) location.hash = after
+    })
+  }, [])
+  const firstRun = !setup.done && (screen === "welcome" || screen === "name" || screen === "recovery" || screen === "restore" || screen === "account" || screen === "login")
 
   return (
     <div className="app">
@@ -154,6 +165,11 @@ export function App() {
             {screen === "recovery" && (
               <Screen key="recovery">
                 <Recovery device={opening.value} />
+              </Screen>
+            )}
+            {(screen === "account" || screen === "login") && (
+              <Screen key="account">
+                <AccountScreen device={opening.value} mode={screen === "login" ? "login" : "signup"} />
               </Screen>
             )}
             {screen === "restore" && (
@@ -235,6 +251,7 @@ function backFor(route: ReturnType<typeof useRoute>, setupDone: boolean): { href
   if (route.screen === "ticket" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "day" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "name" || route.screen === "restore") return { href: hrefFor("welcome"), label: "Back" }
+  if (route.screen === "account" || route.screen === "login") return setupDone ? { href: hrefFor("settings"), label: "Back to settings" } : { href: hrefFor("welcome"), label: "Back" }
   if (route.screen === "recovery") return setupDone ? { href: hrefFor("settings"), label: "Back to settings" } : { href: hrefFor("name"), label: "Back" }
   if (route.screen === "emergency") return route.tripId ? { href: tripHref(route.tripId), label: "Back to the trip" } : { href: hrefFor("trips"), label: "Back to your trips" }
   if (route.screen === "maps") return { href: hrefFor("settings"), label: "Back to settings" }

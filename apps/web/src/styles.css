@@ -2296,3 +2296,43 @@ code {
 .setup .lead {
   font-size: 17px;
 }
+
+/* ---------------------------------------------------------------- account (D21) */
+
+.account .segmented {
+  margin-top: 20px;
+}
+
+.account-google {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.or-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 12px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.or-line::before,
+.or-line::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--line-soft);
+}
+
+.account-copy {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.welcome-account {
+  margin-top: 8px;
+}
+
+.stack.tight {
+  margin-top: 0;
+}
