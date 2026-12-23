@@ -15,6 +15,7 @@ import { drawHoles, type TileId } from "./holes.js"
 import { addLabels, labelMarker } from "./labels.js"
 import { clock, lastPosition, locate, useMyPosition } from "./myPosition.js"
 import { mapColours, mapStyle } from "./style.js"
+import { loadWorld } from "./world.js"
 import { useTheme } from "../platform/theme.js"
 
 const NO_LINES: MapLine[] = []
@@ -190,26 +191,28 @@ export default function MapView({
     map.current = m
     let labels: Marker[] = []
     m.on("load", () => {
-      // Past the saved area there is no map: blank ground, never invented land or water.
-      m.addSource("unsaved", {
-        type: "geojson",
-        data: {
-          type: "Feature",
-          properties: {},
-          geometry: {
-            type: "Polygon",
-            coordinates: [
-              [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]],
-              [[w, s], [w, n], [e, n], [e, s], [w, s]],
-            ],
-          },
-        },
-      })
-      m.addLayer({ id: "unsaved", type: "fill", source: "unsaved", paint: { "fill-color": C.clay } })
       m.addSource("outline", {
         type: "geojson",
         data: { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] } },
       })
+      // Past the saved area: the bundled Natural Earth world map, so the map
+      // runs edge to edge as in design 12, with real land, sea, lakes, rivers
+      // and borders, only less detailed. Inside the dashed line it is covered,
+      // so its rougher coast never shows as land over the sea there.
+      m.setPaintProperty("background", "background-color", C.water)
+      m.addLayer({ id: "saved-ground", type: "fill", source: "outline", paint: { "fill-color": C.water } }, "earth")
+      void loadWorld()
+        .then((w) => {
+          if (map.current !== m || !m.getLayer("saved-ground")) return
+          for (const k of ["land", "lakes", "rivers", "borders"] as const) m.addSource(`world-${k}`, { type: "geojson", data: w.layers[k] as never })
+          const before = "saved-ground"
+          m.addLayer({ id: "world-land", type: "fill", source: "world-land", paint: { "fill-color": C.land } }, before)
+          m.addLayer({ id: "world-coast", type: "line", source: "world-land", paint: { "line-color": C.waterEdge, "line-width": 0.8 } }, before)
+          m.addLayer({ id: "world-lakes", type: "fill", source: "world-lakes", paint: { "fill-color": C.water, "fill-outline-color": C.waterEdge } }, before)
+          m.addLayer({ id: "world-rivers", type: "line", source: "world-rivers", paint: { "line-color": C.waterEdge, "line-width": 1.1 } }, before)
+          m.addLayer({ id: "world-borders", type: "line", source: "world-borders", paint: { "line-color": C.border, "line-width": 1, "line-dasharray": [5, 3] } }, before)
+        })
+        .catch(() => undefined)
       if (holesNow.current) drawHoles(m, holesNow.current, C)
       m.addLayer({ id: "outline", type: "line", source: "outline", paint: { "line-color": C.muted, "line-width": 1.5, "line-dasharray": [4, 3] } })
       addLines(m, lines, C)
@@ -325,6 +328,8 @@ export default function MapView({
         <div ref={box} className="overview-canvas" role="img" aria-label={`Map of ${area.name}`} />
         <figcaption className="saved-map-credit">
           Map: © OpenStreetMap contributors
+          <br />
+          Past the dashed line: Natural Earth
           <br />
           Built {builtShort(area.builtAt)}, saved on this phone
           {line.length > 1 && (

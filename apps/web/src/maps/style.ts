@@ -23,6 +23,8 @@ const LIGHT = {
   water: "#DCBBA9",
   waterEdge: "#B98F7B",
   halo: "#EED9CD",
+  /** Main roads: the soft brown of the top fade, as in design 12. */
+  road: "#C79F8B",
 }
 
 /** Dark theme maps (D22, D31): deep clay land, with cream routes and stops. */
@@ -40,6 +42,7 @@ const DARK: typeof LIGHT = {
   water: "#2B1D16",
   waterEdge: "#A98370",
   halo: "#5A4034",
+  road: "#8A604C",
 }
 
 /** The map colours for the theme showing now. Read when a map is made. */
@@ -119,7 +122,7 @@ export function mapStyle(source: VectorSourceSpecification): StyleSpecification 
         "source-layer": "roads",
         filter: ["==", ["get", "kind"], "path"],
         minzoom: 12,
-        paint: { "line-color": C.muted, "line-width": 1.2, "line-dasharray": [2, 1.5] },
+        paint: { "line-color": C.road, "line-width": 1.2, "line-dasharray": [2, 1.5] },
       },
       {
         id: "roads-major",
@@ -127,7 +130,7 @@ export function mapStyle(source: VectorSourceSpecification): StyleSpecification 
         source: "area",
         "source-layer": "roads",
         filter: ["in", ["get", "kind"], ["literal", ["highway", "major_road"]]],
-        paint: { "line-color": C.muted, "line-width": ["interpolate", ["linear"], ["zoom"], 6, 0.6, 14, 3, 18, 10] },
+        paint: { "line-color": C.road, "line-width": ["interpolate", ["linear"], ["zoom"], 6, 0.8, 14, 2.4, 18, 8] },
       },
       {
         id: "rail",
@@ -135,7 +138,7 @@ export function mapStyle(source: VectorSourceSpecification): StyleSpecification 
         source: "area",
         "source-layer": "roads",
         filter: ["==", ["get", "kind"], "rail"],
-        paint: { "line-color": C.ink, "line-width": 1, "line-dasharray": [4, 2] },
+        paint: { "line-color": C.road, "line-width": 1, "line-dasharray": [4, 2] },
       },
       {
         id: "buildings",
