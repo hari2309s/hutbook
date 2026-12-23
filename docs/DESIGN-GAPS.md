@@ -6,7 +6,7 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 | --- | --- | --- |
 | 02 Trip | Day summary with distance and travel ("About 250 km by train, one night") | Built as the day's title and how many things are planned. Distances wait for real routes (rule 3) |
 | 02 Trip | A solid route, the picked day's part drawn thicker | Straight dotted lines between stops, labelled "Straight lines, not the route". No real routes yet (rule 3) |
-| 02 Trip | People link opens Invite (09) | Scrolls to sharing the trip file. Invite waits for a decision on the server and who can do what |
+| 02 Trip | People link opens Invite (09) | Opens Invite (09) |
 | 03 Day | A map of the day's stops at the top, and the plan on an hour scale (09:00, 12:00…) | No map on the day; times beside each item |
 | 23 Opening | The trips table drawn empty while the app opens | "Opening your trips" with a faint band |
 | 17 Welcome | "I have an invite" button | Not shown until invites are built |
@@ -49,3 +49,9 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 | 39 Emergency card | "Show without unlocking" switch | Not shown. A web app can't show anything on the lock screen, and the app has no lock of its own (D28) |
 | 39 Emergency card | "On a trip: Greenland, alone, until Sun 22 Aug" | "Greenland, until Mon 28 Dec", from a trip under way today. No "alone": people are counted by phone, and one person may have two |
 | 39 Emergency card | "Example details for this design." | The person's own details. With none, "No emergency card yet" and "Fill in the card" |
+| 09 Invite | "Share a link" | "Send the trip file" (Plan with us) or "Send a page to look at" (Just look), through the phone's share sheet. There's no server to hold a link (D30) |
+| 09 Invite | "They're next to me, use a code" | Not shown. Syncing a trip side by side isn't tested on two phones yet (only the sync test list is). The hint suggests AirDrop or Nearby Share for the file |
+| 09 Invite | "If you remove them later, new changes stop" | "Their changes reach you when they send a trip file back." Removing someone isn't built |
+| 09 Invite | "You can switch the link off later" | "It shows the trip as it is now. Send a new one after changes." A page file can't be switched off |
+| 09 Invite | "You: Started the trip" | "You: Plans". The plan doesn't record who started it |
+| 09 Invite | "Gets the full trip, including offline maps" | "Gets their own copy of the trip in the app." Maps aren't in the trip file; they save their own |
