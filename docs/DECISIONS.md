@@ -248,3 +248,15 @@ Your trips, a trip without a saved map, and the empty trips screen all open with
 - **Each evening** is 21:00. "Not enough" when an evening falls below 10%.
 - **Stretch mode:** true black behind everything, with clay kept for actions and edges, and the dark theme forced. The app stops checking for internet by itself (a tap still checks) and holds syncing until it's turned off. Its figure ("2% an hour, against 4% without") shows only once both modes have readings.
 - **Location** stays "only when you tap" (D17). It is shown, not offered as a switch, and without design 36's "about 1%", which isn't measured.
+
+## D25. The climb: a GPX track, with heights saved while online
+
+*23 December 2026. Agreed by the owner: AWS Terrain Tiles for heights, saved while the trip is planned; the line comes from a GPX track people load.*
+
+- **The line** is a GPX file someone loads for a day (track points, or route points if there's no track), thinned to points about 50 m apart, each a real point of the file. It's kept on this phone in its own IndexedDB database (`hutbook-tracks`), never in a trip (data rule). Each phone loads its own copy.
+- **Heights** come from Terrain Tiles (Mapzen's elevation data on AWS, Terrarium PNGs, zoom 12, about 30 m detail in most places). Phones ask only our own address, `/heights/…`, which `vercel.json` passes on (Vite's proxy does the same locally), so AWS sees our server, not the phone. This adds to the D9 and D14 exceptions. Heights are read once, when the track is loaded online, and only the height at each track point is kept, so the climb works offline. At most 120 tiles a track.
+- **Drawing:** straight lines between the real samples, never smoothed. Climbs and descents ignore changes under 5 m, so noise doesn't add up. "Steepest" is the 500 m stretch that drops most.
+- **Where you are:** one GPS reading when tapped (D17), matched to the nearest track point. More than 500 m off the track, it says so and shows the whole day.
+- **Sunset** is worked out on the phone (the NOAA approximation) for the end of the track, and shown by the phone's clock. Midnight sun and polar night are named.
+- **Credit:** the screen names Terrain Tiles and when the heights were read. Before release, check the attribution its sources ask for (ARCHITECTURE.md's open question).
+- **Not yet:** river crossings and your own notes on the profile, and a walking time.

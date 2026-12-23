@@ -34,3 +34,8 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 | 36 Battery plan | "Uses half as much" for stretch mode | A figure measured on this phone ("2% an hour, against 4% without"), shown once there are readings with it on and off |
 | 36 Battery plan | "Save the plan" | "Note this level" on phones that don't report their battery. Elsewhere there's nothing to save: the phone's own reading is used |
 | 36 Battery plan | An estimate straight away | "No estimate yet" until there are a few hours of readings (D23) |
+| 35 Climb | "Placeholder terrain, not real Greenland" | Real heights from Terrain Tiles along a GPX track the person loads, read once while online (D25). Without a track it asks for one |
+| 35 Climb | Smooth curves | Straight lines between the real height samples, about 50 m apart, never smoothed (rule 3) |
+| 35 Climb | "River crossing: In 1.5 km. Your note: cross early" | Not shown. The app doesn't know where rivers cross the track, and notes on the profile aren't built yet |
+| 35 Climb | "Sunset: About 23:00, so there's time" | "About 22:58, by this phone's clock". There's no walking time, so it doesn't judge whether there's time |
+| 35 Climb | "Back to the map" | "Back to the trip", with "Find where I am" for your place on the profile |

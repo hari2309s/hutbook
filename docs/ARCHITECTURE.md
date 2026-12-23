@@ -154,7 +154,7 @@ From step 1, automated tests make random offline edits on three simulated phones
 
 - [ ] Does hotspot and QR pairing work between iPhone and Android, with each phone as host?
 - [ ] Who runs and pays for the five services, and who watches the check-in alerts at night?
-- [ ] Which elevation data can we use offline, and under what licence?
+- [ ] Which elevation data can we use offline, and under what licence? *Chosen: Terrain Tiles on AWS (D25). Still to check: the attribution its sources ask for.*
 - [ ] How large can a map area be before either phone’s storage limit is a problem?
 - [ ] Can the app lock encrypt trips on the phone, or does it only hide the screen?
 - [ ] Which mountain rescue organisation will review the emergency advice?
