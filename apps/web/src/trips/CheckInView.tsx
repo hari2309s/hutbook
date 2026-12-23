@@ -5,6 +5,8 @@ import { useState } from "react"
 import { clock, lastPosition, locate, useMyPosition } from "../maps/myPosition.js"
 import { appear, expand } from "../motion.js"
 import { useCard } from "../platform/card.js"
+import { makeLatePage } from "../safety/latePage.js"
+import { sendFile } from "../sync/tripFile.js"
 import { useCheckIn, writeCheckIn, type CheckInSetup } from "../platform/checkin.js"
 import type { Device } from "../sync/device.js"
 import { useDoc, usePlan } from "../sync/trips.js"
@@ -28,7 +30,7 @@ export function CheckInView({ device, tripId }: { device: Device; tripId: string
       {!setup || editing ? (
         <Setup key="setup" device={device} tripId={tripId} plan={plan} setup={setup} onDone={() => setEditing(false)} onCancel={setup ? () => setEditing(false) : undefined} />
       ) : (
-        <CheckIn key="checkin" device={device} tripId={tripId} setup={setup} onEdit={() => setEditing(true)} />
+        <CheckIn key="checkin" device={device} tripId={tripId} plan={plan} setup={setup} onEdit={() => setEditing(true)} />
       )}
     </AnimatePresence>
   )
@@ -110,9 +112,30 @@ function Setup({ device, tripId, plan, setup, onDone, onCancel }: { device: Devi
 
 type Back = "planned" | "later" | "other"
 
-function CheckIn({ device, tripId, setup, onEdit }: { device: Device; tripId: string; setup: CheckInSetup; onEdit: () => void }) {
+function CheckIn({ device, tripId, plan, setup, onEdit }: { device: Device; tripId: string; plan: PlanDoc; setup: CheckInSetup; onEdit: () => void }) {
   const pos = useMyPosition()
   const here = lastPosition(pos)
+  const card = useCard(device.slot)
+  const [pageNote, setPageNote] = useState<string>()
+
+  // Design 45: a page the contact keeps for if you're late.
+  const sendPage = async () => {
+    setPageNote(undefined)
+    try {
+      const file = await makeLatePage({
+        plan,
+        who: device.identity.displayName,
+        contact: setup.name,
+        due: setup.lastHandedOver?.backBy ?? setup.backBy,
+        carrying: card?.carrying,
+        here,
+      })
+      const result = await sendFile(file)
+      setPageNote(result === "shared" ? `Passed on. Check with ${setup.name} that it arrived.` : result === "downloading" ? `Saving ${file.name}. Send it to ${setup.name} from your files.` : "Not sent.")
+    } catch (e) {
+      setPageNote(`No page made: ${e instanceof Error ? e.message : String(e)}`)
+    }
+  }
   const [back, setBack] = useState<Back>("planned")
   const [other, setOther] = useState(() => localInput(new Date(new Date(setup.backBy).getTime() + 2 * 86400_000).toISOString()))
   const [handed, setHanded] = useState(false)
@@ -255,6 +278,17 @@ function CheckIn({ device, tripId, setup, onEdit }: { device: Device; tripId: st
           I’m OK, send it
         </button>
       </div>
+      <div className="stack checkin-page">
+        <button type="button" className="button secondary" onClick={() => void sendPage()}>
+          Send {setup.name} a page for if you’re late
+        </button>
+      </div>
+      {pageNote && (
+        <p className="checkin-text muted" role="status">
+          {pageNote}
+        </p>
+      )}
+      <p className="checkin-text muted">It shows your check-in time, route, what you carry and your last position, as they are now. It opens in any browser and never updates.</p>
       <button type="button" className="text-button wide" onClick={onEdit}>
         Change who or when
       </button>

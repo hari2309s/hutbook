@@ -5377,3 +5377,7 @@ section[aria-label="Sync"] .button-pair {
 .card-unlock {
   margin-top: 12px;
 }
+
+.stack.checkin-page {
+  margin-top: 12px;
+}
