@@ -95,7 +95,7 @@ export default function OverviewMap({ places, stops = [], label }: { places: Ove
         id: "places",
         type: "circle",
         source: "places",
-        paint: { "circle-radius": 6.5, "circle-color": C.clay, "circle-stroke-color": C.ink, "circle-stroke-width": 2.5 },
+        paint: { "circle-radius": 5.5, "circle-color": C.clay, "circle-stroke-color": C.ink, "circle-stroke-width": 2 },
       })
       m.addSource("me", { type: "geojson", data: empty as never })
       m.addLayer({

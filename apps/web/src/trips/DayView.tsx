@@ -28,6 +28,7 @@ import { PlaceInput } from "../places/PlaceInput.js"
 import { Overview } from "../maps/Overview.js"
 import { hutHref, ticketHref } from "../nav.js"
 import { addTicket, FileTooBig } from "../sync/tickets.js"
+import { Headline } from "../Headline.js"
 
 // Design 03-Day: one day's plan, in order. Times are what people planned,
 // never a live timetable. Votes (the design's "two ideas") come with groups
@@ -64,6 +65,7 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
           label={`Map of the places on ${formatDay(day)}`}
         />
       )}
+      <Headline text={day ? formatDay(day) : "Not on a day yet"} />
       {day && <DayTitle title={plan.dayTitles[day] ?? ""} onSave={(t) => change(setDayTitle(day, t))} />}
       <p className="subtitle">Times are your plan, not a live timetable</p>
       {outside && (

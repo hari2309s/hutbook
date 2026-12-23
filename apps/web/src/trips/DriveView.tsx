@@ -9,6 +9,7 @@ import type { Device } from "../sync/device.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
 import { formatDay } from "./format.js"
 import { nameOf, tripPeople } from "./money.js"
+import { Headline } from "../Headline.js"
 
 // Design 13: a day's drive for the passenger. The day's stops with a
 // position, joined by straight lines, and who drives each leg. The app has
@@ -64,6 +65,7 @@ function Drive({ device, tripId, day, plan, handle }: { device: Device; tripId: 
         stops={stops.map((s) => [s.place!.lon, s.place!.lat] as [number, number])}
         label={`Map of the stops on ${formatDay(day)}`}
       />
+      <Headline text={stops.length ? `Drive to ${stopName(stops.at(-1)!)}` : "The drive"} />
 
       {legs.length === 0 ? (
         <>

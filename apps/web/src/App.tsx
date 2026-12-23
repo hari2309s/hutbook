@@ -1,10 +1,10 @@
-import { APP_NAME, myTrips, placedStops, type PlanDoc } from "@hutbook/core"
+import { APP_NAME, myTrips, type PlanDoc } from "@hutbook/core"
 import { AnimatePresence, motion, PresenceContext } from "motion/react"
 import { useEffect, useLayoutEffect, useRef } from "react"
 import { AccountScreen } from "./AccountScreen.js"
-import { AppMark } from "./AppMark.js"
 import { openAccount } from "./platform/account.js"
 import { BottomNav } from "./BottomNav.js"
+import { Headline } from "./Headline.js"
 import { NightColours } from "./NightColours.js"
 import { ListView } from "./ListView.js"
 import { appear, screen as screenMotion } from "./motion.js"
@@ -43,45 +43,49 @@ import { StoryView } from "./trips/StoryView.js"
 import { Areas } from "./maps/AreasScreen.js"
 import { CardView } from "./safety/CardView.js"
 import { Emergency } from "./safety/Emergency.js"
-import { NetworkBadge } from "./NetworkBadge.js"
 import { Here } from "./maps/Here.js"
+
+/** Screens that draw their own headline, under a map or in their own words. */
+const OWN_HEADLINE = new Set<Screen>(["welcome", "trips", "trip", "day", "drive"])
+/** Screens whose headline is the trip's name, the hut's, or the day's. */
+const TRIP_TITLED = new Set<Screen>(["ideas", "hut", "climb"])
 
 const TITLES: Record<Screen, string> = {
   account: "Account",
   login: "Log in",
   welcome: APP_NAME,
   name: "Your name",
-  recovery: "Way back in",
+  recovery: "If you lose this phone",
   restore: "Get your trips back",
   trips: "Your trips",
   new: "Plan a trip",
   trip: "Trip",
   day: "Day",
-  ticket: "Ticket",
-  money: "Money",
+  ticket: "Your ticket",
+  money: "Money for the trip",
   cost: "Add a cost",
-  packing: "Packing",
-  ideas: "Ideas",
-  clash: "Two bookings",
+  packing: "Packing list",
+  ideas: "Ideas for the trip",
+  clash: "Booked twice",
   history: "What changed",
   drive: "The drive",
-  hut: "The hut",
-  book: "Hut book",
+  hut: "The hut ahead",
+  book: "The hut book",
   invite: "Invite someone",
-  checkin: "Check in",
+  checkin: "Tell someone you’re OK",
   battery: "Battery plan",
   climb: "The climb",
   story: "The finished trip",
   maps: "Offline maps",
   emergency: "Emergency",
   card: "Emergency card",
-  here: "Here",
+  here: "Where you are",
   list: "Sync test list",
-  sync: "Sync",
-  file: "Trip file",
-  settings: "Settings",
+  sync: "No internet needed",
+  file: "Send a trip file",
+  settings: "Your settings",
   test: "Sync test",
-  install: "Install",
+  install: "Put it on your home screen",
 }
 
 /** Each screen keeps its own place when you come back to it. */
@@ -133,35 +137,34 @@ export function App() {
 
   return (
     <div className="app">
-      <header className={`app-header${screen === "welcome" ? " bare" : ""}`}>
-        {back && (
+      <div className="top-fade" aria-hidden="true" />
+      <div className="top-bar">
+        {back ? (
           <a className="icon-button" href={back.href} aria-label={back.label}>
-            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
               <path d="M14 4L7 11L14 18" />
             </svg>
           </a>
+        ) : (
+          <a className="wordmark" href={firstRun ? undefined : hrefFor("trips")}>
+            {APP_NAME}
+          </a>
         )}
-        <AppMark screenKey={location.hash || "#"} busy={opening.state === "opening"} link={!firstRun && screen !== "trips"} />
-        <h1>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span key={location.hash || "#"} className="title-text" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.15 }}>
-          {route.tripId && route.screen !== "ticket" && route.screen !== "emergency" && route.screen !== "money" && route.screen !== "cost" && route.screen !== "packing" && route.screen !== "clash" && route.screen !== "history" && route.screen !== "battery" && route.screen !== "book" && route.screen !== "invite" && route.screen !== "checkin" && opening.state === "open" ? (
-            <TripTitle device={opening.value} tripId={route.tripId} day={route.day} ideas={screen === "ideas"} drive={screen === "drive"} hut={screen === "hut" ? route.itemId : undefined} climb={screen === "climb"} />
-          ) : screen === "history" && route.when ? (
-            "The trip as it was"
-          ) : screen === "cost" && route.itemId ? (
-            "Correct a cost"
-          ) : (
-            TITLES[screen]
-          )}
-            </motion.span>
-          </AnimatePresence>
-        </h1>
-        <NetworkBadge />
-      </header>
+      </div>
 
       <main className="page">
         <UpdateBanner />
+        {!OWN_HEADLINE.has(screen) && opening.state === "open" && (
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div key={location.hash || "#"} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.15 }}>
+              {route.tripId && TRIP_TITLED.has(screen) ? (
+                <TripTitle device={opening.value} tripId={route.tripId} day={route.day} ideas={screen === "ideas"} hut={screen === "hut" ? route.itemId : undefined} climb={screen === "climb"} />
+              ) : (
+                <Headline text={screen === "history" && route.when ? "The trip as it was" : screen === "cost" && route.itemId ? "Correct a cost" : TITLES[screen]} />
+              )}
+            </motion.div>
+          </AnimatePresence>
+        )}
         <AnimatePresence mode="wait" initial={false}>
           {opening.state === "opening" && <Opening key="opening" />}
         </AnimatePresence>
@@ -385,23 +388,23 @@ function backFor(route: ReturnType<typeof useRoute>, setupDone: boolean): { href
   return null
 }
 
-/** The trip's name, or the day, as the header title. */
-function TripTitle({ device, tripId, day, ideas, drive, hut, climb }: { device: Device; tripId: string; day?: string; ideas?: boolean; drive?: boolean; hut?: string; climb?: boolean }) {
+/** The trip's name, the hut's, or the day's, as the headline. */
+function TripTitle({ device, tripId, day, ideas, hut, climb }: { device: Device; tripId: string; day?: string; ideas?: boolean; hut?: string; climb?: boolean }) {
   const opening = usePlan(device, tripId)
   const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
+  return <Headline text={tripTitle(plan, day, { ideas, hut, climb })} />
+}
+
+function tripTitle(plan: PlanDoc | undefined, day: string | undefined, { ideas, hut, climb }: { ideas?: boolean; hut?: string; climb?: boolean }): string {
   if (hut) {
     const item = plan?.items[hut]
-    return <>{item ? item.text || item.place?.name.split(",")[0] || "The hut" : "The hut"}</>
+    return item ? item.text || item.place?.name.split(",")[0] || "The hut" : "The hut"
   }
   if (climb && day) {
     const n = plan ? dayNumber(plan, day) : 0
-    return <>{n > 0 ? `Day ${n}, the climb` : "The climb"}</>
+    return n > 0 ? `Day ${n}, the climb` : "The climb"
   }
-  if (drive && day) {
-    const last = plan ? placedStops(plan, day).at(-1) : undefined
-    return <>{last ? `Drive to ${(last.text || last.place?.name || "").split(",")[0]}` : "The drive"}</>
-  }
-  if (ideas) return <>{plan ? `Ideas for ${plan.where?.name.split(",")[0] || plan.name}` : "Ideas"}</>
-  if (day) return <>{day === "none" ? "Not on a day yet" : formatDay(day)}</>
-  return <>{plan?.name ?? "Trip"}</>
+  if (ideas) return plan ? `Ideas for ${plan.where?.name.split(",")[0] || plan.name}` : "Ideas"
+  if (day) return day === "none" ? "Not on a day yet" : formatDay(day)
+  return plan?.name ?? "Trip"
 }

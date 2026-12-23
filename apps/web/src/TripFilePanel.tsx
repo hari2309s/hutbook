@@ -49,7 +49,6 @@ export function TripFilePanel() {
 
   return (
     <section aria-label="Trip file">
-      <h2 className="title">Send a trip file</h2>
       <p className="subtitle">For when the phones can't connect. Send it by AirDrop, Nearby Share or a message.</p>
       <div className="stack">
         <button className="button" onClick={() => void send()}>

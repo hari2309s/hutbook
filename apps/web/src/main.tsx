@@ -1,6 +1,7 @@
 import { MotionConfig } from "motion/react"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
+import "@fontsource/overpass/300.css"
 import "@fontsource/overpass/400.css"
 import "@fontsource/overpass/700.css"
 import "./styles.css"

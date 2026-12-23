@@ -31,7 +31,6 @@ export function Install() {
 
   return (
     <section aria-label="Install">
-      <h2 className="title large">Put it on your home screen</h2>
       <p className="lead">In a browser tab, your phone may clear the saved list to free up space. Installed, it’s much safer.</p>
 
       <div className="segmented" role="group" aria-label="Your phone">

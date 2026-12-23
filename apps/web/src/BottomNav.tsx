@@ -2,57 +2,57 @@ import { motion } from "motion/react"
 import { settle } from "./motion.js"
 import { goTo, hrefFor, type Screen } from "./nav.js"
 
-// The main menu from the designs: four places and a slate "+" in the middle.
+// The main menu from the designs (D31): four words and an ink "+" in the
+// middle, in a box with rounded corners. The tab you're on is highlighted
+// and underlined.
 
-const ICON = {
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: 2,
-  strokeLinecap: "round",
-  strokeLinejoin: "round",
-} as const
+type Place = "trips" | "here" | "sync" | "settings"
 
-const icons: Record<"trips" | "here" | "sync" | "settings", React.ReactNode> = {
-  // A folded map, as in the designs.
-  trips: <path d="M3 6L9 3.5L15 6L21 3.5V18L15 20.5L9 18L3 20.5ZM9 3.5V18M15 6V20.5" />,
-  // Cross hairs: where am I.
-  here: (
-    <>
-      <circle cx="12" cy="12" r="6" />
-      <path d="M12 2V6M12 18V22M2 12H6M18 12H22" />
-    </>
-  ),
-  sync: <path d="M4 9A8.5 8.5 0 0 1 19 7M20 3V8H15M20 15A8.5 8.5 0 0 1 5 17M4 21V16H9" />,
-  settings: (
-    <>
-      <path d="M3 7H12M18 7H21M3 17H6M12 17H21" />
-      <circle cx="15" cy="7" r="3" />
-      <circle cx="9" cy="17" r="3" />
-    </>
-  ),
-}
-
-const places: { screen: keyof typeof icons; label: string }[] = [
+const places: { screen: Place; label: string }[] = [
   { screen: "trips", label: "Trips" },
   { screen: "here", label: "Here" },
   { screen: "sync", label: "Sync" },
   { screen: "settings", label: "Settings" },
 ]
 
+/** Which tab a screen belongs to. */
+const UNDER: Partial<Record<Screen, Place>> = {
+  test: "settings",
+  install: "settings",
+  maps: "settings",
+  list: "settings",
+  account: "settings",
+  login: "settings",
+  battery: "settings",
+  card: "settings",
+  new: "trips",
+  trip: "trips",
+  day: "trips",
+  ticket: "trips",
+  money: "trips",
+  cost: "trips",
+  packing: "trips",
+  ideas: "trips",
+  clash: "trips",
+  story: "trips",
+  drive: "trips",
+  invite: "trips",
+  emergency: "trips",
+  hut: "here",
+  book: "here",
+  climb: "here",
+  history: "sync",
+  file: "sync",
+}
+
 export function BottomNav({ current }: { current: Screen }) {
+  const tab = UNDER[current] ?? current
   const link = ({ screen, label }: (typeof places)[number]) => {
-    const here =
-      current === screen ||
-      (screen === "settings" && (current === "test" || current === "install" || current === "maps" || current === "list" || current === "account" || current === "login" || current === "battery")) ||
-      (screen === "trips" && (current === "new" || current === "trip" || current === "day" || current === "ticket" || current === "money" || current === "cost" || current === "packing" || current === "ideas" || current === "clash" || current === "history" || current === "story" || current === "drive" || current === "hut" || current === "climb" || current === "emergency")) ||
-      (screen === "sync" && current === "file")
+    const here = tab === screen
     return (
       <a key={screen} href={hrefFor(screen)} className={`nav-item${here ? " here" : ""}`} aria-current={here ? "page" : undefined}>
-        {here && <motion.span className="nav-bar" layoutId="nav-bar" transition={settle} />}
-        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" {...ICON}>
-          {icons[screen]}
-        </svg>
-        {label}
+        {here && <motion.span className="nav-mark" layoutId="nav-mark" transition={settle} />}
+        <span className="nav-word">{label}</span>
       </a>
     )
   }
@@ -77,8 +77,8 @@ export function BottomNav({ current }: { current: Screen }) {
           })
         }}
       >
-        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none" style={{ stroke: "var(--on-action)" }} strokeWidth="3" strokeLinecap="round">
-          <path d="M13 4V22M4 13H22" />
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <path d="M11 4V18M4 11H18" />
         </svg>
       </button>
       {places.slice(2).map(link)}

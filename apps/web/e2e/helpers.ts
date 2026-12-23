@@ -2,6 +2,9 @@ import { expect, type Page } from "@playwright/test"
 
 export type Place = "List" | "Sync" | "Trip file" | "Settings"
 
+/** Each screen's headline (D31). */
+const HEADLINES: Record<Place, string> = { List: "Sync test list", Sync: "No internet needed", "Trip file": "Send a trip file", Settings: "Your settings" }
+
 /** Moves to a screen with the menu at the bottom, as a person would. */
 export async function go(page: Page, place: Place) {
   if (place === "List") {
@@ -14,7 +17,7 @@ export async function go(page: Page, place: Place) {
   } else {
     await page.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name: place, exact: true }).click()
   }
-  await expect(page.getByRole("heading", { level: 1, name: place === "List" ? "Sync test list" : place })).toBeVisible()
+  await expect(page.getByRole("heading", { level: 1, name: HEADLINES[place] })).toBeVisible()
 }
 
 /** Adds an item on the list screen and waits until it is written to storage. */

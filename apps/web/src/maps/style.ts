@@ -6,40 +6,40 @@ import type { StyleSpecification, VectorSourceSpecification } from "maplibre-gl"
 // Every line is drawn exactly as the data has it: no smoothing.
 
 const LIGHT = {
-  land: "#F7F2EC",
+  land: "#EED9CD",
   /** Routes and lines people drew. */
-  route: "#464E57",
-  /** Stops and places on the trip, with an ink ring. */
-  clay: "#B88E78",
+  route: "#24282D",
+  /** Stops and places on the trip: page-coloured, with an ink ring. */
+  clay: "#FCFAF7",
   /** The ring round a stop. */
   ink: "#24282D",
   /** Labels and your position. */
   text: "#24282D",
   muted: "#464E57",
-  line: "#AFA69C",
-  border: "#8E857C",
+  line: "#CDA997",
+  border: "#CDA997",
   soft: "#D8C8BB",
-  bone: "#E6DDD3",
-  water: "#C4C1BC",
-  waterEdge: "#AFA69C",
-  halo: "#F7F2EC",
+  bone: "#E8D2C6",
+  water: "#DCBBA9",
+  waterEdge: "#B98F7B",
+  halo: "#EED9CD",
 }
 
-/** Dark theme maps (D22): deep clay, with cream routes and stops. */
+/** Dark theme maps (D22, D31): deep clay land, with cream routes and stops. */
 const DARK: typeof LIGHT = {
-  land: "#6E4F42",
+  land: "#5A4034",
   route: "#F7F2EC",
-  clay: "#F7F2EC",
-  ink: "#1C140F",
+  clay: "#261B16",
+  ink: "#F7F2EC",
   text: "#F7F2EC",
   muted: "#D8C8BB",
-  line: "#8F6D5D",
-  border: "#AB8874",
-  soft: "#4C3A30",
-  bone: "#5F4A3E",
+  line: "#7D5C4C",
+  border: "#7D5C4C",
+  soft: "#5A4337",
+  bone: "#573D31",
   water: "#2B1D16",
-  waterEdge: "#8F6D5D",
-  halo: "#2B1D16",
+  waterEdge: "#A98370",
+  halo: "#5A4034",
 }
 
 /** The map colours for the theme showing now. Read when a map is made. */
