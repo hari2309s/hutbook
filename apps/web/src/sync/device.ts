@@ -22,7 +22,7 @@ import { documentStorage, requestPersistence } from "../platform/storage.js"
 import { startStatusExchange } from "./peerStatus.js"
 import { trackSave } from "./saving.js"
 import { openSharedList } from "./sharedList.js"
-import { openPersonal } from "./trips.js"
+import { openAllTrips, openPersonal } from "./trips.js"
 import { setAuthor } from "./history.js"
 
 // One device per browser profile (or per `?device=` slot while testing):
@@ -46,6 +46,9 @@ async function openDevice() {
   document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && flush())
   addEventListener("pagehide", flush)
   const device = { slot, identity, backend, repo, list, personal, persistence, firstSetup: setup }
+  // Your trips, before the opening screen goes: else the first screen
+  // showed blank for a moment between it and the trips.
+  await openAllTrips(device)
   startStatusExchange(device)
   return device
 }

@@ -50,9 +50,13 @@ const plans = new Map<string, Promise<DocHandle<PlanDoc, any>>>()
 // The same handles once they have opened, so a screen shown again has its
 // trip at once instead of an empty frame while a promise settles.
 const openPlans = new Map<string, Opening<DocHandle<PlanDoc, any>>>()
+// Trips in your list whose last open failed: not on this phone yet. Your
+// trips leaves them out at once rather than waiting on them each time.
+const notHere = new Set<string>()
 
 function keepOpen(id: string, handle: DocHandle<PlanDoc, any>) {
   openPlans.set(id, { state: "open", value: handle })
+  notHere.delete(id)
 }
 
 export function openPlan(device: Device, id: string): Promise<DocHandle<PlanDoc, any>> {
@@ -62,11 +66,25 @@ export function openPlan(device: Device, id: string): Promise<DocHandle<PlanDoc,
     p.then(
       (handle) => keepOpen(id, handle),
       // A failed open may succeed later (a peer brings it): don't keep the failure.
-      () => plans.delete(id),
+      () => {
+        plans.delete(id)
+        notHere.add(id)
+      },
     )
     plans.set(id, p)
   }
   return p
+}
+
+/**
+ * Opens every trip in your list, archived ones too. Part of opening the
+ * phone's storage, so Your trips and any trip have their plans on their first
+ * frame, with no blank page after "Opening your trips". Trips not on this
+ * phone fail at once (no other phone is connected yet) and are left out.
+ */
+export async function openAllTrips(device: Device): Promise<void> {
+  const personal = device.personal.doc()
+  await Promise.allSettled([...myTrips(personal), ...archivedTrips(personal)].map((r) => openPlan(device, r.id)))
 }
 
 const OPENING: Opening<never> = { state: "opening" }
@@ -115,14 +133,14 @@ function summaries(handles: DocHandle<PlanDoc, any>[], personal: PersonalDoc): T
   return handles.map((h) => ({ id: h.documentId as string, plan: h.doc(), archived: archived.has(h.documentId) }))
 }
 
-/** Your trips straight away, if every one of them is already open; else nothing yet. */
+/** Your trips straight away, if every one of them has already opened or failed to; else nothing yet. */
 function tripsIfOpen(personal: PersonalDoc | undefined): Opening<TripSummary[]> {
   if (!personal) return OPENING
   const handles: DocHandle<PlanDoc, any>[] = []
   for (const r of [...myTrips(personal), ...archivedTrips(personal)]) {
     const open = openPlans.get(r.id)
-    if (open?.state !== "open") return OPENING
-    handles.push(open.value)
+    if (open?.state === "open") handles.push(open.value)
+    else if (!notHere.has(r.id)) return OPENING
   }
   return { state: "open", value: summaries(handles, personal) }
 }

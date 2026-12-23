@@ -1,7 +1,7 @@
 import { Map as MapLibre, setWorkerUrl, type GeoJSONSource, type StyleSpecification, Marker } from "maplibre-gl"
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
 import "maplibre-gl/dist/maplibre-gl.css"
-import { useEffect, useRef } from "react"
+import { useLayoutEffect, useRef } from "react"
 import { goToTrip } from "../nav.js"
 import { mapColours } from "./style.js"
 import { useTheme } from "../platform/theme.js"
@@ -57,72 +57,146 @@ function style(): StyleSpecification {
   }
 }
 
+// The world map is kept for the whole visit and moved from screen to screen,
+// so Your trips and each trip show it on their first frame. Made afresh on
+// each screen, it stood empty for half a second or more on a phone while the
+// map started and read the world again: a blank band at the top of nearly
+// every screen, like the "Opening your trips" page.
+
+type Live = {
+  map: MapLibre
+  /** The map's own element, moved into whichever screen shows the map. */
+  el: HTMLDivElement
+  theme: string
+  ready: boolean
+  whenReady?: () => void
+  labels: Marker[]
+  taken: boolean
+  gone: boolean
+}
+
+/** The kept map, if one was made. A second one is made only if two screens show a map at once. */
+let kept: Live | undefined
+/** Where the kept map waits between screens: off screen, at the size it was shown. */
+let parking: HTMLDivElement | undefined
+
+const START = { center: [10, 35] as [number, number], zoom: 0.6 }
+
+function makeMap(theme: string): Live {
+  const C = mapColours()
+  const el = document.createElement("div")
+  el.style.width = "100%"
+  el.style.height = "100%"
+  const m = new MapLibre({
+    container: el,
+    style: style(),
+    ...START,
+    maxZoom: MAX_ZOOM,
+    attributionControl: false,
+    dragRotate: false,
+    pitchWithRotate: false,
+  })
+  m.touchZoomRotate.disableRotation()
+  const live: Live = { map: m, el, theme, ready: false, labels: [], taken: false, gone: false }
+  m.on("load", () => {
+    void loadWorld()
+      .then((w) => {
+        if (live.gone) return
+        for (const k of ["land", "borders", "lakes", "rivers"] as const) (m.getSource(k) as GeoJSONSource).setData(w.layers[k] as never)
+      })
+      .catch(() => undefined)
+    m.addSource("stops", { type: "geojson", data: empty as never })
+    m.addLayer({ id: "stops", type: "line", source: "stops", paint: { "line-color": C.text, "line-width": 2.4, "line-dasharray": [1, 1.5] } })
+    m.addSource("places", { type: "geojson", data: empty as never })
+    m.addLayer({
+      id: "places",
+      type: "circle",
+      source: "places",
+      paint: { "circle-radius": 5.5, "circle-color": C.clay, "circle-stroke-color": C.ink, "circle-stroke-width": 2 },
+    })
+    m.addSource("me", { type: "geojson", data: empty as never })
+    m.addLayer({
+      id: "me",
+      type: "circle",
+      source: "me",
+      paint: { "circle-radius": 6, "circle-color": C.text, "circle-stroke-color": C.halo, "circle-stroke-width": 2.5 },
+    })
+    m.addLayer({
+      id: "me-label",
+      type: "symbol",
+      source: "me",
+      layout: { "text-field": ["get", "label"], "text-font": ["Noto Sans Medium"], "text-size": 13, "text-anchor": "top-left", "text-offset": [0.5, 0.3] },
+      paint: { "text-color": C.text, "text-halo-color": C.halo, "text-halo-width": 2 },
+    })
+    m.on("click", "places", (e) => {
+      const id = e.features?.[0]?.properties?.tripId as string | undefined
+      if (id) goToTrip(id)
+    })
+    m.on("mouseenter", "places", () => (m.getCanvas().style.cursor = "pointer"))
+    m.on("mouseleave", "places", () => (m.getCanvas().style.cursor = ""))
+    live.ready = true
+    live.whenReady?.()
+  })
+  return live
+}
+
+function drop(live: Live) {
+  live.gone = true
+  live.map.remove()
+  live.el.remove()
+}
+
+/** The kept map for this screen if it's free and in this theme; else a new one. */
+function take(box: HTMLDivElement, theme: string): Live {
+  let live: Live
+  if (kept && !kept.taken && kept.theme === theme) live = kept
+  else {
+    live = makeMap(theme)
+    if (!kept?.taken) {
+      if (kept) drop(kept)
+      kept = live
+    }
+  }
+  live.taken = true
+  box.appendChild(live.el)
+  // Same size as before, nothing to do; else fit the new box.
+  live.map.resize()
+  return live
+}
+
+/** Parks the kept map with nothing of this screen's on it, or drops a spare one. */
+function release(live: Live) {
+  live.taken = false
+  live.whenReady = undefined
+  if (live !== kept) return drop(live)
+  for (const l of live.labels) l.remove()
+  live.labels = []
+  if (live.ready) for (const k of ["places", "stops", "me"]) (live.map.getSource(k) as GeoJSONSource | undefined)?.setData(empty as never)
+  if (!parking) {
+    parking = document.createElement("div")
+    parking.setAttribute("aria-hidden", "true")
+    Object.assign(parking.style, { position: "fixed", top: "0", left: "-10000px", visibility: "hidden", pointerEvents: "none" })
+    document.body.appendChild(parking)
+  }
+  // Keep its size, so the map isn't resized (and wiped) while it waits.
+  const { width, height } = live.el.getBoundingClientRect()
+  if (width && height) Object.assign(parking.style, { width: `${width}px`, height: `${height}px` })
+  parking.appendChild(live.el)
+}
+
 export default function OverviewMap({ places, stops = [], label, locate: canLocate = true }: { places: OverviewPlace[]; stops?: [number, number][]; label: string; locate?: boolean }) {
   const box = useRef<HTMLDivElement>(null)
-  const map = useRef<MapLibre>(undefined)
-  const whenReady = useRef<() => void>(undefined)
-  const labels = useRef<Marker[]>([])
+  const map = useRef<Live>(undefined)
 
   const theme = useTheme()
-  useEffect(() => {
+  // Before the first paint, so the screen never shows the box empty.
+  useLayoutEffect(() => {
     if (!box.current) return
-    const C = mapColours()
-    const m = new MapLibre({
-      container: box.current,
-      style: style(),
-      center: [10, 35],
-      zoom: 0.6,
-      maxZoom: MAX_ZOOM,
-      attributionControl: false,
-      dragRotate: false,
-      pitchWithRotate: false,
-    })
-    m.touchZoomRotate.disableRotation()
-    map.current = m
-    let gone = false
-    m.on("load", () => {
-      void loadWorld()
-        .then((w) => {
-          if (gone) return
-          for (const k of ["land", "borders", "lakes", "rivers"] as const) (m.getSource(k) as GeoJSONSource).setData(w.layers[k] as never)
-        })
-        .catch(() => undefined)
-      m.addSource("stops", { type: "geojson", data: empty as never })
-      m.addLayer({ id: "stops", type: "line", source: "stops", paint: { "line-color": C.text, "line-width": 2.4, "line-dasharray": [1, 1.5] } })
-      m.addSource("places", { type: "geojson", data: empty as never })
-      m.addLayer({
-        id: "places",
-        type: "circle",
-        source: "places",
-        paint: { "circle-radius": 5.5, "circle-color": C.clay, "circle-stroke-color": C.ink, "circle-stroke-width": 2 },
-      })
-      m.addSource("me", { type: "geojson", data: empty as never })
-      m.addLayer({
-        id: "me",
-        type: "circle",
-        source: "me",
-        paint: { "circle-radius": 6, "circle-color": C.text, "circle-stroke-color": C.halo, "circle-stroke-width": 2.5 },
-      })
-      m.addLayer({
-        id: "me-label",
-        type: "symbol",
-        source: "me",
-        layout: { "text-field": ["get", "label"], "text-font": ["Noto Sans Medium"], "text-size": 13, "text-anchor": "top-left", "text-offset": [0.5, 0.3] },
-        paint: { "text-color": C.text, "text-halo-color": C.halo, "text-halo-width": 2 },
-      })
-      m.on("click", "places", (e) => {
-        const id = e.features?.[0]?.properties?.tripId as string | undefined
-        if (id) goToTrip(id)
-      })
-      m.on("mouseenter", "places", () => (m.getCanvas().style.cursor = "pointer"))
-      m.on("mouseleave", "places", () => (m.getCanvas().style.cursor = ""))
-      whenReady.current?.()
-    })
+    const live = take(box.current, theme)
+    map.current = live
     return () => {
-      gone = true
-      labels.current = []
-      m.remove()
       map.current = undefined
+      release(live)
     }
   }, [theme])
 
@@ -131,9 +205,10 @@ export default function OverviewMap({ places, stops = [], label, locate: canLoca
 
   // Places, lines and your position change without redrawing the map.
   const key = JSON.stringify([places, stops, here, theme])
-  useEffect(() => {
-    const m = map.current
-    if (!m) return
+  useLayoutEffect(() => {
+    const live = map.current
+    if (!live) return
+    const m = live.map
     const show = () => {
       ;(m.getSource("places") as GeoJSONSource | undefined)?.setData({
         type: "FeatureCollection",
@@ -141,8 +216,8 @@ export default function OverviewMap({ places, stops = [], label, locate: canLoca
       })
       // Names in the app's own font (design 02), each on the side away
       // from its nearest neighbour so it stays clear of the line.
-      for (const l of labels.current) l.remove()
-      labels.current = places.flatMap((p) => {
+      for (const l of live.labels) l.remove()
+      live.labels = places.flatMap((p) => {
         if (!p.label) return []
         const el = document.createElement("span")
         const left = labelGoesLeft(p, places)
@@ -170,10 +245,15 @@ export default function OverviewMap({ places, stops = [], label, locate: canLoca
           ],
           { padding: { top: header + 40, bottom: 40, left: 50, right: 50 }, maxZoom: 5, animate: false },
         )
+      } else {
+        // The kept map may still be where another screen left it.
+        m.jumpTo(START)
       }
+      // Draw now, in this screen's place, before the screen is painted.
+      m.redraw()
     }
-    if (m.getSource("places")) show()
-    else whenReady.current = show
+    if (live.ready) show()
+    else live.whenReady = show
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
 
