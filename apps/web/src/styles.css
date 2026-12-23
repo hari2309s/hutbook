@@ -2782,3 +2782,98 @@ code {
   line-height: 1.3;
   text-align: center;
 }
+
+/* ---------------------------------------------------------------- ideas (design 37) */
+
+.ideas-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.ideas-sub {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.ideas-list {
+  margin: 7px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ideas-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px;
+  gap: 10px;
+  align-items: center;
+  min-height: 84px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.ideas-name,
+.ideas-from,
+.ideas-who {
+  display: block;
+}
+
+.ideas-name {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.ideas-from {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.ideas-who {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.ideas-vote {
+  height: 48px;
+  padding: var(--nudge) 0 0;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--light);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.ideas-vote[aria-pressed="true"] {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--on-action);
+}
+
+.ideas-add {
+  margin-top: 18px;
+}
+
+.ideas-add .field-label {
+  font-size: 15px;
+}
+
+.ideas-hint {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.ideas .stack {
+  margin-top: 39px;
+}
