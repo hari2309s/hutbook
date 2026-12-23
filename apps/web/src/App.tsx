@@ -45,12 +45,13 @@ import { CardView } from "./safety/CardView.js"
 import { LockScreen } from "./LockScreen.js"
 import { useLock } from "./platform/lock.js"
 import { deviceSlot } from "./platform/slot.js"
+import { SaveTripMap } from "./maps/SaveTripMap.js"
 import { Emergency } from "./safety/Emergency.js"
 import { Here } from "./maps/Here.js"
 import { SearchView } from "./trips/SearchView.js"
 
 /** Screens that draw their own headline, under a map or in their own words. */
-const OWN_HEADLINE = new Set<Screen>(["welcome", "trips", "trip", "day", "drive", "ticket", "money", "story", "packing", "battery", "here", "checkin", "climb", ...(__SHOW_DRAFTS__ ? (["emergency"] as const) : [])])
+const OWN_HEADLINE = new Set<Screen>(["savemap", "welcome", "trips", "trip", "day", "drive", "ticket", "money", "story", "packing", "battery", "here", "checkin", "climb", ...(__SHOW_DRAFTS__ ? (["emergency"] as const) : [])])
 /** Screens whose headline is the trip's name, the hut's, or the day's. */
 const TRIP_TITLED = new Set<Screen>(["ideas", "hut"])
 
@@ -80,6 +81,7 @@ const TITLES: Record<Screen, string> = {
   checkin: "Tell someone you’re OK",
   battery: "Battery plan",
   climb: "The climb",
+  savemap: "Offline map",
   story: "The finished trip",
   maps: "Offline maps",
   emergency: "Emergency",
@@ -331,6 +333,11 @@ export function App() {
                 <BatteryView device={opening.value} tripId={route.tripId} />
               </Screen>
             )}
+            {screen === "savemap" && route.tripId && (
+              <Screen key={`savemap-${route.tripId}`}>
+                <SaveTripMap device={opening.value} tripId={route.tripId} />
+              </Screen>
+            )}
             {screen === "climb" && route.tripId && route.day && (
               <Screen key={`climb-${route.tripId}-${route.day}`}>
                 <ClimbView device={opening.value} tripId={route.tripId} day={route.day} />
@@ -402,6 +409,7 @@ function backFor(route: ReturnType<typeof useRoute>, setupDone: boolean): { href
   if (route.screen === "invite" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "hut" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "battery") return route.tripId ? { href: tripHref(route.tripId), label: "Back to the trip" } : { href: hrefFor("settings"), label: "Back to settings" }
+  if (route.screen === "savemap" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "climb" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "drive" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "story" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }

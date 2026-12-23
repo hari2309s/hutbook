@@ -60,50 +60,134 @@ export async function latestBuild(): Promise<string> {
 
 export class AreaTooBig extends Error {}
 
+/** How far either side of the route a strip reaches. */
+export const STRIP_KM = 3
 /**
- * Saves the map around a trip's places. Carries on from tiles already stored.
- * Progress counts only tiles written to the phone. Stops when the app goes
- * to the background.
+ * Used only to say about how big a map will be before saving it: OpenStreetMap
+ * tiles vary a lot, so it is shown as "about", and the real size as it saves.
  */
-export async function saveTripArea(device: Device, id: string, name: string, points: MapPoint[]): Promise<void> {
-  if (downloadOf(id)?.state === "running") return
+const TYPICAL_TILE = 25_000
+
+export type Tile = [number, number, number]
+export type AreaPlan = { kind: "strip" | "area"; bounds: Bounds; tiles: Tile[]; about: string; estimate: number }
+
+const R = 6371
+const tileLon = (x: number, z: number) => (x / 2 ** z) * 360 - 180
+const tileLat = (y: number, z: number) => (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / 2 ** z))) * 180) / Math.PI
+
+/** Distance in km from a point to a polyline, on a local flat projection. */
+function kmToLine(lat: number, lon: number, line: { lat: number; lon: number }[]): number {
+  const k = Math.cos((lat * Math.PI) / 180)
+  const px = (p: { lat: number; lon: number }) => [((p.lon - lon) * Math.PI * R * k) / 180, ((p.lat - lat) * Math.PI * R) / 180] as const
+  let best = Infinity
+  for (let i = 0; i < line.length; i++) {
+    const [ax, ay] = px(line[i]!)
+    if (line.length === 1) return Math.hypot(ax, ay)
+    if (i === line.length - 1) break
+    const [bx, by] = px(line[i + 1]!)
+    const dx = bx - ax
+    const dy = by - ay
+    const t = dx || dy ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy))) : 0
+    best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy))
+  }
+  return best
+}
+
+/**
+ * The two choices of design 47. A strip follows the day tracks loaded from
+ * GPX files when there are any; otherwise the straight lines between stops,
+ * and it says which (rule 3). The whole area is the box around everything.
+ */
+export function planArea(kind: "strip" | "area", points: MapPoint[], tracks: { lat: number; lon: number }[][]): AreaPlan {
+  const all = [...points, ...tracks.flat().map((p) => ({ ...p, label: "" }))]
+  if (kind === "area") {
+    const bounds = boundsAround(all)
+    const tiles = tilesFor(bounds)
+    return { kind, bounds, tiles, about: "The whole area around the trip’s places", estimate: tiles.length * TYPICAL_TILE }
+  }
+  const lines = tracks.length > 0 ? tracks : [points]
+  const [w0, s0, e0, n0] = boundsAround(all)
+  // Widen the box so the strip fits at its ends.
+  const padLat = STRIP_KM / 111
+  const padLon = STRIP_KM / (111 * Math.max(0.2, Math.cos((((s0 + n0) / 2) * Math.PI) / 180)))
+  const bounds: Bounds = [Math.max(-180, w0 - padLon), Math.max(-85, s0 - padLat), Math.min(180, e0 + padLon), Math.min(85, n0 + padLat)]
+  const tiles: Tile[] = []
+  for (const [z, x, y] of tilesFor(bounds)) {
+    const lat = tileLat(y + 0.5, z)
+    const lon = tileLon(x + 0.5, z)
+    const half = (Math.hypot(1, 1) * 40075 * Math.cos((lat * Math.PI) / 180)) / 2 ** z / 2
+    if (lines.some((l) => kmToLine(lat, lon, l) <= STRIP_KM + half)) tiles.push([z, x, y])
+  }
+  const about =
+    tracks.length > 0 ? `A strip about ${STRIP_KM} km each side of your day tracks` : `A strip about ${STRIP_KM} km each side of the straight lines between stops`
+  return { kind, bounds, tiles, about, estimate: tiles.length * TYPICAL_TILE }
+}
+
+async function fingerprint(bytes: ArrayBuffer): Promise<string> {
+  const d = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))
+  return [...d.slice(0, 8)].map((b) => b.toString(16).padStart(2, "0")).join("")
+}
+
+const listOf = (tiles: Tile[]) => tiles.map((t) => t.join("/")).join(",")
+const tilesOf = (list: string): Tile[] => (list ? list.split(",").map((k) => k.split("/").map(Number) as Tile) : [])
+
+/** Starts saving a planned area, from scratch if anything about it changed. */
+export async function saveTripArea(device: Device, id: string, name: string, plan: AreaPlan): Promise<void> {
+  if (plan.tiles.length > MAX_TILES) throw new AreaTooBig()
   if (!navigator.onLine) throw new Error("No internet. Saving a map needs internet.")
   const store = mapStore(device)
-  const bounds = boundsAround(points)
-  const list = tilesFor(bounds)
-  if (list.length > MAX_TILES) throw new AreaTooBig()
-
   const build = await latestBuild()
+  const list = listOf(plan.tiles)
   let area = await store.area(id)
-  // A different build would mix two dates of map: start again.
-  if (area && (area.tiles?.build !== build || area.bounds.join() !== bounds.join())) {
+  // A different build or a different choice would mix two maps: start again.
+  if (area && (area.tiles?.build !== build || area.tiles?.list !== list)) {
     await store.remove(id)
     area = undefined
   }
   area ??= {
     id,
     name,
-    about: "Around this trip’s places",
-    bounds,
+    about: plan.about,
+    bounds: plan.bounds,
     bytes: 0,
     stored: 0,
     complete: false,
     builtAt: `${build.slice(0, 4)}-${build.slice(4, 6)}-${build.slice(6, 8)}`,
     source: "OpenStreetMap",
     savedAt: new Date().toISOString(),
-    tiles: { total: list.length, done: 0, build, maxzoom: MAX_ZOOM },
+    tiles: { total: plan.tiles.length, done: 0, build, maxzoom: MAX_ZOOM, kind: plan.kind, list },
   }
   await store.putArea(area)
   markChanged()
+  await fetchTiles(device, area)
+}
 
+/** Carries on saving an area already started, with the tiles it chose then. */
+export async function resumeTripArea(device: Device, id: string): Promise<void> {
+  const area = await mapStore(device).area(id)
+  if (!area?.tiles?.list) throw new Error("This map was saved by an older version. Choose an area again.")
+  if (!navigator.onLine) throw new Error("No internet. Saving a map needs internet.")
+  await fetchTiles(device, { ...area, complete: false })
+}
+
+/**
+ * Fetches every tile not yet stored. Carries on from what's there. Progress
+ * counts only tiles written to the phone. Stops when the app goes to the
+ * background.
+ */
+async function fetchTiles(device: Device, start: SavedArea): Promise<void> {
+  const id = start.id
+  if (downloadOf(id)?.state === "running") return
+  const store = mapStore(device)
+  const list = tilesOf(start.tiles!.list!)
   const abort = new AbortController()
   const onHide = () => document.visibilityState === "hidden" && abort.abort()
   document.addEventListener("visibilitychange", onHide)
-  setDownload(id, { state: "running", stored: area.stored, bytes: 0, done: area.tiles!.done, total: list.length }, abort)
+  setDownload(id, { state: "running", stored: start.stored, bytes: 0, done: start.tiles!.done, total: list.length }, abort)
 
-  const remote = new PMTiles(new FetchSource(`/tiles/basemap/${build}`))
+  const remote = new PMTiles(new FetchSource(`/tiles/basemap/${start.tiles!.build}`))
   let next = 0
-  let current = area
+  let current = start
   // Writes are serialised so progress and tiles always agree.
   let writing = Promise.resolve()
   const work = async () => {
@@ -112,13 +196,14 @@ export async function saveTripArea(device: Device, id: string, name: string, poi
       if (await store.hasTile(id, z, x, y)) continue
       const tile = await remote.getZxy(z, x, y, abort.signal)
       const bytes = tile?.data ?? new ArrayBuffer(0)
+      const hash = await fingerprint(bytes)
       writing = writing.then(async () => {
         current = {
           ...current,
           stored: current.stored + bytes.byteLength,
-          tiles: { ...current.tiles!, done: current.tiles!.done + 1 },
+          tiles: { ...current.tiles!, done: Math.min(list.length, current.tiles!.done + 1) },
         }
-        await store.putTile(current, z, x, y, bytes)
+        await store.putTile(current, z, x, y, bytes, hash)
         setDownload(id, { state: "running", stored: current.stored, bytes: 0, done: current.tiles!.done, total: list.length }, abort)
       })
       await writing
@@ -132,7 +217,7 @@ export async function saveTripArea(device: Device, id: string, name: string, poi
     let missing = 0
     for (const [z, x, y] of list) if (!(await store.hasTile(id, z, x, y))) missing++
     if (missing) throw new Error(`${missing} parts didn’t arrive. Try again to finish.`)
-    current = { ...current, complete: true, bytes: current.stored, tiles: { ...current.tiles!, done: list.length } }
+    current = { ...current, complete: true, bytes: current.stored, tiles: { ...current.tiles!, done: list.length, checkedAt: undefined } }
     await store.putArea(current)
     clearDownload(id)
   } catch (e) {
@@ -153,6 +238,55 @@ export async function saveTripArea(device: Device, id: string, name: string, poi
     document.removeEventListener("visibilitychange", onHide)
     markChanged()
   }
+}
+
+export type CheckResult = { total: number; missing: Tile[]; damaged: Tile[] }
+
+/**
+ * Design 50: reads every tile back from this phone and compares it with the
+ * fingerprint taken as it arrived. Nothing comes from the network here.
+ */
+export async function checkTripArea(device: Device, id: string, onProgress?: (done: number, total: number) => void): Promise<CheckResult> {
+  const store = mapStore(device)
+  const area = await store.area(id)
+  if (!area?.tiles?.list) throw new Error("This map was saved by an older version, so it can’t be checked.")
+  const list = tilesOf(area.tiles.list)
+  const missing: Tile[] = []
+  const damaged: Tile[] = []
+  for (let i = 0; i < list.length; i++) {
+    const [z, x, y] = list[i]!
+    const bytes = await store.tile(id, z, x, y)
+    const hash = await store.tileHash(id, z, x, y)
+    if (bytes === undefined) missing.push([z, x, y])
+    else if (hash !== undefined && hash !== (await fingerprint(bytes))) damaged.push([z, x, y])
+    if (i % 50 === 0 || i === list.length - 1) onProgress?.(i + 1, list.length)
+  }
+  if (missing.length === 0 && damaged.length === 0) {
+    await store.putArea({ ...area, tiles: { ...area.tiles, checkedAt: new Date().toISOString() } })
+    markChanged()
+  }
+  return { total: list.length, missing, damaged }
+}
+
+/** Design 52: forgets the bad tiles and fetches just those again. */
+export async function repairTripArea(device: Device, id: string, tiles: Tile[]): Promise<void> {
+  const store = mapStore(device)
+  const area = await store.area(id)
+  if (!area) return
+  await store.dropTiles(id, tiles)
+  const back: SavedArea = { ...area, complete: false, tiles: { ...area.tiles!, done: Math.max(0, area.tiles!.done - tiles.length), checkedAt: undefined } }
+  await store.putArea(back)
+  markChanged()
+  await fetchTiles(device, back)
+}
+
+/** Design 51: offer to remove the map once the trip is over. */
+export async function setRemoveAfter(device: Device, id: string, day: string | undefined): Promise<void> {
+  const store = mapStore(device)
+  const area = await store.area(id)
+  if (!area) return
+  await store.putArea({ ...area, removeAfter: day })
+  markChanged()
 }
 
 /** Reads a saved tile for the map. Missing tiles draw as empty, never invented. */

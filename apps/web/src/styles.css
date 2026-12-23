@@ -1736,7 +1736,7 @@ code {
   font-size: 15px;
 }
 
-.no-map a {
+.no-map a:not(.button) {
   color: var(--muted);
   font-weight: 400;
 }
@@ -5380,4 +5380,43 @@ section[aria-label="Sync"] .button-pair {
 
 .stack.checkin-page {
   margin-top: 12px;
+}
+
+/* ---------------------------------------------------------------- saving a trip's map (designs 47 to 52) */
+
+.savemap {
+  display: flex;
+  flex-direction: column;
+}
+
+.savemap-choice {
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  min-height: 64px;
+}
+
+.savemap-size {
+  font-size: 19px;
+  white-space: nowrap;
+}
+
+.savemap-facts {
+  margin-top: 8px;
+}
+
+.savemap-checks {
+  margin-top: 16px;
+}
+
+.savemap-remind {
+  margin-top: 16px;
+}
+
+.savemap-end {
+  display: grid;
+  gap: 8px;
+  margin-top: 28px;
+}
+
+.map-offer .squares {
+  margin: 4px 0 8px;
 }

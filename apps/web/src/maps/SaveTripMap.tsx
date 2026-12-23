@@ -1,0 +1,363 @@
+import { tripDays, type PlanDoc } from "@hutbook/core"
+import { motion } from "motion/react"
+import { useEffect, useMemo, useState } from "react"
+import { Headline } from "../Headline.js"
+import { Switch } from "../PairPanel.js"
+import { appear } from "../motion.js"
+import { tripHref } from "../nav.js"
+import { readTrack } from "../platform/trackStore.js"
+import type { Device } from "../sync/device.js"
+import { useDoc, usePlan } from "../sync/trips.js"
+import { tripPoints } from "../trips/points.js"
+import { stopDownload, useDownload, useSavedAreas } from "./areas.js"
+import { Overview } from "./Overview.js"
+import { SaveFacts } from "./SaveFacts.js"
+import { Squares } from "./Squares.js"
+import { AreaTooBig, checkTripArea, MAX_TILES, planArea, repairTripArea, resumeTripArea, saveTripArea, setRemoveAfter, type AreaPlan, type CheckResult } from "./tripArea.js"
+
+// Designs 47 to 52: saving a trip's map. Choose how much (47), a word about
+// Wi-Fi before a big one (48), the download (34, 49), then every part is
+// read back from this phone and compared with what arrived (50). Damaged
+// parts are fetched again (52); a checked map is ready (51). Sizes before
+// saving are estimates and say so; everything after is measured.
+
+const MB = (b: number) => (b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` : `${Math.max(1, Math.round(b / 1e6))} MB`)
+/** Over this estimate, ask about Wi-Fi first (design 48). */
+const BIG = 100e6
+
+export function SaveTripMap({ device, tripId }: { device: Device; tripId: string }) {
+  const opening = usePlan(device, tripId)
+  const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
+  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (!plan) return null
+  return <Flow device={device} tripId={tripId} plan={plan} />
+}
+
+function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: PlanDoc }) {
+  const id = `trip-${tripId}`
+  const areas = useSavedAreas(device)
+  const area = areas?.find((a) => a.id === id)
+  const d = useDownload(id)
+  const points = useMemo(() => tripPoints(plan), [plan])
+  const [tracks, setTracks] = useState<{ lat: number; lon: number }[][]>()
+  const [kind, setKind] = useState<"strip" | "area">("strip")
+  const [asking, setAsking] = useState(false)
+  const [error, setError] = useState<string>()
+  const [check, setCheck] = useState<{ done: number; total: number } | CheckResult>()
+
+  // The day tracks loaded from GPX files, read once from this phone.
+  useEffect(() => {
+    let live = true
+    void Promise.all(tripDays(plan).map((day) => readTrack(device.slot, `${tripId}/${day}`))).then((ts) => live && setTracks(ts.filter((t) => !!t).map((t) => t!.points)))
+    return () => {
+      live = false
+    }
+  }, [device.slot, tripId, plan])
+
+  const plans = useMemo(() => (tracks && points.length > 0 ? { strip: planArea("strip", points, tracks), area: planArea("area", points, tracks) } : undefined), [tracks, points])
+
+  // Once everything has arrived, check it (design 50). Runs once per finish.
+  const finished = area?.complete && !area.tiles?.checkedAt
+  useEffect(() => {
+    if (!finished) return
+    let live = true
+    setCheck({ done: 0, total: area!.tiles?.total ?? 0 })
+    checkTripArea(device, id, (done, total) => live && setCheck({ done, total })).then(
+      (r) => live && setCheck(r),
+      (e: unknown) => live && setError(e instanceof Error ? e.message : String(e)),
+    )
+    return () => {
+      live = false
+    }
+  }, [finished, device, id])
+
+  if (!areas || !tracks) return null
+
+  const run = async (go: () => Promise<void>) => {
+    setError(undefined)
+    try {
+      await go()
+    } catch (e) {
+      setError(e instanceof AreaTooBig ? "That’s too big for one map. Choose the strip, or save areas from Offline maps." : e instanceof Error ? e.message : String(e))
+    }
+  }
+  const errorLine = error && (
+    <p className="alert" role="alert">
+      {error}
+    </p>
+  )
+  const overview = <Overview places={points.map((p) => ({ lat: p.lat, lon: p.lon, label: p.label }))} stops={[]} label={`World map with the places in ${plan.name}`} locate={false} />
+
+  // ---------------------------------------------------------------- 51: ready
+  if (area?.complete && area.tiles?.checkedAt) {
+    const end = plan.dates?.end
+    return (
+      <motion.section aria-label="Map is ready" className="savemap" {...appear}>
+        {overview}
+        <Headline text="Map|is ready" />
+        <Squares done={1} total={1} label="Map saved" />
+        <p className="download-text">Every part read back from this phone and matched what arrived, {when(area.tiles.checkedAt)}.</p>
+        <dl className="facts savemap-facts">
+          <div>
+            <dt>Covers</dt>
+            <dd>{area.about}</dd>
+          </div>
+          <div>
+            <dt>Map from</dt>
+            <dd>
+              {area.source}, {new Date(area.builtAt).toLocaleDateString(undefined, { day: "numeric", month: "long" })}
+            </dd>
+          </div>
+          <div>
+            <dt>Uses</dt>
+            <dd>{MB(area.bytes)}</dd>
+          </div>
+        </dl>
+        {end && (
+          <div className="switch-block savemap-remind">
+            <label className="toggle-row">
+              <span>
+                <span className="row-name">Remind me to remove it</span>
+                <span className="row-sub">After the trip, in Offline maps, to free up space</span>
+              </span>
+              <input type="checkbox" role="switch" checked={area.removeAfter === end} onChange={(e) => void setRemoveAfter(device, id, e.target.checked ? end : undefined)} />
+              <Switch on={area.removeAfter === end} />
+            </label>
+          </div>
+        )}
+        <div className="savemap-end">
+          <a className="button" href={tripHref(tripId)}>
+            Back to the trip
+          </a>
+        </div>
+      </motion.section>
+    )
+  }
+
+  // ---------------------------------------------------------------- 50 and 52: checking
+  if (area?.complete && check) {
+    if ("missing" in check && (check.missing.length > 0 || check.damaged.length > 0)) {
+      const bad = [...check.damaged, ...check.missing]
+      const n = bad.length
+      return (
+        <motion.section aria-label="Damaged parts" className="savemap" {...appear}>
+          <Headline text={n === 1 ? "One part\nis damaged" : `${n} parts\nare damaged`} />
+          <p className="download-text">
+            The rest of the map is fine. {n === 1 ? "This one didn’t" : "These didn’t"} survive the download, or changed on this phone since.
+          </p>
+          <Squares done={check.total - n} total={check.total} label="Parts that are fine" />
+          <p className="download-text warn">Don’t set off yet. The map has {n === 1 ? "a hole" : "holes"} where {n === 1 ? "that part is" : "those parts are"}.</p>
+          {errorLine}
+          <div className="savemap-end">
+            <button type="button" className="button" onClick={() => void run(() => repairTripArea(device, id, bad))}>
+              Fetch {n === 1 ? "that one" : `those ${n}`} again
+            </button>
+            <a className="button secondary" href={tripHref(tripId)}>
+              Finish later
+            </a>
+          </div>
+        </motion.section>
+      )
+    }
+    const done = "missing" in check ? check.total : check.done
+    return (
+      <motion.section aria-label="Checking the map" className="savemap" {...appear}>
+        <Headline text="Checking|the map" />
+        <p className="download-text">Everything arrived. Now every part is read back from this phone and compared with what arrived.</p>
+        <Squares done={done} total={check.total || 1} label="Parts checked" />
+        <ul className="check-lines savemap-checks">
+          <li>
+            <span>
+              <span className="row-name">All {area.tiles?.total} parts arrived</span>
+              <span className="row-sub">{MB(area.bytes)}</span>
+            </span>
+            <Tick on />
+          </li>
+          <li>
+            <span>
+              <span className="row-name">No part is damaged</span>
+              <span className="row-sub">
+                {done} of {check.total} compared with the original
+              </span>
+            </span>
+            <Tick on={false} />
+          </li>
+        </ul>
+        <p className="download-text">Keep Hutbook open. If you close it, this check starts again next time.</p>
+        {errorLine}
+      </motion.section>
+    )
+  }
+
+  // ---------------------------------------------------------------- 34 and 49: saving
+  if (area && !area.complete) {
+    const running = d?.state === "running"
+    const failed = d?.state === "failed"
+    const done = d?.done ?? area.tiles?.done ?? 0
+    const total = d?.total ?? area.tiles?.total ?? 0
+    const stored = d?.stored ?? area.stored
+    return (
+      <motion.section aria-label="Saving the map" className="savemap" {...appear}>
+        <Headline text={failed ? "Connection|lost" : running ? `${done} of|${total} parts` : "Map not|finished"} />
+        <p className="download-name">{plan.name}</p>
+        <p className="download-about">
+          {stored > 0 ? `${MB(stored)} so far.` : "Nothing saved yet."} {failed || !running ? "Nothing you have is lost." : area.about}
+        </p>
+        <Squares done={done} total={total} label="Map saved so far" />
+        <p className={running ? "download-text" : "download-text warn"}>
+          {running ? "Keep the app open. Downloads stop when your phone locks." : "This map isn’t ready to use yet. Don’t leave without finishing it."}
+        </p>
+        {failed && d?.error && <p className="download-text">{d.error}</p>}
+        {!running && (
+          <ul className="check-lines savemap-checks">
+            <li>
+              <span>
+                <span className="row-name">Never from zero</span>
+                <span className="row-sub">Only the {total - done} missing parts are fetched.</span>
+              </span>
+            </li>
+            <li>
+              <span>
+                <span className="row-name">With Hutbook closed or locked</span>
+                <span className="row-sub">It waits. Open this screen again to carry on.</span>
+              </span>
+            </li>
+          </ul>
+        )}
+        {running && <SaveFacts from={`OpenStreetMap, ${new Date(area.builtAt).toLocaleDateString(undefined, { day: "numeric", month: "long" })}`} />}
+        {errorLine}
+        <div className="savemap-end">
+          {running ? (
+            <button type="button" className="button" onClick={() => stopDownload(id)}>
+              Pause
+            </button>
+          ) : (
+            <button type="button" className="button" onClick={() => void run(() => resumeTripArea(device, id))}>
+              {failed ? "Try again now" : "Carry on"}
+            </button>
+          )}
+          <a className="button secondary" href={tripHref(tripId)}>
+            Finish later
+          </a>
+        </div>
+      </motion.section>
+    )
+  }
+
+  // ---------------------------------------------------------------- 47 and 48: choose
+  if (!plans) {
+    return (
+      <motion.section aria-label="Choose an area" className="savemap" {...appear}>
+        <Headline text="Choose|an area" />
+        <p className="download-text">Pick a place from the suggestions for Where, or add a Place to a day, and the trip can have an offline map.</p>
+      </motion.section>
+    )
+  }
+  const picked: AreaPlan = plans[kind]
+  const tooBig = picked.tiles.length > MAX_TILES
+  const start = () => run(() => saveTripArea(device, id, plan.name, picked))
+
+  if (asking) {
+    return (
+      <motion.section aria-label="Before a big download" className="savemap" {...appear}>
+        <Headline text="Are you|on Wi-Fi?" />
+        <p className="download-text">This map is about {MB(picked.estimate)}. That’s a lot on mobile data, and it can cost extra abroad.</p>
+        <div className="notice download-why">
+          <p className="row-name">Why we ask</p>
+          <p>Some phones, iPhones included, don’t tell web apps which connection they’re using. Look for the Wi-Fi sign at the top of your screen.</p>
+        </div>
+        <p className="download-heading">Before you start</p>
+        <ol className="numbered download-steps" aria-label="Before you start">
+          {BEFORE.map(([title, detail], i) => (
+            <li key={title}>
+              <span className="number" aria-hidden="true">
+                {i + 1}
+              </span>
+              <span>
+                <span className="numbered-title">{title}</span>
+                {detail && <span className="numbered-detail">{detail}</span>}
+              </span>
+            </li>
+          ))}
+        </ol>
+        {errorLine}
+        <div className="savemap-end">
+          <button type="button" className="button" onClick={() => void start()}>
+            Yes, download now
+          </button>
+          <button type="button" className="button secondary" onClick={() => setAsking(false)}>
+            Not now
+          </button>
+        </div>
+      </motion.section>
+    )
+  }
+
+  return (
+    <motion.section aria-label="Choose an area" className="savemap" {...appear}>
+      {overview}
+      <Headline text="Choose|an area" />
+      <p className="download-text">{plan.name}. The map works offline only inside what you save.</p>
+      <div role="radiogroup" aria-label="How much map">
+        {(["strip", "area"] as const).map((k) => (
+          <button key={k} type="button" role="radio" aria-checked={kind === k} className="choice savemap-choice" onClick={() => setKind(k)}>
+            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+              <circle className="choice-ring" cx="12" cy="12" r="10" />
+              <circle className="choice-dot" cx="12" cy="12" r="5.5" />
+            </svg>
+            <span>
+              <span className="choice-name">{k === "strip" ? (tracks.length > 0 ? "Along the trail" : "Along the route") : "The whole area"}</span>
+              <span className="choice-sub">{k === "strip" ? (tracks.length > 0 ? "A strip either side of your tracks" : "A strip either side of the line between stops") : "Room for a detour"}</span>
+            </span>
+            <span className="figure savemap-size">{plans[k].tiles.length > MAX_TILES ? "Too big" : `about ${MB(plans[k].estimate)}`}</span>
+          </button>
+        ))}
+      </div>
+      <p className="download-heading">In both</p>
+      <dl className="facts savemap-facts">
+        <div>
+          <dt>Included</dt>
+          <dd>Roads, paths, water and places, from OpenStreetMap</dd>
+        </div>
+        <div>
+          <dt>Sizes</dt>
+          <dd>Estimates until saved</dd>
+        </div>
+      </dl>
+      <SaveFacts remaining={picked.estimate} from="OpenStreetMap" />
+      {errorLine}
+      <div className="savemap-end">
+        <button type="button" className="button" disabled={tooBig} onClick={() => (picked.estimate > BIG ? setAsking(true) : void start())}>
+          {tooBig ? "Too big for one map" : `Download about ${MB(picked.estimate)}`}
+        </button>
+      </div>
+    </motion.section>
+  )
+}
+
+const BEFORE: [string, string?][] = [
+  ["Plug in, or have plenty of battery"],
+  ["Keep Hutbook open until it’s done", "Downloads stop when your phone locks."],
+  ["Do it at home, not at the trailhead"],
+]
+
+function when(iso: string): string {
+  const d = new Date(iso)
+  const time = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+  return d.toDateString() === new Date().toDateString() ? `today at ${time}` : `on ${d.toLocaleDateString(undefined, { day: "numeric", month: "long" })}`
+}
+
+function Tick({ on }: { on: boolean }) {
+  return (
+    <svg className="check-icon" role="img" aria-label={on ? "Done" : "Checking"} width="26" height="26" viewBox="0 0 26 26">
+      {on ? (
+        <>
+          <rect x="2" y="2" width="22" height="22" rx="3" style={{ fill: "var(--day-picked)" }} />
+          <path d="M7.5 13.5l3.5 3.5 7-8" fill="none" style={{ stroke: "var(--on-day-picked)" }} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      ) : (
+        <rect x="2.5" y="2.5" width="21" height="21" rx="3" fill="none" style={{ stroke: "var(--ink)" }} strokeDasharray="3 3" />
+      )}
+    </svg>
+  )
+}
