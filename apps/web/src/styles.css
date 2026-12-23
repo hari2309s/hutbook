@@ -1,51 +1,63 @@
-/* Measurements follow design/ (390 x 844 screens): 05-Sync, 12-Packing,
-   18-Name, 22-Settings, 23-Opening, 24-Receiving, 29-History.
-   Slate for actions, ink for text, clay for trip days and the header,
-   red for warnings only. Touch targets at least 44 px. Overpass for everything;
-   it sits high in its line, so button and title labels get 3 px of top
-   padding (a 1.5 px nudge once centred). Codes people may type by hand use
-   the phone's monospace font, where capital I and small l differ. */
+/* Measurements follow the designs (390 x 844 screens, D31). No top bar:
+   each screen has a soft clay fade at the top, a square back button or the
+   name, and a big headline whose second half is in the thin serif.
+   Ink for main buttons and text, the serif's brown for headlines, dates
+   and prices, red for warnings only. Touch targets at least 44 px. Overpass
+   for everything, Newsreader 300 for the second half of headlines, dates,
+   times and prices. Overpass sits high in its line, so labels get 3 px of
+   top padding. Codes people may type by hand use the phone's monospace
+   font, where capital I and small l differ. */
+
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./fonts/newsreader-latin-opsz-normal.woff2") format("woff2");
+}
 
 :root {
-  /* Colours come from the app icon (design/icon.png), D20. Named by what
-     they do, so the dark theme (D22) swaps them in one place. */
-  --slate: #464e57;
+  /* Colours from the designs' README (D31). Named by what they do, so the
+     dark theme and the trail screens swap them in one place. */
+  color-scheme: light;
   --ink: #24282d; /* text */
-  --muted: #464e57; /* secondary text, links */
-  --line: #464e57; /* edges of buttons, fields, boxes */
-  --line-soft: #d8c8bb; /* dividers */
-  --field-edge: #24282d;
-  --action: #464e57; /* main buttons, ticks, the + */
-  --on-action: #f7f2ec; /* text and marks on them */
-  --clay: #b88e78; /* trip days, map stops, header bar, active tab */
+  --muted: #464e57; /* quieter text */
+  --serif: #7c4b34; /* the serif half of headlines */
+  --figure: #96634a; /* dates, times and prices */
+  --line: #6b7179; /* borders */
+  --line-soft: #d8c8bb; /* thin dividers */
+  --field-edge: #6b7179;
+  --action: #24282d; /* main buttons, ticks, the + */
+  --on-action: #fcfaf7; /* text and marks on them */
+  --highlight: #e8d2c6; /* highlighted areas, the active tab */
+  --clay: #e8d2c6; /* trip days and date squares */
   --on-clay: #24282d;
-  --menu: #e6ddd3;
-  --menu-glass: rgb(230 221 211 / 0.92);
-  --date: #e6ddd3; /* date squares */
-  --paper: #e6ddd3;
-  --page: #eee9e3;
-  --light: #f7f2ec; /* cards, fields, maps */
-  --soft-clay: #d8c8bb; /* selected cards */
-  --unpicked: #c7b8ac; /* edges of choices not picked */
-  --water: #c4c1bc;
-  --band: #b88e78;
-  --band-glass: rgb(184 142 120 / 0.92);
-  --header-edge: 2px solid #464e57;
-  --bone: #e6ddd3;
-  --waiting: #8e857c;
+  --menu: #fcfaf7;
+  --date: #e8d2c6;
+  --page: #fcfaf7;
+  --light: #fcfaf7; /* fields and boxes: the page itself */
+  --soft-clay: #e8d2c6; /* selected cards */
+  --unpicked: #d8c8bb; /* edges of choices not picked */
+  --land: #eed9cd;
+  --water: #dcbba9;
+  --bone: #e8d2c6; /* placeholders while loading */
   --red: #a3182c; /* warnings only */
   --red-strong: #a3182c; /* the 112 button */
-  --map-halo: #f7f2ec;
-  --edge-width: 2px; /* under a map that opens a screen */
-  --edge-colour: #464e57;
-  --day-picked: #464e57; /* the picked day in design 02 */
-  --on-day-picked: #f7f2ec;
-  color-scheme: light;
+  --on-red: #ffffff;
+  --map-halo: #eed9cd;
+  --fade-start: #c79f8b;
+  --fade-mid: #e3c8ba;
+  --edge-width: 1px; /* under a map that opens a screen */
+  --edge-colour: #6b7179;
+  --day-picked: #24282d;
+  --on-day-picked: #fcfaf7;
+
   --touch: 44px;
-  --radius: 6px;
+  --radius: 4px;
   --nudge: 3px;
-  --header: 88px;
-  --nav: 70px;
+  --gutter: 20px;
+  --nav: 92px; /* the menu, 60 px, and the space below it */
+  --serif-font: "Newsreader", Georgia, serif;
   --mono: ui-monospace, "SF Mono", Menlo, "Roboto Mono", "Droid Sans Mono", monospace;
 
   color: var(--ink);
@@ -57,50 +69,51 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Dark theme (D22, design/dark/): clay leads, on warm dark browns. */
+/* Dark theme (D22, D31): warm dark browns, with clay buttons. */
 :root[data-theme="dark"] {
   --ink: #f7f2ec;
   --muted: #d8c8bb;
-  --line: #8a6c5d;
-  --line-soft: #4c3a30;
-  --field-edge: #a48d7f;
-  --action: #b88e78;
+  --serif: #e0b39b;
+  --figure: #e0b39b;
+  --line: #ab8874;
+  --line-soft: #5a4337;
+  --field-edge: #ab8874;
+  --action: #c99a82;
   --on-action: #1c140f;
-  --on-clay: #1c140f;
-  --menu: #1e1511;
-  --menu-glass: rgb(30 21 17 / 0.92);
-  --date: #6a4e41;
-  --paper: #6a4e41;
+  --highlight: #573d31;
+  --clay: #573d31;
+  --on-clay: #f7f2ec;
+  --menu: #261b16;
+  --date: #573d31;
   --page: #261b16;
-  --light: #3a2a22;
-  --soft-clay: #6a4e41;
-  --unpicked: #5f4a3e;
+  --light: #261b16;
+  --soft-clay: #573d31;
+  --unpicked: #5a4337;
+  --land: #5a4034;
   --water: #2b1d16;
-  --header-edge: 3px solid #1c140f;
-  --bone: #4c3a30;
-  --waiting: #ab8874;
-  --red: #ff9090;
-  --red-strong: #c2182f;
-  --map-halo: #3a2a22;
-  --edge-width: 3px;
-  --edge-colour: #b88e78;
-  --day-picked: #e6ddd3;
-  --on-day-picked: #3a2a22;
+  --bone: #573d31;
+  --red: #ff9e98;
+  --red-strong: #a81a2e;
+  --map-halo: #5a4034;
+  --fade-start: #8a604c;
+  --fade-mid: #4d362b;
+  --edge-colour: #ab8874;
+  --day-picked: #c99a82;
+  --on-day-picked: #1c140f;
   color-scheme: dark;
 }
 
-/* Stretch mode (design 36): true black behind everything to save battery,
-   with clay kept for actions and edges. */
+/* The trail screens and stretch mode (design 37): true black to save
+   battery, with a dark fade. */
 :root[data-stretch="on"] {
   --page: #000;
   --menu: #000;
-  --menu-glass: rgb(0 0 0 / 0.92);
-  --band: #000;
-  --band-glass: rgb(0 0 0 / 0.92);
-  --header-edge: 2px solid #b88e78;
-  --light: #120d0a;
-  --water: #000;
+  --light: #000;
+  --land: #000;
+  --water: #2e2b28;
   --map-halo: #000;
+  --fade-start: #3a2a22;
+  --fade-mid: #140e0b;
 }
 
 * {
@@ -108,8 +121,8 @@
 }
 
 html {
-  /* Keep anything scrolled into view clear of the header and the menu. */
-  scroll-padding-top: calc(var(--header) + 8px + env(safe-area-inset-top));
+  /* Keep anything scrolled into view clear of the menu. */
+  scroll-padding-top: calc(16px + env(safe-area-inset-top));
   scroll-padding-bottom: calc(var(--nav) + 8px + env(safe-area-inset-bottom));
 }
 
@@ -118,8 +131,7 @@ body {
 }
 
 a {
-  color: var(--muted);
-  font-weight: 700;
+  color: var(--ink);
 }
 
 button,
@@ -135,7 +147,7 @@ button {
 }
 
 :focus-visible {
-  outline: 3px solid var(--muted);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
@@ -155,44 +167,50 @@ code {
 /* ---------------------------------------------------------------- frame */
 
 .app {
+  position: relative;
   max-width: 480px;
   margin: 0 auto;
   min-height: 100vh;
 }
 
-.app-header {
-  position: sticky;
+/* The fade at the top of every screen, behind everything. */
+.top-fade {
+  position: absolute;
+  z-index: 0;
   top: 0;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: calc(var(--header) + env(safe-area-inset-top));
-  padding: calc(28px + env(safe-area-inset-top)) 12px 15px;
-  background: var(--band);
-  border-bottom: var(--header-edge);
+  left: 0;
+  right: 0;
+  height: calc(230px + env(safe-area-inset-top));
+  background: linear-gradient(var(--fade-start), var(--fade-mid) 55%, var(--page));
+  pointer-events: none;
 }
 
-.app-header h1 {
-  margin: 0;
+/* The square back button, or the name, top left. */
+.top-bar {
+  position: absolute;
+  z-index: 2;
+  top: calc(20px + env(safe-area-inset-top));
+  left: 16px;
+  right: 16px;
   height: var(--touch);
-  padding: var(--nudge) 12px 0;
   display: flex;
   align-items: center;
-  background: var(--light);
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius);
-  font-size: 20px;
-  font-weight: 700;
-  white-space: nowrap;
-  /* Long trip names give way to the internet badge instead of pushing it off. */
-  min-width: 0;
-  overflow: hidden;
+  justify-content: space-between;
+  pointer-events: none;
 }
 
-/* Alone, the title lines up with the page text (16 px in). */
-.app-header h1:first-child {
+.top-bar > * {
+  pointer-events: auto;
+}
+
+.wordmark {
   margin-left: 4px;
+  padding-top: 2px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-decoration: none;
 }
 
 .icon-button {
@@ -201,8 +219,8 @@ code {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--light);
-  border: 1.5px solid var(--line);
+  background: var(--page);
+  border: 0;
   border-radius: var(--radius);
   color: var(--ink);
   text-decoration: none;
@@ -211,7 +229,38 @@ code {
 }
 
 .page {
-  padding: 16px 16px calc(var(--nav) + 32px + env(safe-area-inset-bottom));
+  position: relative;
+  z-index: 1;
+  padding: calc(74px + env(safe-area-inset-top)) var(--gutter) calc(var(--nav) + 24px + env(safe-area-inset-bottom));
+}
+
+/* The big headline: plain words, then the serif half. */
+.headline {
+  margin: 0 0 12px;
+  font-size: 50px;
+  font-weight: 300;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+
+.headline .serif,
+.serif-half {
+  font-family: var(--serif-font);
+  font-weight: 300;
+  font-size: 1.12em;
+  letter-spacing: -0.035em;
+  color: var(--serif);
+}
+
+/* Dates, times and prices. */
+.figure {
+  font-family: var(--serif-font);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--figure);
 }
 
 .bottom-nav {
@@ -219,86 +268,65 @@ code {
   z-index: 3;
   left: 0;
   right: 0;
-  bottom: 0;
-  max-width: 480px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  width: calc(100% - 32px);
+  max-width: 448px;
   margin: 0 auto;
-  height: calc(var(--nav) + env(safe-area-inset-bottom));
-  padding: 0 6px env(safe-area-inset-bottom);
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  height: 60px;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   background: var(--menu);
-  border-top: 1.5px solid var(--line);
-}
-
-/* Frosted bars: the page shows through, blurred. Solid where the browser
-   can't blur, or when the phone is set to reduce transparency. */
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .app-header,
-  .bottom-nav {
-    -webkit-backdrop-filter: saturate(180%) blur(18px);
-    backdrop-filter: saturate(180%) blur(18px);
-  }
-  .app-header {
-    background: var(--band-glass);
-  }
-  .bottom-nav {
-    background: var(--menu-glass);
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .app-header,
-  .bottom-nav {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  .app-header {
-    background: var(--band);
-  }
-  .bottom-nav {
-    background: var(--menu);
-  }
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
 
 .nav-item {
   position: relative;
+  height: 46px;
+  padding: var(--nudge) 13px 0;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 3px;
-  padding-top: var(--nudge);
-  color: var(--muted);
-  font-size: 14px;
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-size: 15px;
   font-weight: 400;
   text-decoration: none;
+  text-underline-offset: 5px;
 }
 
-.nav-item.here {
-  color: var(--muted);
-  font-weight: 700;
+.nav-item:last-child {
+  padding: var(--nudge) 10px 0;
 }
 
-.nav-bar {
+.nav-item.here .nav-word {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.nav-word {
+  position: relative;
+}
+
+/* The highlight slides to the tab you're on. */
+.nav-mark {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 5px;
-  background: var(--clay);
+  inset: 0;
+  border-radius: var(--radius);
+  background: var(--highlight);
 }
 
 .nav-add {
-  align-self: center;
-  justify-self: center;
-  width: 54px;
-  height: 50px;
+  width: 48px;
+  height: 48px;
   display: flex;
   align-items: center;
   justify-content: center;
   border: 0;
   border-radius: var(--radius);
   background: var(--action);
+  color: var(--on-action);
   cursor: pointer;
 }
 
@@ -306,20 +334,22 @@ code {
 
 .title {
   margin: 0;
-  font-size: 24px;
-  font-weight: 700;
+  font-size: 22px;
+  font-weight: 400;
   line-height: 1.3;
 }
 
 .subtitle {
   margin-top: 4px;
   color: var(--muted);
+  font-size: 15px;
+  line-height: 1.35;
 }
 
 .step {
   margin-top: 20px;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .group-label {
@@ -365,20 +395,23 @@ code {
   width: 100%;
   min-height: 54px;
   padding: var(--nudge) 16px 0;
-  border: 1.5px solid var(--action);
+  border: 0;
   border-radius: var(--radius);
   background: var(--action);
   color: var(--on-action);
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 400;
   text-decoration: none;
   cursor: pointer;
 }
 
+/* The quieter button under the main one: outlined, a little shorter. */
 .button.secondary {
-  border-color: var(--ink);
-  background: var(--light);
+  min-height: 48px;
+  border: 1px solid var(--line);
+  background: var(--page);
   color: var(--ink);
+  font-size: 16px;
 }
 
 .button:disabled {
@@ -397,12 +430,12 @@ code {
   min-height: var(--touch);
   min-width: 76px;
   padding: var(--nudge) 14px 0;
-  border: 1.5px solid var(--field-edge);
+  border: 1px solid var(--field-edge);
   border-radius: var(--radius);
   background: var(--light);
   color: var(--ink);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 400;
   cursor: pointer;
 }
 
@@ -419,7 +452,7 @@ code {
   border: 0;
   color: var(--muted);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 400;
   cursor: pointer;
 }
 
@@ -446,19 +479,24 @@ code {
 
 .field-label {
   display: block;
-  margin-bottom: 4px;
+  margin-bottom: 3px;
   color: var(--muted);
-  font-size: 15px;
+  font-size: 14px;
+}
+
+.field + .field {
+  margin-top: 12px;
 }
 
 .input,
 .textarea {
   width: 100%;
-  min-height: 48px;
-  padding: 0 14px;
-  border: 1.5px solid var(--field-edge);
+  min-height: 50px;
+  padding: var(--nudge) 14px 0;
+  border: 1px solid var(--field-edge);
   border-radius: var(--radius);
-  background: var(--light);
+  background: var(--page);
+  color: var(--ink);
   font-size: 18px;
 }
 
@@ -472,9 +510,8 @@ code {
 
 .input:focus,
 .textarea:focus {
-  outline: 3px solid var(--muted);
-  outline-offset: 0;
-  border-color: var(--line);
+  outline: 2px solid var(--ink);
+  outline-offset: -1px;
 }
 
 .inline-form {
@@ -505,7 +542,7 @@ code {
   background: var(--action);
   color: var(--on-action);
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 400;
   cursor: pointer;
 }
 
@@ -516,11 +553,11 @@ code {
   justify-content: center;
   min-height: 54px;
   padding-top: var(--nudge);
-  border: 1.5px solid var(--field-edge);
+  border: 1px solid var(--field-edge);
   border-radius: var(--radius);
   color: var(--ink);
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 400;
   cursor: pointer;
 }
 
@@ -590,7 +627,7 @@ code {
 .item-text {
   padding: 10px 0 6px;
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
@@ -652,7 +689,7 @@ code {
   align-items: center;
   padding-top: var(--nudge);
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 400;
   cursor: pointer;
 }
 
@@ -694,7 +731,6 @@ code {
 
 .row-name {
   display: block;
-  font-weight: 700;
 }
 
 .row-value {
@@ -752,7 +788,7 @@ code {
 .qr {
   display: block;
   margin: 14px auto 0;
-  border: 1.5px solid var(--field-edge);
+  border: 1px solid var(--field-edge);
   border-radius: var(--radius);
 }
 
@@ -769,23 +805,25 @@ code {
 .status-row p {
   padding-top: var(--nudge);
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
+/* Warnings: red words, no box (D31). */
 .alert {
   margin-top: 12px;
-  padding: 12px 14px;
-  border-left: 4px solid var(--red);
-  background: var(--light);
   color: var(--red);
-  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.35;
 }
 
+/* A highlighted block, a little wider than the text around it. */
 .notice {
-  margin-top: 12px;
-  padding: 12px 14px;
-  border-left: 4px solid var(--line);
-  background: var(--light);
+  margin: 12px -8px 0;
+  padding: 12px 8px 10px;
+  border-radius: var(--radius);
+  background: var(--highlight);
+  font-size: 15px;
+  line-height: 1.35;
 }
 
 .banner {
@@ -806,7 +844,7 @@ code {
   align-items: center;
   padding-top: var(--nudge);
   color: var(--muted);
-  font-weight: 700;
+  font-weight: 400;
   cursor: pointer;
 }
 
@@ -824,7 +862,7 @@ code {
   height: 216px;
   margin: 0 auto 8px;
   object-fit: cover;
-  border: 1.5px solid var(--field-edge);
+  border: 1px solid var(--field-edge);
   border-radius: var(--radius);
   background: var(--ink);
 }
@@ -835,13 +873,13 @@ code {
   margin: -16px -16px 0;
   padding: 120px 16px 96px;
   background: var(--light);
-  border-bottom: 2px solid var(--line);
+  border-bottom: 1px solid var(--line);
   text-align: center;
 }
 
 .opening-title {
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .opening-sub {
@@ -851,7 +889,7 @@ code {
 
 .opening-rows {
   margin-top: 14px;
-  border: 2px solid var(--line);
+  border: 1px solid var(--line);
   background: var(--light);
 }
 
@@ -862,11 +900,11 @@ code {
 }
 
 .skeleton-row + .skeleton-row {
-  border-top: 2px solid var(--line);
+  border-top: 1px solid var(--line);
 }
 
 .skeleton-date {
-  border-right: 2px solid var(--line);
+  border-right: 1px solid var(--line);
   background: var(--date);
 }
 
@@ -894,7 +932,7 @@ code {
 .attempt {
   margin-top: 12px;
   padding: 12px 14px;
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
 }
 
@@ -927,22 +965,22 @@ code {
 .status {
   margin-top: 8px;
   padding: 12px 14px;
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--light);
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .heading {
   margin: 28px 0 0;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .report {
   margin: 12px 0 0;
   padding: 12px;
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--light);
   font-family: var(--mono);
@@ -996,7 +1034,7 @@ code {
 
 .error-text {
   color: var(--red);
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .step-time {
@@ -1019,7 +1057,7 @@ code {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-top: 24px;
-  border: 1.5px solid var(--field-edge);
+  border: 1px solid var(--field-edge);
   border-radius: var(--radius);
   overflow: hidden;
 }
@@ -1032,7 +1070,7 @@ code {
   background: var(--light);
   color: var(--ink);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 400;
   cursor: pointer;
 }
 
@@ -1071,14 +1109,14 @@ code {
 
 .numbered .number {
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.1;
 }
 
 .numbered-title {
   display: block;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .numbered-detail {
@@ -1111,7 +1149,7 @@ code {
 
 .plain-list a {
   color: var(--muted);
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .empty-trips {
@@ -1147,7 +1185,7 @@ code {
   display: block;
   margin: 2px 0;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .date-pair {
@@ -1170,7 +1208,7 @@ code {
 .kinds legend {
   padding: 0;
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .kinds .rows {
@@ -1197,9 +1235,9 @@ code {
   flex: none;
   width: 26px;
   height: 26px;
-  border: 2px solid var(--line);
-  border-radius: 6px;
-  background: var(--light);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--page);
 }
 
 .row.choice input:checked + .check-box {
@@ -1231,7 +1269,7 @@ code {
   align-items: center;
   justify-content: center;
   padding-top: var(--nudge);
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--light);
   color: var(--ink);
@@ -1245,7 +1283,7 @@ code {
 
 .day-chip-num {
   font-size: 19px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .day-cards {
@@ -1259,7 +1297,7 @@ code {
 .day-card {
   display: block;
   padding: 14px 16px;
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--light);
   color: var(--ink);
@@ -1275,7 +1313,7 @@ code {
 .day-card-title {
   display: block;
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.25;
 }
 
@@ -1300,7 +1338,7 @@ code {
   display: inline-block;
   margin-top: 10px;
   color: var(--muted);
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .trip-details {
@@ -1367,7 +1405,7 @@ code {
 .plan-item-text {
   display: block;
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 400;
   overflow-wrap: anywhere;
 }
 
@@ -1406,7 +1444,7 @@ code {
 .kind-chip {
   min-height: var(--touch);
   padding: var(--nudge) 14px 0;
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--light);
   color: var(--ink);
@@ -1419,7 +1457,7 @@ code {
   border-color: var(--action);
   background: var(--action);
   color: var(--on-action);
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .trip-row,
@@ -1439,7 +1477,7 @@ code {
 
 .suggestions {
   margin-top: 6px;
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--light);
 }
@@ -1471,7 +1509,7 @@ code {
 .suggestion-name {
   display: block;
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .suggestion-detail {
@@ -1545,7 +1583,7 @@ code {
 
 .warning-notice a {
   color: var(--muted);
-  font-weight: 700;
+  font-weight: 400;
 }
 
 /* ---------------------------------------------------------------- tickets */
@@ -1563,7 +1601,7 @@ code {
   padding-top: 6px;
   color: var(--muted);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .ticket {
@@ -1574,7 +1612,7 @@ code {
   display: block;
   width: 100%;
   padding: 12px;
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--light);
   cursor: zoom-in;
@@ -1638,7 +1676,7 @@ code {
 
 .map-canvas {
   height: 280px;
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   overflow: hidden;
   background: var(--light);
@@ -1672,7 +1710,7 @@ code {
 
 .no-map a {
   color: var(--muted);
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .area-rows {
@@ -1708,7 +1746,7 @@ code {
 .download-count {
   margin: 16px 0 8px;
   font-size: 30px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .bar {
@@ -1738,7 +1776,7 @@ code {
 
 .map-offer-lead {
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .map-offer .bar {
@@ -1813,7 +1851,7 @@ code {
   border-radius: var(--radius);
   color: var(--red);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .emergency .title {
@@ -1838,7 +1876,7 @@ code {
 
 .position-big {
   font-size: 28px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.25;
 }
 
@@ -1865,20 +1903,6 @@ code {
 }
 
 /* ---------------------------------------------------------------- internet badge (top bar) */
-
-.net-badge {
-  margin-left: auto;
-  color: var(--muted);
-}
-
-.net-badge.on {
-  color: var(--muted);
-}
-
-.net-badge:disabled {
-  cursor: default;
-  opacity: 0.6;
-}
 
 /* Local emergency numbers (D16, draft) */
 
@@ -1968,7 +1992,7 @@ code {
   gap: 8px;
   min-height: 48px;
   padding: 6px 12px 4px;
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--light);
 }
@@ -2015,14 +2039,25 @@ code {
 }
 
 /* ---------------------------------------------------------------- overview map (designs 01, 02, 21; D17) */
-/* Full width, from the very top: the frosted top bar floats over it. */
+/* Full width, from the very top, fading into the page (D31). The back
+   button and the name float over it. */
 
 .overview {
   position: relative;
-  height: calc(404px + env(safe-area-inset-top));
-  margin: calc(-16px - var(--header) - env(safe-area-inset-top)) -16px 16px;
-  border-bottom: 1.5px solid var(--line);
+  height: calc(311px + env(safe-area-inset-top));
+  margin: calc(-74px - env(safe-area-inset-top)) calc(-1 * var(--gutter)) 0;
   background: var(--water);
+}
+
+.overview::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 121px;
+  background: linear-gradient(transparent, var(--page));
+  pointer-events: none;
 }
 
 .overview-canvas {
@@ -2041,13 +2076,17 @@ code {
 }
 
 .overview-source {
-  right: 8px;
+  z-index: 1;
+  bottom: 60px;
+  right: 20px;
   margin: 0;
+  color: var(--ink);
 }
 
 .overview-note {
-  bottom: 28px;
-  right: 8px;
+  z-index: 1;
+  bottom: 80px;
+  right: 20px;
   color: var(--ink);
 }
 
@@ -2066,11 +2105,12 @@ code {
   margin-top: 16px;
 }
 
-/* Where am I, on the overview map: below the frosted top bar, on the right. */
+/* Where am I, on the overview map: top right, like the search button. */
 .overview-locate {
   position: absolute;
-  top: calc(var(--header) + env(safe-area-inset-top) + 12px);
-  right: 16px;
+  z-index: 2;
+  top: calc(20px + env(safe-area-inset-top));
+  right: 20px;
 }
 
 .overview-locate:disabled {
@@ -2079,8 +2119,8 @@ code {
 
 .overview-status {
   position: absolute;
-  top: calc(var(--header) + env(safe-area-inset-top) + 18px);
-  right: 70px;
+  top: calc(30px + env(safe-area-inset-top));
+  right: 72px;
   left: 16px;
   color: var(--ink);
   font-size: 14px;
@@ -2187,7 +2227,7 @@ code {
   margin: 24px 0 6px;
   color: var(--muted);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .trip-row {
@@ -2213,7 +2253,7 @@ code {
 .trip-tag {
   display: inline-block;
   padding: calc(3px + var(--nudge) / 2) 8px calc(3px - var(--nudge) / 2);
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--muted);
   font-size: 14px;
@@ -2224,13 +2264,13 @@ code {
   border-color: var(--action);
   background: var(--action);
   color: var(--on-action);
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .trip-tag.when.coming {
   border-color: var(--line);
   color: var(--muted);
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .trip-row.past .trip-name {
@@ -2238,58 +2278,15 @@ code {
 }
 
 /* The app icon in the top bar, always shown. A link to Your trips (44 px). */
-.app-mark {
-  width: var(--touch);
-  height: var(--touch);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-}
-
-.app-mark img {
-  display: block;
-}
-
-
-/* ---------------------------------------------------------------- over a map (D20) */
-/* Designs 01, 02 and 21: on a screen that opens with the world map, the top
-   bar has no band and its buttons float on the map. Once the map scrolls
-   away the clay band fades back in. Browsers that can't tie that to
-   scrolling keep the clay band throughout. */
-
-@supports (animation-timeline: scroll()) {
-  .app:has(.overview) .app-header {
-    background: transparent;
-    border-bottom-color: transparent;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    animation: band-in linear both;
-    animation-timeline: scroll(root);
-    animation-range: 260px 340px;
-  }
-}
-
-@keyframes band-in {
-  to {
-    background: var(--band);
-    border-bottom: var(--header-edge);
-  }
-}
-
 /* ---------------------------------------------------------------- trip table (design 01) */
 
-.overview {
-  border-bottom-width: 2px;
-}
-
 .trip-table {
-  border: 2px solid var(--line);
+  border: 1px solid var(--line);
   background: var(--light);
 }
 
 .trip-table li + li .trip-row {
-  border-top: 2px solid var(--line);
+  border-top: 1px solid var(--line);
 }
 
 .trip-table .trip-row,
@@ -2313,7 +2310,7 @@ code {
   align-items: center;
   justify-content: center;
   padding-top: var(--nudge);
-  border-right: 2px solid var(--line);
+  border-right: 1px solid var(--line);
   background: var(--date);
   color: var(--ink);
   font-size: 14px;
@@ -2328,7 +2325,7 @@ code {
 
 .trip-date-day {
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.05;
 }
 
@@ -2344,7 +2341,7 @@ code {
 .trip-table .trip-name {
   margin: 0;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .trip-table .trip-who {
@@ -2358,16 +2355,12 @@ code {
 
 /* ---------------------------------------------------------------- welcome (design 17) */
 
-.app-header.bare {
-  display: none;
-}
-
 .welcome-hero {
   position: relative;
   height: calc(404px + env(safe-area-inset-top));
   margin: -28px -16px 18px;
   padding-top: calc(56px + env(safe-area-inset-top));
-  border-bottom: 2px solid var(--line);
+  border-bottom: 1px solid var(--line);
   background: var(--clay);
   color: var(--on-clay);
   text-align: center;
@@ -2381,7 +2374,7 @@ code {
 .welcome-name {
   margin-top: 20px;
   font-size: 38px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.3;
   color: var(--on-clay);
 }
@@ -2423,7 +2416,7 @@ code {
 
 .account-copy {
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .welcome-account {
@@ -2466,7 +2459,7 @@ code {
 .money-table tbody th {
   width: 52%;
   padding-right: 12px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .money-table tbody th a {
@@ -2487,7 +2480,7 @@ code {
 .money-table tfoot th,
 .money-table tfoot td {
   border-bottom: 0;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .money-table tr.undone th,
@@ -2531,7 +2524,7 @@ code {
 .cost-amount {
   height: 64px;
   font-size: 30px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .cost-people {
@@ -2543,7 +2536,7 @@ code {
 .cost-people legend {
   padding: 0;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .cost-people .rows {
@@ -2561,13 +2554,13 @@ code {
 .pick-row button {
   min-height: 48px;
   padding: var(--nudge) 8px 0;
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--light);
   color: var(--ink);
   font: inherit;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 400;
   cursor: pointer;
 }
 
@@ -2582,15 +2575,9 @@ code {
 
 /* ---------------------------------------------------------------- trip screen (design 02) */
 
-/* The map runs to 404 px (418 px on a trip), then the page starts with its edge. */
-.overview {
-  height: calc(404px + var(--edge-width) + env(safe-area-inset-top));
-  border-bottom: var(--edge-width) solid var(--edge-colour);
-}
-
+/* On a trip the map runs to 386 px and fades into the page (design 12). */
 .trip-view .overview {
-  height: calc(418px + var(--edge-width) + env(safe-area-inset-top));
-  margin-bottom: calc(10px - var(--edge-width));
+  height: calc(386px + env(safe-area-inset-top));
 }
 
 .trip-view .no-map {
@@ -2633,7 +2620,7 @@ code {
 .month-day {
   background: var(--clay);
   color: var(--on-clay);
-  font-weight: 700;
+  font-weight: 400;
   cursor: pointer;
   transition: background-color 0.15s, color 0.15s;
 }
@@ -2651,7 +2638,7 @@ code {
   margin: 0;
   color: var(--ink);
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.3;
 }
 
@@ -2681,7 +2668,7 @@ code {
 .day-line-label {
   min-width: 52px;
   color: var(--muted);
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .day-line > span:last-child {
@@ -2690,7 +2677,7 @@ code {
 
 .day-clash {
   color: var(--red);
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .day-links {
@@ -2711,7 +2698,7 @@ code {
   color: var(--muted);
   font: inherit;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 400;
   text-decoration: underline;
   cursor: pointer;
 }
@@ -2737,7 +2724,7 @@ code {
   color: var(--ink);
   font-family: Overpass, system-ui, sans-serif;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1;
   white-space: nowrap;
   pointer-events: none;
@@ -2766,7 +2753,7 @@ code {
   padding: 14px 0 8px;
   color: var(--ink);
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .packing-line {
@@ -2795,7 +2782,7 @@ code {
 .packing-name {
   display: block;
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .packing-note {
@@ -2829,7 +2816,7 @@ code {
   margin: 0;
   color: var(--ink);
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.3;
 }
 
@@ -2865,7 +2852,7 @@ code {
 
 .ideas-name {
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .ideas-from {
@@ -2876,19 +2863,19 @@ code {
 .ideas-who {
   color: var(--ink);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .ideas-vote {
   height: 48px;
   padding: var(--nudge) 0 0;
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--light);
   color: var(--ink);
   font: inherit;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 400;
   cursor: pointer;
   transition: background-color 0.15s, color 0.15s;
 }
@@ -2924,7 +2911,7 @@ code {
   margin: 0;
   color: var(--ink);
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.3;
 }
 
@@ -2947,7 +2934,7 @@ code {
   min-height: 128px;
   margin-bottom: 12px;
   padding: 14px;
-  border: 2px solid var(--unpicked);
+  border: 1px solid var(--unpicked);
   border-radius: var(--radius);
   background: var(--light);
   color: var(--ink);
@@ -2966,7 +2953,7 @@ code {
 .clash-card-name {
   display: block;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .clash-card-line {
@@ -2975,7 +2962,7 @@ code {
 }
 
 .clash-card-line.strong {
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .clash-card-from {
@@ -2988,7 +2975,7 @@ code {
   margin: 16px 0 0;
   color: var(--ink);
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.3;
 }
 
@@ -3009,7 +2996,7 @@ code {
 .clash-later {
   justify-content: center;
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 400;
   text-decoration: underline;
 }
 
@@ -3019,7 +3006,7 @@ code {
   margin: 0;
   color: var(--ink);
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.3;
 }
 
@@ -3033,13 +3020,13 @@ code {
 .story-table {
   margin: 13px 0 0;
   padding: 0;
-  border: 2px solid var(--line);
+  border: 1px solid var(--line);
   background: var(--light);
   list-style: none;
 }
 
 .story-table li + li {
-  border-top: 2px solid var(--line);
+  border-top: 1px solid var(--line);
 }
 
 .story-row {
@@ -3063,7 +3050,7 @@ code {
   align-items: center;
   justify-content: center;
   padding-top: var(--nudge);
-  border-right: 2px solid var(--line);
+  border-right: 1px solid var(--line);
   background: var(--clay);
   color: var(--on-clay);
 }
@@ -3075,7 +3062,7 @@ code {
 
 .story-num {
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.05;
 }
 
@@ -3091,7 +3078,7 @@ code {
 .story-day {
   overflow: hidden;
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 400;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -3146,7 +3133,7 @@ code {
   margin: 0;
   color: var(--ink);
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.3;
 }
 
@@ -3186,13 +3173,13 @@ code {
 }
 
 .history-who strong {
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .history-what {
   display: block;
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .history-undo,
@@ -3205,11 +3192,11 @@ code {
   padding: var(--nudge) 10px 0;
   font: inherit;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .history-undo {
-  border: 1.5px solid var(--field-edge);
+  border: 1px solid var(--field-edge);
   border-radius: var(--radius);
   background: var(--light);
   color: var(--ink);
@@ -3224,7 +3211,7 @@ code {
   margin: 24px 0 0;
   color: var(--ink);
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.3;
 }
 
@@ -3249,12 +3236,12 @@ code {
   justify-content: center;
   height: 48px;
   padding-top: var(--nudge);
-  border: 1.5px solid var(--unpicked);
+  border: 1px solid var(--unpicked);
   border-radius: var(--radius);
   background: var(--light);
   color: var(--ink);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 400;
   text-decoration: none;
 }
 
@@ -3285,7 +3272,7 @@ code {
   margin: 0;
   color: var(--ink);
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.3;
 }
 
@@ -3324,7 +3311,7 @@ code {
 }
 
 .drive-leg-name {
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .drive-leg-who {
@@ -3367,7 +3354,7 @@ code {
   padding-top: var(--nudge);
   color: var(--ink);
   font-size: 44px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1;
 }
 
@@ -3387,8 +3374,8 @@ code {
   place-items: center;
   width: 56px;
   height: 56px;
-  border: 1.5px solid var(--line);
-  border-radius: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   background: var(--light);
   color: var(--ink);
   cursor: pointer;
@@ -3402,7 +3389,7 @@ code {
   margin: 20px 0 0;
   color: var(--ink);
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.3;
 }
 
@@ -3427,7 +3414,7 @@ code {
   display: grid;
   margin: 0;
   padding: 0;
-  border: 2px solid var(--line);
+  border: 1px solid var(--line);
   list-style: none;
 }
 
@@ -3444,7 +3431,7 @@ code {
 }
 
 .battery-day + .battery-day {
-  border-left: 2px solid var(--line);
+  border-left: 1px solid var(--line);
 }
 
 .battery-day.low {
@@ -3459,7 +3446,7 @@ code {
 
 .battery-day-level {
   font-size: 19px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .battery-more {
@@ -3503,7 +3490,7 @@ code {
   margin: 0;
   color: var(--ink);
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.3;
 }
 
@@ -3540,7 +3527,7 @@ code {
 .climb-label {
   fill: var(--ink);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .climb-fill {
@@ -3624,7 +3611,7 @@ code {
   margin: 0;
   color: var(--ink);
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.3;
 }
 
@@ -3646,7 +3633,7 @@ code {
   background: none;
   color: var(--ink);
   font: inherit;
-  font-weight: 700;
+  font-weight: 400;
   text-decoration: underline;
   cursor: pointer;
 }
@@ -3698,7 +3685,7 @@ code {
 .book-table {
   margin: 0;
   padding: 0;
-  border: 2px solid var(--line);
+  border: 1px solid var(--line);
   background: var(--light);
   list-style: none;
 }
@@ -3712,7 +3699,7 @@ code {
 }
 
 .book-row + .book-row {
-  border-top: 2px solid var(--line);
+  border-top: 1px solid var(--line);
 }
 
 .book-date {
@@ -3721,7 +3708,7 @@ code {
   align-items: center;
   justify-content: center;
   padding-top: var(--nudge);
-  border-right: 2px solid var(--line);
+  border-right: 1px solid var(--line);
   background: var(--date);
   color: var(--ink);
   font-size: 14px;
@@ -3730,7 +3717,7 @@ code {
 
 .book-num {
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.05;
 }
 
@@ -3745,7 +3732,7 @@ code {
 
 .book-words {
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 400;
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
@@ -3772,7 +3759,7 @@ code {
   margin: 0 0 10px;
   color: var(--ink);
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.3;
 }
 
@@ -3781,7 +3768,7 @@ code {
   width: 100%;
   height: 118px;
   padding: 12px 14px;
-  border: 1.5px solid var(--field-edge);
+  border: 1px solid var(--field-edge);
   border-radius: var(--radius);
   background: var(--light);
   color: var(--ink);
@@ -3805,7 +3792,7 @@ code {
   box-sizing: border-box;
   min-height: 64px;
   padding: calc(9px + var(--nudge)) 14px 9px;
-  border: 2px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--light);
   color: var(--ink);
@@ -3824,14 +3811,14 @@ code {
   margin: 22px 0 10px;
   color: var(--ink);
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.3;
 }
 
 .hut-latest {
   margin: 0;
   padding: calc(10px + var(--nudge)) 14px 11px;
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--light);
   color: var(--ink);
@@ -3859,7 +3846,7 @@ code {
   margin: 0;
   color: var(--ink);
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
@@ -3898,13 +3885,13 @@ code {
   margin: 18px 0 10px;
   color: var(--ink);
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.3;
 }
 
 .card-call {
   padding: calc(9px + var(--nudge)) 14px 1px;
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--light);
   color: var(--ink);
@@ -3943,7 +3930,7 @@ code {
   margin: 0;
   color: var(--ink);
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
@@ -3963,7 +3950,7 @@ code {
   min-height: 84px;
   margin-bottom: 10px;
   padding: 12px 14px;
-  border: 2px solid var(--unpicked);
+  border: 1px solid var(--unpicked);
   border-radius: var(--radius);
   background: var(--light);
   color: var(--ink);
@@ -3995,7 +3982,7 @@ code {
   display: block;
   padding-top: var(--nudge);
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .invite-sub {
@@ -4008,7 +3995,7 @@ code {
   margin: 18px 0 6px;
   color: var(--ink);
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.3;
 }
 
@@ -4036,7 +4023,7 @@ code {
 }
 
 .invite-person {
-  font-weight: 700;
+  font-weight: 400;
   overflow-wrap: anywhere;
 }
 
@@ -4065,7 +4052,7 @@ code {
   margin: 0;
   color: var(--ink);
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
@@ -4085,7 +4072,7 @@ code {
   margin: 22px 0 10px;
   color: var(--ink);
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.3;
 }
 

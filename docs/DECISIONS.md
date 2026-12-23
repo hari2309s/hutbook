@@ -314,3 +314,20 @@ Your trips, a trip without a saved map, and the empty trips screen all open with
 - **Built:** the trip's People link opens Invite. "Plan with us" sends the trip file. "Just look" sends a page with the days and places only: no notes, lines to remember, names or tickets (`exportPage` with `lookOnly`). Money is never on any page. Nothing claims the file arrived.
 - **Not yet:** "They're next to me, use a code" for a trip. Side-by-side sync is only tested with the sync test list, so it's not offered until a trip is tested on two phones.
 - Wedding guest pages and replies (designs 14 and 38) wait until the account (D21) is decided.
+
+## D31. The new designs replace the old look
+
+*23 December 2026. Agreed by the owner: "make sure the app looks exactly like that", with the answers below.*
+
+- **56 new screens** (`design/v2/hutbook-new-designs/`, kept locally like `design/`) replace the 40 older ones. The palette, fonts and corners in CLAUDE.md now come from their README.
+- **No top bar.** Each screen has a soft clay fade at the top, a square back button (or the name, on the main screens), and a big headline whose second half is in Newsreader 300. Maps fill the top and fade into the page.
+- **The bottom menu** is a box with rounded corners: Trips, Here, an ink +, Sync and Settings, in words only. The tab you're on is highlighted and underlined.
+- **Fonts:** Newsreader 300 (one variable font file) and Overpass 300 are bundled, with their licences.
+- **App icons** come from the designs' `icons/` folder.
+- **Features not in the designs stay**, restyled in the new look: the online account (D21), the sync test page and list, the trip file screen, and "Open as a page to read or print". Owner's answer: "Keep them visible".
+- **Design items that changed the rules are built as designed.** Owner's answer: "Build them as designed".
+  - Rule 6: Settings has "Location only when I tap". Turned off, the app records a track while it is open, and only then. No background tracking.
+  - Settings has "Delete everything on this phone".
+  - Rule 3: routes may follow roads and rails, but only as real map data has them. Until there is such data, routes stay straight lines and say so. Adding a routing source needs the owner's yes first (a dependency or a server).
+- **Removed, because the designs don't have them:** the internet badge and the spinning icon in the top bar.
+- **Built in stacked pull requests**, screen group by screen group, starting with this foundation.

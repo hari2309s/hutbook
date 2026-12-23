@@ -7,7 +7,7 @@ The name comes from the logbook hikers sign in mountain huts: shared, readable w
 ## Read first
 
 - `docs/ARCHITECTURE.md`: the 24 decisions. Four are agreed. The rest are recommendations.
-- `design/README.md`: the 40 screen designs, in light and dark.
+- `design/v2/hutbook-new-designs/README.md`: the 56 screen designs, in light and dark (D31). They replace the 40 older ones in `design/`.
 - `docs/DECISIONS.md`: anything decided since. Create it when first needed.
 
 If code and a decision disagree, stop and ask. Don't quietly pick one.
@@ -16,10 +16,10 @@ If code and a decision disagree, stop and ask. Don't quietly pick one.
 
 1. **Local first.** Reads and writes hit the phone first. No feature may need a server to open or edit a trip.
 2. **Never overstate.** No "sent", "saved" or "synced" until it has happened. Show the age and source of positions, forecasts, maps and ticket times.
-3. **True maps.** Never bend, smooth or invent a trail, river, coastline or position. Label placeholder data on screen.
+3. **True maps.** Never bend, smooth or invent a trail, river, coastline or position. A route may follow roads, rails or trails only as real map data has them (D31); otherwise draw a straight line and say so. Label placeholder data on screen.
 4. **Not a rescue device.** Don't write or change emergency advice without asking.
 5. **Private by default.** No analytics, no third-party requests at runtime (agreed exceptions, all through our own server: online place suggestions, D9, map tiles saved around a trip, D14, and the optional account, D21), no trip data or keys in logs. No passports or card details.
-6. **Battery.** No polling or background timers. GPS only when tapped.
+6. **Battery.** No polling or background timers. GPS only when tapped, unless the person turns off "Location only when I tap" in Settings: then the app records a track while it is open, and only then (D31).
 
 ## Stack
 
@@ -50,7 +50,7 @@ Keep these behind small interfaces, so a native shell can replace them later: `S
 
 ## Look and words
 
-Colours come from the app icon (`design/icon.png`, D20): slate `#464E57` for actions, routes, lines and secondary text; ink `#24282D` for text; clay `#B88E78` for trip days, map stops, header bars and the active tab marker; paper `#E6DDD3` for the menu and date squares; page `#EEE9E3`; light `#F7F2EC` for cards, maps and text on slate; soft clay `#D8C8BB` for selected cards; water `#C4C1BC`; red `#A3182C` for warnings only. Text on clay is always ink, and clay is never a text colour on light backgrounds. Dark theme (`design/dark/`, D22) is built around clay `#B88E78`: main buttons, header bars, trip days, ticks and the active tab, always with `#1C140F` text or marks on them. Maps are deep clay: land `#6E4F42`, water `#2B1D16`, roads `#8F6D5D`, borders `#AB8874`, routes and stops cream `#F7F2EC`. The selected calendar day is paper `#E6DDD3`. Page `#261B16`, cards `#3A2A22`, menu `#1E1511`, date squares and selected cards `#6A4E41`, card borders `#8A6C5D`, dividers `#4C3A30`, text `#F7F2EC`, secondary text `#D8C8BB`, warnings `#FF9090`, the 112 button `#C2182F`. The trail screens use true black to save battery, with a clay route. QR codes stay dark on light in both themes so they scan. Define colours as named theme values, never fixed in components. No purple, blue, orange or yellow. No illustrations, except the app icon (D19). Font: Overpass (400 and 700) for everything, bundled with the app. Overpass sits slightly high in its line, so nudge button and title labels down about 1.5 px to centre them. Capital I and small l look alike, so show any code people type by hand in a different font. Text 14 px or larger where possible. Touch targets are at least 44 px. Use plain words and short sentences, with no technical terms on screen.
+Colours come from the designs' README (D31), as named theme values, never fixed in components. Light: page `#FCFAF7`; text `#24282D`; quieter text `#464E57`; the serif half of headlines `#7C4B34`; dates, times and prices `#96634A`; main buttons `#24282D` with `#FCFAF7` on them; highlighted areas and the active tab `#E8D2C6`; borders `#6B7179`; thin dividers `#D8C8BB`; red `#A3182C` for warnings only; the top fade `#C79F8B` to `#E3C8BA`; map land `#EED9CD` and water `#DCBBA9`. Dark: page `#261B16`; text `#F7F2EC`; quieter text `#D8C8BB`; headline serif, dates and prices `#E0B39B`; main buttons `#C99A82` with `#1C140F` on them; highlighted areas `#573D31`; borders `#AB8874`; dividers `#5A4337`; warnings `#FF9E98`; the top fade `#8A604C` to `#4D362B`; map land `#5A4034` and water `#2B1D16`. The trail screens use true black: page and land `#000000`, water `#2E2B28`, the fade `#3A2A22` to `#140E0B`. Corners are 4 px, and 6 px on the bottom menu. There is no top bar: each screen has the fade, a square back button or the name, and a big headline. QR codes stay dark on light in both themes so they scan. No purple, blue, orange or yellow. No illustrations, except the app icon (D19). Fonts, bundled with the app: Overpass (300, 400 and 700) for everything; Newsreader 300 for the second half of headlines, dates, times and prices. Emergency screens use bold Overpass, never the thin serif. Overpass sits slightly high in its line, so nudge button and title labels down about 1.5 px to centre them. Capital I and small l look alike, so show any code people type by hand in a different font. Text 14 px or larger where possible. Touch targets are at least 44 px. Use plain words and short sentences, with no technical terms on screen.
 
 ## Working here
 

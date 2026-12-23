@@ -13,6 +13,7 @@ import { OpenTripFile, SaveAllTrips } from "./TripFiles.js"
 import { Overview } from "../maps/Overview.js"
 import type { OverviewPlace } from "../maps/OverviewMap.js"
 import { tripPoints } from "./points.js"
+import { Headline } from "../Headline.js"
 
 // Your trips: design 01-Home, or 21-Empty when there are none. The designs'
 // map areas wait for real maps (build step 3).
@@ -57,7 +58,7 @@ export function Home({ device }: { device: Device }) {
     return (
       <motion.section aria-label="Your trips" className="empty-trips" {...appear}>
         <Overview places={[]} label="World map, no trips yet" />
-        <h2 className="title large">No trips yet</h2>
+        <Headline plain="No" serif="trips yet" />
         <p className="lead">Start with a place, or just a month and an idea. You can fill in the rest later.</p>
         <div className="stack">
           <button className="button" onClick={() => goTo("new")}>
@@ -73,6 +74,7 @@ export function Home({ device }: { device: Device }) {
   return (
     <section aria-label="Your trips">
       <Overview places={overviewPlaces(active)} label="World map with your trips" />
+      <Headline plain="Your" serif="trips" />
       {GROUPS.map(({ when, title }) => {
         const rows = grouped.filter((t) => t.timing.when === when)
         if (!rows.length) return null

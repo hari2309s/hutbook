@@ -31,6 +31,7 @@ import { OfflineCheck } from "./OfflineCheck.js"
 import { tripPoints, tripStops } from "./points.js"
 import { useEmergencyLookup } from "../safety/numbers.js"
 import { checkFields, DateFields, KindChoices, NameField, tripName, WhereField, type TripFields } from "./NewTrip.js"
+import { Headline } from "../Headline.js"
 
 // Design 02-Trip: a strip of days, then a card per day. The design's map and
 // distances wait for real maps (build step 3): nothing here is made up.
@@ -109,6 +110,7 @@ function TripContent({ device, tripId, handle, plan }: { device: Device; tripId:
       <div id="trip-map">
         <TripMap device={device} tripId={tripId} name={plan.name} points={tripPoints(plan)} stops={tripStops(plan)} between={between} />
       </div>
+      <Headline text={plan.name || "This trip"} />
 
       {outside.length > 0 && (
         <div className="notice" role="note">

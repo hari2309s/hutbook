@@ -100,7 +100,6 @@ export function PairPanel() {
 
   return (
     <section aria-label="Sync">
-      <h2 className="title">No internet needed</h2>
       <p className="subtitle">Join the same hotspot or Wi-Fi. The other phone scans your code, then you scan theirs.</p>
 
       <AnimatePresence mode="wait" initial={false}>
@@ -213,22 +212,13 @@ export function PairPanel() {
 }
 
 /** The switch from design/18-Name and 22-Settings. */
+/** The square switch from the designs (D31): ink when on, with the square on the right. */
 export function Switch({ on }: { on: boolean }) {
   const c = usePalette()
   return (
-    <svg aria-hidden="true" width="52" height="30" viewBox="0 0 52 30" className="switch">
-      <motion.rect
-        x="1"
-        y="1"
-        width="50"
-        height="28"
-        rx="14"
-        strokeWidth="2"
-        initial={false}
-        animate={{ fill: on ? c.action : c.card, stroke: on ? c.action : c.muted }}
-        transition={quick}
-      />
-      <motion.circle cy="15" r="9" initial={false} animate={{ cx: on ? 36 : 16, fill: on ? c.onAction : c.muted }} transition={settle} />
+    <svg aria-hidden="true" width="50" height="28" viewBox="0 0 50 28" className="switch">
+      <motion.rect x="0.75" y="0.75" width="48.5" height="26.5" rx="4" strokeWidth="1.5" stroke={c.ink} initial={false} animate={{ fill: on ? c.ink : c.card }} transition={quick} />
+      <motion.rect y="6" width="16" height="16" rx="2" initial={false} animate={{ x: on ? 28 : 6, fill: on ? c.card : c.ink }} transition={settle} />
     </svg>
   )
 }

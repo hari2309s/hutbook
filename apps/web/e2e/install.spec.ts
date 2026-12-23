@@ -15,6 +15,6 @@ test("Settings leads to install steps for either phone", async ({ page }) => {
 
   // Nothing claims it worked; Settings still says what is true.
   await page.getByRole("button", { name: "I’ve done this" }).click()
-  await expect(page.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible()
+  await expect(page.getByRole("heading", { level: 1, name: "Your settings" })).toBeVisible()
   await expect(page.getByRole("link", { name: /On the home screen/ })).toContainText("Not yet")
 })

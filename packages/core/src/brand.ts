@@ -10,5 +10,5 @@ export const TAGLINE = "From hut to hut, page by page."
 export const SLATE = "#464E57"
 export const INK = "#24282D"
 
-/** The clay band behind the header; the phone's own top bar matches it. */
-export const BAND = "#B88E78"
+/** The top of the fade behind each screen (D31); the phone's own top bar matches it. */
+export const BAND = "#C79F8B"

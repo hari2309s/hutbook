@@ -123,8 +123,8 @@ export function useThemeChoice(): ThemeChoice {
 
 /** Colours for drawings that can't read CSS (maps, animated SVG). */
 export const PALETTE = {
-  light: { action: "#464E57", onAction: "#F7F2EC", muted: "#464E57", card: "#F7F2EC", waiting: "#8E857C", ink: "#24282D" },
-  dark: { action: "#B88E78", onAction: "#1C140F", muted: "#D8C8BB", card: "#3A2A22", waiting: "#AB8874", ink: "#F7F2EC" },
+  light: { action: "#24282D", onAction: "#FCFAF7", muted: "#464E57", card: "#FCFAF7", waiting: "#6B7179", ink: "#24282D" },
+  dark: { action: "#C99A82", onAction: "#1C140F", muted: "#D8C8BB", card: "#261B16", waiting: "#AB8874", ink: "#F7F2EC" },
 } as const
 
 export function usePalette() {
