@@ -12,7 +12,8 @@ export function UpdateBanner() {
 
   if (needRefresh) {
     return (
-      // Floats above the bottom menu (outside setup), so nothing at the top of a screen hides it.
+      // Both notices float above the bottom menu (outside setup), so a map or
+      // anything else at the top of a screen can't cover them.
       <p role="status" aria-label="App update" className="notice banner floating">
         <span>A new version of the app is ready.</span>
         <button className="outline-button" onClick={() => void updateServiceWorker(true)}>
@@ -23,7 +24,7 @@ export function UpdateBanner() {
   }
   if (offlineReady) {
     return (
-      <p role="status" aria-label="App update" className="notice banner">
+      <p role="status" aria-label="App update" className="notice banner floating">
         <span>Ready to open without internet.</span>
         <button className="outline-button" onClick={() => setOfflineReady(false)}>
           OK
