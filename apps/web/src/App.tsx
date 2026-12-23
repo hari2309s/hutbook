@@ -30,6 +30,7 @@ import { CostView, MoneyView } from "./trips/MoneyView.js"
 import { PackingView } from "./trips/PackingView.js"
 import { IdeasView } from "./trips/IdeasView.js"
 import { ClashView } from "./trips/ClashView.js"
+import { StoryView } from "./trips/StoryView.js"
 import { Areas } from "./maps/AreasScreen.js"
 import { Emergency } from "./safety/Emergency.js"
 import { NetworkBadge } from "./NetworkBadge.js"
@@ -52,6 +53,7 @@ const TITLES: Record<Screen, string> = {
   packing: "Packing",
   ideas: "Ideas",
   clash: "Two bookings",
+  story: "The finished trip",
   maps: "Offline maps",
   emergency: "Emergency",
   here: "Here",
@@ -238,6 +240,11 @@ export function App() {
                 <ClashView device={opening.value} tripId={route.tripId} day={route.day} />
               </Screen>
             )}
+            {screen === "story" && route.tripId && (
+              <Screen key={`story-${route.tripId}`}>
+                <StoryView device={opening.value} tripId={route.tripId} />
+              </Screen>
+            )}
             {screen === "maps" && (
               <Screen key="maps">
                 <Areas device={opening.value} />
@@ -285,6 +292,7 @@ function backFor(route: ReturnType<typeof useRoute>, setupDone: boolean): { href
   if (route.screen === "test" || route.screen === "install" || route.screen === "list") return { href: hrefFor("settings"), label: "Back to settings" }
   if (route.screen === "new" || route.screen === "trip") return { href: hrefFor("trips"), label: "Back to your trips" }
   if (route.screen === "ticket" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
+  if (route.screen === "story" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "clash" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "ideas" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "packing" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
