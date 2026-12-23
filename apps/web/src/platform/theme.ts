@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react"
+import { isStretch, subscribeStretch } from "./stretch.js"
 
 // Light or dark (D22). Follows the phone's own setting unless someone picks
 // one in Settings. Listens for the phone's change; never polls (rule 6).
@@ -23,16 +24,20 @@ let theme: Theme = resolve()
 const listeners = new Set<() => void>()
 
 function resolve(): Theme {
+  if (isStretch()) return "dark"
   return choice === "phone" ? (media?.matches ? "dark" : "light") : choice
 }
 
 function apply() {
   theme = resolve()
   document.documentElement.dataset.theme = theme
+  if (isStretch()) document.documentElement.dataset.stretch = "on"
+  else delete document.documentElement.dataset.stretch
   for (const l of listeners) l()
 }
 
 apply()
+subscribeStretch(apply)
 media?.addEventListener("change", () => choice === "phone" && apply())
 
 export function setThemeChoice(next: ThemeChoice) {

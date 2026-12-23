@@ -10,6 +10,7 @@ import { addAttempt, checkLinksWhenVisible, updateAttempt, useAttempts, type Att
 import { syncOver } from "./sync/device.js"
 import { announce } from "./sync/peerStatus.js"
 import { usePalette } from "./platform/theme.js"
+import { setStretch, useStretch } from "./platform/stretch.js"
 
 // Sync side by side, no internet: this phone shows a code, the other scans it
 // and shows one back, and this phone scans that. Pasting works too.
@@ -95,6 +96,7 @@ export function PairPanel() {
 
   const shown = error ?? current?.error
   const idle = phase.kind === "idle"
+  const stretch = useStretch()
 
   return (
     <section aria-label="Sync">
@@ -102,7 +104,17 @@ export function PairPanel() {
       <p className="subtitle">Join the same hotspot or Wi-Fi. The other phone scans your code, then you scan theirs.</p>
 
       <AnimatePresence mode="wait" initial={false}>
-        {idle && (
+        {idle && stretch && (
+          <motion.div key="stretch" {...appear}>
+            <p className="lead">Stretch mode is on, so syncing waits until you turn it off.</p>
+            <div className="stack">
+              <button className="button" onClick={() => setStretch(false)}>
+                Turn off stretch mode
+              </button>
+            </div>
+          </motion.div>
+        )}
+        {idle && !stretch && (
           <motion.div key="idle" {...appear}>
             <div className="stack">
               <button className="button" onClick={start}>
@@ -201,7 +213,7 @@ export function PairPanel() {
 }
 
 /** The switch from design/18-Name and 22-Settings. */
-function Switch({ on }: { on: boolean }) {
+export function Switch({ on }: { on: boolean }) {
   const c = usePalette()
   return (
     <svg aria-hidden="true" width="52" height="30" viewBox="0 0 52 30" className="switch">

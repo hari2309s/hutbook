@@ -1,6 +1,7 @@
 // Shared list, trip plan and personal trip list models, trip-file format and the Storage, Transport and Identity
 // interfaces. Pure TypeScript: no browser APIs, no React, so it runs in Node tests.
 
+export * from "./battery.js"
 export * from "./brand.js"
 export * from "./exportPage.js"
 export * from "./interfaces.js"

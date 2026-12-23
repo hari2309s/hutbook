@@ -2,7 +2,8 @@ import { APP_NAME, TAGLINE } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useState } from "react"
 import { appear, quick } from "./motion.js"
-import { hrefFor } from "./nav.js"
+import { batteryHref, hrefFor } from "./nav.js"
+import { useStretch } from "./platform/stretch.js"
 import { accountsOn, useAccount } from "./platform/account.js"
 import { isInstalled, worksOffline } from "./platform/environment.js"
 import { useSetup } from "./platform/setup.js"
@@ -47,6 +48,7 @@ function AccountRow() {
 }
 
 export function Settings({ device, visible }: { device: Device; visible: boolean }) {
+  const stretch = useStretch()
   const setup = useSetup()
   return (
     <section aria-label="Settings">
@@ -59,6 +61,17 @@ export function Settings({ device, visible }: { device: Device; visible: boolean
         <a className="row link" href={hrefFor("maps")}>
           <span className="row-name">Offline maps</span>
           <span className="row-value">Areas saved on this phone</span>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M7 4L12 9L7 14" />
+          </svg>
+        </a>
+      </div>
+
+      <p className="group-label later">Battery</p>
+      <div className="rows">
+        <a className="row link" href={batteryHref()}>
+          <span className="row-name">Battery plan</span>
+          <span className="row-value">{stretch ? "Stretch mode is on" : "How long this phone will last"}</span>
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M7 4L12 9L7 14" />
           </svg>

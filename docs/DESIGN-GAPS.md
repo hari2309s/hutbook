@@ -30,6 +30,10 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 | 13 Drive | A road route drawn on the map; "About 300 km by road"; "Main roads only" | Dashed straight lines between the day's stops, labelled "Straight lines, not the route", and "About 240 km in straight lines. Roads are longer." There's no road data, so no route or road distance (rule 3) |
 | 13 Drive | Map with roads | The world map (Natural Earth), which has no roads. A saved trip map isn't shown here yet |
 | 13 Drive | "charging stop" in lower case | Stops show as people named them ("Charging stop") |
+| 36 Battery plan | "Location only when I tap" as a switch, "Each look uses about 1%" | A fixed line: always only when you tap (D17). The 1% isn't measured, so it isn't shown |
+| 36 Battery plan | "Uses half as much" for stretch mode | A figure measured on this phone ("2% an hour, against 4% without"), shown once there are readings with it on and off |
+| 36 Battery plan | "Save the plan" | "Note this level" on phones that don't report their battery. Elsewhere there's nothing to save: the phone's own reading is used |
+| 36 Battery plan | An estimate straight away | "No estimate yet" until there are a few hours of readings (D23) |
 | 35 Climb | "Placeholder terrain, not real Greenland" | Real heights from Terrain Tiles along a GPX track the person loads, read once while online (D25). Without a track it asks for one |
 | 35 Climb | Smooth curves | Straight lines between the real height samples, about 50 m apart, never smoothed (rule 3) |
 | 35 Climb | "River crossing: In 1.5 km. Your note: cross early" | Not shown. The app doesn't know where rivers cross the track, and notes on the profile aren't built yet |
