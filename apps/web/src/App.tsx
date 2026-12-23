@@ -8,7 +8,7 @@ import { BottomNav } from "./BottomNav.js"
 import { ListView } from "./ListView.js"
 import { appear, screen as screenMotion } from "./motion.js"
 import { Install } from "./Install.js"
-import { hrefFor, moneyHref, tripHref, useRoute, type Screen } from "./nav.js"
+import { historyHref, hrefFor, moneyHref, tripHref, useRoute, type Screen } from "./nav.js"
 import { Opening } from "./Opening.js"
 import { PairPanel } from "./PairPanel.js"
 import { Settings } from "./Settings.js"
@@ -30,6 +30,7 @@ import { CostView, MoneyView } from "./trips/MoneyView.js"
 import { PackingView } from "./trips/PackingView.js"
 import { IdeasView } from "./trips/IdeasView.js"
 import { ClashView } from "./trips/ClashView.js"
+import { HistoryView } from "./trips/HistoryView.js"
 import { StoryView } from "./trips/StoryView.js"
 import { Areas } from "./maps/AreasScreen.js"
 import { Emergency } from "./safety/Emergency.js"
@@ -53,6 +54,7 @@ const TITLES: Record<Screen, string> = {
   packing: "Packing",
   ideas: "Ideas",
   clash: "Two bookings",
+  history: "What changed",
   story: "The finished trip",
   maps: "Offline maps",
   emergency: "Emergency",
@@ -126,8 +128,10 @@ export function App() {
         <h1>
           <AnimatePresence mode="wait" initial={false}>
             <motion.span key={location.hash || "#"} className="title-text" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.15 }}>
-          {route.tripId && route.screen !== "ticket" && route.screen !== "emergency" && route.screen !== "money" && route.screen !== "cost" && route.screen !== "packing" && route.screen !== "clash" && opening.state === "open" ? (
+          {route.tripId && route.screen !== "ticket" && route.screen !== "emergency" && route.screen !== "money" && route.screen !== "cost" && route.screen !== "packing" && route.screen !== "clash" && route.screen !== "history" && opening.state === "open" ? (
             <TripTitle device={opening.value} tripId={route.tripId} day={route.day} ideas={screen === "ideas"} />
+          ) : screen === "history" && route.when ? (
+            "The trip as it was"
           ) : screen === "cost" && route.itemId ? (
             "Correct a cost"
           ) : (
@@ -240,6 +244,11 @@ export function App() {
                 <ClashView device={opening.value} tripId={route.tripId} day={route.day} />
               </Screen>
             )}
+            {screen === "history" && route.tripId && (
+              <Screen key={`history-${route.tripId}-${route.when ?? "now"}`}>
+                <HistoryView device={opening.value} tripId={route.tripId} when={route.when} />
+              </Screen>
+            )}
             {screen === "story" && route.tripId && (
               <Screen key={`story-${route.tripId}`}>
                 <StoryView device={opening.value} tripId={route.tripId} />
@@ -292,6 +301,8 @@ function backFor(route: ReturnType<typeof useRoute>, setupDone: boolean): { href
   if (route.screen === "test" || route.screen === "install" || route.screen === "list") return { href: hrefFor("settings"), label: "Back to settings" }
   if (route.screen === "new" || route.screen === "trip") return { href: hrefFor("trips"), label: "Back to your trips" }
   if (route.screen === "ticket" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
+  if (route.screen === "history" && route.tripId)
+    return route.when ? { href: historyHref(route.tripId), label: "Back to what changed" } : { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "story" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "clash" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "ideas" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }

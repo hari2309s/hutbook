@@ -21,6 +21,8 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 | 37 Ideas | A line saying when the ideas are for ("Two free half days, Thu 9 and Fri 10 September") | How many ideas are not on a day yet. Free time isn't something the plan knows |
 | 37 Ideas | "7 km away" | "7.7 km from Trieste in a straight line", only when the idea and the trip's Where both have a position. No road distances (rule 3) |
 | 10 Two bookings | Price, what's included and cancel terms on each booking; "Ask Clara and Jonas"; the lost cost going into Money | Name, place, who booked and when. Bookings don't have prices or terms yet, and the app can't send messages, so the main button only keeps one. The other is archived |
+| 29 What changed | Every change named by person | Changes made before this version have no name and show as "Someone". The trip's first change is named after the person who started it, if they had a name |
+| 29 What changed | Undo on every row | Undo shows only when it can be done safely: not if the same thing was changed again since, not for corrections in Money, and not for "Started the trip" or people joining |
 | 40 The finished trip | "960 km by train, written by all three of you" | Only who wrote it. The app doesn't know how far you travelled or how (rule 3) |
 | 40 The finished trip | "Everyone keeps a full copy on their own phone." | "Each phone it's shared with keeps its own copy." A phone that hasn't synced lately has an older copy, so "full" would overstate it |
 | 40 The finished trip | "Notes marked private stay out of the book." | "The book opens as a page to print or save." Notes can't be marked private yet |
