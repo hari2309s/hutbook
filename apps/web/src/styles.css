@@ -3667,6 +3667,166 @@ code {
   gap: 12px;
 }
 
+/* ---------------------------------------------------------------- hut book (design 34) */
+
+.book-table {
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--line);
+  background: var(--light);
+  list-style: none;
+}
+
+.book-row {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  min-height: 62px;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.book-row + .book-row {
+  border-top: 2px solid var(--line);
+}
+
+.book-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: var(--nudge);
+  border-right: 2px solid var(--line);
+  background: var(--date);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.book-num {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.book-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: calc(8px + var(--nudge)) 8px 8px 12px;
+}
+
+.book-words {
+  font-size: 17px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.book-who {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.book-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.book-form {
+  display: grid;
+  margin-top: 22px;
+}
+
+.book-label,
+.book-heading {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.book-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 118px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--field-edge);
+  border-radius: var(--radius);
+  background: var(--light);
+  color: var(--ink);
+  font: inherit;
+  font-size: 18px;
+  line-height: 27px;
+  resize: none;
+}
+
+.book-input:focus {
+  outline: 3px solid var(--muted);
+  outline-offset: 0;
+  border-color: var(--line);
+}
+
+.book-heading {
+  margin-top: 16px;
+}
+
+.book-who-card {
+  box-sizing: border-box;
+  min-height: 64px;
+  padding: calc(9px + var(--nudge)) 14px 9px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--light);
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.book-note {
+  margin: 14px 0 12px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.hut-latest-title {
+  margin: 22px 0 10px;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.hut-latest {
+  margin: 0;
+  padding: calc(10px + var(--nudge)) 14px 11px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--light);
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.hut-latest-by {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 15px;
+  white-space: normal;
+}
+
+.hut-book-link {
+  margin-top: 10px;
+}
+
 /* ---------------------------------------------------------------- emergency card (design 39) */
 
 .card-name {

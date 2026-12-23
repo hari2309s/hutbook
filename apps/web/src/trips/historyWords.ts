@@ -99,6 +99,15 @@ export function describe(before: Some, after: Some, personName: (id: string) => 
     }
   }
 
+  for (const id of changedKeys(before.hutBook, after.hutBook)) {
+    const hut = itemName(after.items?.[id])
+    for (const page of changedKeys(before.hutBook?.[id], after.hutBook?.[id])) {
+      const b = before.hutBook?.[id]?.[page]
+      const a = after.hutBook?.[id]?.[page]
+      out.push(!b ? `Wrote in the hut book at ${hut}` : a?.archived && !b.archived ? `Took a page out of the hut book at ${hut}` : `Put a page back in the hut book at ${hut}`)
+    }
+  }
+
   if (!same(before.emergency, after.emergency)) out.push("Saved emergency numbers")
   return out
 }
