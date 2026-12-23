@@ -2,14 +2,14 @@ import { motion } from "motion/react"
 import { appear } from "./motion.js"
 
 // While the list opens from this phone's storage. Layout follows
-// design/23-Opening: a calm band with two lines, and grey shapes where the
-// rows will be. Nothing here moves on a timer.
+// design/23-Opening: a calm band with two lines, and the trips table drawn
+// empty below it, date squares and all. Nothing here moves on a timer.
 
 const rows = [
-  [150, 110],
-  [180, 126],
-  [164, 196],
-  [140, 110],
+  [126, 172],
+  [156, 130],
+  [164, 212],
+  [140, 116],
 ]
 
 export function Opening() {
@@ -22,10 +22,10 @@ export function Opening() {
       <div className="opening-rows" aria-hidden="true">
         {rows.map(([a, b], i) => (
           <div className="skeleton-row" key={i}>
-            <span className="bone" style={{ width: 24, height: 24 }} />
-            <span>
-              <span className="bone" style={{ width: a, height: 16 }} />
-              <span className="bone" style={{ width: b, height: 12, marginTop: 8 }} />
+            <span className="skeleton-date" />
+            <span className="skeleton-text">
+              <span className="bone" style={{ width: a, height: 15 }} />
+              <span className="bone" style={{ width: b, height: 11 }} />
             </span>
           </div>
         ))}

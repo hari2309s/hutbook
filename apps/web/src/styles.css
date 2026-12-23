@@ -835,7 +835,7 @@ code {
   margin: -16px -16px 0;
   padding: 120px 16px 96px;
   background: var(--light);
-  border-bottom: 1.5px solid var(--line);
+  border-bottom: 2px solid var(--line);
   text-align: center;
 }
 
@@ -849,12 +849,38 @@ code {
   color: var(--muted);
 }
 
+.opening-rows {
+  margin-top: 14px;
+  border: 2px solid var(--line);
+  background: var(--light);
+}
+
 .skeleton-row {
   display: grid;
-  grid-template-columns: 38px minmax(0, 1fr);
-  align-items: center;
-  height: 62px;
-  border-bottom: 1px solid var(--line-soft);
+  grid-template-columns: 62px minmax(0, 1fr);
+  height: 60px;
+}
+
+.skeleton-row + .skeleton-row {
+  border-top: 2px solid var(--line);
+}
+
+.skeleton-date {
+  border-right: 2px solid var(--line);
+  background: var(--date);
+}
+
+.skeleton-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  padding-left: 12px;
+}
+
+.skeleton-text .bone {
+  max-width: 100%;
 }
 
 .bone {
