@@ -213,6 +213,20 @@ function useHash(): string {
   )
 }
 
+/**
+ * Going home sets an empty hash, which leaves a lone "#" in the address bar.
+ * It is tidied away: the same screen and the same history entry, just a
+ * cleaner address. Screens keep their own "#trip/…" addresses.
+ */
+export function startTidyAddress() {
+  const tidy = () => {
+    if (location.href.endsWith("#")) history.replaceState(history.state, "", location.pathname + location.search)
+  }
+  addEventListener("hashchange", tidy)
+  addEventListener("popstate", tidy)
+  tidy()
+}
+
 export function useRoute(): Route {
   const hash = useHash()
   // Same hash, same object, so effects keyed on the route don't rerun.
