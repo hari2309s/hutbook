@@ -3,6 +3,7 @@ import { binaryToDocumentId, type DocHandle, type DocumentId, type Repo } from "
 import {
   addTrip,
   archivedTrips,
+  checkPlanShape,
   myTrips,
   newPlan,
   personalGenesis,
@@ -44,8 +45,20 @@ export function useDoc<T>(handle: DocHandle<T, any> | undefined): T | undefined 
       handle.off("change", update)
     }
   }, [handle])
-  return doc
+  return handle ? doc : undefined
 }
+
+// A trip from another phone could hold anything. Screens show a trip only if
+// it has the shape they read; else a plain message, and nothing is changed.
+// Checked once per version of the document: each change makes a new one.
+const readable = new WeakMap<object, boolean>()
+export function planReadable(doc: unknown): boolean {
+  if (typeof doc !== "object" || doc === null) return false
+  let ok = readable.get(doc)
+  if (ok === undefined) readable.set(doc, (ok = checkPlanShape(doc)))
+  return ok
+}
+export const UNREADABLE_TRIP = "This trip has something in it the app can’t read."
 
 // Open plan handles, shared by every screen that shows the same trip.
 const plans = new Map<string, Promise<DocHandle<PlanDoc, any>>>()
@@ -101,11 +114,24 @@ function refsOf(personal: PersonalDoc, archived: boolean) {
 }
 
 const OPENING: Opening<never> = { state: "opening" }
+const UNREADABLE: Opening<never> = { state: "failed", error: UNREADABLE_TRIP }
 
 export function usePlan(device: Device, id: string | undefined): Opening<DocHandle<PlanDoc, any>> {
   // What the last open of this screen's trip came to, for the trip it was for.
   const [settled, setSettled] = useState<{ id: string; result: Opening<DocHandle<PlanDoc, any>> }>()
   const cached = id ? openPlans.get(id) : undefined
+  const result = cached ?? (id && settled?.id === id ? settled.result : OPENING)
+  const handle = result.state === "open" ? result.value : undefined
+  // Shows the message instead if a change makes the trip unreadable, or readable again.
+  const [, setUnreadable] = useState(false)
+  useEffect(() => {
+    if (!handle) return
+    const check = () => setUnreadable(!planReadable(handle.doc()))
+    handle.on("change", check)
+    return () => {
+      handle.off("change", check)
+    }
+  }, [handle])
   useEffect(() => {
     if (!id || openPlans.has(id)) return
     let cancelled = false
@@ -117,9 +143,8 @@ export function usePlan(device: Device, id: string | undefined): Opening<DocHand
       cancelled = true
     }
   }, [device, id])
-  if (cached) return cached
-  if (id && settled?.id === id) return settled.result
-  return OPENING
+  if (handle && !planReadable(handle.doc())) return UNREADABLE
+  return result
 }
 
 /**
@@ -147,7 +172,8 @@ export type TripSummary = { id: string; plan: PlanDoc; archived: boolean }
 
 function summaries(handles: DocHandle<PlanDoc, any>[], personal: PersonalDoc): TripSummary[] {
   const archived = new Set(archivedTrips(personal).map((t) => t.id))
-  return handles.map((h) => ({ id: h.documentId as string, plan: h.doc(), archived: archived.has(h.documentId) }))
+  // A trip the screens can't read is left out, as one not on this phone is.
+  return handles.filter((h) => planReadable(h.doc())).map((h) => ({ id: h.documentId as string, plan: h.doc(), archived: archived.has(h.documentId) }))
 }
 
 /** Your trips straight away, if every one of them has already opened or failed to; else nothing yet. */

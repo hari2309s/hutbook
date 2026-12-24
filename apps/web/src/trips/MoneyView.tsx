@@ -20,7 +20,7 @@ import {
 import { APP_NAME } from "@hutbook/core"
 import type { DocHandle } from "@automerge/automerge-repo"
 import { AnimatePresence, motion } from "motion/react"
-import { useEffect, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import { appear, stagger } from "../motion.js"
 import { costHref, moneyHref, navigate } from "../nav.js"
 import type { Device } from "../sync/device.js"
@@ -364,6 +364,21 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
   const [split, setSplit] = useState<PersonId[]>(old ? [...old.split] : people)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
+  // Which field the error is about, so a screen reader reads it with that
+  // field, and focus can go there.
+  const [errorFor, setErrorFor] = useState<"what" | "amount" | "split">()
+  const errorId = useId()
+  const whatRef = useRef<HTMLInputElement>(null)
+  const amountRef = useRef<HTMLInputElement>(null)
+  const splitRef = useRef<HTMLFieldSetElement>(null)
+  const wrong = (field: "what" | "amount" | "split", text: string) => {
+    setErrorFor(field)
+    setError(text)
+    if (field === "what") whatRef.current?.focus()
+    else if (field === "amount") amountRef.current?.focus()
+    else splitRef.current?.querySelector<HTMLElement>("button")?.focus()
+  }
+  const wrongHere = (field: "what" | "amount" | "split") => !!error && errorFor === field
   const cents = parseAmount(typed)
   const each = cents && split.length ? shares(cents, split) : undefined
   const payment = old?.kind === "payment"
@@ -371,9 +386,10 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
   const save = async (e: React.FormEvent) => {
     e.preventDefault()
     setError(undefined)
-    if (!payment && !what.trim()) return setError("Say what it was for.")
-    if (cents === null) return setError("Type how much it was, like 12.50.")
-    if (split.length === 0) return setError("Pick at least one person to split it between.")
+    setErrorFor(undefined)
+    if (!payment && !what.trim()) return wrong("what", "Say what it was for.")
+    if (cents === null) return wrong("amount", "Type how much it was, like 12.50.")
+    if (split.length === 0) return wrong("split", "Pick at least one person to split it between.")
     const at = new Date().toISOString()
     const id = crypto.randomUUID()
     const cost = { id, what: what.trim(), cents, currency: "EUR", paidBy, split, by: me, addedAt: at, ...(payment ? { kind: "payment" as const } : {}) }
@@ -418,11 +434,30 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
       )}
       <label className="field">
         <span className="field-label">What for</span>
-        <input className="input" value={what} placeholder="Dinner in Ljubljana" onChange={(e) => setWhat(e.target.value)} enterKeyHint="next" />
+        <input
+          ref={whatRef}
+          className="input"
+          value={what}
+          placeholder="Dinner in Ljubljana"
+          aria-invalid={wrongHere("what") || undefined}
+          aria-describedby={wrongHere("what") ? errorId : undefined}
+          onChange={(e) => setWhat(e.target.value)}
+          enterKeyHint="next"
+        />
       </label>
       <label className="field">
         <span className="field-label">How much, in euros</span>
-        <input className="input cost-amount" value={typed} inputMode="decimal" placeholder="0" autoComplete="off" onChange={(e) => setTyped(e.target.value)} />
+        <input
+          ref={amountRef}
+          className="input cost-amount"
+          value={typed}
+          inputMode="decimal"
+          placeholder="0"
+          autoComplete="off"
+          aria-invalid={wrongHere("amount") || undefined}
+          aria-describedby={wrongHere("amount") ? errorId : undefined}
+          onChange={(e) => setTyped(e.target.value)}
+        />
       </label>
 
       <fieldset className="cost-people">
@@ -436,11 +471,11 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
         </div>
       </fieldset>
 
-      <fieldset className="cost-people">
+      <fieldset ref={splitRef} className="cost-people" aria-describedby={wrongHere("split") ? errorId : undefined}>
         <legend className="field-label">Split between</legend>
         <div className="kinds-list">
           {people.map((p) => (
-            <button key={p} type="button" role="checkbox" aria-checked={split.includes(p)} className="tick-row short" onClick={() => toggle(p)}>
+            <button key={p} type="button" role="checkbox" aria-checked={split.includes(p)} aria-invalid={wrongHere("split") || undefined} className="tick-row short" onClick={() => toggle(p)}>
               <span>
                 <span className="tick-row-name">{nameOf(plan, p, me)}</span>
                 <span className="tick-row-sub">{!split.includes(p) ? "Not sharing" : each ? money(each.get(p) ?? 0) : "Their share shows here"}</span>
@@ -464,7 +499,7 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
 
       <AnimatePresence>
         {error && (
-          <motion.p key="error" className="alert" role="alert" {...appear}>
+          <motion.p key="error" className="alert" role="alert" id={errorId} {...appear}>
             {error}
           </motion.p>
         )}

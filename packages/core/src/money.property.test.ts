@@ -3,6 +3,7 @@ import * as fc from "fast-check"
 import { describe, expect, it } from "vitest"
 import { addCost, balances, correctCost, costLines, countedCosts, reverseCost, totalSpent, type Cost } from "./money.js"
 import { newPlan, type PlanChange, type PlanDoc } from "./plan.js"
+import { checkPlanShape } from "./planShape.js"
 
 // Three simulated phones keep a trip's money while offline: they add costs,
 // correct them and take them out, then sync in random order. Once everyone
@@ -98,6 +99,8 @@ describe("three phones keeping a trip's money offline", () => {
           expect(countedCosts(doc)).toEqual(countedCosts(first!))
         }
         const doc = first!
+        // Every plan the app makes passes the check trips get when they arrive.
+        expect(checkPlanShape(doc)).toBe(true)
         const costs = (doc.costs ?? {}) as Record<string, Cost>
 
         // Balances are money moved around the group: they add up to nothing.

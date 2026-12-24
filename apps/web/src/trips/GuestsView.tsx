@@ -14,7 +14,7 @@ import {
   type PlanDoc,
 } from "@hutbook/core"
 import type { DocHandle } from "@automerge/automerge-repo"
-import { useState } from "react"
+import { useId, useRef, useState } from "react"
 import { Headline } from "../Headline.js"
 import { drawMap } from "../safety/latePage.js"
 import type { Device } from "../sync/device.js"
@@ -47,6 +47,11 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
   /** Where the last message shows: beside what was tapped, so it's seen. */
   const [at, setAt] = useState<"top" | "paste">("top")
   const [show, setShow] = useState<"none" | "names" | "parts">("none")
+  // Set when the error is about what was pasted, so a screen reader reads
+  // it with the paste field, and focus can go back there.
+  const [pasteWrong, setPasteWrong] = useState(false)
+  const errorId = useId()
+  const pasteRef = useRef<HTMLTextAreaElement>(null)
   if (!plan) return null
 
   const r = replies(plan)
@@ -54,7 +59,10 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
   const list = guests(plan)
   const first = parts[0]?.slot.day
   const host = device.identity.displayName || "the hosts"
-  const fail = (what: string) => () => setError(`This ${deviceWord()} couldn’t store that. ${what}`)
+  const fail = (what: string) => () => {
+    setPasteWrong(false)
+    setError(`This ${deviceWord()} couldn’t store that. ${what}`)
+  }
 
   const sendPage = async (g: Guest) => {
     setSaid("")
@@ -90,11 +98,17 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
     setSaid("")
     setError("")
     setAt("paste")
+    setPasteWrong(false)
+    const wrong = (text: string) => {
+      setPasteWrong(true)
+      setError(text)
+      pasteRef.current?.focus()
+    }
     const code = readReplyCode(pasted)
-    if (!code) return setError("That isn’t a reply from a guest page. Paste the whole message they sent.")
-    if (code.trip !== tripId) return setError("That reply is for another trip.")
+    if (!code) return wrong("That isn’t a reply from a guest page. Paste the whole message they sent.")
+    if (code.trip !== tripId) return wrong("That reply is for another trip.")
     const g = plan.guests?.[code.guest]
-    if (!g) return setError("That guest isn’t on this trip’s list.")
+    if (!g) return wrong("That guest isn’t on this trip’s list.")
     changePlan(handle, setGuestReply(g.id, { answers: code.answers, food: code.food, cantEat: code.cantEat, madeAt: code.madeAt, arrivedAt: new Date().toISOString() })).then(() => {
       setPasted("")
       setSaid(`${g.name}’s reply is in.`)
@@ -136,7 +150,7 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
         </p>
       )}
       {error && (
-        <p className="error-text" role="alert">
+        <p className="error-text" role="alert" id={errorId}>
           {error}
         </p>
       )}
@@ -231,7 +245,17 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
       )}
 
       <h2 className="guests-heading">Paste a reply</h2>
-      <textarea className="input guests-paste" rows={3} aria-label="Paste a reply" placeholder="The message a guest sent you" value={pasted} onChange={(e) => setPasted(e.target.value)} />
+      <textarea
+        ref={pasteRef}
+        className="input guests-paste"
+        rows={3}
+        aria-label="Paste a reply"
+        placeholder="The message a guest sent you"
+        value={pasted}
+        aria-invalid={(pasteWrong && !!error && at === "paste") || undefined}
+        aria-describedby={pasteWrong && error && at === "paste" ? errorId : undefined}
+        onChange={(e) => setPasted(e.target.value)}
+      />
       <button type="button" className="button secondary" disabled={!pasted.trim()} onClick={putReply}>
         Put the reply in
       </button>

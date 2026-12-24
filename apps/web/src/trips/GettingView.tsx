@@ -10,7 +10,7 @@ import { stopArrivals, useArrivals } from "../sync/arrivals.js"
 import { closeLinks, useAttempts } from "../sync/attempts.js"
 import type { Device } from "../sync/device.js"
 import { usePeerName } from "../sync/peerStatus.js"
-import { openPlan, useDoc } from "../sync/trips.js"
+import { openPlan, planReadable, UNREADABLE_TRIP, useDoc } from "../sync/trips.js"
 import { trackSave } from "../sync/saving.js"
 import { formatRange } from "./format.js"
 import { tripPoints } from "./points.js"
@@ -34,7 +34,10 @@ export function GettingView({ device, tripId }: { device: Device; tripId: string
   /** "Clara’s phone", or "the other phone" before its name is known. */
   const theirs = peerName ? `${peerName}’s phone` : "the other phone"
   const handle = useArrivingPlan(device, tripId, arrivals?.count ?? 0, connected)
-  const plan = useDoc<PlanDoc>(handle)
+  const arrived = useDoc<PlanDoc>(handle)
+  // What arrived is kept as it is, but not shown if the app can't read it.
+  const unreadable = !!arrived && !planReadable(arrived)
+  const plan = unreadable ? undefined : arrived
   const areas = useSavedAreas(device)
   const download = useDownload(`trip-${tripId}`)
   const net = useNetwork()
@@ -59,7 +62,11 @@ export function GettingView({ device, tripId }: { device: Device; tripId: string
           : { step: "waiting", sub: net.state === "online" ? `Not from ${theirs}: it comes from the internet` : "Needs internet once, not from the other phone" }
 
   const steps: { name: string; step: Step; sub: string }[] = [
-    { name: "Plan and dates", step: here ? "done" : "waiting", sub: here ? (plan.dates ? `Ready to read, ${formatRange(plan.dates)}` : "Ready to read") : connected ? "On its way" : "Comes next time you sync" },
+    {
+      name: "Plan and dates",
+      step: here ? "done" : "waiting",
+      sub: here ? (plan.dates ? `Ready to read, ${formatRange(plan.dates)}` : "Ready to read") : unreadable ? UNREADABLE_TRIP : connected ? "On its way" : "Comes next time you sync",
+    },
     {
       name: "Notes and bookings",
       step: here ? "done" : "waiting",
