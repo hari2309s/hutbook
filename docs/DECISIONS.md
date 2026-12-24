@@ -429,3 +429,16 @@ Recommended, 24 December 2026. Fixes a sharing hole found in review.
   - A download still needs the app open and in front.
   - A trip map whose list of parts was never stored can't carry on after a reload. It has to be chosen again.
 - **Not checked:** on real phones (see the plan's checklist). Web Locks between an installed app and a browser tab, and freezing without a hide event.
+
+## D38. Map colours as drawn, unreadable trips said, and "Not saved" until reopened
+
+*24 December 2026. Agreed by the owner.*
+
+- **Map colours match the designs exactly (audit L19).** Each map feature takes the colour the design screens draw for it, named in one table (`maps/style.ts`) with the design it comes from.
+  - Some of these colours are drawn by the screens but missing from the designs' README table: `#CDA997` and `#7D5C4C` (coast, lake edges, rivers), `#B98F7B` and `#A98370` (borders, railways), `#B8ABA0` (roads, design 26) and `#8E7466` (lake edges in true black, design 38). They are map colours only.
+  - Where no design draws a feature (minor roads, footpaths, buildings, parks), it takes the nearest named colour.
+  - In the dark theme, stretch mode and the trail screens give a true black map, as design 38 in dark.
+  - Line shapes, widths and which features are drawn are unchanged (rule 3).
+- **An unreadable trip is reported on Your trips.** A trip that fails the load check (`planReadable`) is still left out of the list, but a quiet line says "1 trip on this phone can't be read." Tapping it says what can be done. The trip stays on the phone as it is, never changed or deleted, and a recovery file keeps it. The archived list calls it "A trip this phone can't read", and "Save all trips as a readable page" leaves it out.
+- **"Not saved" stays until the app is reopened.** After a save fails, Automerge Repo 3 refuses later edits to that document, so the line can't go back to "Saved" while the app is open. It stays, asking to close and reopen the app (`sync/saving.ts`).
+- **Not checked:** the map colours on a real phone, in sunlight and in stretch mode; a real unreadable trip arriving from another phone.

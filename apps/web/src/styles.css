@@ -4901,6 +4901,27 @@ h1[tabindex="-1"]:focus-visible {
   color: var(--ink);
 }
 
+/* Trips this phone can't read: a quiet line under the list, not a warning.
+   Tapping it opens what can be done. */
+.home-unreadable {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.home-unreadable summary {
+  min-height: var(--touch);
+  display: flex;
+  align-items: center;
+  padding-top: var(--nudge);
+  cursor: pointer;
+}
+
+.home-unreadable p {
+  margin: 4px 0 8px;
+}
+
 .home .stack {
   margin-top: 23px;
 }

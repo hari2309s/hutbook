@@ -4,8 +4,7 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
 import "maplibre-gl/dist/maplibre-gl.css"
 import { pmtilesProtocol } from "./protocol.js"
 import { useEffect, useRef, useState } from "react"
-import { mapColours, mapStyle } from "./style.js"
-import { useTheme } from "../platform/theme.js"
+import { mapColours, mapStyle, useMapTheme } from "./style.js"
 import { latestBuild } from "./tripArea.js"
 import { addLines, type MapLine } from "./lines.js"
 import { MapVeil } from "./MapVeil.js"
@@ -53,7 +52,7 @@ export default function LiveMap({ p, lines = NO_LINES }: { p: Position; lines?: 
     }
   }, [])
 
-  const theme = useTheme()
+  const theme = useMapTheme()
   const map = useRef<MapLibre>(undefined)
   const [drawn, setDrawn] = useState(false)
   // The latest position and lines, for the map to start from.

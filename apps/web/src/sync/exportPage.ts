@@ -1,6 +1,6 @@
 import { APP_NAME, archivedTrips, exportPage, myTrips, type PlanDoc } from "@hutbook/core"
 import type { Device } from "./device.js"
-import { openPlan } from "./trips.js"
+import { openPlan, planReadable } from "./trips.js"
 
 // Trips as a plain web page (decision D12): readable and printable anywhere,
 // with no app. A copy: nothing in it goes back into the app.
@@ -25,7 +25,10 @@ export async function makeAllTripsPage(device: Device, now = new Date()): Promis
   const trips: { plan: PlanDoc; archived: boolean }[] = []
   for (const r of refs) {
     try {
-      trips.push({ plan: (await openPlan(device, r.id)).doc() as PlanDoc, archived: r.archived })
+      const plan = (await openPlan(device, r.id)).doc()
+      // A trip that fails the load check isn't written: the page would show
+      // it wrong or break. Your trips says how many can't be read.
+      if (planReadable(plan)) trips.push({ plan, archived: r.archived })
     } catch {
       // Listed but not on this phone: nothing to write.
     }

@@ -4,7 +4,7 @@ import { readSeed, replaceSeed } from "../platform/identity.js"
 import { finishSetup } from "../platform/setup.js"
 import type { Device } from "./device.js"
 import { SHARED_LIST_ID } from "./sharedList.js"
-import { PERSONAL_ID } from "./trips.js"
+import { PERSONAL_ID, planReadable } from "./trips.js"
 import { fileStore } from "./tickets.js"
 
 // The recovery file: this phone's key and every trip on it (decision 10).
@@ -43,6 +43,9 @@ export async function recoveryFile(device: Device, now = new Date()): Promise<{ 
       skipped++
       continue
     }
+    // A trip that fails the load check is kept as it is, but its contents
+    // can't be trusted to look through for tickets.
+    if (!planReadable(plan)) continue
     for (const item of Object.values(plan.items ?? {})) {
       for (const f of Object.values(item.files ?? {})) {
         const blob = await fileStore(device).get(f.id)

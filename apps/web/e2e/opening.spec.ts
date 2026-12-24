@@ -156,10 +156,11 @@ test("opening a trip's own address goes straight from the opening screen to the 
     await page.reload()
     // Exact: "Opening your trips" also contains "your trips".
     await expect(page.getByRole("heading", { level: 1, name: heading, exact: true })).toBeVisible()
+    // The record is written on the next frame, so it can trail the heading.
+    await expect.poll(() => page.evaluate(() => window.painted.at(-1))).toBe(heading)
     // Before the first frame there is nothing yet; after that, the opening
     // screen and then the screen itself, with no blank page between them.
     const painted = await page.evaluate(() => window.painted)
     expect(painted.slice(painted.indexOf("opening") === -1 ? 0 : painted.indexOf("opening"))).not.toContain("blank")
-    expect(painted.at(-1)).toBe(heading)
   }
 })

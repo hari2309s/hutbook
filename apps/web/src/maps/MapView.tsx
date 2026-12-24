@@ -14,11 +14,10 @@ import { addLines, type MapLine } from "./lines.js"
 import { clearHoles, drawHoles, type TileId } from "./holes.js"
 import { addLabels, labelGoesLeft, labelMarker } from "./labels.js"
 import { clock, lastPosition, locate, useMyPosition } from "./myPosition.js"
-import { mapColours, mapStyle } from "./style.js"
+import { mapColours, mapStyle, useMapTheme } from "./style.js"
 import { worldUrl } from "./world.js"
 import { MapVeil } from "./MapVeil.js"
 import { moveTo, park, takeAway } from "./parking.js"
-import { useTheme } from "../platform/theme.js"
 import { deviceWord } from "../deviceWord.js"
 
 const NO_LINES: MapLine[] = []
@@ -230,7 +229,7 @@ function makeMap(box: HTMLElement, key: string, device: Device, area: SavedArea,
     m.addLayer({ id: "world-land", type: "fill", source: "world-land", paint: { "fill-color": C.land } }, before)
     m.addLayer({ id: "world-coast", type: "line", source: "world-land", paint: { "line-color": C.waterEdge, "line-width": 0.8 } }, before)
     m.addLayer({ id: "world-lakes", type: "fill", source: "world-lakes", paint: { "fill-color": C.water, "fill-outline-color": C.waterEdge } }, before)
-    m.addLayer({ id: "world-rivers", type: "line", source: "world-rivers", paint: { "line-color": C.waterEdge, "line-width": 1.1 } }, before)
+    m.addLayer({ id: "world-rivers", type: "line", source: "world-rivers", paint: { "line-color": C.river, "line-width": 1.1 } }, before)
     m.addLayer({ id: "world-borders", type: "line", source: "world-borders", paint: { "line-color": C.border, "line-width": 1, "line-dasharray": [5, 3] } }, before)
     // Room for design 53's squares, the lines, stops, places and your
     // position, in that order from the bottom: each screen fills them in.
@@ -404,7 +403,7 @@ export default function MapView({
   /** Set by a tap on Where am I: the next position moves the view. */
   const asked = useRef(false)
 
-  const theme = useTheme()
+  const theme = useMapTheme()
   // The map is made once for an area, theme and kind of screen, and kept
   // between screens that show the same. New places, stops or lines are put
   // on the map it has (below).

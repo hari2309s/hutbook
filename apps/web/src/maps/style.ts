@@ -1,30 +1,51 @@
 import type { StyleSpecification, VectorSourceSpecification } from "maplibre-gl"
+import { useTheme } from "../platform/theme.js"
+import { useStretch } from "../platform/stretch.js"
 
-// The map's look, in the app's colours only (no blue, orange or yellow), D20.
+// The map's look, exactly as the designs draw it (L19, D38), and never blue,
+// orange or yellow (D20). Each colour below names the design it comes from.
+// A few map lines use colours the designs draw but their README table leaves
+// out (#CDA997, #B98F7B, #7D5C4C, #A98370, #B8ABA0, #8E7466). Where no design
+// draws a feature, it takes the nearest colour from the README table.
 // Water must never be mistaken for anything else: lakes and sea have a pale
-// fill with a darker edge, rivers their own grey line and italic labels.
+// fill with a darker edge, rivers their own line and italic labels.
 // Every line is drawn exactly as the data has it: no smoothing.
 
 const LIGHT = {
+  /** Land: README table, designs 12 and 38. */
   land: "#EED9CD",
-  /** Routes and lines people drew. */
+  /** Routes and lines people drew: text colour, design 12. */
   route: "#24282D",
-  /** Stops and places on the trip: page-coloured, with an ink ring. */
+  /** Stops and places on the trip: page-coloured, with an ink ring, design 12. */
   clay: "#FCFAF7",
   /** The ring round a stop. */
   ink: "#24282D",
-  /** Labels and your position. */
+  /** Labels and your position: text colour, designs 12 and 38. */
   text: "#24282D",
+  /** Road names: no design draws them, so the README's quieter text. */
   muted: "#464E57",
-  line: "#CDA997",
-  border: "#CDA997",
+  /** Minor roads: no design draws them, so the main road colour of design 26. */
+  line: "#B8ABA0",
+  /** Country and region borders, dashed: design 12. */
+  border: "#B98F7B",
+  /** Buildings: no design draws them, so the README's thin dividers. */
   soft: "#D8C8BB",
+  /** Parks and woods: no design draws them, so the README's highlighted area. */
   bone: "#E8D2C6",
+  /** Sea and lakes: README table, design 12. */
   water: "#DCBBA9",
-  waterEdge: "#B98F7B",
+  /** The coast and lake edges: design 12. */
+  waterEdge: "#CDA997",
+  /** Rivers: design 12. */
+  river: "#CDA997",
+  /** The outline round labels: the land colour, designs 12 and 38. */
   halo: "#EED9CD",
-  /** Main roads: the soft brown of the top fade, as in design 12. */
-  road: "#C79F8B",
+  /** Main roads: design 26. */
+  road: "#B8ABA0",
+  /** Railways: design 13. */
+  rail: "#B98F7B",
+  /** Footpaths: no design draws them, so the README's top fade (start). */
+  path: "#C79F8B",
 }
 
 /** Dark theme maps (D22, D31): deep clay land, with cream routes and stops. */
@@ -35,19 +56,56 @@ const DARK: typeof LIGHT = {
   ink: "#F7F2EC",
   text: "#F7F2EC",
   muted: "#D8C8BB",
-  line: "#7D5C4C",
-  border: "#7D5C4C",
+  /** Design 26 draws roads in the same colour in both themes. */
+  line: "#B8ABA0",
+  border: "#A98370",
   soft: "#5A4337",
   bone: "#573D31",
   water: "#2B1D16",
-  waterEdge: "#A98370",
+  waterEdge: "#7D5C4C",
+  river: "#7D5C4C",
   halo: "#5A4034",
-  road: "#8A604C",
+  road: "#B8ABA0",
+  rail: "#A98370",
+  path: "#8A604C",
+}
+
+/**
+ * True black, for the trail screens and stretch mode in the dark theme
+ * (D31): design 38 in dark. Water edges and rivers take its lake edge.
+ * What design 38 doesn't draw keeps the dark map's colour.
+ */
+const TRAIL: typeof LIGHT = {
+  ...DARK,
+  land: "#000000",
+  clay: "#000000",
+  water: "#2E2B28",
+  waterEdge: "#8E7466",
+  river: "#8E7466",
+  halo: "#000000",
+}
+
+export type MapTheme = "light" | "dark" | "trail"
+
+/** The map's theme now, as the page's colours have it (styles.css). */
+function mapTheme(): MapTheme {
+  const d = document.documentElement.dataset
+  if (d.theme !== "dark") return "light"
+  return d.stretch === "on" || d.trail === "on" ? "trail" : "dark"
+}
+
+/** The map's theme, for remaking a map when it changes. Stretch mode turns the map true black. */
+export function useMapTheme(): MapTheme {
+  const theme = useTheme()
+  const stretch = useStretch()
+  if (theme !== "dark") return "light"
+  return stretch ? "trail" : "dark"
 }
 
 /** The map colours for the theme showing now. Read when a map is made. */
 export function mapColours(): typeof LIGHT {
-  return document.documentElement.dataset.theme === "dark" ? DARK : LIGHT
+  const t = mapTheme()
+  return t === "trail" ? TRAIL : t === "dark" ? DARK : LIGHT
 }
 
 const FONT = ["Noto Sans Regular"]
@@ -96,7 +154,7 @@ export function mapStyle(source: VectorSourceSpecification): StyleSpecification 
         "source-layer": "water",
         filter: ["==", ["geometry-type"], "LineString"],
         paint: {
-          "line-color": C.waterEdge,
+          "line-color": C.river,
           "line-width": ["interpolate", ["linear"], ["zoom"], 8, 0.6, 14, ["match", ["get", "kind"], "river", 3, 1.4]],
         },
       },
@@ -122,7 +180,7 @@ export function mapStyle(source: VectorSourceSpecification): StyleSpecification 
         "source-layer": "roads",
         filter: ["==", ["get", "kind"], "path"],
         minzoom: 12,
-        paint: { "line-color": C.road, "line-width": 1.2, "line-dasharray": [2, 1.5] },
+        paint: { "line-color": C.path, "line-width": 1.2, "line-dasharray": [2, 1.5] },
       },
       {
         id: "roads-major",
@@ -138,7 +196,7 @@ export function mapStyle(source: VectorSourceSpecification): StyleSpecification 
         source: "area",
         "source-layer": "roads",
         filter: ["==", ["get", "kind"], "rail"],
-        paint: { "line-color": C.road, "line-width": 1, "line-dasharray": [4, 2] },
+        paint: { "line-color": C.rail, "line-width": 1, "line-dasharray": [4, 2] },
       },
       {
         id: "buildings",
@@ -155,7 +213,7 @@ export function mapStyle(source: VectorSourceSpecification): StyleSpecification 
         "source-layer": "water",
         filter: ["all", ["has", "name"], ["==", ["geometry-type"], "LineString"]],
         layout: { "text-field": ["get", "name"], "text-font": FONT_ITALIC, "text-size": 14, "symbol-placement": "line" },
-        paint: { "text-color": C.muted, "text-halo-color": C.halo, "text-halo-width": 1.5 },
+        paint: { "text-color": C.text, "text-halo-color": C.halo, "text-halo-width": 1.5 },
       },
       {
         id: "lake-labels",
@@ -164,7 +222,7 @@ export function mapStyle(source: VectorSourceSpecification): StyleSpecification 
         "source-layer": "water",
         filter: ["all", ["has", "name"], ["!=", ["geometry-type"], "LineString"]],
         layout: { "text-field": ["get", "name"], "text-font": FONT_ITALIC, "text-size": 14 },
-        paint: { "text-color": C.muted, "text-halo-color": C.halo, "text-halo-width": 1.5 },
+        paint: { "text-color": C.text, "text-halo-color": C.halo, "text-halo-width": 1.5 },
       },
       {
         id: "road-labels",

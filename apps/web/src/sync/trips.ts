@@ -14,7 +14,7 @@ import {
   type PlanChange,
   type PlanDoc,
 } from "@hutbook/core"
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import type { Device, Opening } from "./device.js"
 import { trackSave } from "./saving.js"
 import { changeOptions, type ChangeNote } from "./history.js"
@@ -207,14 +207,27 @@ export function changePlan(trip: TripHandle, fn: PlanChange, note?: ChangeNote):
 /** Your trips with their plans, for the home screen. Trips not yet on this phone are left out. */
 export type TripSummary = { id: string; plan: PlanDoc; archived: boolean }
 
-function summaries(handles: PlanHandle[], personal: PersonalDoc): TripSummary[] {
+/**
+ * Your trips the screens can read, and the IDs of those on this phone that
+ * fail the check (`planReadable`). Those are left out of the list but kept
+ * on the phone as they are, never changed or deleted, and Your trips says
+ * how many there are, so none goes missing without a word.
+ */
+export type TripLists = { trips: TripSummary[]; unreadable: string[] }
+
+function lists(handles: PlanHandle[], personal: PersonalDoc): TripLists {
   const archived = new Set(archivedTrips(personal).map((t) => t.id))
-  // A trip the screens can't read is left out, as one not on this phone is.
-  return handles.filter((h) => planReadable(h.doc())).map((h) => ({ id: h.documentId as string, plan: h.doc(), archived: archived.has(h.documentId) }))
+  const trips: TripSummary[] = []
+  const unreadable: string[] = []
+  for (const h of handles) {
+    if (planReadable(h.doc())) trips.push({ id: h.documentId as string, plan: h.doc(), archived: archived.has(h.documentId) })
+    else unreadable.push(h.documentId as string)
+  }
+  return { trips, unreadable }
 }
 
 /** Your trips straight away, if every one of them has already opened or failed to; else nothing yet. */
-function tripsIfOpen(personal: PersonalDoc | undefined, archived: boolean): Opening<TripSummary[]> {
+function tripsIfOpen(personal: PersonalDoc | undefined, archived: boolean): Opening<TripLists> {
   if (!personal) return OPENING
   const handles: PlanHandle[] = []
   for (const r of refsOf(personal, archived)) {
@@ -222,16 +235,23 @@ function tripsIfOpen(personal: PersonalDoc | undefined, archived: boolean): Open
     if (open?.state === "open") handles.push(open.value)
     else if (!notHere.has(r.id)) return OPENING
   }
-  return { state: "open", value: summaries(handles, personal) }
+  return { state: "open", value: lists(handles, personal) }
+}
+
+/** Your trips the screens can read: see `useTripLists`. */
+export function useMyTrips(device: Device, options: { archived?: boolean } = {}): Opening<TripSummary[]> {
+  const result = useTripLists(device, options)
+  return useMemo(() => (result.state === "open" ? { state: "open", value: result.value.trips } : result), [result])
 }
 
 /**
- * Your trips that aren't archived, with their plans. `archived: true` adds
- * the archived ones, opening them first if they aren't open yet.
+ * Your trips that aren't archived, with their plans, and those that can't be
+ * read. `archived: true` adds the archived ones, opening them first if they
+ * aren't open yet.
  */
-export function useMyTrips(device: Device, { archived = false }: { archived?: boolean } = {}): Opening<TripSummary[]> {
+export function useTripLists(device: Device, { archived = false }: { archived?: boolean } = {}): Opening<TripLists> {
   const personal = useDoc<PersonalDoc>(device.personal)
-  const [result, setResult] = useState<Opening<TripSummary[]>>(() => tripsIfOpen(personal, archived))
+  const [result, setResult] = useState<Opening<TripLists>>(() => tripsIfOpen(personal, archived))
 
   useEffect(() => {
     if (!personal) return
@@ -240,7 +260,7 @@ export function useMyTrips(device: Device, { archived = false }: { archived?: bo
     const refs = refsOf(personal, archived)
     const read = () => {
       if (cancelled) return
-      setResult({ state: "open", value: summaries(handles, personal) })
+      setResult({ state: "open", value: lists(handles, personal) })
     }
     Promise.allSettled(refs.map((r) => openHandle(device, r.id))).then((settled) => {
       for (const s of settled) if (s.status === "fulfilled") handles.push(s.value)
