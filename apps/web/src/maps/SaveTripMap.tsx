@@ -16,6 +16,7 @@ import { SaveFacts } from "./SaveFacts.js"
 import { Squares } from "./Squares.js"
 import { AreaTooBig, checkTripArea, MAX_TILES, planArea, repairTripArea, resumeTripArea, saveTripArea, setRemoveAfter, type AreaPlan, type CheckResult } from "./tripArea.js"
 import { deviceWord } from "../deviceWord.js"
+import { words } from "../errorWords.js"
 
 // Designs 47 to 52: saving a trip's map. Choose how much (47), a word about
 // Wi-Fi before a big one (48), the download (34, 49), then every part is
@@ -82,7 +83,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
     setCheck({ done: 0, total: area!.tiles?.total ?? 0 })
     checkTripArea(device, id, (done, total) => live && setCheck({ done, total })).then(
       (r) => live && setCheck(r),
-      (e: unknown) => live && setError(e instanceof Error ? e.message : String(e)),
+      (e: unknown) => live && setError(words(e)),
     )
     return () => {
       live = false
@@ -96,7 +97,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
     try {
       await go()
     } catch (e) {
-      setError(e instanceof AreaTooBig ? "That’s too big for one map. Choose the strip, or save areas from Offline maps." : e instanceof Error ? e.message : String(e))
+      setError(e instanceof AreaTooBig ? "That’s too big for one map. Choose the strip, or save areas from Offline maps." : words(e))
     }
   }
   const errorLine = error && (

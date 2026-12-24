@@ -1,6 +1,7 @@
 import { FetchSource, PMTiles } from "pmtiles"
 import type { MapStore, SavedArea } from "../platform/mapStore.js"
 import type { Device } from "../sync/device.js"
+import { words } from "../errorWords.js"
 import { mapStore, markChanged, setDownload, clearDownload, downloadOf } from "./areas.js"
 import type { MapPoint } from "./MapView.js"
 
@@ -291,7 +292,7 @@ async function fetchTiles(device: Device, start: SavedArea): Promise<void> {
         bytes: 0,
         done: current.tiles!.done,
         total,
-        error: stopped ? undefined : e instanceof Error ? e.message : String(e),
+        error: stopped ? undefined : words(e),
       },
       abort,
     )

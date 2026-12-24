@@ -2,6 +2,7 @@ import { PMTiles, type RangeResponse, type Source } from "pmtiles"
 import { useEffect, useState, useSyncExternalStore } from "react"
 import { CHUNK, MapStore, type SavedArea } from "../platform/mapStore.js"
 import type { Device } from "../sync/device.js"
+import { words } from "../errorWords.js"
 
 // Offline map areas (decision D13): a catalogue served from our own address
 // (/maps/, rewritten to file storage), downloads that stop when the phone
@@ -235,7 +236,7 @@ export async function downloadArea(device: Device, info: AreaInfo): Promise<void
     set({
       state: stopped ? "stopped" : "failed",
       stored: area.stored,
-      error: stopped ? undefined : e instanceof Error ? e.message : String(e),
+      error: stopped ? undefined : words(e),
     })
   } finally {
     document.removeEventListener("visibilitychange", onHide)
