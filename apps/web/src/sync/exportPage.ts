@@ -4,15 +4,19 @@ import { openPlan } from "./trips.js"
 
 // Trips as a plain web page (decision D12): readable and printable anywhere,
 // with no app. A copy: nothing in it goes back into the app.
+//
+// Pages are always handed over as files (share sheet or download), never
+// opened in a tab of the app. A page opened from a blob: link would run
+// with the app's own address, next to its keys and trips, and a trip can
+// come from someone else. Opened from Files or Downloads it has none.
 
-/** One trip, opened in a new tab for reading or printing. Must run inside the tap. */
-export function openTripPage(device: Device, plan: PlanDoc): void {
-  const html = exportPage([{ plan }], { exportedAt: new Date().toISOString(), me: device.identity.deviceId })
-  const url = URL.createObjectURL(new Blob([html], { type: "text/html" }))
-  window.open(url, "_blank", "noopener")
-  // Long enough for the tab to load it.
-  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+/** One trip as a page file, for reading or printing. */
+export function makeTripPage(device: Device, plan: PlanDoc, now = new Date()): File {
+  const html = exportPage([{ plan }], { exportedAt: now.toISOString(), me: device.identity.deviceId })
+  return new File([html], `${slugOf(plan)}-${now.toISOString().slice(0, 10)}.html`, { type: "text/html" })
 }
+
+const slugOf = (plan: PlanDoc) => (plan.name || "trip").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "trip"
 
 /** Every trip on this phone, archived ones last, as one page file. */
 export async function makeAllTripsPage(device: Device, now = new Date()): Promise<File> {
@@ -33,6 +37,5 @@ export async function makeAllTripsPage(device: Device, now = new Date()): Promis
 /** One trip's days and places as a page file, for someone who only looks (design 09). */
 export function makeLookPage(plan: PlanDoc, now = new Date()): File {
   const html = exportPage([{ plan }], { exportedAt: now.toISOString(), me: "", lookOnly: true })
-  const slug = (plan.name || "trip").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "trip"
-  return new File([html], `${slug}-${now.toISOString().slice(0, 10)}.html`, { type: "text/html" })
+  return new File([html], `${slugOf(plan)}-${now.toISOString().slice(0, 10)}.html`, { type: "text/html" })
 }
