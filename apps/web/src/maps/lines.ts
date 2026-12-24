@@ -1,8 +1,9 @@
 import type { Map as MapLibre } from "maplibre-gl"
 
-// Lines drawn on a map: only real data (rule 3). A day's track as its GPX
-// file has it, and the track this phone recorded from its own GPS. Never
-// smoothed or joined up.
+// Lines drawn on a map: only real data (rule 3). A day's track from its GPX
+// file, thinned to real points of it about 50 m apart (D25), one line per
+// piece of the file, and the track this phone recorded from its own GPS.
+// Never smoothed, moved or joined up.
 
 export type MapLine = { kind: "route" | "recorded"; coords: [number, number][] }
 

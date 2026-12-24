@@ -2,7 +2,7 @@
 
 /** Which build is running: git commit and build time. Set in vite.config.ts. */
 declare const __APP_BUILD__: string
-/** False in production: drafts that need expert review stay out. */
+/** True only in builds made with HUTBOOK_DRAFTS=1: drafts that need expert review stay out of every deploy. */
 declare const __SHOW_DRAFTS__: boolean
 /** False in production: `?device=` test slots are ignored there (platform/slot.ts). */
 declare const __DEVICE_SLOTS__: boolean

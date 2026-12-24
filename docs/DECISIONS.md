@@ -109,7 +109,7 @@ Design 27-Ticket. Any plan item can hold files: a ticket PDF, or a photo of one.
 
 Trips export as one plain web page: no script, no network, system fonts, readable in any browser and printable. It holds every day, item, time and time zone, who added what, positions with their source, and the names of saved tickets (not the files). Archived items are counted, not shown.
 
-- **One trip:** "Open as a page to read or print" opens it in a new tab, where the phone's own share or print menu works.
+- **One trip:** "Save as a page to read or print" hands the page to the share sheet, or downloads it, like the other pages. *Changed 24 December 2026, waiting for the owner:* it used to open in a new tab from a `blob:` link, but such a tab runs at the app's own address, beside the device key and trips, and a trip can come from someone else's file. Opened from Files or Downloads, the page has no such access. The page also forbids scripts and requests itself.
 - **All trips:** "Save all trips as a readable page" on Your trips, archived trips last.
 - It is a copy: the page says changes there don't go back into the app. A trip file or recovery file is still the way to move or restore trips.
 
@@ -148,7 +148,7 @@ A trip with places offers "Save the map for this trip". The app takes a box arou
 
 The design also checks a satellite beacon, emergency numbers, a trusted contact and weather. Hutbook can't check those yet, so the page names them as unchecked instead of ticking them. The design says each item "is opened with the network off". A web app can't turn the network off, so the page says what it really does: "from this phone's storage only".
 
-**Emergency page (design 15).** The wording is copied from the design, with one exception: the design's Greenland police number is left out, because it is wrong anywhere else. The page carries a "Draft: not reviewed" note. It only appears in builds where `__SHOW_DRAFTS__` is true, which is every build except Vercel production. It stays out of production until a rescue organisation has reviewed it (rule 4).
+**Emergency page (design 15).** The wording is copied from the design, with one exception: the design's Greenland police number is left out, because it is wrong anywhere else. The page carries a "Draft: not reviewed" note. It only appears in builds where `__SHOW_DRAFTS__` is true: those made with `HUTBOOK_DRAFTS=1`, on a developer's own machine. No deploy sets it, previews included (changed 24 December 2026: previews used to show it). It stays out of production until a rescue organisation has reviewed it (rule 4).
 
 Open points for the owner:
 - "There is no phone signal on this trail" is the design's sentence, but the app doesn't know that. It needs a wording that doesn't claim it.
@@ -324,7 +324,7 @@ Your trips, a trip without a saved map, and the empty trips screen all open with
 - **The bottom menu** is a box with rounded corners: Trips, Here, an ink +, Sync and Settings, in words only. The tab you're on is highlighted and underlined.
 - **Fonts:** Newsreader 300 (one variable font file) and Overpass 300 are bundled, with their licences.
 - **App icons** come from the designs' `icons/` folder.
-- **Features not in the designs stay**, restyled in the new look: the online account (D21), the sync test page and list, the trip file screen, and "Open as a page to read or print". Owner's answer: "Keep them visible".
+- **Features not in the designs stay**, restyled in the new look: the online account (D21), the sync test page and list, the trip file screen, and "Save as a page to read or print" (D12). Owner's answer: "Keep them visible".
 - **Design items that changed the rules are built as designed.** Owner's answer: "Build them as designed".
   - Rule 6: Settings has "Location only when I tap". Turned off, the app records a track while it is open, and only then. No background tracking.
   - Settings has "Delete everything on this phone".

@@ -16,15 +16,35 @@ const FRESH_DAYS = 30
 
 export const USE_LABEL: Record<NumberUse, string> = { police: "Police", ambulance: "Ambulance", fire: "Fire", general: "Other emergency" }
 
-/** The countries of the trip's places, from the town list on this phone. */
+/** Each position's country, found once per app session: the scan is long. */
+const countryCache = new Map<string, Promise<string | undefined>>()
+
+function cachedCountryAt(lat: number, lon: number): Promise<string | undefined> {
+  const key = `${lat},${lon}`
+  let found = countryCache.get(key)
+  if (!found) {
+    found = countryAt(lat, lon)
+    // A failure (the town list didn't load) may work next time.
+    found.catch(() => countryCache.delete(key))
+    countryCache.set(key, found)
+  }
+  return found
+}
+
+/**
+ * The countries of the trip's places, from the town list on this phone.
+ * Only drafts use them (D15, D16), so the released app never loads the list
+ * for this.
+ */
 export function useTripCountries(plan: PlanDoc): string[] | undefined {
   const points = tripPoints(plan)
   const key = points.map((p) => `${p.lat},${p.lon}`).join(";")
   const [countries, setCountries] = useState<{ key: string; list: string[] }>()
   useEffect(() => {
+    if (!__SHOW_DRAFTS__) return
     let stale = false
     const pts = key ? key.split(";").map((s) => s.split(",").map(Number) as [number, number]) : []
-    void Promise.all(pts.map(([lat, lon]) => countryAt(lat, lon).catch(() => undefined))).then((found) => {
+    void Promise.all(pts.map(([lat, lon]) => cachedCountryAt(lat, lon).catch(() => undefined))).then((found) => {
       if (!stale) setCountries({ key, list: [...new Set(found.filter((c): c is string => !!c))] })
     })
     return () => {

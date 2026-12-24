@@ -25,9 +25,11 @@ function buildStamp(): string {
 export default defineConfig({
   define: {
     __APP_BUILD__: JSON.stringify(buildStamp()),
-    // Unreviewed safety pages (the emergency draft) never ship to production.
-    __SHOW_DRAFTS__: JSON.stringify(process.env.VERCEL_ENV !== "production"),
-    // Test device slots (`?device=b`) never ship to production either.
+    // Unreviewed safety pages (the emergency draft) are built only when asked
+    // for, with HUTBOOK_DRAFTS=1 on a developer's own machine. Never set it for
+    // a deploy: previews and self-hosted builds are seen by real people too.
+    __SHOW_DRAFTS__: JSON.stringify(process.env.HUTBOOK_DRAFTS === "1"),
+    // Test device slots (`?device=b`) never ship to production.
     __DEVICE_SLOTS__: JSON.stringify(process.env.VERCEL_ENV !== "production"),
   },
   plugins: [
@@ -60,9 +62,16 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Everything the app needs to open in airplane mode: scripts, styles,
-        // fonts, icons, both WASM files and the world map (about 9 MB in all).
-        globPatterns: ["**/*.{html,js,css,wasm,woff,woff2,svg,png,webmanifest,txt,pbf}", "overview/world.json"],
+        // Everything the app needs to open in airplane mode: about 15.8 MB in
+        // all (measured 24 December 2026). Both WASM files 7.2 MB, scripts
+        // 2.9 MB, the world map 2.3 MB (true coastlines, never simplified),
+        // map label glyphs 2.1 MB (Latin, Greek and Cyrillic in the three
+        // Noto fonts the map styles use, D13), the town list 1.2 MB (D9),
+        // and fonts and icons.
+        // Fonts as .woff2 only: every browser the app runs on reads it, and
+        // the .woff copies the font CSS also lists are only fetched by ones
+        // that don't.
+        globPatterns: ["**/*.{html,js,css,wasm,woff2,svg,png,webmanifest,txt,pbf}", "overview/world.json"],
         // The landing page (/welcome) is a web page about the app, not part of
         // it: it isn't stored for airplane mode.
         globIgnores: ["welcome/**"],

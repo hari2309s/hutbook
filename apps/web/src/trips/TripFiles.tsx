@@ -7,7 +7,7 @@ import { goToTrip } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { describePlanImport, importPlanFile, makePlanFile } from "../sync/planFile.js"
 import { sendFile } from "../sync/tripFile.js"
-import { makeAllTripsPage, openTripPage } from "../sync/exportPage.js"
+import { makeAllTripsPage, makeTripPage } from "../sync/exportPage.js"
 import type { PlanDoc } from "@hutbook/core"
 import { deviceWord } from "../deviceWord.js"
 
@@ -55,14 +55,27 @@ export function ShareTrip({ device, tripId, plan }: { device: Device; tripId: st
       setError(`No trip file made: ${words(e)}`)
     }
   }
+  const page = async () => {
+    setError(undefined)
+    setMessage(undefined)
+    try {
+      const file = makeTripPage(device, plan)
+      const result = await sendFile(file)
+      setMessage(
+        result === "shared" ? "Page passed on. Check that it arrived." : result === "downloading" ? `Saving ${file.name}. It opens in any browser, with no app.` : "Not saved.",
+      )
+    } catch (e) {
+      setError(`No page made: ${words(e)}`)
+    }
+  }
   return (
     <div className="trip-share">
       <button type="button" className="outline-button wide" onClick={() => void send()}>
         Save or share this trip
       </button>
       <p className="hint">A trip file is a backup, and a way to give the trip to another phone with no connection.</p>
-      <button type="button" className="text-button wide underline" onClick={() => openTripPage(device, plan)}>
-        Open as a page to read or print
+      <button type="button" className="text-button wide underline" onClick={() => void page()}>
+        Save as a page to read or print
       </button>
       <Messages message={message} error={error} />
     </div>

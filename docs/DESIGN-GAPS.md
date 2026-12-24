@@ -24,7 +24,7 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 | 29 What changed | Undo on every row | Undo shows only when it can be done safely: not if the same thing was changed again since, not for corrections in Money, and not for "Started the trip" or people joining |
 | 40 The finished trip | "960 km by train, written by all three of you" | Only who wrote it. The app doesn't know how far you travelled or how (rule 3) |
 | 40 The finished trip | "Everyone keeps a full copy on their own phone." | "Each phone it's shared with keeps its own copy." A phone that hasn't synced lately has an older copy, so "full" would overstate it |
-| 40 The finished trip | "Notes marked private stay out of the book." | "The book opens as a page to print or save." Notes can't be marked private yet |
+| 40 The finished trip | "Notes marked private stay out of the book." | "The book is saved as a page, to print or keep." Notes can't be marked private yet |
 | 40 The finished trip | Each day's line | Everyone can write their own line for a day. The row shows the newest, and tapping it shows the rest. The printed book has all of them |
 | 13 Drive | A road route drawn on the map; "About 300 km by road"; "Main roads only" | Dashed straight lines between the day's stops, labelled "Straight lines, not the route", and "About 240 km in straight lines. Roads are longer." There's no road data, so no route or road distance (rule 3) |
 | 13 Drive | Map with roads | The world map (Natural Earth), which has no roads. A saved trip map isn't shown here yet |

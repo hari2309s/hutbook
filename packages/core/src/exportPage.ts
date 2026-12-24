@@ -14,6 +14,9 @@ import {
 // Trips as one plain web page: readable in any browser, printable, with no
 // app, script or network. Everything is written as people typed it, escaped.
 // Positions show with their source. Archived items are left out and counted.
+// A trip can come from someone else's phone or file, so nothing in it is
+// trusted: text is escaped, positions are written only as real numbers, and
+// the page itself forbids every script and request.
 
 const KIND_NAMES: Record<TripKind, string> = {
   remote: "Far from roads",
@@ -24,9 +27,33 @@ const KIND_NAMES: Record<TripKind, string> = {
 }
 
 const ITEM_KIND: Record<PlanItem["kind"], string> = { note: "", place: "Place", stay: "Stay", transit: "Travel" }
+const itemKind = (k: string) => (Object.hasOwn(ITEM_KIND, k) ? ITEM_KIND[k as PlanItem["kind"]] : "")
 
 export function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!)
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!)
+}
+
+/**
+ * A value as JSON that is safe inside an inline <script>: a name holding
+ * "</script>" or "<!--" can't end the script or start a comment.
+ */
+// <, >, & and the two characters JavaScript once read as line ends
+// (U+2028, U+2029), built from their codes so this file holds none of them.
+const SCRIPT_UNSAFE = new RegExp(`[<>&${String.fromCharCode(0x2028, 0x2029)}]`, "g")
+
+export function scriptJson(v: unknown): string {
+  return (JSON.stringify(v) ?? "null").replace(SCRIPT_UNSAFE, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`)
+}
+
+/** "46.5, 13.8" exactly as stored, never rounded; nothing if either isn't a real position. */
+function position(p: { lat: unknown; lon: unknown }): string | undefined {
+  const ok = (v: unknown, max: number): v is number => typeof v === "number" && Number.isFinite(v) && Math.abs(v) <= max
+  return ok(p.lat, 90) && ok(p.lon, 180) ? `${String(p.lat)}, ${String(p.lon)}` : undefined
+}
+
+function whereLine(where: NonNullable<PlanDoc["where"]>): string {
+  const at = position(where)
+  return `Where: ${escapeHtml(where.name)}${at ? `, position from ${escapeHtml(where.source)}: ${at}` : ""}`
 }
 
 const dayFormat = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" })
@@ -53,14 +80,13 @@ function who(plan: PlanDoc, person: string, me: string): string {
 
 function itemHtml(plan: PlanDoc, item: PlanItem, me: string, look: boolean): string {
   const e = escapeHtml
-  const bits = [item.time ? `<b>${e(item.time.local)}</b>` : "", ITEM_KIND[item.kind] ? `<i>${ITEM_KIND[item.kind]}</i>` : ""].filter(Boolean)
+  const bits = [item.time ? `<b>${e(item.time.local)}</b>` : "", itemKind(item.kind) ? `<i>${itemKind(item.kind)}</i>` : ""].filter(Boolean)
   const lines = [`<p class="t">${bits.length ? bits.join(" · ") + " · " : ""}${e(item.text) || "(no words)"}</p>`]
   const meta = look ? [] : [`Added by ${e(who(plan, item.by, me))}`]
   if (item.time) meta.push(`time zone ${e(item.time.tz.replaceAll("_", " "))}`)
   if (meta.length) lines.push(`<p class="m">${look ? "Time " : ""}${meta.join(", ")}</p>`)
-  if (item.place) {
-    lines.push(`<p class="m">Position from ${e(item.place.source)}: ${item.place.lat}, ${item.place.lon}</p>`)
-  }
+  const at = item.place && position(item.place)
+  if (at) lines.push(`<p class="m">Position from ${e(item.place!.source)}: ${at}</p>`)
   if (!look) {
     for (const f of itemFiles(item)) {
       lines.push(`<p class="m">Ticket saved in ${APP_NAME}: ${e(f.name)}</p>`)
@@ -79,7 +105,7 @@ function lookHtml(plan: PlanDoc): string {
   const e = escapeHtml
   const out: string[] = [`<section><h1>${e(plan.name) || "Trip"}</h1>`]
   const facts: string[] = [plan.dates ? `${longDay(plan.dates.start)} to ${longDay(plan.dates.end)}` : "No dates yet"]
-  if (plan.where) facts.push(`Where: ${e(plan.where.name)}, position from ${e(plan.where.source)}: ${plan.where.lat}, ${plan.where.lon}`)
+  if (plan.where) facts.push(whereLine(plan.where))
   out.push(`<p class="m">${facts.join("<br>")}</p>`)
   for (const day of tripDays(plan)) {
     const title = plan.dayTitles[day]
@@ -94,7 +120,7 @@ function tripHtml({ plan, archived }: ExportTrip, me: string): string {
   const out: string[] = [`<section><h1>${e(plan.name) || "Trip"}${archived ? " <small>(archived)</small>" : ""}</h1>`]
   const facts: string[] = []
   facts.push(plan.dates ? `${longDay(plan.dates.start)} to ${longDay(plan.dates.end)}` : "No dates yet")
-  if (plan.where) facts.push(`Where: ${e(plan.where.name)}, position from ${e(plan.where.source)}: ${plan.where.lat}, ${plan.where.lon}`)
+  if (plan.where) facts.push(whereLine(plan.where))
   const kinds = activeKinds(plan)
   if (kinds.length) facts.push(kinds.map((k) => KIND_NAMES[k]).join(", "))
   const people = Object.values(plan.members).map((m) => m.name).filter(Boolean)
@@ -124,6 +150,7 @@ export function exportPage(trips: ExportTrip[], o: ExportOptions): string {
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${APP_NAME}: ${trips.length === 1 ? escapeHtml(trips[0]!.plan.name) : "your trips"}</title>
 <style>

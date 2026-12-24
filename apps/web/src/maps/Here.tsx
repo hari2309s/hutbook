@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { along, climbBetween, itemsOn, nearestPoint, straightKm, type PlanDoc } from "@hutbook/core"
 import { lazy, Suspense, useMemo, useState } from "react"
 import { readRecorded } from "../platform/track.js"
-import { useTrack, type SavedTrack } from "../platform/trackStore.js"
+import { trackPieces, useTrack, type SavedTrack } from "../platform/trackStore.js"
 import { kmWords } from "../trips/DriveView.js"
 import type { MapLine } from "./lines.js"
 import { Headline } from "../Headline.js"
@@ -51,7 +51,7 @@ export function Here({ device }: { device: Device }) {
   const ahead = p && trip ? aheadOf(p, trip.plan, today, track ?? undefined) : undefined
   const lines = useMemo<MapLine[]>(() => {
     const out: MapLine[] = []
-    if (track) out.push({ kind: "route", coords: track.points.map((t) => [t.lon, t.lat]) })
+    if (track) for (const piece of trackPieces(track)) out.push({ kind: "route", coords: piece.map((t) => [t.lon, t.lat]) })
     const recorded = readRecorded()
     if (recorded.length > 1) out.push({ kind: "recorded", coords: recorded.map((r) => [r.lon, r.lat]) })
     return out
@@ -229,7 +229,7 @@ function aheadOf(p: { lat: number; lon: number }, plan: PlanDoc, day: string, tr
   if (track && track.points.length > 1) {
     const near = nearestPoint(track.points, p)
     if (near.offKm <= 0.5) {
-      const km = along(track.points)
+      const km = along(track.points, track.breaks)
       const left = km.at(-1)! - km[near.index]!
       const up = track.heights ? climbBetween(track.heights, near.index).up : undefined
       return { km: left, to: name ? to : "the end of today’s track", how: `Along today’s track${up !== undefined ? `, ${up} m of climbing` : ""}.`, climb: !!track.heights }

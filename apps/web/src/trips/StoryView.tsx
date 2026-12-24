@@ -20,7 +20,8 @@ import { useState } from "react"
 import { appear, expand, stagger } from "../motion.js"
 import { goToTrip } from "../nav.js"
 import type { Device } from "../sync/device.js"
-import { openTripPage } from "../sync/exportPage.js"
+import { makeTripPage } from "../sync/exportPage.js"
+import { sendFile } from "../sync/tripFile.js"
 import { changePlan, createTrip, useDoc, usePlan } from "../sync/trips.js"
 import { formatDay, formatDayNumber, formatRange, formatWeekday } from "./format.js"
 import { listWords, nameOf, ways } from "./money.js"
@@ -51,6 +52,19 @@ function Story({ device, tripId, plan, handle }: { device: Device; tripId: strin
   const [error, setError] = useState<string>()
   const [copying, setCopying] = useState(false)
   const wide = useLyingDown()
+
+  const [said, setSaid] = useState<string>()
+  const book = async () => {
+    setError(undefined)
+    setSaid(undefined)
+    try {
+      const file = makeTripPage(device, plan)
+      const result = await sendFile(file)
+      setSaid(result === "shared" ? "Book passed on. Check that it arrived." : result === "downloading" ? `Saving ${file.name}. It opens in any browser, ready to print.` : "Not saved.")
+    } catch (e) {
+      setError(`No book made: ${words(e)}`)
+    }
+  }
 
   const run = (fn: PlanChange) => {
     setError(undefined)
@@ -141,14 +155,19 @@ function Story({ device, tripId, plan, handle }: { device: Device; tripId: strin
         </p>
       )}
       <div className="stack story-buttons">
-        <button type="button" className="button" onClick={() => openTripPage(device, plan)}>
+        <button type="button" className="button" onClick={() => void book()}>
           Make a book to print
         </button>
         <button type="button" className="button secondary" disabled={copying} onClick={() => void copy()}>
           {copying ? "Starting the new trip…" : "Start a new trip from this one"}
         </button>
       </div>
-      <p className="story-hint">The book opens as a page to print or save.</p>
+      <p className="story-hint">The book is saved as a page, to print or keep.</p>
+      {said && (
+        <p className="story-hint" role="status">
+          {said}
+        </p>
+      )}
       </div>
     </motion.section>
   )

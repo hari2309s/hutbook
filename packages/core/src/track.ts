@@ -23,10 +23,15 @@ export function resample(points: TrackPoint[], stepM = 50): TrackPoint[] {
   return out
 }
 
-/** Kilometres from the start to each point, along the track. */
-export function along(points: TrackPoint[]): number[] {
+/**
+ * Kilometres from the start to each point, along the track. `breaks` are the
+ * points where a new piece of the track starts: the gap before one isn't
+ * walked, so it adds nothing.
+ */
+export function along(points: TrackPoint[], breaks: readonly number[] = []): number[] {
+  const gap = new Set(breaks)
   const km = [0]
-  for (let n = 1; n < points.length; n++) km.push(km[n - 1]! + straightKm(points[n - 1]!, points[n]!))
+  for (let n = 1; n < points.length; n++) km.push(km[n - 1]! + (gap.has(n) ? 0 : straightKm(points[n - 1]!, points[n]!)))
   return km
 }
 
