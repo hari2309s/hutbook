@@ -1,6 +1,7 @@
 import type { Position } from "@hutbook/core"
 import { useSyncExternalStore } from "react"
 import { watchPosition, type LocationError } from "./location.js"
+import { deviceWord } from "../deviceWord.js"
 
 // "Location only when I tap" (design 31, D31). On, the default: GPS only
 // when tapped (rule 6). Off: the app records a track while it is open and
@@ -81,7 +82,7 @@ function keep(p: Position) {
     localStorage.setItem(TRACK, JSON.stringify(points.slice(-MOST)))
     error = undefined
   } catch {
-    error = "This phone is full, so the track isn’t being kept."
+    error = `This ${deviceWord()} is full, so the track isn’t being kept.`
   }
   tell()
 }

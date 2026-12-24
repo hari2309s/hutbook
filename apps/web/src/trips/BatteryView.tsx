@@ -10,6 +10,7 @@ import { Headline } from "../Headline.js"
 import type { Device } from "../sync/device.js"
 import { useDoc, usePlan } from "../sync/trips.js"
 import { formatDay, formatDayNumber, formatWeekday, todayString } from "./format.js"
+import { deviceWord } from "../deviceWord.js"
 
 // Design 37: will the battery last the trip? The level comes from the phone
 // where it tells web apps (Chrome on Android), or from the person (iPhones).
@@ -101,13 +102,13 @@ function Battery({ plan }: { plan?: PlanDoc }) {
         )}
       </div>
       <p className="battery-ask" aria-live="polite">
-        {phone ? (phone.charging ? "Battery plan. Your phone is charging now." : "Battery plan. Read from this phone just now.") : "Battery plan. Set what your phone says now."}
+        {phone ? (phone.charging ? `Battery plan. Your ${deviceWord()} is charging now.` : `Battery plan. Read from this ${deviceWord()} just now.`) : `Battery plan. Set what your ${deviceWord()} says now.`}
       </p>
 
       {!phone && !lastNoted ? (
         <>
           <p className="battery-verdict">No estimate yet</p>
-          <p className="battery-why">Set the level your phone shows and note it. Note it again in a few hours, and the plan can work out how fast it goes down.</p>
+          <p className="battery-why">Set the level your {deviceWord()} shows and note it. Note it again in a few hours, and the plan can work out how fast it goes down.</p>
         </>
       ) : !drain ? (
         <>
@@ -173,10 +174,10 @@ function Battery({ plan }: { plan?: PlanDoc }) {
         </label>
       </div>
 
-      <p className="battery-beacon">Your beacon has its own battery. Check it separately, and never rely on this phone for help.</p>
+      <p className="battery-beacon">Your beacon has its own battery. Check it separately, and never rely on this {deviceWord()} for help.</p>
       <p className="battery-note">
         {phone
-          ? "An estimate from this phone’s own readings over the last few days."
+          ? `An estimate from this ${deviceWord()}’s own readings over the last few days.`
           : "An estimate from the levels you note. iPhones don’t tell web apps their battery level, so we ask you."}
       </p>
 

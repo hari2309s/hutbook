@@ -8,6 +8,7 @@ import { useStoredFile } from "../sync/tickets.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
 import { formatDay } from "./format.js"
 import { Headline } from "../Headline.js"
+import { deviceWord } from "../deviceWord.js"
 
 // Design 27-Ticket: a saved ticket, readable with no signal. Every fact says
 // where it came from. The app never reads codes out of a PDF, so it shows
@@ -113,7 +114,7 @@ function TicketFile({
           </dd>
         </div>
         <div>
-          <dt>On this phone</dt>
+          <dt>On this {deviceWord()}</dt>
           <dd>
             {stored.state === "looking"
               ? "Looking…"

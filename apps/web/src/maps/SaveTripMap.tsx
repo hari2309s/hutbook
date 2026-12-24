@@ -14,6 +14,7 @@ import { Overview } from "./Overview.js"
 import { SaveFacts } from "./SaveFacts.js"
 import { Squares } from "./Squares.js"
 import { AreaTooBig, checkTripArea, MAX_TILES, planArea, repairTripArea, resumeTripArea, saveTripArea, setRemoveAfter, type AreaPlan, type CheckResult } from "./tripArea.js"
+import { deviceWord } from "../deviceWord.js"
 
 // Designs 47 to 52: saving a trip's map. Choose how much (47), a word about
 // Wi-Fi before a big one (48), the download (34, 49), then every part is
@@ -96,7 +97,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
         {overview}
         <Headline text="Map|is ready" />
         <Squares done={1} total={1} label="Map saved" />
-        <p className="download-text">Every part read back from this phone and matched what arrived, {when(area.tiles.checkedAt)}.</p>
+        <p className="download-text">Every part read back from this {deviceWord()} and matched what arrived, {when(area.tiles.checkedAt)}.</p>
         <dl className="facts savemap-facts">
           <div>
             <dt>Covers</dt>
@@ -143,7 +144,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
         <motion.section aria-label="Damaged parts" className="savemap" {...appear}>
           <Headline text={n === 1 ? "One part\nis damaged" : `${n} parts\nare damaged`} />
           <p className="download-text">
-            The rest of the map is fine. {n === 1 ? "This one didn’t" : "These didn’t"} survive the download, or changed on this phone since.
+            The rest of the map is fine. {n === 1 ? "This one didn’t" : "These didn’t"} survive the download, or changed on this {deviceWord()} since.
           </p>
           <Squares done={check.total - n} total={check.total} label="Parts that are fine" />
           <p className="download-text warn">Don’t set off yet. The map has {n === 1 ? "a hole" : "holes"} where {n === 1 ? "that part is" : "those parts are"}.</p>
@@ -163,7 +164,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
     return (
       <motion.section aria-label="Checking the map" className="savemap" {...appear}>
         <Headline text="Checking|the map" />
-        <p className="download-text">Everything arrived. Now every part is read back from this phone and compared with what arrived.</p>
+        <p className="download-text">Everything arrived. Now every part is read back from this {deviceWord()} and compared with what arrived.</p>
         <Squares done={done} total={check.total || 1} label="Parts checked" running />
         <ul className="check-lines savemap-checks">
           <li>
@@ -205,7 +206,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
         </p>
         <Squares done={done} total={total} label="Map saved so far" running={running} />
         <p className={running ? "download-text" : "download-text warn"}>
-          {running ? "Keep the app open. Downloads stop when your phone locks." : "This map isn’t ready to use yet. Don’t leave without finishing it."}
+          {running ? `Keep the app open. Downloads stop when your ${deviceWord()} locks.` : "This map isn’t ready to use yet. Don’t leave without finishing it."}
         </p>
         {failed && d?.error && <p className="download-text">{d.error}</p>}
         {!running && (
@@ -337,7 +338,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
 
 const BEFORE: [string, string?][] = [
   ["Plug in, or have plenty of battery"],
-  ["Keep Hutbook open until it’s done", "Downloads stop when your phone locks."],
+  ["Keep Hutbook open until it’s done", `Downloads stop when your ${deviceWord()} locks.`],
   ["Do it at home, not at the trailhead"],
 ]
 

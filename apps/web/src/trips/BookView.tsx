@@ -8,6 +8,7 @@ import type { Device } from "../sync/device.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
 import { formatDay, formatDayNumber, formatMonthShort, formatWeekday, todayString } from "./format.js"
 import { nameOf } from "./money.js"
+import { deviceWord } from "../deviceWord.js"
 
 // Design 34: the hut book, kept inside the trip. Only people on this trip
 // read it. The design's other choice, a book anyone who saves the hut can
@@ -23,7 +24,7 @@ export function BookView({ device, tripId, itemId }: { device: Device; tripId: s
   if (!item) {
     return (
       <motion.section aria-label="Hut book" {...appear}>
-        <p className="lead">This hut isn’t in the trip on this phone.</p>
+        <p className="lead">This hut isn’t in the trip on this {deviceWord()}.</p>
         <div className="stack">
           <a className="button" href={tripHref(tripId)}>
             Back to the trip
@@ -117,7 +118,7 @@ function Book({ device, tripId, plan, item, handle }: { device: Device; tripId: 
         )}
         {added && (
           <p className="hint" role="status">
-            Added to the trip on this phone.
+            Added to the trip on this {deviceWord()}.
           </p>
         )}
         <div className="stack">

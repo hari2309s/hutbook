@@ -12,6 +12,7 @@ import { getDevice, syncOver } from "./sync/device.js"
 import { announce, usePeerName } from "./sync/peerStatus.js"
 import { usePalette } from "./platform/theme.js"
 import { setStretch, useStretch } from "./platform/stretch.js"
+import { deviceWord } from "./deviceWord.js"
 
 // Sync side by side, no internet: this phone shows a code, the other scans it
 // and shows one back, and this phone scans that. Pasting works too.
@@ -75,7 +76,7 @@ export function PairPanel() {
   const start = () =>
     run(
       async () => {
-        setPhase({ kind: "working", text: "Finding this phone on the network…" })
+        setPhase({ kind: "working", text: `Finding this ${deviceWord()} on the network…` })
         const { link, code, acceptAnswer } = await gather(startPairing)
         track("start", link)
         setPhase({ kind: "started", code, accept: acceptAnswer, scanning: false })
@@ -175,10 +176,10 @@ export function PairPanel() {
         {/* Design 30: what to check before trying again. */}
         {phase.kind === "help" && (
           <motion.div key="help" {...appear}>
-            <p className="sync-lead">Nothing is lost. Your changes stay on this phone.</p>
+            <p className="sync-lead">Nothing is lost. Your changes stay on this {deviceWord()}.</p>
             <h2 className="sync-heading">Check these, then try again</h2>
             <Steps
-              steps={["Both on the same hotspot or Wi-Fi", "Hutbook is open on both screens", "If your phone asks to find nearby devices, choose Allow", "Stand close, within a few metres"]}
+              steps={["Both on the same hotspot or Wi-Fi", "Hutbook is open on both screens", `If your ${deviceWord()} asks to find nearby devices, choose Allow`, "Stand close, within a few metres"]}
             />
             <p className="hint">Some public Wi-Fi blocks phones from seeing each other. A phone’s own hotspot usually works.</p>
             <div className="stack">
@@ -320,12 +321,12 @@ function SyncingView({ arrivals, peer }: { arrivals: Syncing; peer: string }) {
         const name = arrivals.recent.find((a) => a.tripId === id)?.trip
         return (
           <a key={id} className="check-link syncing-new" href={gettingHref(id)}>
-            <span className="row-name">{name ? `${name} is new to this phone` : "A trip new to this phone is arriving"}</span>
+            <span className="row-name">{name ? `${name} is new to this ${deviceWord()}` : `A trip new to this ${deviceWord()} is arriving`}</span>
             <span className="row-sub">See it arrive, step by step</span>
           </a>
         )
       })}
-      {arrivals.count > 0 && <p className="hint">What has arrived is on this phone now. Stop here saves it before closing.</p>}
+      {arrivals.count > 0 && <p className="hint">What has arrived is on this {deviceWord()} now. Stop here saves it before closing.</p>}
     </div>
   )
 }

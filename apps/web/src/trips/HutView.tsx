@@ -10,6 +10,7 @@ import { changePlan, useDoc, usePlan } from "../sync/trips.js"
 import { kmWords } from "./DriveView.js"
 import { formatDay, todayString } from "./format.js"
 import { nameOf } from "./money.js"
+import { deviceWord } from "../deviceWord.js"
 
 // Design 33: a hut on the way, as people on this trip described it. There's
 // no hut database, so every detail says who wrote it and when. Distance is a
@@ -25,7 +26,7 @@ export function HutView({ device, tripId, itemId }: { device: Device; tripId: st
   if (!item) {
     return (
       <motion.section aria-label="Hut" {...appear}>
-        <p className="lead">This hut isn’t in the trip on this phone.</p>
+        <p className="lead">This hut isn’t in the trip on this {deviceWord()}.</p>
         <div className="stack">
           <a className="button" href={tripHref(tripId)}>
             Back to the trip
@@ -80,7 +81,7 @@ function Hut({ device, tripId, plan, item, handle }: { device: Device; tripId: s
         </div>
       </dl>
 
-      <p className="hut-note">Written by people on this trip, and kept on this phone. Things may have changed since.</p>
+      <p className="hut-note">Written by people on this trip, and kept on this {deviceWord()}. Things may have changed since.</p>
 
       {latest && (
         <>

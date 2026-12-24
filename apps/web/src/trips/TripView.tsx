@@ -32,6 +32,7 @@ import { tripPoints, tripStops } from "./points.js"
 import { useEmergencyLookup } from "../safety/numbers.js"
 import { checkFields, DateFields, KindChoices, NameField, tripName, WhereField, type TripFields } from "./NewTrip.js"
 import { Headline } from "../Headline.js"
+import { deviceWord } from "../deviceWord.js"
 
 // Design 12 (D31): the map, the trip's name, a strip of days and the picked
 // day, then Day, Money and People. The trip's other tools are listed below.
@@ -70,7 +71,7 @@ function TripContent({ device, tripId, handle, plan }: { device: Device; tripId:
     ...(plan.kinds.car && legs.length > 0 ? [[driveHref(tripId, picked), "The drive", `About ${kmWords(legs.reduce((s, l) => s + l.km, 0))}`] as [string, string, string]] : []),
     ...(plan.kinds.celebration ? [[guestsHref(tripId), "Wedding replies", guestLine(plan)] as [string, string, string]] : []),
     ...(plan.kinds.remote ? [[checkInHref(tripId), "Check in", "Tell someone you’re OK"] as [string, string, string]] : []),
-    ...(plan.kinds.remote ? [[batteryHref(tripId), "Battery plan", "Will this phone last?"] as [string, string, string]] : []),
+    ...(plan.kinds.remote ? [[batteryHref(tripId), "Battery plan", `Will this ${deviceWord()} last?`] as [string, string, string]] : []),
     [historyHref(tripId), "What changed", "And who changed it"],
     ...(plan.dates && plan.dates.end <= todayString() ? [[storyHref(tripId), "The finished trip", "A book to print"] as [string, string, string]] : []),
   ]

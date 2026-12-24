@@ -7,6 +7,7 @@ import { savedSquares } from "./tripArea.js"
 import type { MapPoint } from "./MapView.js"
 import { Overview } from "./Overview.js"
 import { Squares } from "./Squares.js"
+import { deviceWord } from "../deviceWord.js"
 
 // The map on a trip: drawn from a saved area that covers the trip's places.
 // Partly saved, it shows what's here and squares for the rest (design 53).
@@ -98,7 +99,7 @@ export function TripMap({
           </p>
           <div className="notice">
             <p className="row-name">Safe to use already</p>
-            <p>Your plan, stops and notes live on this phone, so they always show first. Only the background is still coming.</p>
+            <p>Your plan, stops and notes live on this {deviceWord()}, so they always show first. Only the background is still coming.</p>
           </div>
           {!running && <p className="download-text">The rest need internet. Once the whole area is saved, the map opens straight away, with or without signal.</p>}
           <a className="button" href={saveMapHref(tripId)}>

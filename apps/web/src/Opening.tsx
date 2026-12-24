@@ -1,4 +1,5 @@
 
+import { deviceWord } from "./deviceWord.js"
 // While the trips open from this phone's storage. Layout follows design 07
 // (D31): the headline low in the fade, and the trips table drawn empty below
 // it, date squares and all. It shows only if opening is slow (see .opening
@@ -18,7 +19,7 @@ export function Opening() {
         Opening <span className="serif">your trips</span>
       </h1>
       <p className="opening-sub" role="status">
-        From this phone, no internet needed
+        From this {deviceWord()}, no internet needed
       </p>
       <div className="opening-rows" aria-hidden="true">
         {rows.map(([a, b], i) => (

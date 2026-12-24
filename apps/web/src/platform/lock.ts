@@ -2,6 +2,7 @@ import { decodeRecoveryFile } from "@hutbook/core"
 import { useSyncExternalStore } from "react"
 import { readSeed } from "./identity.js"
 import { slotName } from "./slot.js"
+import { deviceWord } from "../deviceWord.js"
 
 // The app lock (designs 02, 31, 32): asks for the phone's face, fingerprint
 // or code before showing trips. It uses the phone's own check through
@@ -73,7 +74,7 @@ export async function turnOnLock(slot: string | undefined, name: string): Promis
     cred = (await navigator.credentials.create({
       publicKey: {
         rp: { name: "Hutbook lock" },
-        user: { id: random(16), name: name || "This phone", displayName: name || "This phone" },
+        user: { id: random(16), name: name || `This ${deviceWord()}`, displayName: name || `This ${deviceWord()}` },
         challenge: random(32),
         pubKeyCredParams: [
           { type: "public-key", alg: -7 },
@@ -85,12 +86,12 @@ export async function turnOnLock(slot: string | undefined, name: string): Promis
       },
     })) as PublicKeyCredential | null
   } catch (e) {
-    throw new LockError(e instanceof DOMException && e.name === "NotAllowedError" ? "The phone didn’t confirm it was you. The lock is still off." : "This phone couldn’t set up the lock.")
+    throw new LockError(e instanceof DOMException && e.name === "NotAllowedError" ? "The phone didn’t confirm it was you. The lock is still off." : `This ${deviceWord()} couldn’t set up the lock.`)
   }
   const response = cred?.response as AuthenticatorAttestationResponse | undefined
   const spki = response?.getPublicKey?.()
   const alg = response?.getPublicKeyAlgorithm?.()
-  if (!cred || !spki || (alg !== -7 && alg !== -257)) throw new LockError("This phone’s lock can’t be used by web apps.")
+  if (!cred || !spki || (alg !== -7 && alg !== -257)) throw new LockError(`This ${deviceWord()}’s lock can’t be used by web apps.`)
   const k = await crypto.subtle.importKey("spki", spki, alg === -7 ? { name: "ECDSA", namedCurve: "P-256" } : { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, true, ["verify"])
   const publicKey = await crypto.subtle.exportKey("jwk", k)
   write(slot, { credentialId: b64(cred.rawId), publicKey, alg, showCard: read(slot)?.showCard ?? true })
@@ -118,11 +119,11 @@ export async function unlock(slot: string | undefined): Promise<void> {
       publicKey: { challenge, allowCredentials: [{ type: "public-key", id: unb64(s.credentialId) }], userVerification: "required", timeout: 120_000 },
     })) as PublicKeyCredential | null
   } catch (e) {
-    throw new LockError(e instanceof DOMException && e.name === "NotAllowedError" ? "Not unlocked. Try again." : "This phone couldn’t check it’s you.")
+    throw new LockError(e instanceof DOMException && e.name === "NotAllowedError" ? "Not unlocked. Try again." : `This ${deviceWord()} couldn’t check it’s you.`)
   }
   const r = cred?.response as AuthenticatorAssertionResponse | undefined
   if (!cred || !r) throw new LockError("Not unlocked. Try again.")
-  if (!(await verify(s, challenge, r))) throw new LockError("That didn’t match this phone’s lock.")
+  if (!(await verify(s, challenge, r))) throw new LockError(`That didn’t match this ${deviceWord()}’s lock.`)
   locked = false
   emit()
 }

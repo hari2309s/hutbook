@@ -3,6 +3,7 @@ import { addTrip, APP_NAME, decodePlanFile, encodeTripFile, myTrips, setTripArch
 import type { Device } from "./device.js"
 import { trackSave } from "./saving.js"
 import { openPlan } from "./trips.js"
+import { deviceWord } from "../deviceWord.js"
 
 // One trip as a file: a backup, or a way to hand it to another phone with no
 // connection. Opening one merges and never replaces, like the list's file.
@@ -11,7 +12,7 @@ export async function makePlanFile(device: Device, tripId: string, now = new Dat
   const handle = await openPlan(device, tripId)
   await device.repo.flush([tripId as DocumentId])
   const document = await device.repo.export(tripId as DocumentId)
-  if (!document) throw new Error("The trip isn’t on this phone")
+  if (!document) throw new Error(`The trip isn’t on this ${deviceWord()}`)
   const bytes = encodeTripFile(
     { documentId: tripId, exportedAt: now.toISOString(), from: device.identity.displayName, kind: "plan" },
     document,

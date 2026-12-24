@@ -11,6 +11,7 @@ import type { Device } from "../sync/device.js"
 import { useDoc, usePlan } from "../sync/trips.js"
 import { kmWords } from "./DriveView.js"
 import { formatDay, todayString } from "./format.js"
+import { deviceWord } from "../deviceWord.js"
 
 // Design 41: the day's climb, from a GPX track someone loaded and heights
 // read once while online (Terrain Tiles). The line is drawn through the real
@@ -97,7 +98,7 @@ function Climb({ device, tripId, day, plan, track }: { device: Device; tripId: s
       <motion.section aria-label="The climb" className="climb" {...appear}>
         <Headline text={`Day ${dayNumber(plan, day)},|the climb`} />
         <h2 className="climb-title">No track for {formatDay(day)} yet</h2>
-        <p className="climb-sub">Load the day’s route as a GPX file. Most hiking sites and watches can save one. It stays on this phone.</p>
+        <p className="climb-sub">Load the day’s route as a GPX file. Most hiking sites and watches can save one. It stays on this {deviceWord()}.</p>
         <p className="climb-sub">The heights along it need internet once, so load it while you plan.</p>
         {messages}
         <div className="stack">
@@ -116,7 +117,7 @@ function Climb({ device, tripId, day, plan, track }: { device: Device; tripId: s
         <Headline text={`Day ${dayNumber(plan, day)},|the climb`} />
         <h2 className="climb-title">Heights need internet once</h2>
         <p className="climb-sub">
-          The track “{track.file}” is on this phone, {kmWords(along(track.points).at(-1) ?? 0)} long. Get the heights while you have internet, and the climb works offline.
+          The track “{track.file}” is on this {deviceWord()}, {kmWords(along(track.points).at(-1) ?? 0)} long. Get the heights while you have internet, and the climb works offline.
         </p>
         {messages}
         <div className="stack">
@@ -254,7 +255,7 @@ function Profile({ plan, day, track }: { plan: PlanDoc; day: string; track: Save
         </div>
         <div className="climb-row">
           <dt>Sunset</dt>
-          <dd>{set === "none" ? "The sun doesn’t set" : set === "never-up" ? "The sun doesn’t rise" : `About ${clock(set.toISOString())}, by this phone’s clock`}</dd>
+          <dd>{set === "none" ? "The sun doesn’t set" : set === "never-up" ? "The sun doesn’t rise" : `About ${clock(set.toISOString())}, by this ${deviceWord()}’s clock`}</dd>
         </div>
       </dl>
 

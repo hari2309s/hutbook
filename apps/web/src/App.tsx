@@ -210,7 +210,7 @@ export function App() {
         {opening.state === "opening" && <Opening />}
         {opening.state === "failed" && (
           <p role="alert" className="alert">
-            This phone could not open its storage: {opening.error}
+            This {deviceWord()} could not open its storage: {opening.error}
           </p>
         )}
         {opening.state === "open" && (
