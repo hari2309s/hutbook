@@ -109,9 +109,31 @@ export function clockTime(d: Date): string {
   return d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
 }
 
-/** "08:10", always 24 hours. */
-function clock24(d: Date): string {
-  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`
+/**
+ * A planned time ("2026-08-09T08:10" or "08:10"), as this phone shows times:
+ * "08:10", or "8:10" with "AM". Never moved to another time zone: it is the
+ * time on the clock where the plan happens.
+ */
+export function planClockParts(local: string): { time: string; period: string } {
+  const m = /(\d{1,2}):(\d{2})$/.exec(local)
+  if (!m) return { time: local, period: "" }
+  const parts = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", timeZone: "UTC" }).formatToParts(new Date(Date.UTC(2000, 0, 1, Number(m[1]), Number(m[2]))))
+  return {
+    time: parts.filter((p) => p.type !== "dayPeriod").map((p) => p.value).join("").trim(),
+    period: parts.filter((p) => p.type === "dayPeriod").map((p) => p.value).join(""),
+  }
+}
+
+/** A planned time on one line: "08:10" or "8:10 AM". */
+export function planClock(local: string): string {
+  const { time, period } = planClockParts(local)
+  return period ? `${time} ${period}` : time
+}
+
+/** A planned day and time: "Mon 9 Aug, 08:10", or just the time if it has no day. */
+export function planWhen(local: string): string {
+  const day = /^\d{4}-\d{2}-\d{2}/.exec(local)?.[0]
+  return day ? `${formatDay(day)}, ${planClock(local)}` : planClock(local)
 }
 
 /** "today", or the day in one of four shapes: "9/8", "9 Aug", "9 August" or "Mon 9 Aug". */
@@ -142,17 +164,17 @@ export function addedWhen(iso: string): string {
   return `${dayWords(d, "short")} ${clockTime(d)}`
 }
 
-/** "today 14:12", or "21 Dec 14:12", always 24 hours: when changes arrived from another phone. */
+/** "today 14:12", or "21 Dec 2:12 PM": when changes arrived from another phone. */
 export function arrivedWhen(ms: number): string {
   const d = new Date(ms)
-  return `${dayWords(d, "short")} ${clock24(d)}`
+  return `${dayWords(d, "short")} ${clockTime(d)}`
 }
 
-/** "today 08:10", or "9/8 08:10", always 24 hours: short enough for a list
+/** "today 08:10", or "9/8 8:10 AM": short enough for a list
  *  row. `join` goes between the day and the time. */
 export function rowWhen(at: number | string, join = " "): string {
   const d = new Date(at)
-  return `${dayWords(d, "numeric")}${join}${clock24(d)}`
+  return `${dayWords(d, "numeric")}${join}${clockTime(d)}`
 }
 
 /** "today at 08:10", or "9 August at 08:10"; "earlier" if unreadable. */

@@ -1,5 +1,5 @@
 import type { PlanDoc, PlanItem } from "@hutbook/core"
-import { formatDay, formatRange } from "./format.js"
+import { formatDay, formatRange, planWhen } from "./format.js"
 import { money } from "./money.js"
 
 // What a change did, in plain words, found by comparing the trip just
@@ -14,7 +14,7 @@ const changedKeys = <T>(a: Record<string, T> | undefined, b: Record<string, T> |
 const dayWords = (day: string | null | undefined) => (day ? formatDay(day) : "ideas")
 const itemName = (i: PlanItem | undefined) => (i ? i.text || i.place?.name || "something" : "something")
 const HUT_WORDS: Record<string, string> = { sleeps: "beds", water: "water", heat: "heat", toilet: "the toilet", signal: "phone signal" }
-const clock = (local?: string) => local ?? "no time"
+const clock = (local?: string) => (local ? planWhen(local) : "no time")
 
 export function describe(before: Some, after: Some, personName: (id: string) => string): string[] {
   const out: string[] = []

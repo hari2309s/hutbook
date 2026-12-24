@@ -7392,3 +7392,10 @@ a.change-link {
     background: var(--highlight);
   }
 }
+
+/* AM or PM under a planned time in a narrow time column, where this phone uses them. */
+.time-period {
+  display: block;
+  font-size: 14px;
+  line-height: 1.2;
+}

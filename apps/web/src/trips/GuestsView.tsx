@@ -23,7 +23,7 @@ import type { Device } from "../sync/device.js"
 import { sendFile, sendText } from "../sync/tripFile.js"
 import { keep } from "../sync/saving.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
-import { formatDay, formatLongDay, rowWhen } from "./format.js"
+import { formatDay, formatLongDay, planClock, rowWhen } from "./format.js"
 import { deviceWord } from "../deviceWord.js"
 
 // Design 28: wedding replies, for the hosts. With no server (D34): each guest
@@ -196,7 +196,7 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
               <li key={p.item.id}>
                 <span>
                   {p.item.text}
-                  {p.item.time ? `, ${p.item.time.local.slice(-5)}` : ""}
+                  {p.item.time ? `, ${planClock(p.item.time.local)}` : ""}
                 </span>
                 <span className="figure">{p.yes}</span>
               </li>
@@ -327,7 +327,7 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
                     <span className="row-name">{i.text}</span>
                     <span className="row-sub">
                       {formatDay(d)}
-                      {i.time ? `, ${i.time.local.slice(-5)}` : ""}
+                      {i.time ? `, ${planClock(i.time.local)}` : ""}
                     </span>
                   </span>
                 </label>

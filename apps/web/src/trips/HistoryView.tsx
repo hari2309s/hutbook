@@ -8,7 +8,7 @@ import { clashHref, historyHref, tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { headsAt, planAt, planSteps, stepDiffs, type Step } from "../sync/history.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
-import { clockTime, formatDay, formatRange } from "./format.js"
+import { clockTime, formatDay, formatRange, planClock } from "./format.js"
 import { describe } from "./historyWords.js"
 import { money, nameOf } from "./money.js"
 
@@ -256,7 +256,7 @@ function AsItWas({ device, tripId, plan, handle, when }: { device: Device; tripI
                 {items.map((i) => (
                   <li key={i.id}>
                     {i.text || i.place?.name || "(no words)"}
-                    {i.time ? `, ${i.time.local}` : ""}
+                    {i.time ? `, ${planClock(i.time.local)}` : ""}
                   </li>
                 ))}
               </ul>

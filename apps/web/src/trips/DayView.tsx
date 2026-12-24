@@ -24,6 +24,7 @@ import type { Device } from "../sync/device.js"
 import { keep, saveLine, useSaveState } from "../sync/saving.js"
 import { changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
 import { formatDay, formatMidDay, KIND_WORDS, whoAdded } from "./format.js"
+import { PlanTime } from "./PlanTime.js"
 import { PlaceInput } from "../places/PlaceInput.js"
 import { Overview } from "../maps/Overview.js"
 import { addHref, hutHref, stopHref, ticketHref } from "../nav.js"
@@ -88,7 +89,7 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
               <motion.li key={item.id} layout {...appear} className="plan-item">
                 {/* Design 03: planned time on the left, each item in a box, who on the right. */}
                 <div className="plan-item-row">
-                  <span className="plan-item-time figure">{item.time?.local.slice(-5) ?? ""}</span>
+                  <span className="plan-item-time figure">{item.time && <PlanTime local={item.time.local} />}</span>
                   <span className={`plan-item-box${itemFiles(item).length > 0 ? " ticket" : ""}`}>
                     <span className="plan-item-main">
                       <span className="plan-item-text">{item.text || "(no words)"}</span>

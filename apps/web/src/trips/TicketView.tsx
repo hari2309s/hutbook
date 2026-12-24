@@ -7,7 +7,7 @@ import type { Device } from "../sync/device.js"
 import { useStoredFile } from "../sync/tickets.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
 import { keep } from "../sync/saving.js"
-import { formatDay } from "./format.js"
+import { formatDay, planClock, planWhen } from "./format.js"
 import { Headline } from "../Headline.js"
 import { deviceWord } from "../deviceWord.js"
 
@@ -41,7 +41,7 @@ function TicketBody({ device, handle, itemId }: { device: Device; handle: TripHa
       <Headline text={item.text || "Ticket"} />
       <p className="ticket-sub">
         {item.slot.day ? formatDay(item.slot.day) : "Not on a day yet"}
-        {item.time ? `, ${item.time.local}` : ""}
+        {item.time ? `, ${planClock(item.time.local)}` : ""}
       </p>
       {files.length === 0 && <p className="empty">No ticket saved on this item.</p>}
       {files.map((f) => (
@@ -108,7 +108,7 @@ function TicketFile({
       <dl className="facts">
         <div>
           <dt>Planned</dt>
-          <dd>{item.time ? `${item.time.local} (${item.time.tz.replaceAll("_", " ")})` : "No time set"}</dd>
+          <dd>{item.time ? `${planWhen(item.time.local)} (${item.time.tz.replaceAll("_", " ")})` : "No time set"}</dd>
         </div>
         <div>
           <dt>Checked</dt>
