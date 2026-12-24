@@ -912,29 +912,12 @@ h1[tabindex="-1"]:focus-visible {
   margin: 0 0 16px;
 }
 
-/* In first run the stack is part of the page, as the update notice was. */
-.app.first-run .frame-notices {
-  position: static;
-  width: auto;
-  max-width: none;
-  margin: 0;
-}
-
-/* "Sam gave you Lofoten." (D36), above the update notice. */
+/* "Sam gave you Lofoten." (D36), above the update notice. The room below
+   each screen is measured with the other notices (`--notice-room`). */
 .given-notices {
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-/* Room below the last thing on a screen, so the notice never covers it. */
-.app:not(.first-run):has(.banner.floating) .page {
-  padding-bottom: calc(var(--nav) + 24px + 76px + env(safe-area-inset-bottom));
-}
-
-.app:not(.first-run):has(.given-notices .banner + .banner) .page,
-.app:not(.first-run):has(.given-notices .banner):has(.given-notices + [role="status"] .banner) .page {
-  padding-bottom: calc(var(--nav) + 24px + 160px + env(safe-area-inset-bottom));
 }
 
 /* The code and its button stay together. On a wide screen Sync flows into two
@@ -7387,18 +7370,24 @@ a.change-link {
   }
 }
 
-/* Room below the last thing on a screen, so the notices never cover it. */
-.app:not(.first-run):has(.download-notices .frame-notice) .page {
-  padding-bottom: calc(var(--nav) + 24px + 96px + env(safe-area-inset-bottom));
+/* Room below the last thing on a screen, so the notices never cover it:
+   the frame measures the stack as notices come and go (App.tsx). Kept as
+   weak as `.page`, so a screen with its own padding still wins. */
+:where(.app:not(.first-run)) .page {
+  padding-bottom: calc(var(--nav) + 24px + var(--notice-room, 0px) + env(safe-area-inset-bottom));
 }
 
-.app:not(.first-run):has(.download-notices .download-ending):has(.download-notices .download-line) .page,
-.app:not(.first-run):has(.banner.floating):has(.download-notices .frame-notice) .page {
-  padding-bottom: calc(var(--nav) + 24px + 200px + env(safe-area-inset-bottom));
+/* While setting up, the update notice sits at the top of the page, as before. */
+.app.first-run .frame-notices {
+  position: static;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  gap: 0;
 }
 
-.app:not(.first-run):has(.banner.floating):has(.download-notices .download-ending):has(.download-notices .download-line) .page {
-  padding-bottom: calc(var(--nav) + 24px + 290px + env(safe-area-inset-bottom));
+.app.first-run .frame-notices .notice.banner.floating {
+  margin: 0 0 16px;
 }
 
 /* A tablet lying down: the line moves into the side menu, above what is
@@ -7414,8 +7403,8 @@ a.change-link {
     display: none;
   }
 
-  .app:not(.first-run):has(.download-notices .download-ending) .page {
-    padding-bottom: calc(48px + 110px + env(safe-area-inset-bottom));
+  :where(.app:not(.first-run)) .page {
+    padding-bottom: calc(48px + var(--notice-room, 0px) + env(safe-area-inset-bottom));
   }
 
   .side-menu .download-line {
