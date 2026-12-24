@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { useSyncExternalStore } from "react"
+import { deviceSlot, slotName } from "./slot.js"
 
 // An optional account, only to keep a copy of your trips online (D21). The
 // app never needs it: no account, no signal, everything still works.
@@ -14,7 +15,9 @@ const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 /** False until the server is set up (docs/SUPABASE.md); the account parts stay hidden. */
 export const accountsOn = Boolean(KEY)
 
-const STORAGE_KEY = "hutbook-account"
+// Kept per device slot, as the lock and the key are: a test slot never
+// starts out signed in to the real device's account.
+const STORAGE_KEY = slotName("hutbook-account", deviceSlot())
 const BACKUP_FILE = "hutbook.backup"
 const AFTER_SIGN_IN = "hutbook-after-sign-in"
 

@@ -27,6 +27,8 @@ export default defineConfig({
     __APP_BUILD__: JSON.stringify(buildStamp()),
     // Unreviewed safety pages (the emergency draft) never ship to production.
     __SHOW_DRAFTS__: JSON.stringify(process.env.VERCEL_ENV !== "production"),
+    // Test device slots (`?device=b`) never ship to production either.
+    __DEVICE_SLOTS__: JSON.stringify(process.env.VERCEL_ENV !== "production"),
   },
   plugins: [
     react(),
