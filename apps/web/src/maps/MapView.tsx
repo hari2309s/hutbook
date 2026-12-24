@@ -90,6 +90,28 @@ function coordsOf(points: MapPoint[], p?: Position): [number, number][] {
   return [...points.map((q) => [q.lon, q.lat] as [number, number]), ...(p ? [[p.lon, p.lat] as [number, number]] : [])]
 }
 
+/** The trip's places, as the map's "points" source has them. */
+function pointsData(places: MapPoint[]) {
+  return {
+    type: "FeatureCollection" as const,
+    features: places.map((p) => ({ type: "Feature" as const, properties: { label: p.label, left: labelGoesLeft(p, places) }, geometry: { type: "Point" as const, coordinates: [p.lon, p.lat] } })),
+  }
+}
+
+/** Stops in order, joined by straight lines: not the route (rule 3). Empty with fewer than two. */
+function stopsData(line: [number, number][]) {
+  return {
+    type: "FeatureCollection" as const,
+    features: line.length > 1 ? [{ type: "Feature" as const, properties: {}, geometry: { type: "LineString" as const, coordinates: line } }] : [],
+  }
+}
+
+/** A layer's filter, leaving out the names the trip's own labels already show. */
+function withoutOwnNames(base: unknown, places: MapPoint[]): never {
+  const own = ["literal", places.map((p) => p.label.split(",")[0]!.trim())]
+  return ["all", base ?? true, ["!", ["in", ["get", "name"], own]]] as never
+}
+
 /** Moves the view to take in every coordinate: eased when asked, else at once. */
 function fit(m: MapLibre, coords: [number, number][], room: typeof ROOM_TOP, ease: boolean) {
   if (coords.length === 0) return
@@ -166,13 +188,24 @@ export default function MapView({
   here.current = p
   const placesNow = useRef(places)
   placesNow.current = places
+  const lineNow = useRef(line)
+  lineNow.current = line
+  const linesNow = useRef(lines)
+  linesNow.current = lines
   /** Set by a tap on Where am I: the next position moves the view. */
   const asked = useRef(false)
   const youLabel = useRef<Marker>(undefined)
+  /** The trip's names in the app's font, at the top of a trip. */
+  const labels = useRef<Marker[]>([])
+  /** The map's own name layers as the style has them, before the trip's names are left out. */
+  const quietBase = useRef(new Map<string, unknown>())
 
   const theme = useTheme()
   /** Drawn once: until then design 53's squares cover the map. */
   const [drawn, setDrawn] = useState(false)
+  // The map is made once for an area, theme and kind of screen. New places,
+  // stops or lines are put on the map it has (below), rather than starting
+  // a new map, with its own drawing and copy of the world map, each time.
   useEffect(() => {
     if (!box.current) return
     setDrawn(false)
@@ -192,21 +225,20 @@ export default function MapView({
     // (designs 12, 26): the map's town and street names would crowd them.
     // Zoomed in, the map's names show as on any map, so a city has its
     // districts and streets; a name the trip already shows isn't repeated.
+    quietBase.current = new Map()
     if (top) {
-      const own = ["literal", places.map((p) => p.label.split(",")[0]!.trim())]
+      for (const l of style.layers) if (QUIET.includes(l.id) && l.type === "symbol") quietBase.current.set(l.id, l.filter)
       style = {
         ...style,
         layers: style.layers.map((l) =>
-          QUIET.includes(l.id) && l.type === "symbol"
-            ? { ...l, minzoom: Math.max(l.minzoom ?? 0, NAMES_FROM), filter: ["all", l.filter ?? true, ["!", ["in", ["get", "name"], own]]] as never }
-            : l,
+          QUIET.includes(l.id) && l.type === "symbol" ? { ...l, minzoom: Math.max(l.minzoom ?? 0, NAMES_FROM), filter: withoutOwnNames(l.filter, placesNow.current) } : l,
         ),
       }
     }
     // Places outside the saved area, and your position, stay on the map, on
     // blank ground past the dashed line (design 54): the view and its limits
     // take them in.
-    const start = coordsOf(places, here.current)
+    const start = coordsOf(placesNow.current, here.current)
     const m = new MapLibre({
       container: box.current,
       style,
@@ -225,8 +257,8 @@ export default function MapView({
     else fit(m, start, room, false)
     map.current = m
     m.once("idle", () => setDrawn(true))
-    let labels: Marker[] = []
     m.on("load", () => {
+      const places = placesNow.current
       m.addSource("outline", {
         type: "geojson",
         data: { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] } },
@@ -251,19 +283,11 @@ export default function MapView({
         .catch(() => undefined)
       if (holesNow.current) drawHoles(m, holesNow.current, C)
       m.addLayer({ id: "outline", type: "line", source: "outline", paint: { "line-color": C.muted, "line-width": 1.5, "line-dasharray": [4, 3] } })
-      addLines(m, lines, C)
+      addLines(m, linesNow.current, C)
       // Stops in order, joined by straight lines: not the route (rule 3).
-      if (line.length > 1) {
-        m.addSource("stops", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: line } } })
-        m.addLayer({ id: "stops", type: "line", source: "stops", paint: { "line-color": C.text, "line-width": 2.4, "line-dasharray": [1, 1.5] } })
-      }
-      m.addSource("points", {
-        type: "geojson",
-        data: {
-          type: "FeatureCollection",
-          features: places.map((p) => ({ type: "Feature", properties: { label: p.label, left: labelGoesLeft(p, places) }, geometry: { type: "Point", coordinates: [p.lon, p.lat] } })),
-        },
-      })
+      m.addSource("stops", { type: "geojson", data: stopsData(lineNow.current) })
+      m.addLayer({ id: "stops", type: "line", source: "stops", paint: { "line-color": C.text, "line-width": 2.4, "line-dasharray": [1, 1.5] } })
+      m.addSource("points", { type: "geojson", data: pointsData(places) })
       m.addLayer({
         id: "points",
         type: "circle",
@@ -273,7 +297,7 @@ export default function MapView({
       // At the top of a trip, names in the app's font as on the world map
       // (design 12); elsewhere the map's own labels, which keep clear of its names.
       if (top) {
-        labels = addLabels(m, places)
+        labels.current = addLabels(m, places)
         // The names above sit over the map, which can't see them: an unseen
         // copy in the map's own font holds their room, so the map's names
         // (shown when zoomed in) keep clear of them.
@@ -312,14 +336,43 @@ export default function MapView({
       showHere(m, here.current)
     })
     return () => {
-      for (const l of labels) l.remove()
+      for (const l of labels.current) l.remove()
+      labels.current = []
       youLabel.current?.remove()
       youLabel.current = undefined
+      // Frees its drawing context: phones allow only a few at once.
       m.remove()
       map.current = undefined
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [device, area, places, line, lines, theme, top])
+  }, [device, area, theme, top])
+
+  // New places or stops: put on the map it has, and the view moved to them,
+  // as a new map would have been. Before the map has loaded it takes them
+  // in as it loads.
+  useEffect(() => {
+    const m = map.current
+    const points = m?.getSource("points") as GeoJSONSource | undefined
+    if (!m || !points) return
+    points.setData(pointsData(places))
+    ;(m.getSource("stops") as GeoJSONSource | undefined)?.setData(stopsData(line))
+    if (top) {
+      for (const l of labels.current) l.remove()
+      labels.current = addLabels(m, places)
+      for (const [id, base] of quietBase.current) if (m.getLayer(id)) m.setFilter(id, withoutOwnNames(base, places))
+    }
+    if (!holesNow.current?.length) fit(m, coordsOf(places, here.current), roomNow.current, false)
+  }, [places, line, top])
+
+  // New lines (a track, or the one being recorded): drawn on the map it has.
+  useEffect(() => {
+    const m = map.current
+    if (!m?.getSource("points")) return
+    const had = !!m.getSource("lines")
+    addLines(m, lines, mapColours())
+    // Lines added after the map loaded sit under the stops and places, as when it loads with them.
+    if (!had) for (const id of ["route", "recorded"]) if (m.getLayer(id)) m.moveLayer(id, "stops")
+  }, [lines])
 
   /** Puts your position on the map: a dark dot, its accuracy, and when it was found. */
   function showHere(m: MapLibre, p: Position | undefined) {
