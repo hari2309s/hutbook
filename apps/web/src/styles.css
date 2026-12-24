@@ -4102,7 +4102,7 @@ h1[tabindex="-1"]:focus-visible {
 
 .book-row {
   display: grid;
-  grid-template-columns: 62px minmax(0, 1fr);
+  grid-template-columns: 62px minmax(0, 1fr) auto;
   min-height: 62px;
   color: var(--ink);
   line-height: 1.2;
@@ -4150,6 +4150,16 @@ h1[tabindex="-1"]:focus-visible {
 .book-who {
   color: var(--muted);
   font-size: 15px;
+}
+
+.book-archive {
+  align-self: center;
+  margin: 8px 8px 8px 0;
+}
+
+.book-archived-words {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .book-empty {
@@ -6190,6 +6200,12 @@ a.change-link {
 .guests-names .outline-button {
   flex: none;
   white-space: nowrap;
+}
+
+.guests-buttons {
+  display: flex;
+  flex: none;
+  gap: 8px;
 }
 
 .guests-list li,

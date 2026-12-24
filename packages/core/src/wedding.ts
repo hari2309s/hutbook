@@ -83,6 +83,13 @@ export function guests(d: PlanDoc): Guest[] {
     .sort((a, b) => a.name.localeCompare(b.name))
 }
 
+/** Archived guests, to bring back. */
+export function archivedGuests(d: PlanDoc): Guest[] {
+  return Object.values(d.guests ?? {})
+    .filter((g) => g.archived)
+    .sort((a, b) => a.name.localeCompare(b.name))
+}
+
 /** The parts one guest is invited to. */
 export function partsFor(d: PlanDoc, g: Guest): PlanItem[] {
   const all = guestParts(d)
