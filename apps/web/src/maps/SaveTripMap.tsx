@@ -260,7 +260,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
             <li>
               <span>
                 <span className="row-name">With {APP_NAME} closed or locked</span>
-                <span className="row-sub">It waits. Open this screen again to carry on.</span>
+                <span className="row-sub">It waits, and carries on when you open {APP_NAME} again.</span>
               </span>
             </li>
           </ul>

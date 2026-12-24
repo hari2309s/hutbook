@@ -2,13 +2,15 @@
 import { APP_NAME } from "@hutbook/core/brand"
 import { motion } from "motion/react"
 import { addHere, addLabel, places, tabFor } from "./BottomNav.js"
+import { DownloadLine } from "./DownloadNotice.js"
 import { settle } from "./motion.js"
 import { hrefFor, type Screen } from "./nav.js"
 import { StoredLine } from "./trips/StoredLine.js"
 
 // The tablet's menu, lying down (tablet designs): the bottom menu becomes a
 // 204 px column on the left with the name, the four places, Add, and what is
-// saved where. Standing up, the bottom menu stays. CSS picks one of the two.
+// saved where, with a map download's progress line above it (D37).
+// Standing up, the bottom menu stays. CSS picks one of the two.
 
 export function SideMenu({ current }: { current: Screen }) {
   const tab = tabFor(current)
@@ -32,6 +34,7 @@ export function SideMenu({ current }: { current: Screen }) {
           Add
         </button>
       </nav>
+      <DownloadLine />
       <StoredLine className="side-saved" />
     </aside>
   )

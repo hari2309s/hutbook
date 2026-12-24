@@ -5,6 +5,7 @@ import type { Device } from "../sync/device.js"
 import { coverage, covers, hasTileList, isUsable, useSavedAreas } from "./areas.js"
 import { isActive } from "./jobs/machine.js"
 import { useMapJob } from "./jobs/state.js"
+import { lineWords } from "./jobs/words.js"
 import { savedSquares } from "./tripArea.js"
 import type { MapPoint } from "./MapView.js"
 import { Overview } from "./Overview.js"
@@ -88,6 +89,8 @@ export function TripMap({
   // ---------------------------------------------------------------- a map partly saved (53)
   if (partial && squares && !plain) {
     const running = saving
+    // Stopped for a while (no internet, the background, another window): it carries on by itself.
+    const waits = job?.state === "offline" || job?.state === "held"
     return (
       <>
         <Suspense fallback={loading(true)}>
@@ -99,7 +102,7 @@ export function TripMap({
           </h2>
           <p className="download-text">
             {squares.here} of {squares.total} squares are here.{" "}
-            {running ? "The rest fill in as they arrive." : "The rest come when you carry on saving, with internet."}
+            {running ? "The rest fill in as they arrive." : waits && job ? lineWords(job) : "The rest come when you carry on saving, with internet."}
           </p>
           <div className="notice">
             <p className="row-name">Safe to use already</p>
