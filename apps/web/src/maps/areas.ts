@@ -103,27 +103,44 @@ export type DownloadState = {
 }
 const downloads = new Map<string, DownloadState & { abort: AbortController }>()
 
+// Progress is told only to the screens showing a download. The saved areas
+// are read again only when a download starts, stops or ends, not for each
+// part, so a big map doesn't make every screen read every area thousands of
+// times.
+let downloadVersion = 0
+const downloadListeners = new Set<() => void>()
+function downloadChanged() {
+  downloadVersion++
+  for (const l of [...downloadListeners]) l()
+}
+
 export function setDownload(id: string, s: DownloadState, abort: AbortController) {
   downloads.set(id, { ...s, abort })
-  changed()
+  downloadChanged()
 }
 export function clearDownload(id: string) {
   downloads.delete(id)
-  changed()
+  downloadChanged()
 }
 export function downloadOf(id: string): DownloadState | undefined {
   return downloads.get(id)
 }
 
+function subscribeDownloads(cb: () => void) {
+  downloadListeners.add(cb)
+  return () => {
+    downloadListeners.delete(cb)
+  }
+}
+
 export function useDownload(id: string): DownloadState | undefined {
-  useSyncExternalStore(
-    (cb) => {
-      listeners.add(cb)
-      return () => listeners.delete(cb)
-    },
-    () => version,
-  )
+  useSyncExternalStore(subscribeDownloads, () => downloadVersion)
   return downloads.get(id)
+}
+
+/** Draws again as any download moves on: read each one with `downloadOf`. */
+export function useDownloads(): void {
+  useSyncExternalStore(subscribeDownloads, () => downloadVersion)
 }
 
 /**
@@ -152,10 +169,13 @@ export async function downloadArea(device: Device, info: AreaInfo): Promise<void
     area = { ...area, bytes: info.bytes, builtAt: info.builtAt, stored: 0, complete: false, savedAt: new Date().toISOString() }
   }
   if (area.complete) return
+  // Carry on from the last whole piece. Only whole pieces are kept, but an
+  // older version could keep a short one: that piece is fetched again.
+  if (area.stored % CHUNK !== 0) area = { ...area, stored: Math.floor(area.stored / CHUNK) * CHUNK }
   const abort = new AbortController()
   const set = (s: Partial<DownloadState>) => {
     downloads.set(info.id, { ...(downloads.get(info.id) ?? { state: "running", stored: area.stored, bytes: info.bytes, abort }), ...s, abort })
-    changed()
+    downloadChanged()
   }
   set({ state: "running", stored: area.stored, bytes: info.bytes, error: undefined })
 
@@ -165,6 +185,7 @@ export async function downloadArea(device: Device, info: AreaInfo): Promise<void
 
   try {
     await store.putArea(area)
+    changed()
     const start = area.stored
     const r = await fetch(`/maps/${info.file}`, {
       headers: start > 0 ? { Range: `bytes=${start}-` } : {},
@@ -196,15 +217,19 @@ export async function downloadArea(device: Device, info: AreaInfo): Promise<void
       }
       if (done) break
     }
-    if (filled > 0) {
+    // A short last piece is kept only if it really is the end of the file.
+    // If the download ended early it is dropped, so the next try starts on a
+    // whole piece and every piece keeps its place.
+    if (filled > 0 && area.stored + filled === info.bytes) {
       area = { ...area, stored: area.stored + filled }
       await store.writeChunk(area, index, buffer.slice(0, filled).buffer)
     }
     if (area.stored !== info.bytes) throw new Error("The map file was shorter than expected. Try again.")
+    // Count what is really stored before calling it complete.
+    if (!(await store.hasChunks(info.id, Math.ceil(info.bytes / CHUNK)))) throw new Error("Parts of the map file are missing. Remove the area and start again.")
     area = { ...area, complete: true }
     await store.putArea(area)
-    downloads.delete(info.id)
-    changed()
+    clearDownload(info.id)
   } catch (e) {
     const stopped = abort.signal.aborted
     set({
@@ -214,6 +239,7 @@ export async function downloadArea(device: Device, info: AreaInfo): Promise<void
     })
   } finally {
     document.removeEventListener("visibilitychange", onHide)
+    changed()
   }
 }
 
@@ -245,4 +271,38 @@ export function areaTiles(device: Device, id: string): PMTiles {
 export function covers(area: SavedArea, lat: number, lon: number): boolean {
   const [w, s, e, n] = area.bounds
   return lon >= w && lon <= e && lat >= s && lat <= n
+}
+
+/**
+ * Whether an area can be used with no signal (rule 2). Every part must have
+ * arrived, and a map saved around a trip must also have been read back and
+ * matched what arrived (design 50): until its check passes, or after it
+ * finds damaged or missing parts, it isn't ready. Maps saved by an older
+ * version, before parts could be checked, count once complete, as then.
+ */
+export function isUsable(area: SavedArea): boolean {
+  if (!area.complete) return false
+  if (!hasTileList(area)) return true
+  return !!area.tiles?.checkedAt
+}
+
+/** True for a map saved around a trip that knows its own tiles, so it can be checked and carried on. */
+export function hasTileList(area: SavedArea): boolean {
+  return area.tiles?.list !== undefined || !!area.tiles?.listed
+}
+
+/** The first usable area that covers the point. */
+export function usableAt(areas: SavedArea[] | undefined, lat: number, lon: number): SavedArea | undefined {
+  return areas?.find((a) => isUsable(a) && covers(a, lat, lon))
+}
+
+/**
+ * How far the usable areas cover some places: how many are inside one, and
+ * the first area that covers any of them, to draw.
+ */
+export function coverage(areas: SavedArea[] | undefined, places: { lat: number; lon: number }[]): { covered: number; area: SavedArea | undefined } {
+  const ready = (areas ?? []).filter(isUsable)
+  const covered = places.filter((p) => ready.some((a) => covers(a, p.lat, p.lon))).length
+  const area = ready.find((a) => places.some((p) => covers(a, p.lat, p.lon)))
+  return { covered, area }
 }

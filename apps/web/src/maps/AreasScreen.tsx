@@ -5,7 +5,7 @@ import type { SavedArea } from "../platform/mapStore.js"
 import type { Device } from "../sync/device.js"
 import { SaveFacts } from "./SaveFacts.js"
 import { Squares } from "./Squares.js"
-import { downloadArea, fetchCatalogue, removeArea, stopDownload, useDownload, useSavedAreas, type AreaInfo } from "./areas.js"
+import { downloadArea, downloadOf, fetchCatalogue, isUsable, removeArea, stopDownload, useDownload, useDownloads, useSavedAreas, type AreaInfo } from "./areas.js"
 import { TabletMap } from "./TabletMap.js"
 import { deviceWord } from "../deviceWord.js"
 
@@ -152,6 +152,8 @@ const BEFORE: [string, string?][] = [
 
 export function Areas({ device }: { device: Device }) {
   const saved = useSavedAreas(device)
+  // Parts saved so far come from the download as they arrive, not from storage.
+  useDownloads()
   const [catalogue, setCatalogue] = useState<AreaInfo[] | "loading" | { error: string }>()
   const [picked, setPicked] = useState<string>()
 
@@ -162,7 +164,7 @@ export function Areas({ device }: { device: Device }) {
 
   if (!saved) return null
   const total = saved.reduce((n, a) => n + a.stored, 0)
-  const unfinished = saved.filter((a) => !a.complete)
+  const unfinished = saved.filter((a) => !isUsable(a))
   const info = Array.isArray(catalogue) ? catalogue.find((a) => a.id === picked) : undefined
 
   return (
@@ -178,14 +180,18 @@ export function Areas({ device }: { device: Device }) {
             <li key={a.id} className="area-row">
               <span>
                 <span className="row-name">{a.name}</span>
-                <span className={a.complete ? "row-sub" : "row-sub warn"}>
-                  {a.complete
+                <span className={isUsable(a) ? "row-sub" : "row-sub warn"}>
+                  {a.complete && !isUsable(a)
+                    ? a.tiles?.bad
+                      ? `${a.tiles.bad === 1 ? "One part is" : `${a.tiles.bad} parts are`} damaged. Open its trip to fetch ${a.tiles.bad === 1 ? "it" : "them"} again.`
+                      : "Saved, not checked yet. Open its trip to check it."
+                    : a.complete
                     ? a.removeAfter && a.removeAfter < new Date().toISOString().slice(0, 10)
                       ? `${MB(a.tiles ? a.stored : a.bytes)}. Trip finished on ${builtOn(a.removeAfter)}, so it can go`
                       : `${MB(a.tiles ? a.stored : a.bytes)}, ${age(a.builtAt)}`
                     : a.tiles
-                      ? `Not finished, ${a.tiles.done} of ${a.tiles.total} parts. Open its trip to carry on.`
-                      : `Not finished, ${MB(a.stored)} of ${MB(a.bytes)}`}
+                      ? `Not finished, ${downloadOf(a.id)?.done ?? a.tiles.done} of ${a.tiles.total} parts. Open its trip to carry on.`
+                      : `Not finished, ${MB(downloadOf(a.id)?.stored ?? a.stored)} of ${MB(a.bytes)}`}
                 </span>
               </span>
               {a.complete || a.tiles ? (
@@ -207,7 +213,7 @@ export function Areas({ device }: { device: Device }) {
           ))}
         </ul>
       )}
-      {unfinished.length > 0 && <p className="warning-text">An unfinished map can’t be used offline.</p>}
+      {unfinished.length > 0 && <p className="warning-text">A map that isn’t finished and checked can’t be used offline.</p>}
 
       {info ? (
         <Progress device={device} info={info} saved={saved.find((a) => a.id === info.id)} />

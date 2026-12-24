@@ -2,7 +2,7 @@ import { itemFiles, type PlanDoc } from "@hutbook/core"
 import type { DocHandle } from "@automerge/automerge-repo"
 import { motion } from "motion/react"
 import { useEffect, useState } from "react"
-import { covers, useDownload, useSavedAreas } from "../maps/areas.js"
+import { coverage, useDownload, useSavedAreas } from "../maps/areas.js"
 import { appear } from "../motion.js"
 import { goTo, saveMapHref, tripHref } from "../nav.js"
 import { useNetwork } from "../platform/network.js"
@@ -43,8 +43,7 @@ export function GettingView({ device, tripId }: { device: Device; tripId: string
   const here = !!plan
   const files = plan ? Object.values(plan.items).flatMap((i) => (i.archived ? [] : itemFiles(i).filter((f) => !f.archived))) : []
   const points = plan ? tripPoints(plan) : []
-  const ready = (areas ?? []).filter((a) => a.complete)
-  const mapped = points.length > 0 && points.every((p) => ready.some((a) => covers(a, p.lat, p.lon)))
+  const mapped = points.length > 0 && coverage(areas, points).covered === points.length
   const saving = download?.state === "running"
 
   const map: { step: Step; sub: string } = !here

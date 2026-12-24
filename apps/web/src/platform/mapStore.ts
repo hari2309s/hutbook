@@ -32,10 +32,18 @@ export type SavedArea = {
     maxzoom: number
     /** "strip": along the route; "area": the whole box. Older saves have neither. */
     kind?: "strip" | "area"
-    /** Every tile in the area as "z/x/y", comma separated, so it can be checked later. */
+    /**
+     * Every tile in the area as "z/x/y", comma separated, so it can be checked
+     * later. Older saves kept it here; it is now kept once on its own
+     * (`MapStore.tileList`), so saving each tile doesn't write it again.
+     */
     list?: string
+    /** True when the list of tiles is kept on its own. */
+    listed?: boolean
     /** When every tile was read back and matched what arrived (design 50). */
     checkedAt?: string
+    /** How many parts the last check found damaged or missing, until they are fetched again. */
+    bad?: number
   }
   /** Show "remove it" once this day has passed (design 51), as YYYY-MM-DD. */
   removeAfter?: string
@@ -99,6 +107,15 @@ export class MapStore {
     await done(tx)
   }
 
+  /** True if every piece of an area file, 0 to count - 1, is stored. */
+  async hasChunks(id: string, count: number): Promise<boolean> {
+    const db = await this.#open()
+    const keys = await request(db.transaction("chunks").objectStore("chunks").getAllKeys(IDBKeyRange.bound(`${id}:`, `${id}:\uffff`)))
+    const have = new Set(keys.map(String))
+    for (let i = 0; i < count; i++) if (!have.has(`${id}:${i}`)) return false
+    return true
+  }
+
   /** Bytes from a stored area file. */
   async read(id: string, offset: number, length: number): Promise<ArrayBuffer> {
     const db = await this.#open()
@@ -119,7 +136,22 @@ export class MapStore {
     return out.buffer
   }
 
-  /** Stores one map tile and the area's progress together. */
+  /** The list of an area's tiles, kept once on its own: see `SavedArea.tiles.list`. */
+  async tileList(id: string): Promise<string | undefined> {
+    const db = await this.#open()
+    return request<string | undefined>(db.transaction("chunks").objectStore("chunks").get(`${id}:list`))
+  }
+
+  /** Stores an area's list of tiles and the area together. */
+  async putTileList(area: SavedArea, list: string): Promise<void> {
+    const db = await this.#open()
+    const tx = db.transaction(["chunks", "areas"], "readwrite")
+    tx.objectStore("chunks").put(list, `${area.id}:list`)
+    tx.objectStore("areas").put(area)
+    await done(tx)
+  }
+
+  /** Stores one map tile and the area's progress together. The area is small: its list of tiles is kept apart. */
   async putTile(area: SavedArea, z: number, x: number, y: number, bytes: ArrayBuffer, hash?: string): Promise<void> {
     const db = await this.#open()
     const tx = db.transaction(["chunks", "areas"], "readwrite")

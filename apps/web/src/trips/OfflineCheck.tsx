@@ -2,7 +2,7 @@ import { itemFiles, type PlanDoc } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useState } from "react"
 import { stagger } from "../motion.js"
-import { covers, useSavedAreas } from "../maps/areas.js"
+import { coverage, isUsable, useSavedAreas } from "../maps/areas.js"
 import { emergencyHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { fileStore } from "../sync/tickets.js"
@@ -45,19 +45,25 @@ export function OfflineCheck({ device, tripId, plan }: { device: Device; tripId:
   const lines: Line[] = [{ name: "The plan", ok: true, detail: `Stored on this ${deviceWord()}` }]
 
   const points = tripPoints(plan)
-  const ready = areas.filter((a) => a.complete)
-  const covered = points.filter((p) => ready.some((a) => covers(a, p.lat, p.lon)))
+  const { covered, area } = coverage(areas, points)
+  // This trip's own map, saved but not yet read back, or with damaged parts.
+  const unchecked = areas.find((a) => a.id === `trip-${tripId}` && a.complete && !isUsable(a))
   const toMap = () => document.getElementById("trip-map")?.scrollIntoView({ behavior: "smooth", block: "start" })
   if (points.length === 0) {
     lines.push({ name: "Map", ok: false, detail: "No places yet. Pick a place for Where or on a day." })
-  } else if (covered.length === points.length) {
-    const area = ready.find((a) => points.some((p) => covers(a, p.lat, p.lon)))!
-    lines.push({ name: "Map", ok: true, detail: `Saved ${shortDate(area.savedAt)}, covers ${points.length === 1 ? "the place" : `all ${points.length} places`}` })
+  } else if (covered === points.length && area) {
+    lines.push({ name: "Map", ok: true, detail: `Saved ${shortDate(area.savedAt)}, from ${area.source}, built ${shortDate(area.builtAt)}. Covers ${points.length === 1 ? "the place" : `all ${points.length} places`}` })
   } else {
     lines.push({
       name: "Map",
       ok: false,
-      detail: covered.length ? `Covers ${covered.length} of ${points.length} places. Save the rest with internet.` : "Missing. Save it while you have internet.",
+      detail: unchecked
+        ? unchecked.tiles?.bad
+          ? `Saved, but ${unchecked.tiles.bad === 1 ? "one part is" : `${unchecked.tiles.bad} parts are`} damaged. Fetch ${unchecked.tiles.bad === 1 ? "it" : "them"} again with internet.`
+          : "Saved, but not checked yet. Open the map to check it."
+        : covered
+          ? `Covers ${covered} of ${points.length} places. Save the rest with internet.`
+          : "Missing. Save it while you have internet.",
       action: { label: "Go to the map", run: toMap },
     })
   }

@@ -46,14 +46,30 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
   const [error, setError] = useState<string>()
   const [check, setCheck] = useState<{ done: number; total: number } | CheckResult>()
 
-  // The day tracks loaded from GPX files, read once from this phone.
+  // The day tracks loaded from GPX files, read once from this phone, and
+  // again only if the trip's days change. If they can't be read, the strip
+  // follows the lines between stops, and the screen says so.
+  const days = tripDays(plan).join(",")
+  const [tracksFailed, setTracksFailed] = useState(false)
   useEffect(() => {
     let live = true
-    void Promise.all(tripDays(plan).map((day) => readTrack(device.slot, `${tripId}/${day}`))).then((ts) => live && setTracks(ts.filter((t) => !!t).map((t) => t!.points)))
+    const list = days ? days.split(",") : []
+    Promise.all(list.map((day) => readTrack(device.slot, `${tripId}/${day}`))).then(
+      (ts) => {
+        if (!live) return
+        setTracksFailed(false)
+        setTracks(ts.filter((t) => !!t).map((t) => t!.points))
+      },
+      () => {
+        if (!live) return
+        setTracksFailed(true)
+        setTracks([])
+      },
+    )
     return () => {
       live = false
     }
-  }, [device.slot, tripId, plan])
+  }, [device.slot, tripId, days])
 
   const plans = useMemo(() => (tracks && points.length > 0 ? { strip: planArea("strip", points, tracks), area: planArea("area", points, tracks) } : undefined), [tracks, points])
 
@@ -299,6 +315,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
       {overview}
       <Headline text="Choose|an area" />
       <p className="download-text">{plan.name}. The map works offline only inside what you save.</p>
+      {tracksFailed && <p className="download-text warn">The day tracks on this {deviceWord()} couldn’t be read, so the strip follows the straight lines between stops.</p>}
       <div role="radiogroup" aria-label="How much map">
         {(["strip", "area"] as const).map((k) => (
           <button key={k} type="button" role="radio" aria-checked={kind === k} className="choice savemap-choice" onClick={() => setKind(k)}>
