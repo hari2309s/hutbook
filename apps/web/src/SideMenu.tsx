@@ -28,11 +28,17 @@ export function SideMenu({ current }: { current: Screen }) {
             </a>
           )
         })}
-        <button type="button" className="button side-add" aria-label={addLabel(current)} onClick={() => addHere(current)}>
+        <button type="button" className="button side-add" aria-label={sideAddLabel(current)} onClick={() => addHere(current)}>
           Add
         </button>
       </nav>
       <StoredLine className="side-saved" />
     </aside>
   )
+}
+
+/** Starts with the word on the button, "Add", so speaking it works too. */
+function sideAddLabel(current: Screen): string {
+  const label = addLabel(current)
+  return label.startsWith("Add") ? label : `Add: ${label.charAt(0).toLowerCase()}${label.slice(1)}`
 }
