@@ -1,3 +1,4 @@
+import { noteTripAccess } from "./access.js"
 import { binaryToDocumentId, type DocHandle, type DocumentId, type Repo } from "@automerge/automerge-repo"
 import {
   addTrip,
@@ -64,7 +65,12 @@ export function openPlan(device: Device, id: string): Promise<DocHandle<PlanDoc,
   if (!p) {
     p = device.repo.find<PlanDoc>(id as DocumentId) as Promise<DocHandle<PlanDoc, any>>
     p.then(
-      (handle) => keepOpen(id, handle),
+      (handle) => {
+        keepOpen(id, handle)
+        // Who this phone syncs the trip with follows who is on it (design 19).
+        noteTripAccess(id, handle.doc())
+        handle.on("change", () => noteTripAccess(id, handle.doc()))
+      },
       // A failed open may succeed later (a peer brings it): don't keep the failure.
       () => {
         plans.delete(id)

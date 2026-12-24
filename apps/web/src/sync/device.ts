@@ -23,6 +23,7 @@ import { startStatusExchange } from "./peerStatus.js"
 import { trackSave } from "./saving.js"
 import { openSharedList } from "./sharedList.js"
 import { openAllTrips, openPersonal } from "./trips.js"
+import { tripSyncPolicy } from "./access.js"
 import { setAuthor } from "./history.js"
 
 // One device per browser profile (or per `?device=` slot while testing):
@@ -33,7 +34,7 @@ async function openDevice() {
   const identity = await loadIdentity(slot)
   // Every change to a trip says which phone made it, for "What changed".
   setAuthor(identity.deviceId)
-  const backend = new SubductionBackend({ storage: documentStorage(slot), signer: identity.signer })
+  const backend = new SubductionBackend({ storage: documentStorage(slot), signer: identity.signer, syncPolicy: tripSyncPolicy })
   const repo = new Repo({ backend })
   const list = await openSharedList(repo)
   const personal = await openPersonal(repo)

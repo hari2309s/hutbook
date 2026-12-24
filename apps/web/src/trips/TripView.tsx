@@ -18,7 +18,7 @@ import type { DocHandle } from "@automerge/automerge-repo"
 import { motion } from "motion/react"
 import { useEffect, useRef, useState } from "react"
 import { appear, expand } from "../motion.js"
-import { batteryHref, checkInHref, climbHref, clashHref, goTo, historyHref, ideasHref, inviteHref, storyHref, driveHref, moneyHref, packingHref, tripHref } from "../nav.js"
+import { batteryHref, checkInHref, climbHref, clashHref, goTo, historyHref, ideasHref, inviteHref, storyHref, driveHref, moneyHref, packingHref, peopleHref, tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
 import { trackSave } from "../sync/saving.js"
@@ -205,7 +205,7 @@ function DayPanel({ tripId, plan, me, day }: { tripId: string; plan: PlanDoc; me
         <a className="button secondary" href={moneyHref(tripId)}>
           Money
         </a>
-        <a className="button secondary" href={inviteHref(tripId)}>
+        <a className="button secondary" href={peopleHref(tripId)}>
           People
         </a>
       </nav>

@@ -345,3 +345,12 @@ Your trips, a trip without a saved map, and the empty trips screen all open with
 - **The emergency card** stays reachable from the lock screen unless the person turns off "Show without unlocking".
 - **If the phone's check stops working,** the recovery file unlocks instead, because it holds this phone's key. It turns the lock off and changes nothing else.
 - **Phones that can't** verify for web apps see the switch greyed out, with "This phone can't lock web apps".
+
+## D33. Taking someone off a trip
+
+Recommended, 23 December 2026. Design 19.
+
+- **What it does:** the trip records who was taken off, by whom and when (`removed`, only ever added to). Every phone that has that change stops syncing the trip with that person's phone, both ways, through the sync library's per-document rule. A phone's sync ID is its device ID.
+- **What it can't do:** reach into their phone. Their copy stays as it was, and the screen says so. A phone that hasn't received the change yet still syncs with them until it does.
+- **What stays:** everything they added, and what they owe or are owed in Money.
+- **Bringing back:** sets `back` on the entry; nothing is deleted.
