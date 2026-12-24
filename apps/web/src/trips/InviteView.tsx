@@ -1,3 +1,4 @@
+import { words } from "../errorWords.js"
 import type { PlanDoc } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useState } from "react"
@@ -58,7 +59,7 @@ function Invite({ device, tripId, plan }: { device: Device; tripId: string; plan
             : "Not sent.",
       )
     } catch (e) {
-      setError(`Nothing made: ${e instanceof Error ? e.message : String(e)}`)
+      setError(`Nothing made: ${words(e)}`)
     } finally {
       setBusy(false)
     }

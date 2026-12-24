@@ -122,12 +122,16 @@ export function usePlan(device: Device, id: string | undefined): Opening<DocHand
   return OPENING
 }
 
-/** Makes a new trip on this phone and adds it to your list. Resolves with its ID. */
-export async function createTrip(device: Device, fields: Omit<NewPlan, "by" | "byName">): Promise<string> {
+/**
+ * Makes a new trip on this phone and adds it to your list. Resolves with its
+ * ID. `fill` adds things to it before it is first stored, in the same step,
+ * so a failure never leaves an empty trip behind.
+ */
+export async function createTrip(device: Device, fields: Omit<NewPlan, "by" | "byName">, fill?: PlanChange): Promise<string> {
   const { identity } = device
-  const handle = await trackSave(
-    device.repo.create<PlanDoc>(newPlan({ ...fields, by: identity.deviceId, byName: identity.displayName ?? "" })),
-  )
+  const start = newPlan({ ...fields, by: identity.deviceId, byName: identity.displayName ?? "" })
+  fill?.(start)
+  const handle = await trackSave(device.repo.create<PlanDoc>(start))
   plans.set(handle.documentId, Promise.resolve(handle as DocHandle<PlanDoc, any>))
   keepOpen(handle.documentId, handle as DocHandle<PlanDoc, any>)
   await trackSave(device.personal.change(addTrip(handle.documentId, new Date().toISOString())))
@@ -193,6 +197,7 @@ export function useMyTrips(device: Device, { archived = false }: { archived?: bo
 export function noteMyName(device: Device, handle: DocHandle<PlanDoc, any>) {
   const name = device.identity.displayName
   if (name && handle.doc().members[device.identity.deviceId]?.name !== name) {
-    void changePlan(handle, setPlanMemberName(device.identity.deviceId, name))
+    // Nobody asked for this: a failure shows in the save line, not here.
+    void changePlan(handle, setPlanMemberName(device.identity.deviceId, name)).catch(() => undefined)
   }
 }

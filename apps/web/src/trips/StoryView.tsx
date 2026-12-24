@@ -1,3 +1,4 @@
+import { words } from "../errorWords.js"
 import {
   activeKinds,
   addCompanion,
@@ -11,6 +12,7 @@ import {
   tripDays,
   type PlanChange,
   type PlanDoc,
+  tripPeople,
 } from "@hutbook/core"
 import type { DocHandle } from "@automerge/automerge-repo"
 import { AnimatePresence, motion } from "motion/react"
@@ -19,9 +21,9 @@ import { appear, expand, stagger } from "../motion.js"
 import { goToTrip } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { openTripPage } from "../sync/exportPage.js"
-import { changePlan, createTrip, openPlan, useDoc, usePlan } from "../sync/trips.js"
+import { changePlan, createTrip, useDoc, usePlan } from "../sync/trips.js"
 import { formatDay, formatDayNumber, formatRange, formatWeekday } from "./format.js"
-import { listWords, nameOf, tripPeople, ways } from "./money.js"
+import { listWords, nameOf, ways } from "./money.js"
 import { Headline } from "../Headline.js"
 import { useLyingDown } from "../lyingDown.js"
 import { Overview } from "../maps/Overview.js"
@@ -52,7 +54,7 @@ function Story({ device, tripId, plan, handle }: { device: Device; tripId: strin
 
   const run = (fn: PlanChange) => {
     setError(undefined)
-    return changePlan(handle, fn).catch((e) => setError(`Not kept: ${e instanceof Error ? e.message : String(e)}`))
+    return changePlan(handle, fn).catch((e) => setError(`Not kept: ${words(e)}`))
   }
 
   // Who wrote this trip: anyone who added to it or wrote a line.
@@ -72,14 +74,13 @@ function Story({ device, tripId, plan, handle }: { device: Device; tripId: strin
     setError(undefined)
     try {
       const where = plan.where
-      const id = await createTrip(device, { name: `${plan.name} again`, dates: null, kinds: activeKinds(plan), ...(where ? { where } : {}) })
-      const fresh = await openPlan(device, id)
       const at = new Date().toISOString()
       // The plan's things come along as ideas (the new trip has no dates yet), and the packing list unticked.
       const items = Object.values(plan.items).filter((i) => !i.archived)
       const pack = packItems(plan)
       const others = companions(plan)
-      await changePlan(fresh, (d) => {
+      // Filled in as it is made, in one step: no empty trip if it fails.
+      const id = await createTrip(device, { name: `${plan.name} again`, dates: null, kinds: activeKinds(plan), ...(where ? { where } : {}) }, (d) => {
         for (const i of items) addPlanItem({ id: crypto.randomUUID(), kind: i.kind, text: i.text, day: null, by: me, at, ...(i.place ? { place: i.place } : {}) })(d)
         for (const c of others) addCompanion({ id: c.id, name: c.name, by: me, at })(d)
         for (const p of pack) addPackItem({ id: crypto.randomUUID(), text: p.text, note: p.note, who: p.who, by: me, at })(d)
@@ -87,7 +88,7 @@ function Story({ device, tripId, plan, handle }: { device: Device; tripId: strin
       goToTrip(id)
     } catch (e) {
       setCopying(false)
-      setError(`No new trip: ${e instanceof Error ? e.message : String(e)}`)
+      setError(`No new trip: ${words(e)}`)
     }
   }
 

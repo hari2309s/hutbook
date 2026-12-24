@@ -1,4 +1,5 @@
-import { addPlanItem, itemsOn, moveToSlot, setVote, tripDays, type PlanChange, type PlanDoc, type PlanItem } from "@hutbook/core"
+import { words } from "../errorWords.js"
+import { addPlanItem, itemsOn, tripPeople, moveToSlot, setVote, tripDays, type PlanChange, type PlanDoc, type PlanItem } from "@hutbook/core"
 import type { DocHandle } from "@automerge/automerge-repo"
 import { AnimatePresence, motion } from "motion/react"
 import { useState } from "react"
@@ -7,7 +8,7 @@ import { goToTrip, tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
 import { formatDay, whoAdded } from "./format.js"
-import { listWords, nameOf, tripPeople, ways } from "./money.js"
+import { listWords, nameOf, ways } from "./money.js"
 
 // Design 37: ideas not on a day yet, and who is in for each. Each person's
 // vote is their own key on the item, so votes made apart are all kept.
@@ -35,7 +36,7 @@ function Ideas({ device, tripId, plan, handle }: { device: Device; tripId: strin
 
   const run = (fn: PlanChange) => {
     setError(undefined)
-    return changePlan(handle, fn).catch((e) => setError(`Not changed: ${e instanceof Error ? e.message : String(e)}`))
+    return changePlan(handle, fn).catch((e) => setError(`Not changed: ${words(e)}`))
   }
 
   const add = (e: React.FormEvent) => {

@@ -6,6 +6,7 @@ import { appear } from "../motion.js"
 import type { Device } from "../sync/device.js"
 import { useStoredFile } from "../sync/tickets.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
+import { keep } from "../sync/saving.js"
 import { formatDay } from "./format.js"
 import { Headline } from "../Headline.js"
 import { deviceWord } from "../deviceWord.js"
@@ -23,7 +24,12 @@ export function TicketView({ device, tripId, itemId }: { device: Device; tripId:
 
 function TicketBody({ device, handle, itemId }: { device: Device; handle: DocHandle<PlanDoc, any>; itemId: string }) {
   const plan = useDoc<PlanDoc>(handle)
+  const [error, setError] = useState("")
   if (!plan) return null
+  const archive = (fileId: string, archived: boolean) => {
+    setError("")
+    void keep(changePlan(handle, setFileArchived(itemId, fileId, archived)), setError)
+  }
   const item = plan.items[itemId]
   if (!item) return <p className="alert">This ticket isn’t in the trip.</p>
   const files = itemFiles(item)
@@ -39,8 +45,13 @@ function TicketBody({ device, handle, itemId }: { device: Device; handle: DocHan
       </p>
       {files.length === 0 && <p className="empty">No ticket saved on this item.</p>}
       {files.map((f) => (
-        <TicketFile key={f.id} device={device} plan={plan} item={item} file={f} me={me} onArchive={() => void changePlan(handle, setFileArchived(item.id, f.id, true))} />
+        <TicketFile key={f.id} device={device} plan={plan} item={item} file={f} me={me} onArchive={() => archive(f.id, true)} />
       ))}
+      {error && (
+        <p className="error-text" role="alert">
+          {error}
+        </p>
+      )}
       {archived.length > 0 && (
         <details className="archived">
           <summary>Archived files ({archived.length})</summary>
@@ -48,7 +59,7 @@ function TicketBody({ device, handle, itemId }: { device: Device; handle: DocHan
             {archived.map((f) => (
               <li key={f.id} className="archived-row">
                 <span>{f.name}</span>
-                <button type="button" className="outline-button" onClick={() => void changePlan(handle, setFileArchived(item.id, f.id, false))}>
+                <button type="button" className="outline-button" onClick={() => archive(f.id, false)}>
                   Bring back
                 </button>
               </li>

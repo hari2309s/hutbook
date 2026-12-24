@@ -1,3 +1,4 @@
+import { words } from "../errorWords.js"
 import { itemsOn, setItemArchived, type PlanDoc, type PlanItem } from "@hutbook/core"
 import type { DocHandle } from "@automerge/automerge-repo"
 import { AnimatePresence, motion } from "motion/react"
@@ -65,7 +66,7 @@ function Clash({ device, tripId, day, plan, handle }: { device: Device; tripId: 
       goToTrip(tripId)
     } catch (e) {
       setBusy(false)
-      setError(`Not changed: ${e instanceof Error ? e.message : String(e)}`)
+      setError(`Not changed: ${words(e)}`)
     }
   }
 

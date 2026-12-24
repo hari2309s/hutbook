@@ -1,3 +1,4 @@
+import { words } from "../errorWords.js"
 import { tripDays, type PlanDoc } from "@hutbook/core"
 import { Headline } from "../Headline.js"
 import { AnimatePresence, motion } from "motion/react"
@@ -70,7 +71,7 @@ function Setup({ device, tripId, plan, setup, onDone, onCancel }: { device: Devi
       writeCheckIn(device.slot, tripId, { ...setup, name: name.trim(), number: number.trim() || undefined, backBy: at.toISOString() })
       onDone()
     } catch (e) {
-      setError(`Not kept: ${e instanceof Error ? e.message : String(e)}`)
+      setError(`Not kept: ${words(e)}`)
     }
   }
   return (
@@ -138,7 +139,7 @@ function CheckIn({ device, tripId, plan, setup, onEdit }: { device: Device; trip
       const result = await sendFile(file)
       setPageNote(result === "shared" ? `Passed on. Check with ${setup.name} that it arrived.` : result === "downloading" ? `Saving ${file.name}. Send it to ${setup.name} from your files.` : "Not sent.")
     } catch (e) {
-      setPageNote(`No page made: ${e instanceof Error ? e.message : String(e)}`)
+      setPageNote(`No page made: ${words(e)}`)
     }
   }
   const [back, setBack] = useState<Back>("planned")
@@ -170,7 +171,7 @@ function CheckIn({ device, tripId, plan, setup, onEdit }: { device: Device; trip
       setHanded(true)
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") return
-      setError(`Not passed on: ${e instanceof Error ? e.message : String(e)}`)
+      setError(`Not passed on: ${words(e)}`)
     }
   }
 

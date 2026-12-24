@@ -1,4 +1,5 @@
-import { companions, dayLegs, placedStops, setDriveLeg, type Leg, type PlanDoc } from "@hutbook/core"
+import { words } from "../errorWords.js"
+import { companions, dayLegs, isRemoved, tripPeople, placedStops, setDriveLeg, type Leg, type PlanDoc } from "@hutbook/core"
 import type { DocHandle } from "@automerge/automerge-repo"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useRef, useState } from "react"
@@ -8,7 +9,7 @@ import { tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
 import { formatDay } from "./format.js"
-import { nameOf, tripPeople } from "./money.js"
+import { nameOf } from "./money.js"
 import { Headline } from "../Headline.js"
 
 // Designs 13 and 26: a day's drive for the passenger. The day's stops with a
@@ -42,11 +43,13 @@ function Drive({ device, tripId, day, plan, handle }: { device: Device; tripId: 
   const [editing, setEditing] = useState<string>()
   const [error, setError] = useState<string>()
 
-  const people = [
+  const everyone = [
     ...tripPeople(plan, me).map((id) => ({ id, label: nameOf(plan, id, me) })),
     ...companions(plan).map((c) => ({ id: c.id, label: c.name })),
   ]
-  const driverName = (id: string) => people.find((p) => p.id === id)?.label ?? "Someone"
+  const driverName = (id: string) => everyone.find((p) => p.id === id)?.label ?? "Someone"
+  // People taken off the trip aren't offered as drivers.
+  const people = everyone.filter((p) => p.id === me || !isRemoved(plan, p.id))
 
   const keep = async (leg: Leg, driver: string, note: string) => {
     setError(undefined)
@@ -54,7 +57,7 @@ function Drive({ device, tripId, day, plan, handle }: { device: Device; tripId: 
       await changePlan(handle, setDriveLeg(leg.to.id, { driver, note, by: me, at: new Date().toISOString() }))
       setEditing(undefined)
     } catch (e) {
-      setError(`Not kept: ${e instanceof Error ? e.message : String(e)}`)
+      setError(`Not kept: ${words(e)}`)
     }
   }
 

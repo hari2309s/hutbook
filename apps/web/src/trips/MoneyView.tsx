@@ -1,5 +1,8 @@
+import { words } from "../errorWords.js"
 import {
   addCost,
+  correctCost,
+  costCounts,
   costLines,
   countedCosts,
   reversalOf,
@@ -12,6 +15,7 @@ import {
   type PersonId,
   type PlanChange,
   type PlanDoc,
+  tripPeople,
 } from "@hutbook/core"
 import type { DocHandle } from "@automerge/automerge-repo"
 import { AnimatePresence, motion } from "motion/react"
@@ -20,7 +24,7 @@ import { appear, stagger } from "../motion.js"
 import { costHref, moneyHref, navigate } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
-import { amount, listWords, money, nameIn, nameOf, parseAmount, tripPeople, ways } from "./money.js"
+import { amount, listWords, money, nameIn, nameOf, parseAmount, ways } from "./money.js"
 import { Headline } from "../Headline.js"
 import { TickBox } from "./NewTrip.js"
 import { deviceWord } from "../deviceWord.js"
@@ -89,11 +93,11 @@ function Money({ device, tripId, plan, handle }: { device: Device; tripId: strin
   const debts = settleUp(plan)
   const changed = lastLooked ? lines.filter((c) => c.by !== me && c.addedAt > lastLooked) : []
 
-  const run = (fn: PlanChange, words: string) => {
+  const run = (fn: PlanChange, failed: string) => {
     setError(undefined)
     changePlan(handle, fn).then(
       () => undefined,
-      (e) => setError(`${words}: ${e instanceof Error ? e.message : String(e)}`),
+      (e) => setError(`${failed}: ${words(e)}`),
     )
   }
 
@@ -335,7 +339,7 @@ export function CostView({ device, tripId, costId }: { device: Device; tripId: s
   if (opening.state === "failed") return <p className="alert">{opening.error}</p>
   if (!plan || !handle) return null
   const old = costId ? plan.costs?.[costId] : undefined
-  if (costId && (!old || old.reverses || reversalOf(plan, costId))) {
+  if (costId && (!old || old.reverses || reversalOf(plan, costId) || !costCounts(plan, costId))) {
     return (
       <section aria-label="Correct a cost">
         <p className="empty">This cost has already been corrected, or isn’t in the trip.</p>
@@ -350,7 +354,9 @@ export function CostView({ device, tripId, costId }: { device: Device; tripId: s
 
 function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripId: string; plan: PlanDoc; handle: DocHandle<PlanDoc, any>; old?: Cost }) {
   const me = device.identity.deviceId
-  const people = tripPeople(plan, me)
+  // People taken off the trip aren't offered for a new cost. A correction
+  // still shows the people on the old one, so they can be unticked.
+  const people = tripPeople(plan, me, { current: true, keep: old ? [old.paidBy, ...old.split] : [] })
   const [what, setWhat] = useState(old?.what ?? "")
   const [typed, setTyped] = useState(old ? amount(old.cents).replace(/[^\d.,]/g, "") : "")
   const [paidBy, setPaidBy] = useState<PersonId>(old?.paidBy ?? me)
@@ -368,31 +374,35 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
     if (cents === null) return setError("Type how much it was, like 12.50.")
     if (split.length === 0) return setError("Pick at least one person to split it between.")
     const at = new Date().toISOString()
-    const add = addCost({ id: crypto.randomUUID(), what: what.trim(), cents, currency: "EUR", paidBy, split, by: me, addedAt: at, ...(payment ? { kind: "payment" as const } : {}) })
-    const fn: PlanChange = old
-      ? (d) => {
-          reverseCost(old.id, { id: crypto.randomUUID(), by: me, at })(d)
-          add(d)
-        }
-      : add
-    await store(fn, old ? `Correction added on this ${deviceWord()}.` : `“${what.trim()}” added on this ${deviceWord()}.`)
+    const id = crypto.randomUUID()
+    const cost = { id, what: what.trim(), cents, currency: "EUR", paidBy, split, by: me, addedAt: at, ...(payment ? { kind: "payment" as const } : {}) }
+    // A correction undoes the old line and adds this one, linked, in one
+    // step. If the old line was undone meanwhile, neither is added.
+    const fn: PlanChange = old ? correctCost(old.id, cost, { id: crypto.randomUUID(), by: me, at }) : addCost(cost)
+    await store(fn, id, old ? `Correction added on this ${deviceWord()}.` : `“${what.trim()}” added on this ${deviceWord()}.`)
   }
 
   const takeOut = () => {
     if (!old) return
-    void store(reverseCost(old.id, { id: crypto.randomUUID(), by: me, at: new Date().toISOString() }), `“${old.what || "The cost"}” taken out. The line stays, with its correction below it.`)
+    const id = crypto.randomUUID()
+    void store(reverseCost(old.id, { id, by: me, at: new Date().toISOString() }), id, `“${old.what || "The cost"}” taken out. The line stays, with its correction below it.`)
   }
 
-  const store = async (fn: PlanChange, words: string) => {
+  /** Stores the change, then checks the line `id` is really there. */
+  const store = async (fn: PlanChange, id: string, said: string) => {
     setBusy(true)
     try {
       await changePlan(handle, fn)
+      if (!handle.doc().costs?.[id]) {
+        setBusy(false)
+        return setError("Nothing changed: this cost was already corrected, maybe on another phone.")
+      }
       // Only once this phone has stored it (rule 2).
-      justSaved = `${words} Others see it after you next sync.`
+      justSaved = `${said} Others see it after you next sync.`
       navigate(moneyHref(tripId))
     } catch (err) {
       setBusy(false)
-      setError(`Not added: ${err instanceof Error ? err.message : String(err)}`)
+      setError(`Not added: ${words(err)}`)
     }
   }
 

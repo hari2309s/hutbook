@@ -1,3 +1,4 @@
+import { words } from "./errorWords.js"
 import { TripFileError } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useRef, useState } from "react"
@@ -29,7 +30,7 @@ export function TripFilePanel() {
             : "Not sent.",
       )
     } catch (e) {
-      setError(`No trip file made: ${e instanceof Error ? e.message : String(e)}`)
+      setError(`No trip file made: ${words(e)}`)
     }
   }
 

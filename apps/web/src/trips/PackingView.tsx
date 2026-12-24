@@ -1,4 +1,5 @@
-import { addCompanion, addPackItem, companions, packItems, setPackArchived, setPacked, type PackItem, type PlanChange, type PlanDoc } from "@hutbook/core"
+import { words } from "../errorWords.js"
+import { addCompanion, addPackItem, tripPeople, companions, packItems, setPackArchived, setPacked, type PackItem, type PlanChange, type PlanDoc } from "@hutbook/core"
 import type { DocHandle } from "@automerge/automerge-repo"
 import { AnimatePresence, motion } from "motion/react"
 import { useState } from "react"
@@ -7,7 +8,7 @@ import { usePalette } from "../platform/theme.js"
 import type { Device } from "../sync/device.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
 import { formatDay } from "./format.js"
-import { listWords, nameOf, tripPeople } from "./money.js"
+import { listWords, nameOf } from "./money.js"
 import { Headline } from "../Headline.js"
 
 // Design 12: what to pack, grouped by who brings it. Someone without a phone
@@ -36,7 +37,7 @@ function Packing({ device, plan, handle }: { device: Device; plan: PlanDoc; hand
 
   const run = (fn: PlanChange) => {
     setError(undefined)
-    changePlan(handle, fn).catch((e) => setError(`Not changed: ${e instanceof Error ? e.message : String(e)}`))
+    changePlan(handle, fn).catch((e) => setError(`Not changed: ${words(e)}`))
   }
 
   // You first, then the others with phones, then those without, then things nobody has taken yet.

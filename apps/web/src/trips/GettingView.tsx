@@ -11,6 +11,7 @@ import { closeLinks, useAttempts } from "../sync/attempts.js"
 import type { Device } from "../sync/device.js"
 import { usePeerName } from "../sync/peerStatus.js"
 import { openPlan, useDoc } from "../sync/trips.js"
+import { trackSave } from "../sync/saving.js"
 import { formatRange } from "./format.js"
 import { tripPoints } from "./points.js"
 import { deviceWord } from "../deviceWord.js"
@@ -38,6 +39,7 @@ export function GettingView({ device, tripId }: { device: Device; tripId: string
   const download = useDownload(`trip-${tripId}`)
   const net = useNetwork()
   const [stopping, setStopping] = useState(false)
+  const [notKept, setNotKept] = useState(false)
   const checked = useFinalCheck(device, !!plan)
 
   const here = !!plan
@@ -80,24 +82,36 @@ export function GettingView({ device, tripId }: { device: Device; tripId: string
   const name = plan?.name || "The trip"
   const stop = async () => {
     setStopping(true)
+    setNotKept(false)
+    // What arrived is written to storage first, then the link closes.
+    let kept = true
     try {
-      // What arrived is written to storage first, then the link closes.
-      await device.repo.flush()
-    } finally {
-      closeLinks()
-      stopArrivals()
-      setStopping(false)
-      goTo("sync")
+      await trackSave(device.repo.flush())
+    } catch {
+      kept = false
     }
+    closeLinks()
+    stopArrivals()
+    setStopping(false)
+    // If it wasn't all stored, say so here rather than moving on.
+    if (kept) goTo("sync")
+    else setNotKept(true)
   }
 
   return (
     <motion.section aria-label="Getting your trip" className="getting" {...appear}>
       <p className="getting-lead">
-        {connected
-          ? `${name}, directly from ${theirs}. Both phones need to stay open until this finishes.`
-          : `${name}. The link to ${theirs} isn’t open. What arrived is kept, and the rest comes next time you sync.`}
+        {notKept
+          ? `${name}. The link to ${theirs} is closed.`
+          : connected
+            ? `${name}, directly from ${theirs}. Both phones need to stay open until this finishes.`
+            : `${name}. The link to ${theirs} isn’t open. What arrived is kept, and the rest comes next time you sync.`}
       </p>
+      {notKept && (
+        <p className="alert" role="alert">
+          This {deviceWord()} couldn’t store all of what arrived. Close the app, open it again and sync once more.
+        </p>
+      )}
       <div className="getting-bar" role="progressbar" aria-label="Steps done" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done}>
         <span style={{ width: `${(done / steps.length) * 100}%` }} />
       </div>
@@ -112,7 +126,7 @@ export function GettingView({ device, tripId }: { device: Device; tripId: string
           </li>
         ))}
       </ul>
-      <p className="hint">You can stop at any point. What has arrived is kept, and the rest continues next time.</p>
+      {!notKept && <p className="hint">You can stop at any point. What has arrived is kept, and the rest continues next time.</p>}
       {here && !mapped && points.length > 0 && !saving && net.state === "online" && (
         <a className="text-button underline" href={saveMapHref(tripId)}>
           Save the map for this trip

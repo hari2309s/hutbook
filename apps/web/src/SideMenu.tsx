@@ -3,9 +3,7 @@ import { motion } from "motion/react"
 import { addHere, addLabel, places, tabFor } from "./BottomNav.js"
 import { settle } from "./motion.js"
 import { hrefFor, type Screen } from "./nav.js"
-import { useSetup } from "./platform/setup.js"
-import { backupWhen } from "./trips/Home.js"
-import { deviceWord } from "./deviceWord.js"
+import { StoredLine } from "./trips/Home.js"
 
 // The tablet's menu, lying down (tablet designs): the bottom menu becomes a
 // 204 px column on the left with the name, the four places, Add, and what is
@@ -13,7 +11,6 @@ import { deviceWord } from "./deviceWord.js"
 
 export function SideMenu({ current }: { current: Screen }) {
   const tab = tabFor(current)
-  const setup = useSetup()
   return (
     <aside className="side-menu">
       <a className="side-name" href={hrefFor("trips")}>
@@ -34,16 +31,7 @@ export function SideMenu({ current }: { current: Screen }) {
           Add
         </button>
       </nav>
-      <p className="side-saved">
-        Saved on this {deviceWord()}.{" "}
-        {setup.recoverySavedAt ? (
-          `Last backup ${backupWhen(setup.recoverySavedAt)}.`
-        ) : (
-          <>
-            No backup yet. <a href={hrefFor("recovery")}>Save a recovery file</a>
-          </>
-        )}
-      </p>
+      <StoredLine className="side-saved" />
     </aside>
   )
 }

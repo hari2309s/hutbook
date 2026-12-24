@@ -41,16 +41,7 @@ export function parseAmount(text: string): number | null {
   return cents
 }
 
-/** Everyone on the trip: you first, then others by name. */
-export function tripPeople(plan: PlanDoc, me: PersonId): PersonId[] {
-  const ids = new Set<PersonId>([me, ...Object.keys(plan.members)])
-  for (const c of Object.values(plan.costs ?? {})) {
-    ids.add(c.paidBy)
-    for (const p of c.split) ids.add(p)
-  }
-  const others = [...ids].filter((p) => p !== me).sort((a, b) => nameOf(plan, a, me).localeCompare(nameOf(plan, b, me)) || (a < b ? -1 : 1))
-  return [me, ...others]
-}
+// Everyone on the trip is tripPeople, in @hutbook/core.
 
 /** "You" for this phone, else the name they gave. */
 export function nameOf(plan: PlanDoc, id: PersonId, me: PersonId): string {

@@ -1,3 +1,4 @@
+import { words } from "./errorWords.js"
 import { APP_NAME, TAGLINE } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useState } from "react"
@@ -73,7 +74,7 @@ export function Settings({ device, visible }: { device: Device; visible: boolean
 
   const top: [string, string, string][] = [
     [name || "Your name", lock.on ? "Name, app locked" : "Name and app lock", hrefFor("name")],
-    ["Way back in", setup.recoverySavedAt ? `File saved ${ago(setup.recoverySavedAt)}` : "Not saved yet", hrefFor("recovery")],
+    ["Way back in", setup.recoverySavedAt ? `File passed on ${ago(setup.recoverySavedAt)}` : "No file yet", hrefFor("recovery")],
     ["Trusted contact", card?.callName || "Not set", hrefFor("card")],
     ["Emergency card", cardEmpty(card) ? "Fill it in" : "Open", hrefFor("card")],
   ]
@@ -258,7 +259,7 @@ function ExportEverything({ device }: { device: Device }) {
       const result = await sendFile(file)
       setMessage(result === "shared" ? "Passed on. Check that it arrived." : result === "downloading" ? `Saving ${file.name}.` : "Not saved.")
     } catch (e) {
-      setMessage(`No file made: ${e instanceof Error ? e.message : String(e)}`)
+      setMessage(`No file made: ${words(e)}`)
     }
   }
   return (
@@ -287,7 +288,7 @@ function DeleteEverything({ device }: { device: Device }) {
       navigate("/")
       location.reload()
     } catch (e) {
-      setError(`Not everything was deleted: ${e instanceof Error ? e.message : String(e)}`)
+      setError(`Not everything was deleted: ${words(e)}`)
     }
   }
   return (
