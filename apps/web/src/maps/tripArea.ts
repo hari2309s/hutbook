@@ -210,6 +210,27 @@ export async function prepareTripArea(device: Device, id: string, name: string, 
   return withList(area)
 }
 
+/**
+ * Ends with `AbortError` as soon as `signal` stops it, even if the request
+ * under it carries on: pmtiles reads the archive's header without the
+ * signal, so a slow header would otherwise hold up Pause and Remove.
+ */
+function abortable<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
+  if (signal.aborted) {
+    // Its own ending no longer matters.
+    work.catch(() => undefined)
+    return Promise.reject(signal.reason)
+  }
+  return new Promise<T>((resolve, reject) => {
+    const stop = () => reject(signal.reason)
+    signal.addEventListener("abort", stop, { once: true })
+    work.then(
+      (v) => (signal.removeEventListener("abort", stop), resolve(v)),
+      (e: unknown) => (signal.removeEventListener("abort", stop), reject(e)),
+    )
+  })
+}
+
 /** What saving tiles needs from the phone's map storage. */
 export type TileStore = Pick<MapStore, "tileList" | "putTileList" | "putTile" | "putArea" | "hasTile">
 /** One tile from the map service, or undefined where the map has nothing. */
@@ -260,7 +281,7 @@ export async function fetchTiles(
         while (next < list.length && !signal.aborted && !failed) {
           const [z, x, y] = order[next++]!
           if (await store.hasTile(id, z, x, y)) continue
-          const bytes = (await fetchTile(z, x, y, signal)) ?? new ArrayBuffer(0)
+          const bytes = (await abortable(fetchTile(z, x, y, signal), signal)) ?? new ArrayBuffer(0)
           const hash = await fingerprint(bytes)
           if (signal.aborted || failed) break
           writing = writing.then(async () => {

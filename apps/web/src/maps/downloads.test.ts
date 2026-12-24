@@ -117,6 +117,21 @@ describe("saving a map tile by tile", () => {
     expect(store.writes).toBe(writes)
   })
 
+  it("ends at once when stopped, even while a request that ignores the stop hangs", async () => {
+    const store = new FakeStore()
+    const start = await tripArea(store, "trip-h", 40)
+    const abort = new AbortController()
+    let asked!: () => void
+    const firstAsk = new Promise<void>((r) => (asked = r))
+    // Like pmtiles reading the archive's header: no signal, no answer.
+    const source: TileSource = () => (asked(), new Promise<never>(() => undefined))
+    const run = fetchTiles(device, start, abort.signal, () => undefined, { store, source })
+    await firstAsk
+    abort.abort()
+    await expect(run).rejects.toMatchObject({ name: "AbortError" })
+    expect(store.tileCount("trip-h")).toBe(0)
+  })
+
   it("stops every loop when one part fails, and passes that failure on", async () => {
     const store = new FakeStore()
     const start = await tripArea(store, "trip-c", 40)
