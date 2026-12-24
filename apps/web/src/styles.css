@@ -317,15 +317,20 @@ h1[tabindex="-1"]:focus-visible {
   justify-content: space-between;
   background: var(--menu);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  /* The bottom menu is the one box with 6 px corners. */
+  border-radius: 6px;
 }
 
 .nav-item {
   position: relative;
+  /* Shrinks on a narrow phone instead of running out of the menu. */
+  flex: 0 1 auto;
+  min-width: var(--touch);
   height: 46px;
   padding: var(--nudge) 13px 0;
   display: flex;
   align-items: center;
+  justify-content: center;
   border-radius: var(--radius);
   color: var(--ink);
   font-size: 15px;
@@ -356,6 +361,7 @@ h1[tabindex="-1"]:focus-visible {
 }
 
 .nav-add {
+  flex: none;
   width: 48px;
   height: 48px;
   display: flex;
@@ -366,6 +372,18 @@ h1[tabindex="-1"]:focus-visible {
   background: var(--action);
   color: var(--on-action);
   cursor: pointer;
+}
+
+/* A phone 320 px wide: less room around each word, so all five fit. */
+@media (max-width: 359px) {
+  .bottom-nav {
+    padding: 0 4px;
+  }
+
+  .nav-item,
+  .nav-item:last-child {
+    padding: var(--nudge) 6px 0;
+  }
 }
 
 /* ---------------------------------------------------------------- type */
@@ -1689,10 +1707,13 @@ h1[tabindex="-1"]:focus-visible {
 }
 
 .ticket-link {
-  display: inline-block;
-  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch);
+  min-height: var(--touch);
   margin-top: 2px;
-  padding-top: 6px;
+  padding-top: var(--nudge);
   color: var(--muted);
   font-size: 15px;
   font-weight: 400;
@@ -5245,8 +5266,8 @@ h1[tabindex="-1"]:focus-visible {
 
 .history-settle,
 .history-undo {
-  min-width: 46px;
-  height: 36px;
+  min-width: var(--touch);
+  height: var(--touch);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--page);
