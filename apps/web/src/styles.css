@@ -6103,3 +6103,98 @@ a.change-link {
   font-family: Overpass, system-ui, sans-serif;
   font-size: 16px;
 }
+
+/* ---------------------------------------------------------------- getting your trip (design 06) */
+
+.getting {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 24px;
+}
+
+.getting-lead {
+  margin: 0 0 22px;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.getting-bar {
+  height: 14px;
+  margin-bottom: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--page);
+}
+
+.getting-bar span {
+  display: block;
+  height: 100%;
+  background: var(--action);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .getting-bar span {
+    transition: width 0.6s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+}
+
+.getting-steps {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.getting-steps li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 26px;
+  gap: 12px;
+  align-items: center;
+  min-height: 68px;
+  padding: calc(10px + var(--nudge)) 0 10px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.getting-steps .row-name {
+  display: block;
+  font-size: 19px;
+}
+
+.getting-steps .row-sub {
+  display: block;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.step-icon .step-fill {
+  fill: var(--action);
+}
+
+.step-icon .step-tick {
+  stroke: var(--on-action);
+}
+
+.step-icon .step-edge {
+  stroke: var(--line);
+}
+
+.getting > .text-button {
+  align-self: flex-start;
+  margin-bottom: 8px;
+}
+
+.getting-end {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.button[aria-disabled="true"] {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.syncing-new {
+  margin-top: 16px;
+}

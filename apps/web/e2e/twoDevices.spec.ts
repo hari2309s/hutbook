@@ -101,3 +101,27 @@ test("starting shows a QR code that holds the connection code", async ({ browser
   expect(version).toBeGreaterThan(0)
   expect(version).toBeLessThanOrEqual(10)
 })
+
+test("a trip new to this phone can be watched as it arrives (design 06)", async ({ browser, browserName }) => {
+  test.fixme(process.platform === "darwin", "WebRTC between headless browsers is blocked on macOS")
+  test.fixme(browserName === "webkit" && process.platform === "linux", "Linux WebKit never links; iPhones need the phone test")
+  const a = await device(browser)
+  const b = await device(browser)
+
+  // Only the first phone has the trip.
+  await a.goto("/#new")
+  await a.getByLabel("Trip name").fill("Berlin to Trieste")
+  await a.getByLabel("First day").fill("2027-05-02")
+  await a.getByLabel("Last day").fill("2027-05-09")
+  await a.getByRole("button", { name: "Start planning" }).click()
+  await expect(a).toHaveURL(/#trip\//)
+
+  await pair(a, b)
+
+  const arriving = b.getByRole("link", { name: /new to this phone/ })
+  await expect(arriving).toBeVisible({ timeout: 30_000 })
+  await arriving.click()
+  await expect(b.getByRole("heading", { name: /Getting\s*your trip/ })).toBeVisible()
+  await expect(b.getByText(/Ready to read, Sun 2 to Sun 9 May/)).toBeVisible({ timeout: 30_000 })
+  await expect(b.getByRole("link", { name: "Open the trip now" })).toBeVisible()
+})
