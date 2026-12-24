@@ -1,6 +1,4 @@
-import { decodeRecoveryFile } from "@hutbook/core"
 import { useSyncExternalStore } from "react"
-import { readSeed } from "./identity.js"
 import { slotName } from "./slot.js"
 import { deviceWord } from "../deviceWord.js"
 
@@ -176,6 +174,9 @@ function derToRaw(der: Uint8Array): Uint8Array<ArrayBuffer> {
  * It unlocks and turns the lock off; nothing is restored or changed.
  */
 export async function unlockWithRecoveryFile(slot: string | undefined, file: Blob): Promise<void> {
+  // Loaded only here: they bring Automerge, which the app must not wait
+  // for before it first draws.
+  const [{ decodeRecoveryFile }, { readSeed }] = await Promise.all([import("@hutbook/core"), import("./identity.js")])
   let seed: Uint8Array
   try {
     seed = decodeRecoveryFile(new Uint8Array(await file.arrayBuffer())).seed
