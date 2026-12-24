@@ -31,6 +31,8 @@ export function Emergency({ device, tripId }: { device: Device; tripId?: string 
   const net = useNetwork()
 
   const update = async () => {
+    // Still looking: the button stays where it is, focus and all, and waits.
+    if (p.state === "looking") return
     setP({ state: "looking" })
     setCopied(false)
     recheckNetwork()
@@ -49,7 +51,7 @@ export function Emergency({ device, tripId }: { device: Device; tripId?: string 
         Draft: not reviewed by a rescue organisation. Not shown in the released app.
       </p>
       <h1 className="emergency-title">Use your satellite beacon</h1>
-      <p className="emergency-lead" role="status" aria-label="Internet">
+      <p className="emergency-lead" role="status">
         {netLine(net)}
       </p>
 
@@ -95,7 +97,7 @@ export function Emergency({ device, tripId }: { device: Device; tripId?: string 
       </div>
       {tripId && <TripNumbers device={device} tripId={tripId} />}
       <div className="button-pair emergency-pair">
-        <button type="button" className="button secondary" disabled={p.state === "looking"} onClick={() => void update()}>
+        <button type="button" className="button secondary" aria-disabled={p.state === "looking" || undefined} onClick={() => void update()}>
           Update position
         </button>
         <button
@@ -107,6 +109,10 @@ export function Emergency({ device, tripId }: { device: Device; tripId?: string 
           {copied ? "Copied" : "Copy position"}
         </button>
       </div>
+      {/* Always here, so a screen reader hears the change. */}
+      <p className="sr-only" role="status">
+        {copied ? "Copied" : ""}
+      </p>
     </section>
   )
 }
