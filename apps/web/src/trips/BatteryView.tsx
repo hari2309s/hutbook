@@ -9,7 +9,7 @@ import { setOnlyWhenTapped, useOnlyWhenTapped } from "../platform/track.js"
 import { Headline } from "../Headline.js"
 import type { Device } from "../sync/device.js"
 import { useDoc, usePlan } from "../sync/trips.js"
-import { formatDay, formatDayNumber, formatWeekday, todayString } from "./format.js"
+import { clockTime, dayWhen, formatDay, formatDayNumber, formatWeekday, todayString } from "./format.js"
 import { deviceWord } from "../deviceWord.js"
 
 // Design 37: will the battery last the trip? The level comes from the phone
@@ -204,7 +204,6 @@ function stretchWords(on?: number, off?: number): string {
 
 /** "at 14:05", or "on Tue 22 Dec at 14:05". */
 function notedWhen(iso: string): string {
-  const d = new Date(iso)
-  const time = d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
-  return d.toDateString() === new Date().toDateString() ? `at ${time}` : `on ${formatDay(todayString(d))} at ${time}`
+  const day = dayWhen(iso)
+  return `${day === "today" ? "" : `on ${day} `}at ${clockTime(new Date(iso))}`
 }

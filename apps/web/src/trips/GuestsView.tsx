@@ -20,7 +20,7 @@ import { drawMap } from "../safety/latePage.js"
 import type { Device } from "../sync/device.js"
 import { sendFile, sendText } from "../sync/tripFile.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
-import { formatDay, formatLongDay } from "./format.js"
+import { formatDay, formatLongDay, rowWhen } from "./format.js"
 import { deviceWord } from "../deviceWord.js"
 
 // Design 28: wedding replies, for the hosts. With no server (D34): each guest
@@ -207,7 +207,7 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
           {r.cantEat.length === 1 ? "One of them" : `${r.cantEat.length} of them`} can’t eat something: {r.cantEat.map((c) => `${c.name} (${c.what})`).join(", ")}.
         </p>
       )}
-      <p className="hint">{r.lastArrived ? `Last reply put in ${when(r.lastArrived)}.` : "No replies put in yet."} Counts come from the replies pasted here.</p>
+      <p className="hint">{r.lastArrived ? `Last reply put in ${rowWhen(r.lastArrived, " at ")}.` : "No replies put in yet."} Counts come from the replies pasted here.</p>
 
       {at === "top" && messages}
 
@@ -314,8 +314,3 @@ function answerWords(plan: PlanDoc, g: Guest): string {
   return [a.join(", "), g.reply.food && g.reply.food !== "all" ? FOOD[g.reply.food] : ""].filter(Boolean).join(". ")
 }
 
-function when(iso: string) {
-  const d = new Date(iso)
-  const time = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`
-  return new Date().toDateString() === d.toDateString() ? `today at ${time}` : `${d.getDate()}/${d.getMonth() + 1} at ${time}`
-}

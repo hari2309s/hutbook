@@ -9,7 +9,7 @@ import { bookHref, tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
 import { kmWords } from "./DriveView.js"
-import { formatDay, todayString } from "./format.js"
+import { dayWhen, formatDay } from "./format.js"
 import { nameOf } from "./money.js"
 import { deviceWord } from "../deviceWord.js"
 
@@ -78,7 +78,7 @@ function Hut({ device, tripId, plan, item, handle }: { device: Device; tripId: s
         ))}
         <div className="hut-row">
           <dt>Last changed</dt>
-          <dd className={last ? undefined : "unknown"}>{last ? `By ${nameOf(plan, last.by, me) === "You" ? "you" : nameOf(plan, last.by, me)}, ${when(last.at)}` : "Never"}</dd>
+          <dd className={last ? undefined : "unknown"}>{last ? `By ${nameOf(plan, last.by, me) === "You" ? "you" : nameOf(plan, last.by, me)}, ${dayWhen(last.at)}` : "Never"}</dd>
         </div>
       </dl>
 
@@ -185,10 +185,4 @@ function HutEditor({ details, onKeep, onCancel }: { details: ReturnType<typeof h
       </button>
     </motion.form>
   )
-}
-
-/** "today", or "Mon 9 Aug". */
-function when(iso: string): string {
-  const d = new Date(iso)
-  return todayString(d) === todayString() ? "today" : formatDay(todayString(d))
 }

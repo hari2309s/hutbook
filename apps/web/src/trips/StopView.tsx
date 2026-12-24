@@ -28,7 +28,7 @@ import { changePlan, useDoc, usePlan } from "../sync/trips.js"
 import { keep } from "../sync/saving.js"
 import { describe } from "./historyWords.js"
 import { nameOf } from "./money.js"
-import { formatDayNumber, formatWeekday } from "./format.js"
+import { formatDayNumber, formatWeekday, rowWhen } from "./format.js"
 import { TripTabletMap } from "../maps/TabletMap.js"
 import { deviceWord } from "../deviceWord.js"
 
@@ -315,13 +315,8 @@ function useLastChange(handle: TripHandle, plan: PlanDoc, itemId: string, me: st
     const words = describe(was, only, (id) => nameOf(plan, id, me))
     if (!words[0]) return undefined
     const who = s.by ? nameOf(plan, s.by, me) : "Someone"
-    return `${who} ${words[0].charAt(0).toLowerCase()}${words[0].slice(1)}, ${when(s.time)}.`
+    return `${who} ${words[0].charAt(0).toLowerCase()}${words[0].slice(1)}, ${rowWhen(s.time)}.`
   }, [handle, plan, itemId, me])
 }
 
-function when(ms: number) {
-  const d = new Date(ms)
-  const time = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`
-  return new Date().toDateString() === d.toDateString() ? `today ${time}` : `${d.getDate()}/${d.getMonth() + 1} ${time}`
-}
 

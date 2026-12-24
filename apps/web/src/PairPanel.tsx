@@ -16,6 +16,7 @@ import { setStretch, useStretch } from "./platform/stretch.js"
 import { deviceWord } from "./deviceWord.js"
 import { ShareTrips } from "./ShareTrips.js"
 import { words } from "./errorWords.js"
+import { arrivedWhen } from "./trips/format.js"
 
 // Sync side by side, no internet: this phone shows a code, the other scans it
 // and shows one back, and this phone scans that. Pasting works too.
@@ -341,13 +342,6 @@ function SyncingView({ arrivals, peer }: { arrivals: Syncing; peer: string }) {
 }
 
 /** When a change was made, by the clock of the phone that made it. */
-function arrivedWhen(ms: number) {
-  const d = new Date(ms)
-  const time = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`
-  const today = new Date().toDateString() === d.toDateString()
-  return today ? `today ${time}` : `${d.toLocaleDateString(undefined, { day: "numeric", month: "short" })} ${time}`
-}
-
 function Steps({ steps }: { steps: string[] }) {
   return (
     <ol className="numbered sync-steps" aria-label="Steps">

@@ -9,7 +9,7 @@ import type { Device } from "../sync/device.js"
 import { headsAt, planAt, planSteps, stepDiffs, type Step } from "../sync/history.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
 import { bookedStays } from "./ClashView.js"
-import { formatDay, formatRange } from "./format.js"
+import { clockTime, formatDay, formatRange } from "./format.js"
 import { describe } from "./historyWords.js"
 import { money, nameOf } from "./money.js"
 
@@ -129,7 +129,7 @@ function History({ device, tripId, plan, handle }: { device: Device; tripId: str
           <ul className="history-list">
             {g.rows.map((r, n) => (
               <motion.li key={r.step.hash} className="history-row" {...stagger(n)}>
-                <span className="history-time">{clock(r.step.time)}</span>
+                <span className="history-time">{clockTime(new Date(r.step.time))}</span>
                 <span>
                   <span className="history-who">
                     {r.who}
@@ -290,10 +290,6 @@ function AsItWas({ device, tripId, plan, handle, when }: { device: Device; tripI
 }
 
 const DAY = 24 * 60 * 60 * 1000
-
-function clock(ms: number): string {
-  return new Date(ms).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
-}
 
 function dayLabel(ms: number): string {
   const d = new Date(ms)

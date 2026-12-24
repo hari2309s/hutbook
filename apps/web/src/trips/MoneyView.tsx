@@ -28,6 +28,7 @@ import { changePlan, useDoc, usePlan } from "../sync/trips.js"
 import { amount, listWords, money, nameIn, nameOf, parseAmount, ways } from "./money.js"
 import { Headline } from "../Headline.js"
 import { TickBox } from "./NewTrip.js"
+import { addedWhen } from "./format.js"
 import { deviceWord } from "../deviceWord.js"
 import { localStore } from "../platform/local.js"
 
@@ -153,7 +154,7 @@ function Money({ device, tripId, plan, handle }: { device: Device; tripId: strin
             {paidBack.map((c) => (
               <li key={c.id} className={counted.has(c.id) ? undefined : "not-counted"}>
                 {c.reverses ? "Taken back: " : ""}
-                {nameOf(plan, c.paidBy, me)} paid {nameIn(plan, c.split[0]!, me)} {money(Math.abs(c.cents), c.currency)}, {when(c.addedAt)}.
+                {nameOf(plan, c.paidBy, me)} paid {nameIn(plan, c.split[0]!, me)} {money(Math.abs(c.cents), c.currency)}, {addedWhen(c.addedAt)}.
                 {!counted.has(c.id) && " Not counted: already taken back on another phone."}
                 {counted.has(c.id) && !c.reverses && !reversalOf(plan, c.id) && (
                   <button type="button" className="text-button underline" onClick={() => run(reverseCost(c.id, { id: crypto.randomUUID(), by: me, at: new Date().toISOString() }), "Not taken back")}>
@@ -320,19 +321,12 @@ function PaidUp({ plan, me, debts, onMark }: { plan: PlanDoc; me: PersonId; debt
 
 function changeWords(plan: PlanDoc, c: Cost, me: PersonId): string {
   const who = nameOf(plan, c.by, me)
-  if (c.kind === "payment") return `${who} marked ${nameIn(plan, c.paidBy, me)} as paying ${nameIn(plan, c.split[0]!, me)} ${money(Math.abs(c.cents), c.currency)}, ${when(c.addedAt)}.`
-  if (c.reverses) return `${who} corrected “${plan.costs?.[c.reverses]?.what || "a cost"}”, ${when(c.addedAt)}.`
-  return `${who} added “${c.what}”, ${money(c.cents, c.currency)}, ${when(c.addedAt)}.`
+  if (c.kind === "payment") return `${who} marked ${nameIn(plan, c.paidBy, me)} as paying ${nameIn(plan, c.split[0]!, me)} ${money(Math.abs(c.cents), c.currency)}, ${addedWhen(c.addedAt)}.`
+  if (c.reverses) return `${who} corrected “${plan.costs?.[c.reverses]?.what || "a cost"}”, ${addedWhen(c.addedAt)}.`
+  return `${who} added “${c.what}”, ${money(c.cents, c.currency)}, ${addedWhen(c.addedAt)}.`
 }
 
 /** "today 14:12" or "21 Dec 14:12", from the clock of the phone that added it. */
-function when(iso: string): string {
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return "at an unknown time"
-  const time = d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
-  if (d.toDateString() === new Date().toDateString()) return `today ${time}`
-  return `${d.toLocaleDateString(undefined, { day: "numeric", month: "short" })} ${time}`
-}
 
 // ---------------------------------------------------------------- 28 Add a cost
 

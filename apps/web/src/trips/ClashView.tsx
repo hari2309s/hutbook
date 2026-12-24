@@ -7,7 +7,7 @@ import { appear, quick, stagger } from "../motion.js"
 import { goToTrip, tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
-import { formatDay, whoAdded } from "./format.js"
+import { addedWhen, formatDay, whoAdded } from "./format.js"
 import { listWords } from "./money.js"
 
 // Design 10: two stays booked for the same day, often by people planning
@@ -84,7 +84,7 @@ function Clash({ device, tripId, day, plan, handle }: { device: Device; tripId: 
             {s.place && s.place.name !== s.text && <span className="clash-card-line">{s.place.name}</span>}
             <span className="clash-card-line strong">Booked by {listWords(bookers(s))}</span>
             <span className="clash-card-from">
-              {whoAdded(plan, s, me)}, {added(s.addedAt)}
+              {whoAdded(plan, s, me)}, {addedWhen(s.addedAt)}
             </span>
           </motion.button>
         ))}
@@ -133,10 +133,3 @@ function cap(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1)
 }
 
-/** "today 14:12" or "21 Dec 14:12", from the clock of the phone that added it. */
-function added(iso: string): string {
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return "at an unknown time"
-  const time = d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
-  return d.toDateString() === new Date().toDateString() ? `today ${time}` : `${d.toLocaleDateString(undefined, { day: "numeric", month: "short" })} ${time}`
-}

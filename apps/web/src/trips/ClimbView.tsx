@@ -11,7 +11,7 @@ import { readGpx, useTrack, writeTrack, type SavedTrack } from "../platform/trac
 import type { Device } from "../sync/device.js"
 import { useDoc, usePlan } from "../sync/trips.js"
 import { kmWords } from "./DriveView.js"
-import { formatDay, todayString } from "./format.js"
+import { dayWhen, formatDay } from "./format.js"
 import { deviceWord } from "../deviceWord.js"
 
 // Design 41: the day's climb, from a GPX track someone loaded and heights
@@ -273,7 +273,8 @@ function Profile({ plan, day, track }: { plan: PlanDoc; day: string; track: Save
   )
 }
 
+/** "today", or "on Mon 9 Aug". */
 function when(iso: string): string {
-  const d = new Date(iso)
-  return todayString(d) === todayString() ? "today" : `on ${formatDay(todayString(d))}`
+  const day = dayWhen(iso)
+  return day === "today" ? day : `on ${day}`
 }
