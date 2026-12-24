@@ -14,7 +14,7 @@ import { recheckNetwork, useNetwork, type NetworkState } from "../platform/netwo
 // Greenland police number, left out because it is wrong for other places,
 // and the design's "There is no phone signal on this trail", which the app
 // can't know: it says instead whether this phone has internet, checked when.
-// Shown only outside production (__SHOW_DRAFTS__) until a mountain rescue
+// Shown only in draft builds (__SHOW_DRAFTS__, HUTBOOK_DRAFTS=1) until a mountain rescue
 // organisation has reviewed it (open question in docs/ARCHITECTURE.md).
 
 const STEPS: [string, string][] = [

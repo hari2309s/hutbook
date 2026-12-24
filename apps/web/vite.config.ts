@@ -25,9 +25,11 @@ function buildStamp(): string {
 export default defineConfig({
   define: {
     __APP_BUILD__: JSON.stringify(buildStamp()),
-    // Unreviewed safety pages (the emergency draft) never ship to production.
-    __SHOW_DRAFTS__: JSON.stringify(process.env.VERCEL_ENV !== "production"),
-    // Test device slots (`?device=b`) never ship to production either.
+    // Unreviewed safety pages (the emergency draft) are built only when asked
+    // for, with HUTBOOK_DRAFTS=1 on a developer's own machine. Never set it for
+    // a deploy: previews and self-hosted builds are seen by real people too.
+    __SHOW_DRAFTS__: JSON.stringify(process.env.HUTBOOK_DRAFTS === "1"),
+    // Test device slots (`?device=b`) never ship to production.
     __DEVICE_SLOTS__: JSON.stringify(process.env.VERCEL_ENV !== "production"),
   },
   plugins: [

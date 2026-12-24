@@ -148,7 +148,7 @@ A trip with places offers "Save the map for this trip". The app takes a box arou
 
 The design also checks a satellite beacon, emergency numbers, a trusted contact and weather. Hutbook can't check those yet, so the page names them as unchecked instead of ticking them. The design says each item "is opened with the network off". A web app can't turn the network off, so the page says what it really does: "from this phone's storage only".
 
-**Emergency page (design 15).** The wording is copied from the design, with one exception: the design's Greenland police number is left out, because it is wrong anywhere else. The page carries a "Draft: not reviewed" note. It only appears in builds where `__SHOW_DRAFTS__` is true, which is every build except Vercel production. It stays out of production until a rescue organisation has reviewed it (rule 4).
+**Emergency page (design 15).** The wording is copied from the design, with one exception: the design's Greenland police number is left out, because it is wrong anywhere else. The page carries a "Draft: not reviewed" note. It only appears in builds where `__SHOW_DRAFTS__` is true: those made with `HUTBOOK_DRAFTS=1`, on a developer's own machine. No deploy sets it, previews included (changed 24 December 2026: previews used to show it). It stays out of production until a rescue organisation has reviewed it (rule 4).
 
 Open points for the owner:
 - "There is no phone signal on this trail" is the design's sentence, but the app doesn't know that. It needs a wording that doesn't claim it.
