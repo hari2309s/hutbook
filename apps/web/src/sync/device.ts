@@ -21,9 +21,11 @@ import { deviceSlot } from "../platform/slot.js"
 import { documentStorage, requestPersistence } from "../platform/storage.js"
 import { startStatusExchange } from "./peerStatus.js"
 import { trackSave } from "./saving.js"
-import { openSharedList } from "./sharedList.js"
-import { openAllTrips, openPersonal } from "./trips.js"
-import { tripSyncPolicy } from "./access.js"
+import { openSharedList, SHARED_LIST_ID } from "./sharedList.js"
+import { openAllTrips, openPersonal, PERSONAL_ID } from "./trips.js"
+import { startAccess, tripSyncPolicy } from "./access.js"
+import { startOffers } from "./offers.js"
+import { loadSharedWith } from "../platform/sharedWith.js"
 import { setAuthor } from "./history.js"
 
 // One device per browser profile (or per `?device=` slot while testing):
@@ -34,6 +36,8 @@ async function openDevice() {
   const identity = await loadIdentity(slot)
   // Every change to a trip says which phone made it, for "What changed".
   setAuthor(identity.deviceId)
+  // Who may sync what, before anything can connect (D36).
+  startAccess({ self: identity.deviceId, personal: PERSONAL_ID, open: [SHARED_LIST_ID], shared: loadSharedWith(slot) })
   const backend = new SubductionBackend({ storage: documentStorage(slot), signer: identity.signer, syncPolicy: tripSyncPolicy })
   const repo = new Repo({ backend })
   const list = await openSharedList(repo)
@@ -51,6 +55,7 @@ async function openDevice() {
   // showed blank for a moment between it and the trips.
   await openAllTrips(device)
   startStatusExchange(device)
+  startOffers(device)
   return device
 }
 
