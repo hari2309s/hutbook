@@ -8,11 +8,19 @@ import { useSyncExternalStore } from "react"
 // Addresses used to be in the hash (#trip/<id>). Old links still work: they
 // are turned into the plain address as they arrive.
 
-export type Screen = "account" | "login" | "welcome" | "name" | "recovery" | "restore" | "trips" | "new" | "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "book" | "climb" | "battery" | "invite" | "checkin" | "maps" | "emergency" | "card" | "here" | "list" | "sync" | "file" | "settings" | "test" | "install" | "search" | "savemap" | "stop" | "add" | "people" | "guests" | "getting"
-
-export type Route = { screen: Screen; tripId?: string; day?: string; itemId?: string; when?: "yesterday" | "week" | "start" }
-
-const PATHS: Record<Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "book" | "climb" | "battery" | "invite" | "checkin" | "savemap" | "stop" | "add" | "people" | "guests" | "getting">, string> = {
+/**
+ * Every screen and its address, in one table. A pattern is the path with a
+ * named part for each value the screen needs:
+ *
+ * - `:tripId`, `:itemId`: any one part of the path, URL-encoded.
+ * - `:day`: a date (YYYY-MM-DD) or "none", for a stop with no day yet.
+ * - `:date`: a date only. It fills the route's `day` too.
+ * - `:when`: yesterday, week or start (the trip as it was).
+ *
+ * A "?" after the last part makes it optional. Each screen has exactly one
+ * pattern, so an address can be built back from a route (`pathFor`).
+ */
+const ROUTES = {
   trips: "/",
   welcome: "/start",
   name: "/name",
@@ -22,7 +30,6 @@ const PATHS: Record<Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost"
   restore: "/restore",
   new: "/new",
   maps: "/offline-maps",
-  emergency: "/emergency",
   card: "/card",
   here: "/here",
   list: "/list",
@@ -32,197 +39,250 @@ const PATHS: Record<Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost"
   test: "/test",
   install: "/install",
   search: "/search",
+  emergency: "/emergency/:tripId?",
+  battery: "/battery/:tripId?",
+  trip: "/trip/:tripId",
+  day: "/trip/:tripId/:day",
+  stop: "/stop/:tripId/:day/:itemId",
+  add: "/add/:tripId/:day?",
+  ticket: "/ticket/:tripId/:itemId",
+  money: "/money/:tripId",
+  cost: "/cost/:tripId/:itemId?",
+  packing: "/packing/:tripId",
+  ideas: "/ideas/:tripId",
+  checkin: "/checkin/:tripId",
+  invite: "/invite/:tripId",
+  people: "/people/:tripId",
+  guests: "/guests/:tripId",
+  getting: "/getting/:tripId",
+  savemap: "/savemap/:tripId",
+  story: "/story/:tripId",
+  history: "/history/:tripId/:when?",
+  book: "/book/:tripId/:itemId",
+  hut: "/hut/:tripId/:itemId",
+  climb: "/climb/:tripId/:date",
+  drive: "/drive/:tripId/:date",
+  clash: "/clash/:tripId/:day",
+} as const
+
+export type Screen = keyof typeof ROUTES
+
+export type Route = { screen: Screen; tripId?: string; day?: string; itemId?: string; when?: "yesterday" | "week" | "start" }
+
+/** Screens whose address needs no trip, day or item. */
+export type PlainScreen = { [S in Screen]: (typeof ROUTES)[S] extends `${string}:${string}` ? never : S }[Screen]
+
+type Value = Exclude<keyof Route, "screen">
+const DATE = /^\d{4}-\d{2}-\d{2}$/
+
+/** What each named part may hold, and which value of the route it fills. */
+const PARTS: Record<string, { value: Value; fits: (part: string) => boolean }> = {
+  tripId: { value: "tripId", fits: (p) => p !== "" },
+  itemId: { value: "itemId", fits: (p) => p !== "" },
+  day: { value: "day", fits: (p) => DATE.test(p) || p === "none" },
+  date: { value: "day", fits: (p) => DATE.test(p) },
+  when: { value: "when", fits: (p) => p === "yesterday" || p === "week" || p === "start" },
 }
 
-export function hrefFor(screen: Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "book" | "climb" | "battery" | "invite" | "checkin" | "savemap" | "stop" | "add" | "people" | "guests" | "getting">): string {
-  return PATHS[screen]
+/** "/trip/x/" → ["trip", "x"], "/" → []. */
+function partsOf(path: string): string[] {
+  const p = path.replace(/\/+$/, "")
+  return p === "" ? [] : p.slice(1).split("/")
+}
+
+/** A pattern's named part ("tripId" for ":tripId?"), and whether it may be left out. */
+function named(part: string): { kind: (typeof PARTS)[string]; optional: boolean } | null {
+  if (!part.startsWith(":")) return null
+  const optional = part.endsWith("?")
+  return { kind: PARTS[part.slice(1, optional ? -1 : undefined)]!, optional }
+}
+
+/** The route's values if `parts` fit `pattern`, or null. Throws on a damaged "%". */
+function match(pattern: string, parts: string[]): Partial<Record<Value, string>> | null {
+  const want = partsOf(pattern)
+  if (parts.length > want.length) return null
+  const values: Partial<Record<Value, string>> = {}
+  for (const [i, w] of want.entries()) {
+    const part = parts[i]
+    const n = named(w)
+    if (!n) {
+      if (part !== w) return null
+    } else if (part === undefined) {
+      if (!n.optional) return null
+    } else {
+      if (!n.kind.fits(part)) return null
+      values[n.kind.value] = decodeURIComponent(part)
+    }
+  }
+  return values
+}
+
+/**
+ * The screen at a path: "/trip/x/2027-07-02" is that day of trip x. An
+ * unknown or damaged address (a stray "%" in a pasted link) opens Your trips
+ * instead of a blank app.
+ */
+export function routeFor(path: string): Route {
+  const parts = partsOf(path)
+  try {
+    for (const [screen, pattern] of Object.entries(ROUTES) as [Screen, string][]) {
+      const values = match(pattern, parts)
+      if (values) return { screen, ...values } as Route
+    }
+  } catch {
+    // A damaged address: Your trips, below.
+  }
+  return { screen: "trips" }
+}
+
+/** The address of a route, the opposite of `routeFor`. */
+export function pathFor(route: Route): string {
+  let path = ""
+  for (const w of partsOf(ROUTES[route.screen])) {
+    const n = named(w)
+    if (!n) {
+      path += `/${w}`
+      continue
+    }
+    const value = route[n.kind.value]
+    if (value === undefined) {
+      if (n.optional) break
+      throw new Error(`The ${route.screen} screen's address needs ${w}.`)
+    }
+    path += `/${encodeURIComponent(value)}`
+  }
+  return path || "/"
+}
+
+export function hrefFor(screen: PlainScreen): string {
+  return ROUTES[screen]
 }
 
 export function tripHref(tripId: string, day?: string): string {
-  return `/trip/${encodeURIComponent(tripId)}${day ? `/${day}` : ""}`
+  return day ? pathFor({ screen: "day", tripId, day }) : pathFor({ screen: "trip", tripId })
 }
 
 /** The emergency page, opened from a trip so Back returns to it. */
 export function emergencyHref(tripId?: string): string {
-  return tripId ? `/emergency/${encodeURIComponent(tripId)}` : "/emergency"
+  return pathFor({ screen: "emergency", ...(tripId ? { tripId } : {}) })
 }
 
 /** Changing one stop (design 15). `day` is where to go back to. */
 export function stopHref(tripId: string, day: string | null, itemId: string): string {
-  return `/stop/${encodeURIComponent(tripId)}/${day ?? "none"}/${encodeURIComponent(itemId)}`
+  return pathFor({ screen: "stop", tripId, day: day ?? "none", itemId })
 }
 
 /** Adding to the trip in your own words (design 14), from a day or from the trip. */
 export function addHref(tripId: string, day?: string | null): string {
-  return `/add/${encodeURIComponent(tripId)}${day === undefined ? "" : `/${day ?? "none"}`}`
+  return pathFor({ screen: "add", tripId, ...(day === undefined ? {} : { day: day ?? "none" }) })
 }
 
 /** Wedding replies, for the hosts (design 28). */
 export function guestsHref(tripId: string): string {
-  return `/guests/${encodeURIComponent(tripId)}`
+  return pathFor({ screen: "guests", tripId })
 }
 
 /** Who is on the trip (design 19). */
 export function peopleHref(tripId: string): string {
-  return `/people/${encodeURIComponent(tripId)}`
+  return pathFor({ screen: "people", tripId })
 }
 
 export function ticketHref(tripId: string, itemId: string): string {
-  return `/ticket/${encodeURIComponent(tripId)}/${encodeURIComponent(itemId)}`
+  return pathFor({ screen: "ticket", tripId, itemId })
 }
 
 /** Money on a trip (design 11). */
 export function moneyHref(tripId: string): string {
-  return `/money/${encodeURIComponent(tripId)}`
+  return pathFor({ screen: "money", tripId })
 }
 
 /** Add a cost (design 28), or correct one when a cost id is given. */
 export function costHref(tripId: string, costId?: string): string {
-  return `/cost/${encodeURIComponent(tripId)}${costId ? `/${encodeURIComponent(costId)}` : ""}`
+  return pathFor({ screen: "cost", tripId, ...(costId ? { itemId: costId } : {}) })
 }
 
 /** The packing list (design 12). */
 export function packingHref(tripId: string): string {
-  return `/packing/${encodeURIComponent(tripId)}`
+  return pathFor({ screen: "packing", tripId })
 }
 
 /** Ideas and who is in for them (design 37). */
 export function ideasHref(tripId: string): string {
-  return `/ideas/${encodeURIComponent(tripId)}`
+  return pathFor({ screen: "ideas", tripId })
 }
 
 /** Tell someone you're OK (design 32). */
 export function checkInHref(tripId: string): string {
-  return `/checkin/${encodeURIComponent(tripId)}`
+  return pathFor({ screen: "checkin", tripId })
 }
 
 /** Invite someone to a trip (design 09). */
 export function inviteHref(tripId: string): string {
-  return `/invite/${encodeURIComponent(tripId)}`
+  return pathFor({ screen: "invite", tripId })
 }
 
 /** The trip's own hut book for a stay (design 34). */
 export function bookHref(tripId: string, itemId: string): string {
-  return `/book/${encodeURIComponent(tripId)}/${encodeURIComponent(itemId)}`
+  return pathFor({ screen: "book", tripId, itemId })
 }
 
 /** A hut's details (design 33). */
 export function hutHref(tripId: string, itemId: string): string {
-  return `/hut/${encodeURIComponent(tripId)}/${encodeURIComponent(itemId)}`
+  return pathFor({ screen: "hut", tripId, itemId })
 }
 
 /** The battery plan (design 36), for a trip or on its own. */
 export function batteryHref(tripId?: string): string {
-  return tripId ? `/battery/${encodeURIComponent(tripId)}` : "/battery"
+  return pathFor({ screen: "battery", ...(tripId ? { tripId } : {}) })
+}
+
+/** Design 06: a trip arriving from another phone. */
+export function gettingHref(tripId: string): string {
+  return pathFor({ screen: "getting", tripId })
 }
 
 /** Saving a trip's map: choose, download, check (designs 47 to 52). */
-/** Design 06: a trip arriving from another phone. */
-export function gettingHref(tripId: string): string {
-  return `/getting/${encodeURIComponent(tripId)}`
-}
-
 export function saveMapHref(tripId: string): string {
-  return `/savemap/${encodeURIComponent(tripId)}`
+  return pathFor({ screen: "savemap", tripId })
 }
 
 /** A day's climb (design 35). */
 export function climbHref(tripId: string, day: string): string {
-  return `/climb/${encodeURIComponent(tripId)}/${day}`
+  return pathFor({ screen: "climb", tripId, day })
 }
 
 /** A day's drive (design 13). */
 export function driveHref(tripId: string, day: string): string {
-  return `/drive/${encodeURIComponent(tripId)}/${day}`
+  return pathFor({ screen: "drive", tripId, day })
 }
 
 /** Two stays booked for one day (design 10). */
 export function clashHref(tripId: string, day: string): string {
-  return `/clash/${encodeURIComponent(tripId)}/${day}`
+  return pathFor({ screen: "clash", tripId, day })
 }
 
 /** What changed (design 29), or the trip as it was. */
 export function historyHref(tripId: string, when?: "yesterday" | "week" | "start"): string {
-  return `/history/${encodeURIComponent(tripId)}${when ? `/${when}` : ""}`
+  return pathFor({ screen: "history", tripId, ...(when ? { when } : {}) })
 }
 
 /** The finished trip (design 40). */
 export function storyHref(tripId: string): string {
-  return `/story/${encodeURIComponent(tripId)}`
+  return pathFor({ screen: "story", tripId })
 }
 
-/** Where an address used to be: /start was #welcome, /offline-maps was #maps. */
-const OLD_NAMES: Record<string, string> = { "#welcome": "#start", "#maps": "#offline-maps" }
+/** Old addresses whose names changed when they became paths. */
+const RENAMED: Record<string, string> = { "#welcome": "/start", "#maps": "/offline-maps" }
 
-/** The route key for a path: "/trip/x" → "#trip/x", "/" → "". */
-function keyFromPath(path: string): string {
-  const p = path.length > 1 ? path.replace(/\/+$/, "") : path
-  return p === "/" ? "" : `#${p.slice(1)}`
-}
-
-/** A damaged address (a stray "%" in a pasted link) opens Your trips instead of a blank app. */
-function routeFromHash(hash: string): Route {
-  try {
-    return parseRoute(hash)
-  } catch {
-    return { screen: "trips" }
-  }
-}
-
-function parseRoute(hash: string): Route {
-  const history = /^#history\/([^/]+)(?:\/(yesterday|week|start))?$/.exec(hash)
-  if (history) return { screen: "history", tripId: decodeURIComponent(history[1]!), ...(history[2] ? { when: history[2] as "yesterday" | "week" | "start" } : {}) }
-  const checkin = /^#checkin\/([^/]+)$/.exec(hash)
-  if (checkin) return { screen: "checkin", tripId: decodeURIComponent(checkin[1]!) }
-  const invite = /^#invite\/([^/]+)$/.exec(hash)
-  if (invite) return { screen: "invite", tripId: decodeURIComponent(invite[1]!) }
-  const book = /^#book\/([^/]+)\/([^/]+)$/.exec(hash)
-  if (book) return { screen: "book", tripId: decodeURIComponent(book[1]!), itemId: decodeURIComponent(book[2]!) }
-  const hut = /^#hut\/([^/]+)\/([^/]+)$/.exec(hash)
-  if (hut) return { screen: "hut", tripId: decodeURIComponent(hut[1]!), itemId: decodeURIComponent(hut[2]!) }
-  const battery = /^#battery(?:\/([^/]+))?$/.exec(hash)
-  if (battery) return battery[1] ? { screen: "battery", tripId: decodeURIComponent(battery[1]) } : { screen: "battery" }
-  const getting = /^#getting\/([^/]+)$/.exec(hash)
-  if (getting) return { screen: "getting", tripId: decodeURIComponent(getting[1]!) }
-  const savemap = /^#savemap\/([^/]+)$/.exec(hash)
-  if (savemap) return { screen: "savemap", tripId: decodeURIComponent(savemap[1]!) }
-  const climb = /^#climb\/([^/]+)\/(\d{4}-\d{2}-\d{2})$/.exec(hash)
-  if (climb) return { screen: "climb", tripId: decodeURIComponent(climb[1]!), day: climb[2]! }
-  const drive = /^#drive\/([^/]+)\/(\d{4}-\d{2}-\d{2})$/.exec(hash)
-  if (drive) return { screen: "drive", tripId: decodeURIComponent(drive[1]!), day: drive[2]! }
-  const story = /^#story\/([^/]+)$/.exec(hash)
-  if (story) return { screen: "story", tripId: decodeURIComponent(story[1]!) }
-  const clash = /^#clash\/([^/]+)\/(\d{4}-\d{2}-\d{2}|none)$/.exec(hash)
-  if (clash) return { screen: "clash", tripId: decodeURIComponent(clash[1]!), day: clash[2]! }
-  const ideas = /^#ideas\/([^/]+)$/.exec(hash)
-  if (ideas) return { screen: "ideas", tripId: decodeURIComponent(ideas[1]!) }
-  const packing = /^#packing\/([^/]+)$/.exec(hash)
-  if (packing) return { screen: "packing", tripId: decodeURIComponent(packing[1]!) }
-  const money = /^#money\/([^/]+)$/.exec(hash)
-  if (money) return { screen: "money", tripId: decodeURIComponent(money[1]!) }
-  const cost = /^#cost\/([^/]+)(?:\/([^/]+))?$/.exec(hash)
-  if (cost) return { screen: "cost", tripId: decodeURIComponent(cost[1]!), ...(cost[2] ? { itemId: decodeURIComponent(cost[2]) } : {}) }
-  const guests = /^#guests\/([^/]+)$/.exec(hash)
-  if (guests) return { screen: "guests", tripId: decodeURIComponent(guests[1]!) }
-  const people = /^#people\/([^/]+)$/.exec(hash)
-  if (people) return { screen: "people", tripId: decodeURIComponent(people[1]!) }
-  const stop = /^#stop\/([^/]+)\/(\d{4}-\d{2}-\d{2}|none)\/([^/]+)$/.exec(hash)
-  if (stop) return { screen: "stop", tripId: decodeURIComponent(stop[1]!), day: stop[2]!, itemId: decodeURIComponent(stop[3]!) }
-  const add = /^#add\/([^/]+)(?:\/(\d{4}-\d{2}-\d{2}|none))?$/.exec(hash)
-  if (add) return { screen: "add", tripId: decodeURIComponent(add[1]!), ...(add[2] ? { day: add[2] } : {}) }
-  const ticket = /^#ticket\/([^/]+)\/([^/]+)$/.exec(hash)
-  if (ticket) return { screen: "ticket", tripId: decodeURIComponent(ticket[1]!), itemId: decodeURIComponent(ticket[2]!) }
-  const emergency = /^#emergency\/([^/]+)$/.exec(hash)
-  if (emergency) return { screen: "emergency", tripId: decodeURIComponent(emergency[1]!) }
-  const trip = /^#trip\/([^/]+)(?:\/(\d{4}-\d{2}-\d{2}|none))?$/.exec(hash)
-  if (trip) {
-    const tripId = decodeURIComponent(trip[1]!)
-    return trip[2] ? { screen: "day", tripId, day: trip[2] } : { screen: "trip", tripId }
-  }
-  for (const [screen, p] of Object.entries(PATHS) as [Screen, string][]) {
-    if (p !== "/" && keyFromPath(p) === hash) return { screen }
-  }
-  return { screen: "trips" }
+/**
+ * The plain address for an old "#…" one ("#trip/x" is "/trip/x"), or null if
+ * it isn't a screen: "#trip-people" is a place on a page, not an address.
+ */
+export function oldAddress(hash: string): string | null {
+  if (!hash.startsWith("#")) return null
+  if (hash === "#") return "/"
+  const route = routeFor(RENAMED[hash] ?? `/${hash.slice(1)}`)
+  return route.screen === "trips" ? null : pathFor(route)
 }
 
 const listeners = new Set<() => void>()
@@ -240,13 +300,10 @@ export function onAddressChange(cb: () => void): () => void {
   }
 }
 
-function useKey(): string {
-  return useSyncExternalStore(onAddressChange, () => keyFromPath(location.pathname))
-}
-
 /**
  * Opens a screen by its address, as a new step for the back button. The
- * query stays, so a test device (`?device=b`) stays that device.
+ * query stays, so a test device (`?device=b`) stays that device. An old
+ * "#…" address opens its plain one.
  */
 export function navigate(path: string, opts: { replace?: boolean } = {}) {
   const to = withQuery(oldAddress(path) ?? path)
@@ -257,14 +314,6 @@ export function navigate(path: string, opts: { replace?: boolean } = {}) {
 
 function withQuery(path: string): string {
   return path.includes("?") ? path : path + location.search
-}
-
-/** The plain address for an old "#…" one, or null if it isn't a screen. */
-function oldAddress(hash: string): string | null {
-  if (!hash.startsWith("#")) return null
-  if (hash === "#") return "/"
-  const key = OLD_NAMES[hash] ?? hash
-  return routeFromHash(key).screen === "trips" ? null : `/${key.slice(1)}`
 }
 
 /** Paths that are files or the server's, never a screen: links to them load normally. */
@@ -300,17 +349,17 @@ export function startRouting() {
 }
 
 export function useRoute(): Route {
-  const key = useKey()
+  const path = useSyncExternalStore(onAddressChange, () => location.pathname)
   // Same address, same object, so effects keyed on the route don't rerun.
-  return cachedRoute(key)
+  return cachedRoute(path)
 }
 
-let lastHash: string | undefined
+let lastPath: string | undefined
 let lastRoute: Route = { screen: "trips" }
-function cachedRoute(hash: string): Route {
-  if (hash !== lastHash) {
-    lastHash = hash
-    lastRoute = routeFromHash(hash)
+function cachedRoute(path: string): Route {
+  if (path !== lastPath) {
+    lastPath = path
+    lastRoute = routeFor(path)
   }
   return lastRoute
 }
@@ -319,8 +368,8 @@ export function useScreen(): Screen {
   return useRoute().screen
 }
 
-export function goTo(screen: Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "book" | "climb" | "battery" | "invite" | "checkin" | "savemap" | "stop" | "add" | "people" | "guests" | "getting">) {
-  navigate(PATHS[screen])
+export function goTo(screen: PlainScreen) {
+  navigate(hrefFor(screen))
 }
 
 export function goToTrip(tripId: string, day?: string) {

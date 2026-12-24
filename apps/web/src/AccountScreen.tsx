@@ -3,7 +3,7 @@ import { words } from "./errorWords.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useId, useRef, useState } from "react"
 import { appear, quick } from "./motion.js"
-import { goTo, navigate } from "./nav.js"
+import { goTo, hrefFor, navigate } from "./nav.js"
 import {
   backupInfo,
   downloadBackup,
@@ -71,7 +71,7 @@ function SignInForm({ startMode }: { startMode: AccountMode }) {
     setBusy(true)
     try {
       if (mode === "signup") {
-        const r = await signUpWithEmail(email.trim(), password, "#account")
+        const r = await signUpWithEmail(email.trim(), password, hrefFor("account"))
         // Not signed up until the address is confirmed (rule 2).
         if (r === "confirm") setMessage(`We sent a link to ${email.trim()}. Open it on this ${deviceWord()} to finish signing up.`)
       } else {
@@ -89,7 +89,7 @@ function SignInForm({ startMode }: { startMode: AccountMode }) {
     setErrorFor(undefined)
     setBusy(true)
     try {
-      await signInWithGoogle("#account")
+      await signInWithGoogle(hrefFor("account"))
     } catch (err) {
       setBusy(false)
       setError(words(err))
