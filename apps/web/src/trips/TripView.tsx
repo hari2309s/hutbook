@@ -8,7 +8,6 @@ import {
   setPlanDates,
   setPlanName,
   setPlanWhere,
-  setTripArchived,
   setTripKind,
   TRIP_KINDS,
   tripDays,
@@ -21,8 +20,8 @@ import { useEffect, useRef, useState } from "react"
 import { appear, expand } from "../motion.js"
 import { batteryHref, checkInHref, climbHref, clashHref, goTo, historyHref, ideasHref, inviteHref, storyHref, driveHref, moneyHref, packingHref, peopleHref, guestsHref, tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
-import { changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
-import { couldntStore, keep, trackSave } from "../sync/saving.js"
+import { archiveTrip, changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
+import { couldntStore, keep } from "../sync/saving.js"
 import { countLabel, formatDay, formatDayNumber, formatLongDay, formatMidDay, formatWeekday, todayString, whoAdded } from "./format.js"
 import { ShareTrip } from "./TripFiles.js"
 import { TripMap } from "../maps/TripMap.js"
@@ -313,7 +312,7 @@ function TripDetails({ device, tripId, handle, plan }: { device: Device; tripId:
             className="text-button wide underline"
             onClick={async () => {
               setError("")
-              if (await keep(trackSave(device.personal.change(setTripArchived(tripId, true))), setError, `${couldntStore()} The trip is still in your list.`)) goTo("trips")
+              if (await keep(archiveTrip(device, tripId, true), setError, `${couldntStore()} The trip is still in your list.`)) goTo("trips")
             }}
           >
             Archive this trip

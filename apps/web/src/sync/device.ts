@@ -27,6 +27,7 @@ import { startOffers } from "./offers.js"
 import { loadSharedWith } from "../platform/sharedWith.js"
 import { setAuthor } from "./history.js"
 import { webrtcTransport, type Transport } from "./transport.js"
+import { words } from "../errorWords.js"
 
 // One device per browser profile (or per `?device=` slot while testing):
 // documents in IndexedDB, and a persistent key that is this device's identity.
@@ -115,7 +116,7 @@ export function useDevice(): Opening<Device> {
     let cancelled = false
     getDevice().then(
       (value) => !cancelled && setResult({ state: "open", value }),
-      (e: unknown) => !cancelled && setResult({ state: "failed", error: e instanceof Error ? e.message : String(e) }),
+      (e: unknown) => !cancelled && setResult({ state: "failed", error: words(e) }),
     )
     return () => {
       cancelled = true

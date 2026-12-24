@@ -8,6 +8,7 @@ import {
   newPlan,
   personalGenesis,
   setPlanMemberName,
+  setTripArchived,
   type NewPlan,
   type PersonalDoc,
   type PlanChange,
@@ -187,6 +188,16 @@ export async function createTrip(device: Device, fields: Omit<NewPlan, "by" | "b
   keepOpen(handle.documentId, handle as PlanHandle)
   await trackSave(device.personal.change(addTrip(handle.documentId, new Date().toISOString())))
   return handle.documentId
+}
+
+/** Archives a trip in your list, or brings it back. Trips are never deleted. */
+export function archiveTrip(device: Device, id: string, archived: boolean): Promise<unknown> {
+  return trackSave(device.personal.change(setTripArchived(id, archived)))
+}
+
+/** Whether your list has any trips that aren't archived. */
+export function hasTrips(device: Device): boolean {
+  return myTrips(device.personal.doc()).length > 0
 }
 
 export function changePlan(trip: TripHandle, fn: PlanChange, note?: ChangeNote): Promise<unknown> {

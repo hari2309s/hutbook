@@ -1,10 +1,10 @@
-import { APP_NAME, versionLabel, visibleItems } from "@hutbook/core"
+import { APP_NAME } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useReducer, useState } from "react"
 import { appear } from "../motion.js"
 import { isInstalled, storageUsedMb, worksOffline } from "../platform/environment.js"
 import { useAttempts, type Attempt } from "../sync/attempts.js"
-import type { Device } from "../sync/device.js"
+import { useSharedList, type Device } from "../sync/device.js"
 import { usePeerStatus } from "../sync/peerStatus.js"
 import {
   STEP_WORDS,
@@ -52,17 +52,13 @@ export function TestPage({ device }: { device: Device }) {
   const [, refresh] = useReducer((n: number) => n + 1, 0)
   const [usedMb, setUsedMb] = useState<number>()
   const [copied, setCopied] = useState<string>()
+  // Follows the list, so its version stays current.
+  const list = useSharedList(device)
 
-  // Re-read when the list changes, so its version stays current.
   useEffect(() => {
-    device.list.on("change", refresh)
     void storageUsedMb().then(setUsedMb)
-    return () => {
-      device.list.off("change", refresh)
-    }
   }, [device])
 
-  const doc = device.list.doc()
   const now = Date.now()
   const input: ReportInput = {
     createdAt: new Date(now),
@@ -77,8 +73,8 @@ export function TestPage({ device }: { device: Device }) {
     serviceWorker: worksOffline(),
     persistence: device.persistence,
     ...(usedMb !== undefined && { storageUsedMb: usedMb }),
-    listVersion: versionLabel(device.list.heads()),
-    itemCount: visibleItems(doc).length,
+    listVersion: list.version,
+    itemCount: list.items.length,
     peers: Object.values(peers).map((p) => ({
       name: p.name,
       listVersion: p.listVersion,
