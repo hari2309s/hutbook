@@ -11,8 +11,15 @@ import { deviceWord } from "../deviceWord.js"
 
 const KEY = "hutbook-location-tap"
 const TRACK = "hutbook-track"
-/** About a day of walking at one point every few seconds. Oldest go first. */
+/**
+ * A point is kept only once you have moved at least 10 m from the last one
+ * (more, when the reading is rougher than that), so this is 50 km or more:
+ * a long day of walking. Oldest go first.
+ */
 const MOST = 5000
+const STEP_M = 10
+/** New points are written to storage in batches, not one by one. */
+const BATCH = 20
 
 export type RecordedPoint = { lat: number; lon: number; accuracy: number; at: string }
 
@@ -59,8 +66,7 @@ export function setOnlyWhenTapped(on: boolean) {
   update()
 }
 
-/** The track recorded on this phone, oldest first. */
-export function readRecorded(): RecordedPoint[] {
+function readStored(): RecordedPoint[] {
   try {
     const v = JSON.parse(localStorage.getItem(TRACK) ?? "[]")
     return Array.isArray(v) ? v : []
@@ -69,17 +75,48 @@ export function readRecorded(): RecordedPoint[] {
   }
 }
 
+// The track, read from storage once per recording and then kept here. New
+// points join it here and go to storage in batches (see `write`).
+let points: RecordedPoint[] | undefined
+let unwritten = 0
+
+/** The track recorded on this phone, oldest first, with points not yet written. */
+export function readRecorded(): RecordedPoint[] {
+  return [...(points ?? readStored())]
+}
+
 /** The last point recorded while the app was open this time, if recording is on. */
 export function useLatestRecorded(): Position | undefined {
   return useSyncExternalStore(subscribe, () => (onlyWhenTapped ? undefined : latest))
 }
 
+/** Metres between two points: near enough for "has it moved 10 m". */
+function metres(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
+  const rad = Math.PI / 180
+  const x = (b.lon - a.lon) * rad * Math.cos(((a.lat + b.lat) / 2) * rad)
+  const y = (b.lat - a.lat) * rad
+  return Math.sqrt(x * x + y * y) * 6_371_000
+}
+
 function keep(p: Position) {
+  // Always the newest position, so where you are is never out of date.
   latest = p
-  const points = readRecorded()
-  points.push({ lat: p.lat, lon: p.lon, accuracy: p.accuracy, at: p.at })
+  points ??= readStored()
+  const last = points.at(-1)
+  if (!last || metres(last, p) >= Math.max(STEP_M, p.accuracy)) {
+    points.push({ lat: p.lat, lon: p.lon, accuracy: p.accuracy, at: p.at })
+    if (points.length > MOST) points.splice(0, points.length - MOST)
+    if (++unwritten >= BATCH) write()
+  }
+  tell()
+}
+
+/** Writes the track to storage, if it has points not written yet. */
+function write() {
+  if (!points || unwritten === 0) return
   try {
-    localStorage.setItem(TRACK, JSON.stringify(points.slice(-MOST)))
+    localStorage.setItem(TRACK, JSON.stringify(points))
+    unwritten = 0
     error = undefined
   } catch {
     error = `This ${deviceWord()} is full, so the track isn’t being kept.`
@@ -91,6 +128,9 @@ function keep(p: Position) {
 function update() {
   const want = !onlyWhenTapped && document.visibilityState === "visible"
   if (want && !stop) {
+    // Read again: another tab may have recorded since.
+    points = undefined
+    unwritten = 0
     stop = watchPosition(keep, (e: LocationError) => {
       error = e.message
       tell()
@@ -98,12 +138,29 @@ function update() {
   } else if (!want && stop) {
     stop()
     stop = undefined
+    write()
   }
   tell()
 }
 
 /** Starts listening for the app being shown or hidden. Call once. */
 export function startTrack() {
-  document.addEventListener("visibilitychange", update)
+  // Hidden or closing: write what's left now. The browser may not wait long.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") write()
+    update()
+  })
+  addEventListener("pagehide", write)
   update()
+}
+
+/** For "Delete everything": forgets the track here too, so nothing writes it back. */
+export function forgetTrack() {
+  // The switch goes back to its default with everything else.
+  onlyWhenTapped = true
+  stop?.()
+  stop = undefined
+  points = []
+  unwritten = 0
+  latest = undefined
 }
