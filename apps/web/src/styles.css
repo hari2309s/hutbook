@@ -6530,7 +6530,6 @@ a.change-link {
   .app[data-screen="test"],
   .app[data-screen="list"],
   .app[data-screen="maps"],
-  .app[data-screen="clash"],
   .app[data-screen="story"],
   .app[data-screen="account"],
   .app[data-screen="login"]) .page > div > :is(section, form):has(> :nth-child(5)),
@@ -6554,7 +6553,6 @@ a.change-link {
   .app[data-screen="test"],
   .app[data-screen="list"],
   .app[data-screen="maps"],
-  .app[data-screen="clash"],
   .app[data-screen="story"],
   .app[data-screen="account"],
   .app[data-screen="login"]) .page > div > section > form:only-child {
@@ -6582,7 +6580,6 @@ a.change-link {
   .app[data-screen="test"],
   .app[data-screen="list"],
   .app[data-screen="maps"],
-  .app[data-screen="clash"],
   .app[data-screen="story"],
   .app[data-screen="account"],
   .app[data-screen="login"]) .page > div > :is(section, form):not(:has(> :nth-child(5))):not(:has(> form:only-child)) {
@@ -6609,7 +6606,6 @@ a.change-link {
   .app[data-screen="test"],
   .app[data-screen="list"],
   .app[data-screen="maps"],
-  .app[data-screen="clash"],
   .app[data-screen="story"],
   .app[data-screen="account"],
   .app[data-screen="login"]) .page > div > :is(section, form) > *,
@@ -6633,7 +6629,6 @@ a.change-link {
   .app[data-screen="test"],
   .app[data-screen="list"],
   .app[data-screen="maps"],
-  .app[data-screen="clash"],
   .app[data-screen="story"],
   .app[data-screen="account"],
   .app[data-screen="login"]) .page > div > section > form:only-child > * {
@@ -6660,7 +6655,6 @@ a.change-link {
   .app[data-screen="test"],
   .app[data-screen="list"],
   .app[data-screen="maps"],
-  .app[data-screen="clash"],
   .app[data-screen="story"],
   .app[data-screen="account"],
   .app[data-screen="login"]) .page > div > section > .headline {
@@ -6740,5 +6734,133 @@ a.change-link {
 
   .app[data-screen="emergency"] .top-bar {
     left: var(--gutter);
+  }
+
+  /* Design 46: the steps on the left; the position, its buttons and the
+     call on the right. Layout only: the words are the phone's. */
+  .app[data-screen="emergency"] .page {
+    max-width: calc(1180px - var(--gutter) * 2);
+    padding-left: calc(var(--gutter) + 8px);
+    padding-right: calc(var(--gutter) + 8px);
+  }
+
+  .emergency {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: repeat(7, auto) 1fr;
+    column-gap: 56px;
+  }
+
+  .emergency > :is(.draft-flag, .emergency-title, .emergency-lead) {
+    grid-column: 1 / -1;
+  }
+
+  .emergency .emergency-title {
+    font-size: 44px;
+  }
+
+  .emergency .emergency-lead {
+    margin-bottom: 30px;
+  }
+
+  .emergency > .numbered {
+    grid-column: 1;
+    grid-row: 4 / span 5;
+    margin-top: 0;
+    align-self: start;
+  }
+
+  .emergency > .position-box {
+    grid-column: 2;
+    grid-row: 4;
+    margin-top: 0;
+    padding: 22px 24px;
+  }
+
+  .emergency .position-big {
+    font-size: 38px;
+  }
+
+  .emergency > .emergency-pair {
+    grid-column: 2;
+    grid-row: 5;
+    margin-top: 14px;
+  }
+
+  .emergency > .emergency-signal {
+    grid-column: 2;
+    grid-row: 6;
+    margin-top: 32px;
+  }
+
+  .emergency > .stack {
+    grid-column: 2;
+    grid-row: 7;
+  }
+
+  .emergency > .stack .button.danger {
+    margin-top: 12px;
+  }
+
+  .emergency > .local-numbers {
+    grid-column: 2;
+    grid-row: 8;
+    align-self: start;
+  }
+
+  /* Design 18: the two bookings side by side, then the choice on the left
+     and its buttons on the right. */
+  .clash {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    column-gap: 50px;
+    align-items: start;
+  }
+
+  .clash > :is(.clash-title, .clash-sub, .clash-cards, .alert) {
+    grid-column: 1 / -1;
+  }
+
+  .clash-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+    margin: 24px 0 28px;
+  }
+
+  .clash-card {
+    min-height: 180px;
+    margin: 0;
+    padding: 22px 24px;
+  }
+
+  .clash-card-name {
+    font-size: 24px;
+    margin-bottom: 6px;
+  }
+
+  .clash > .clash-explain {
+    grid-column: 1;
+    grid-row: span 2;
+  }
+
+  .clash-next {
+    margin-top: 0;
+    font-size: 26px;
+  }
+
+  .clash > .clash-hint {
+    grid-column: 1;
+  }
+
+  .clash > .stack {
+    grid-column: 2;
+    grid-row: 4;
+    margin: 0;
+  }
+
+  .clash > .clash-later {
+    grid-column: 2;
+    grid-row: 5;
   }
 }
