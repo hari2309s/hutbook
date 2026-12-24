@@ -14,6 +14,7 @@ import { usePalette } from "./platform/theme.js"
 import { setStretch, useStretch } from "./platform/stretch.js"
 import { deviceWord } from "./deviceWord.js"
 import { ShareTrips } from "./ShareTrips.js"
+import { words } from "./errorWords.js"
 
 // Sync side by side, no internet: this phone shows a code, the other scans it
 // and shows one back, and this phone scans that. Pasting works too.
@@ -45,7 +46,13 @@ export function PairPanel() {
     link.opened.then(
       async (channel) => {
         updateAttempt(attempt.id, { status: "linked" })
-        const adapter = await syncOver(channel)
+        let adapter: Awaited<ReturnType<typeof syncOver>>
+        try {
+          adapter = await syncOver(channel)
+        } catch (e) {
+          // Else the screen stays on "Linked, checking…" for ever.
+          return updateAttempt(attempt.id, { status: "failed", error: words(e) })
+        }
         updateAttempt(attempt.id, { adapter })
         adapter.subscribe((s) => {
           if (s === "connected") {
