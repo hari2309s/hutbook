@@ -99,6 +99,15 @@ export class MapStore {
     await done(tx)
   }
 
+  /** True if every piece of an area file, 0 to count - 1, is stored. */
+  async hasChunks(id: string, count: number): Promise<boolean> {
+    const db = await this.#open()
+    const keys = await request(db.transaction("chunks").objectStore("chunks").getAllKeys(IDBKeyRange.bound(`${id}:`, `${id}:\uffff`)))
+    const have = new Set(keys.map(String))
+    for (let i = 0; i < count; i++) if (!have.has(`${id}:${i}`)) return false
+    return true
+  }
+
   /** Bytes from a stored area file. */
   async read(id: string, offset: number, length: number): Promise<ArrayBuffer> {
     const db = await this.#open()

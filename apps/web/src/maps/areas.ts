@@ -152,6 +152,9 @@ export async function downloadArea(device: Device, info: AreaInfo): Promise<void
     area = { ...area, bytes: info.bytes, builtAt: info.builtAt, stored: 0, complete: false, savedAt: new Date().toISOString() }
   }
   if (area.complete) return
+  // Carry on from the last whole piece. Only whole pieces are kept, but an
+  // older version could keep a short one: that piece is fetched again.
+  if (area.stored % CHUNK !== 0) area = { ...area, stored: Math.floor(area.stored / CHUNK) * CHUNK }
   const abort = new AbortController()
   const set = (s: Partial<DownloadState>) => {
     downloads.set(info.id, { ...(downloads.get(info.id) ?? { state: "running", stored: area.stored, bytes: info.bytes, abort }), ...s, abort })
@@ -196,11 +199,16 @@ export async function downloadArea(device: Device, info: AreaInfo): Promise<void
       }
       if (done) break
     }
-    if (filled > 0) {
+    // A short last piece is kept only if it really is the end of the file.
+    // If the download ended early it is dropped, so the next try starts on a
+    // whole piece and every piece keeps its place.
+    if (filled > 0 && area.stored + filled === info.bytes) {
       area = { ...area, stored: area.stored + filled }
       await store.writeChunk(area, index, buffer.slice(0, filled).buffer)
     }
     if (area.stored !== info.bytes) throw new Error("The map file was shorter than expected. Try again.")
+    // Count what is really stored before calling it complete.
+    if (!(await store.hasChunks(info.id, Math.ceil(info.bytes / CHUNK)))) throw new Error("Parts of the map file are missing. Remove the area and start again.")
     area = { ...area, complete: true }
     await store.putArea(area)
     downloads.delete(info.id)
