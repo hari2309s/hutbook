@@ -84,14 +84,20 @@ export function openPlan(device: Device, id: string): Promise<DocHandle<PlanDoc,
 }
 
 /**
- * Opens every trip in your list, archived ones too. Part of opening the
+ * Opens the trips in your list that aren't archived. Part of opening the
  * phone's storage, so Your trips and any trip have their plans on their first
  * frame, with no blank page after "Opening your trips". Trips not on this
  * phone fail at once (no other phone is connected yet) and are left out.
+ * Archived trips open only when a screen asks for them, so opening the app
+ * doesn't slow down as trips pile up (they are never deleted).
  */
 export async function openAllTrips(device: Device): Promise<void> {
-  const personal = device.personal.doc()
-  await Promise.allSettled([...myTrips(personal), ...archivedTrips(personal)].map((r) => openPlan(device, r.id)))
+  await Promise.allSettled(myTrips(device.personal.doc()).map((r) => openPlan(device, r.id)))
+}
+
+/** The trips a list of yours covers: active ones, and archived ones if asked. */
+function refsOf(personal: PersonalDoc, archived: boolean) {
+  return archived ? [...myTrips(personal), ...archivedTrips(personal)] : myTrips(personal)
 }
 
 const OPENING: Opening<never> = { state: "opening" }
@@ -141,10 +147,10 @@ function summaries(handles: DocHandle<PlanDoc, any>[], personal: PersonalDoc): T
 }
 
 /** Your trips straight away, if every one of them has already opened or failed to; else nothing yet. */
-function tripsIfOpen(personal: PersonalDoc | undefined): Opening<TripSummary[]> {
+function tripsIfOpen(personal: PersonalDoc | undefined, archived: boolean): Opening<TripSummary[]> {
   if (!personal) return OPENING
   const handles: DocHandle<PlanDoc, any>[] = []
-  for (const r of [...myTrips(personal), ...archivedTrips(personal)]) {
+  for (const r of refsOf(personal, archived)) {
     const open = openPlans.get(r.id)
     if (open?.state === "open") handles.push(open.value)
     else if (!notHere.has(r.id)) return OPENING
@@ -152,15 +158,19 @@ function tripsIfOpen(personal: PersonalDoc | undefined): Opening<TripSummary[]> 
   return { state: "open", value: summaries(handles, personal) }
 }
 
-export function useMyTrips(device: Device): Opening<TripSummary[]> {
+/**
+ * Your trips that aren't archived, with their plans. `archived: true` adds
+ * the archived ones, opening them first if they aren't open yet.
+ */
+export function useMyTrips(device: Device, { archived = false }: { archived?: boolean } = {}): Opening<TripSummary[]> {
   const personal = useDoc<PersonalDoc>(device.personal)
-  const [result, setResult] = useState<Opening<TripSummary[]>>(() => tripsIfOpen(personal))
+  const [result, setResult] = useState<Opening<TripSummary[]>>(() => tripsIfOpen(personal, archived))
 
   useEffect(() => {
     if (!personal) return
     let cancelled = false
     const handles: DocHandle<PlanDoc, any>[] = []
-    const refs = [...myTrips(personal), ...archivedTrips(personal)]
+    const refs = refsOf(personal, archived)
     const read = () => {
       if (cancelled) return
       setResult({ state: "open", value: summaries(handles, personal) })
@@ -174,7 +184,7 @@ export function useMyTrips(device: Device): Opening<TripSummary[]> {
       cancelled = true
       for (const h of handles) h.off("change", read)
     }
-  }, [device, personal])
+  }, [device, personal, archived])
 
   return result
 }

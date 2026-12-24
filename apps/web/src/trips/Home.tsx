@@ -1,12 +1,13 @@
-import { setTripArchived, type PlanDoc } from "@hutbook/core"
+import { archivedTrips, setTripArchived, type PersonalDoc, type PlanDoc } from "@hutbook/core"
 import { motion } from "motion/react"
+import { useState } from "react"
 import { appear, stagger } from "../motion.js"
 import { goTo, tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { trackSave } from "../sync/saving.js"
 import { useSetup } from "../platform/setup.js"
 import { hrefFor } from "../nav.js"
-import { useMyTrips } from "../sync/trips.js"
+import { useDoc, useMyTrips } from "../sync/trips.js"
 import { formatDay, formatDayNumber, formatMonthShort, formatRange, formatWeekday, todayString, tripWhen, type TripWhen } from "./format.js"
 import { OpenTripFile, SaveAllTrips } from "./TripFiles.js"
 import { Overview } from "../maps/Overview.js"
@@ -21,12 +22,13 @@ import { deviceWord } from "../deviceWord.js"
 export function Home({ device }: { device: Device }) {
   const trips = useMyTrips(device)
   const setup = useSetup()
+  const personal = useDoc<PersonalDoc>(device.personal)
 
   if (trips.state === "opening") return null
   if (trips.state === "failed") return <p className="alert">{trips.error}</p>
 
   const active = trips.value.filter((t) => !t.archived)
-  const archived = trips.value.filter((t) => t.archived)
+  const archivedCount = personal ? archivedTrips(personal).length : 0
   // Under way and coming up first, the soonest on top; then trips with no
   // dates; past trips last, the latest on top.
   const today = todayString()
@@ -40,22 +42,8 @@ export function Home({ device }: { device: Device }) {
     })
   const next = sorted.find((t) => t.timing.when === "now") ?? sorted.find((t) => t.timing.when === "coming")
   const nextId = next?.id
-  const restore = (id: string) => void trackSave(device.personal.change(setTripArchived(id, false)))
-  const archivedList = archived.length > 0 && (
-    <details className="archived">
-      <summary>Archived trips ({archived.length})</summary>
-      <ul className="plain-list">
-        {archived.map(({ id, plan }) => (
-          <li key={id} className="archived-row">
-            <span>{plan.name}</span>
-            <button type="button" className="outline-button" onClick={() => restore(id)}>
-              Bring back
-            </button>
-          </li>
-        ))}
-      </ul>
-    </details>
-  )
+  const archivedList = archivedCount > 0 && <ArchivedTrips device={device} count={archivedCount} />
+
 
   if (active.length === 0) {
     return (
@@ -112,6 +100,37 @@ export function Home({ device }: { device: Device }) {
       {archivedList}
       {next && <NextCard id={next.id} plan={next.plan} me={device.identity.deviceId} now={next.timing.when === "now"} />}
     </section>
+  )
+}
+
+/** Archived trips: their plans open only once the list is opened, not with the app. */
+function ArchivedTrips({ device, count }: { device: Device; count: number }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <details className="archived" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>Archived trips ({count})</summary>
+      {open && <ArchivedList device={device} />}
+    </details>
+  )
+}
+
+function ArchivedList({ device }: { device: Device }) {
+  const trips = useMyTrips(device, { archived: true })
+  const personal = useDoc<PersonalDoc>(device.personal)
+  if (trips.state !== "open" || !personal) return null
+  const plans = new Map(trips.value.map((t) => [t.id, t.plan]))
+  const restore = (id: string) => void trackSave(device.personal.change(setTripArchived(id, false)))
+  return (
+    <ul className="plain-list">
+      {archivedTrips(personal).map(({ id }) => (
+        <li key={id} className="archived-row">
+          <span>{plans.get(id)?.name ?? `A trip not on this ${deviceWord()}`}</span>
+          <button type="button" className="outline-button" onClick={() => restore(id)}>
+            Bring back
+          </button>
+        </li>
+      ))}
+    </ul>
   )
 }
 
