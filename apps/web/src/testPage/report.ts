@@ -1,9 +1,9 @@
-import type { CandidateCounts, PairingStep } from "@hutbook/webrtc"
+import type { AddressCounts, LinkStep } from "../sync/transport.js"
 
 // The test page's report, as plain text someone can paste into a message.
 // It never contains a network address: only the kinds of address found.
 
-export const STEP_WORDS: Record<PairingStep, string> = {
+export const STEP_WORDS: Record<LinkStep, string> = {
   preparing: "Getting ready",
   gathering: "Finding this phone on the network",
   "code-ready": "Code ready to show",
@@ -19,9 +19,9 @@ export type AttemptSummary = {
   number: number
   role: "start" | "join"
   cameraFirst: boolean
-  steps: { step: PairingStep; afterMs: number; detail?: string }[]
-  local?: CandidateCounts
-  remote?: CandidateCounts
+  steps: { step: LinkStep; afterMs: number; detail?: string }[]
+  local?: AddressCounts
+  remote?: AddressCounts
   linkMs?: number
   syncMs?: number
   bytesSent?: number
@@ -60,7 +60,7 @@ export function redact(text: string): string {
   return text.replace(MDNS, "[hidden name]").replace(IPV4, "[address]").replace(IPV6, "[address]")
 }
 
-export function formatCounts(c: CandidateCounts | undefined): string {
+export function formatCounts(c: AddressCounts | undefined): string {
   if (!c) return "not known"
   const words: Record<string, string> = { ipv4: "IPv4", ipv6: "IPv6", mdns: "hidden (.local)", other: "other" }
   const parts = Object.entries(c)

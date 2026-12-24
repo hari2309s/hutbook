@@ -8,7 +8,7 @@ import { goTo, saveMapHref, tripHref } from "../nav.js"
 import { useNetwork } from "../platform/network.js"
 import { stopArrivals, useArrivals } from "../sync/arrivals.js"
 import { closeLinks, useAttempts } from "../sync/attempts.js"
-import type { Device } from "../sync/device.js"
+import { saveNow, type Device } from "../sync/device.js"
 import { usePeerName } from "../sync/peerStatus.js"
 import { openPlan, planReadable, UNREADABLE_TRIP, useDoc } from "../sync/trips.js"
 import { trackSave } from "../sync/saving.js"
@@ -93,7 +93,7 @@ export function GettingView({ device, tripId }: { device: Device; tripId: string
     // What arrived is written to storage first, then the link closes.
     let kept = true
     try {
-      await trackSave(device.repo.flush())
+      await trackSave(saveNow(device))
     } catch {
       kept = false
     }
@@ -185,7 +185,7 @@ function useFinalCheck(device: Device, here: boolean): "waiting" | "done" | "fai
   useEffect(() => {
     if (!here) return
     let stale = false
-    device.repo.flush().then(
+    saveNow(device).then(
       () => !stale && setState("done"),
       () => !stale && setState("failed"),
     )

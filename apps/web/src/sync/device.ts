@@ -13,7 +13,6 @@ import {
   type ListDoc,
   type ListItem,
 } from "@hutbook/core"
-import { DataChannelNetworkAdapter } from "@hutbook/webrtc"
 import { useEffect, useState } from "react"
 import { loadIdentity } from "../platform/identity.js"
 import { loadSetup } from "../platform/setup.js"
@@ -27,6 +26,7 @@ import { startAccess, tripSyncPolicy } from "./access.js"
 import { startOffers } from "./offers.js"
 import { loadSharedWith } from "../platform/sharedWith.js"
 import { setAuthor } from "./history.js"
+import { webrtcTransport, type Transport } from "./transport.js"
 
 // One device per browser profile (or per `?device=` slot while testing):
 // documents in IndexedDB, and a persistent key that is this device's identity.
@@ -81,12 +81,12 @@ export function getDevice(): Promise<Device> {
   return device
 }
 
-/** Hands an open data channel to the sync backend. */
-export async function syncOver(channel: RTCDataChannel): Promise<DataChannelNetworkAdapter> {
-  const { backend } = await getDevice()
-  const adapter = new DataChannelNetworkAdapter(channel)
-  backend.addNetworkAdapter(adapter)
-  return adapter
+/** How this phone links to another and syncs over the link. */
+export const transport: Transport = webrtcTransport(async () => (await getDevice()).backend)
+
+/** Writes every change still waiting to this phone's storage. Rejects if a write fails. */
+export function saveNow(device: Device): Promise<void> {
+  return device.repo.flush()
 }
 
 export type ListState = {
