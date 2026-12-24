@@ -10,11 +10,19 @@ export function worksOffline(): boolean {
   return !!navigator.serviceWorker?.controller
 }
 
-export async function storageUsedMb(): Promise<number | undefined> {
+/**
+ * Bytes this app has stored, and may store, as the browser reports them.
+ * Undefined if the browser can't say. Browsers round these, so they are rough.
+ */
+export async function storageEstimate(): Promise<{ usage?: number; quota?: number } | undefined> {
   try {
-    const estimate = await navigator.storage?.estimate?.()
-    return estimate?.usage !== undefined ? estimate.usage / (1024 * 1024) : undefined
+    return await navigator.storage?.estimate?.()
   } catch {
     return undefined
   }
+}
+
+export async function storageUsedMb(): Promise<number | undefined> {
+  const estimate = await storageEstimate()
+  return estimate?.usage !== undefined ? estimate.usage / (1024 * 1024) : undefined
 }
