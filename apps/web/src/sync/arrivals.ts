@@ -14,8 +14,9 @@ import { openPlan } from "./trips.js"
 // other is missing until it has arrived, so only what has arrived is counted.
 // Driven by the trips' own change events, never a timer.
 
-export type Arrival = { key: string; text: string; who: string; time: number; trip: string }
-export type Syncing = { since: number; count: number; recent: Arrival[] }
+export type Arrival = { key: string; text: string; who: string; time: number; trip: string; tripId: string }
+/** `fresh`: trips this phone didn't have when the link connected (design 06). */
+export type Syncing = { since: number; count: number; recent: Arrival[]; fresh: string[] }
 
 let state: Syncing | undefined
 let stop: (() => void) | undefined
@@ -25,7 +26,7 @@ const emit = () => listeners.forEach((l) => l())
 /** Starts counting what arrives. Called when a link to another phone connects. */
 export function startArrivals(device: Device) {
   if (stop) return
-  state = { since: Date.now(), count: 0, recent: [] }
+  state = { since: Date.now(), count: 0, recent: [], fresh: [] }
   emit()
   const me = device.identity.deviceId
   const watched = new Map<string, { handle: DocHandle<PlanDoc, any>; known: Set<string>; off: () => void }>()
@@ -36,6 +37,10 @@ export function startArrivals(device: Device) {
   const watch = (id: string, isNew: boolean) => {
     if (watched.has(id)) return
     watched.set(id, { handle: undefined as never, known: new Set(), off: () => {} })
+    if (isNew && state) {
+      state = { ...state, fresh: [...state.fresh, id] }
+      emit()
+    }
     openPlan(device, id).then(
       (handle) => {
         if (ended) return
@@ -69,7 +74,7 @@ export function startArrivals(device: Device) {
       if (by === me) continue
       count++
       const words = describe(planAt(handle, c.deps), planAt(handle, [c.hash]), (id) => nameOf(plan, id, me))
-      if (words[0]) fresh.push({ key: c.hash, text: words[0], who: by ? nameOf(plan, by, me) : "Someone", time: c.time * 1000, trip: plan.name })
+      if (words[0]) fresh.push({ key: c.hash, text: words[0], who: by ? nameOf(plan, by, me) : "Someone", time: c.time * 1000, trip: plan.name, tripId: handle.documentId })
     }
     if (count === 0) return
     state = { ...state, count: state.count + count, recent: [...fresh.reverse(), ...state.recent].slice(0, 20) }
