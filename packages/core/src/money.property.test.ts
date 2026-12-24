@@ -121,7 +121,7 @@ describe("three phones keeping a trip's money offline", () => {
       }),
       { numRuns: 300 },
     )
-  })
+  }, 30_000) // About 2 s alone; slower on a busy machine.
 
   it("count one correction, not both, when two phones correct the same cost apart", () => {
     const base = A.change(A.from<PlanDoc>(newPlan({ name: "Lofoten", dates: null, kinds: [], by: "d0", byName: "Ana" })), addCost({ id: "c0", what: "Hut", cents: 9000, currency: "EUR", paidBy: "d0", split: ["d0", "d1"], by: "d0", addedAt: "t0" }))
