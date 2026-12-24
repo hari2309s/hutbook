@@ -54,7 +54,7 @@
 
   --touch: 44px;
   --radius: 4px;
-  --nudge: 3px;
+  --nudge: 1.5px; /* labels sit low by this much: Overpass rides high (D6) */
   --gutter: 20px;
   --nav: 92px; /* the menu, 60 px, and the space below it */
   --serif-font: "Newsreader", Georgia, serif;

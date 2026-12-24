@@ -46,7 +46,7 @@ Vercel functions cannot hold a WebSocket open, so Supabase Realtime broadcast wo
 
 The designs in `design/` and the type rules in `CLAUDE.md` were replaced from the updated `hutbook-starter`. Overpass 400 and 700 replace Atkinson Hyperlegible and are bundled through `@fontsource/overpass`.
 
-- Button and title labels get 3 px of top padding, because Overpass sits high in its line.
+- Button and title labels get 1.5 px of top padding, because Overpass sits high in its line. *Changed 24 December 2026, the owner's choice:* it was 3 px; `CLAUDE.md` said about 1.5 px. One value, `--nudge` in `styles.css`, sets it everywhere.
 - Codes people may type by hand use the phone's own monospace font, where capital I and small l look different. That needs no second bundled font.
 - **Layout:** the sync test app now follows the design's screens, with a bottom menu: List (12-Packing), Sync (05-Sync), Trip file, and Settings (22-Settings, with the name field from 18-Name). The sync test page opens from Settings. Every screen stays mounted while hidden, so moving between them never drops a live connection.
 - **One departure:** the QR code is 216 px as designed, but codes with many addresses (QR version 7 and above) grow to 264 px, so each square stays big enough for a phone camera.
