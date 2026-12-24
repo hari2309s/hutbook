@@ -1,7 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { describe, expect, it } from "vitest"
 import { CHUNK, type SavedArea } from "../platform/mapStore.js"
 import type { Device } from "../sync/device.js"
-import { downloadOf, fetchAreaFile, removeArea, runDownload, type AreaFileStore, type AreaInfo } from "./areas.js"
+import { fetchAreaFile, MapGone, type AreaFileStore, type AreaInfo } from "./areas.js"
 import { fetchTiles, type TileSource, type TileStore } from "./tripArea.js"
 
 // The download loops with the phone's storage and the network replaced by
@@ -167,67 +167,10 @@ describe("saving an area file", () => {
     await settle()
     expect(store.writes).toBe(writes)
   })
-})
 
-describe("the screens' download wrapper", () => {
-  let page: EventTarget & { visibilityState: string }
-  beforeEach(() => {
-    page = Object.assign(new EventTarget(), { visibilityState: "visible" })
-    vi.stubGlobal("document", page)
-  })
-  afterEach(() => {
-    vi.unstubAllGlobals()
-  })
-
-  it("stops when the app goes to the background, and says stopped, not failed", async () => {
+  it("says the area has a newer map when its old file is gone", async () => {
     const store = new FakeStore()
-    const start = await tripArea(store, "trip-d", 40)
-    let calls = 0
-    const source: TileSource = async (_z, _x, _y, signal) => {
-      if (++calls === 3) {
-        page.visibilityState = "hidden"
-        page.dispatchEvent(new Event("visibilitychange"))
-      }
-      signal.throwIfAborted()
-      return tile()
-    }
-    const first = { stored: 0, bytes: 0, done: 0, total: 40 }
-    await runDownload("trip-d", first, (signal, onProgress) => fetchTiles(device, start, signal, onProgress, { store, source }))
-    expect(downloadOf("trip-d")).toMatchObject({ state: "stopped", error: undefined, done: store.tileCount("trip-d") })
-  })
-
-  it("removing a map while it saves stops the download first, so the map stays gone", async () => {
-    const store = new FakeStore()
-    const start = await tripArea(store, "trip-e", 40)
-    let release!: () => void
-    const late = new Promise<void>((r) => (release = r))
-    let calls = 0
-    // One tile arrives, one arrives late whatever happens, the rest wait until stopped.
-    const source: TileSource = async (_z, _x, _y, signal) => {
-      const n = ++calls
-      if (n === 1) return tile()
-      if (n === 2) return late.then(tile)
-      return stopped(signal)
-    }
-    let written!: () => void
-    const firstWritten = new Promise<void>((r) => (written = r))
-    const first = { stored: 0, bytes: 0, done: 0, total: 40 }
-    const job = runDownload("trip-e", first, (signal, onProgress) =>
-      fetchTiles(device, start, signal, (p) => (onProgress(p), p.done === 1 && written()), { store, source }),
-    )
-    await firstWritten
-
-    let removed = false
-    const removing = removeArea(device, "trip-e", store).then(() => (removed = true))
-    await settle()
-    // Still waiting for the late tile's loop to end.
-    expect(removed).toBe(false)
-    release()
-    await removing
-    await job
-    await settle()
-    expect(store.records.has("trip-e")).toBe(false)
-    expect(store.parts.size).toBe(0)
-    expect(downloadOf("trip-e")).toBeUndefined()
+    const gone = (async () => new Response("", { status: 404 })) as typeof fetch
+    await expect(fetchAreaFile(device, info, new AbortController().signal, () => undefined, { store, fetch: gone })).rejects.toBeInstanceOf(MapGone)
   })
 })

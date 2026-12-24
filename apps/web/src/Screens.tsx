@@ -50,6 +50,8 @@ import { deviceWord } from "./deviceWord.js"
 export { getDevice } from "./sync/device.js"
 export { LockScreen } from "./LockScreen.js"
 export { GivenNotices } from "./GivenNotice.js"
+// Map downloads run outside the screens, from the moment the device opens (D37).
+export { startMapJobs } from "./maps/jobs/runner.js"
 
 // Screens few people open, each loaded the first time it is opened. Their
 // headline shows while they load (see `later`), so the page is never blank.

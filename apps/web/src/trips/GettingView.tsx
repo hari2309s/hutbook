@@ -2,7 +2,9 @@ import { itemFiles, type PlanDoc } from "@hutbook/core"
 import type { TripHandle } from "../sync/trips.js"
 import { motion } from "motion/react"
 import { useEffect, useState } from "react"
-import { coverage, useDownload, useSavedAreas } from "../maps/areas.js"
+import { coverage, useSavedAreas } from "../maps/areas.js"
+import { isActive } from "../maps/jobs/machine.js"
+import { useMapJob } from "../maps/jobs/state.js"
 import { appear } from "../motion.js"
 import { goTo, saveMapHref, tripHref } from "../nav.js"
 import { useNetwork } from "../platform/network.js"
@@ -39,7 +41,7 @@ export function GettingView({ device, tripId }: { device: Device; tripId: string
   const unreadable = !!arrived && !planReadable(arrived)
   const plan = unreadable ? undefined : arrived
   const areas = useSavedAreas(device)
-  const download = useDownload(`trip-${tripId}`)
+  const download = useMapJob(device.slot, `trip-${tripId}`)
   const net = useNetwork()
   const [stopping, setStopping] = useState(false)
   const [notKept, setNotKept] = useState(false)
@@ -49,7 +51,8 @@ export function GettingView({ device, tripId }: { device: Device; tripId: string
   const files = plan ? Object.values(plan.items).flatMap((i) => (i.archived ? [] : itemFiles(i).filter((f) => !f.archived))) : []
   const points = plan ? tripPoints(plan) : []
   const mapped = points.length > 0 && coverage(areas, points).covered === points.length
-  const saving = download?.state === "running"
+  // Saving now, or about to: the download manager has it in hand.
+  const saving = !!download && (download.state === "queued" || isActive(download.state))
 
   const map: { step: Step; sub: string } = !here
     ? { step: "waiting", sub: "After the plan" }
@@ -58,7 +61,7 @@ export function GettingView({ device, tripId }: { device: Device; tripId: string
       : mapped
         ? { step: "done", sub: `Saved on this ${deviceWord()}` }
         : saving
-          ? { step: "part", sub: `${download.done} of ${download.total} parts, from the internet` }
+          ? { step: "part", sub: `${download.progress?.done ?? 0} of ${download.progress?.total ?? 0} parts, from the internet` }
           : { step: "waiting", sub: net.state === "online" ? `Not from ${theirs}: it comes from the internet` : "Needs internet once, not from the other phone" }
 
   const steps: { name: string; step: Step; sub: string }[] = [

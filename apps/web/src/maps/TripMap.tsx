@@ -2,7 +2,9 @@ import { lazy, Suspense, useEffect, useState } from "react"
 import { hrefFor, saveMapHref } from "../nav.js"
 import { useNetwork } from "../platform/network.js"
 import type { Device } from "../sync/device.js"
-import { coverage, covers, hasTileList, isUsable, useDownload, useSavedAreas } from "./areas.js"
+import { coverage, covers, hasTileList, isUsable, useSavedAreas } from "./areas.js"
+import { isActive } from "./jobs/machine.js"
+import { useMapJob } from "./jobs/state.js"
 import { savedSquares } from "./tripArea.js"
 import type { MapPoint } from "./MapView.js"
 import { Overview } from "./Overview.js"
@@ -35,12 +37,14 @@ export function TripMap({
 }) {
   const areas = useSavedAreas(device)
   const id = `trip-${tripId}`
-  const d = useDownload(id)
+  const job = useMapJob(device.slot, id)
+  // Saving now, or about to: the download manager has it in hand.
+  const saving = !!job && (job.state === "queued" || isActive(job.state))
   const net = useNetwork()
   const [plain, setPlain] = useState(false)
   const started = areas?.find((a) => a.id === id)
   const partial = started && !started.complete && hasTileList(started) ? started : undefined
-  const squares = useSquares(device, partial ? id : undefined, d?.done)
+  const squares = useSquares(device, partial ? id : undefined, job?.progress?.done)
   if (!areas) return <>{between}</>
 
   // Only a map that is whole and checked is drawn as the trip's map (rule 2).
@@ -83,7 +87,7 @@ export function TripMap({
 
   // ---------------------------------------------------------------- a map partly saved (53)
   if (partial && squares && !plain) {
-    const running = d?.state === "running"
+    const running = saving
     return (
       <>
         <Suspense fallback={loading(true)}>
@@ -130,8 +134,8 @@ export function TripMap({
     )
   }
 
-  const done = d?.done ?? started?.tiles?.done ?? 0
-  const total = d?.total ?? started?.tiles?.total ?? 0
+  const done = job?.progress?.done ?? started?.tiles?.done ?? 0
+  const total = job?.progress?.total ?? started?.tiles?.total ?? 0
 
   return (
     <>
@@ -140,7 +144,7 @@ export function TripMap({
     <div className="no-map map-offer">
       <div className="map-offer-part">
         <p className="map-offer-lead" role="status">
-          {d?.state === "running"
+          {saving
             ? `Saving the map: ${done} of ${total} parts`
             : started && !started.complete
               ? `Map not finished: ${done} of ${total} parts saved`
@@ -152,7 +156,7 @@ export function TripMap({
                     ? "The map is saved but not checked yet"
                     : "No offline map for this trip yet"}
         </p>
-        {total > 0 && <Squares done={done} total={total} label="Map saved so far" running={d?.state === "running"} />}
+        {total > 0 && <Squares done={done} total={total} label="Map saved so far" running={saving} />}
         <p>
           {started && !started.complete
             ? "It can’t be used offline yet."
@@ -161,7 +165,7 @@ export function TripMap({
             : "Roads, paths, water and places around this trip, from OpenStreetMap. Needs internet once."}
         </p>
         <a className="button" href={saveMapHref(tripId)}>
-          {d?.state === "running" ? "See the download" : started ? "Carry on with the map" : "Save the map for this trip"}
+          {saving ? "See the download" : started ? "Carry on with the map" : "Save the map for this trip"}
         </a>
       </div>
     </div>

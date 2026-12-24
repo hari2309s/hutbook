@@ -2,11 +2,11 @@ import { PMTiles, type RangeResponse, type Source } from "pmtiles"
 import { useEffect, useState, useSyncExternalStore } from "react"
 import { CHUNK, MapStore, type SavedArea } from "../platform/mapStore.js"
 import type { Device } from "../sync/device.js"
-import { words } from "../errorWords.js"
 
 // Offline map areas (decision D13): a catalogue served from our own address
-// (/maps/, rewritten to file storage), downloads that stop when the phone
-// locks and carry on later, and a PMTiles reader over the stored pieces.
+// (/maps/, rewritten to file storage), the loop that fetches and stores an
+// area file, and a PMTiles reader over the stored pieces. Downloads are run,
+// stopped and carried on by the download manager (`jobs/runner.ts`, D37).
 
 export type AreaInfo = {
   id: string
@@ -90,125 +90,27 @@ export function useSavedAreas(device: Device): SavedArea[] | undefined {
   return areas
 }
 
-/**
- * Removes an area. A download still saving it is stopped first, and the
- * removal waits for it to end, so its next part can't write the area back.
- */
-export async function removeArea(device: Device, id: string, store: Pick<MapStore, "remove"> = mapStore(device)) {
-  const job = running.get(id)
-  if (job) {
-    downloads.get(id)?.abort.abort()
-    await job.catch(() => undefined)
-  }
-  await store.remove(id)
-  if (downloads.delete(id)) downloadChanged()
-  changed()
-}
-
 // ---------------------------------------------------------------- downloads
 
-export type DownloadState = {
-  state: "running" | "stopped" | "failed"
+/** How far a download has got: only what is already written to the phone. */
+export type Progress = {
   stored: number
   bytes: number
-  error?: string
   /** For areas saved tile by tile: tiles stored, and how many in all. */
   done?: number
   total?: number
 }
-const downloads = new Map<string, DownloadState & { abort: AbortController }>()
-
-// Progress is told only to the screens showing a download. The saved areas
-// are read again only when a download starts, stops or ends, not for each
-// part, so a big map doesn't make every screen read every area thousands of
-// times.
-let downloadVersion = 0
-const downloadListeners = new Set<() => void>()
-function downloadChanged() {
-  downloadVersion++
-  for (const l of [...downloadListeners]) l()
-}
-
-export function setDownload(id: string, s: DownloadState, abort: AbortController) {
-  downloads.set(id, { ...s, abort })
-  downloadChanged()
-}
-export function clearDownload(id: string) {
-  downloads.delete(id)
-  downloadChanged()
-}
-export function downloadOf(id: string): DownloadState | undefined {
-  return downloads.get(id)
-}
-
-function subscribeDownloads(cb: () => void) {
-  downloadListeners.add(cb)
-  return () => {
-    downloadListeners.delete(cb)
-  }
-}
-
-export function useDownload(id: string): DownloadState | undefined {
-  useSyncExternalStore(subscribeDownloads, () => downloadVersion)
-  return downloads.get(id)
-}
-
-/** Draws again as any download moves on: read each one with `downloadOf`. */
-export function useDownloads(): void {
-  useSyncExternalStore(subscribeDownloads, () => downloadVersion)
-}
-
-/** How far a download has got: only what is already written to the phone. */
-export type Progress = Omit<DownloadState, "state" | "error">
-
-/** Downloads saving now, each ending when its loop has stopped writing. */
-const running = new Map<string, Promise<void>>()
 
 /**
- * Runs one download with the progress the screens show, until a runner
- * takes this over: one at a time per area, stopped when the app goes to the
- * background, and "stopped" or "failed" kept when it ends early. `first`,
- * if given, claims the area at once, so a second tap can't start another.
- * Until there is progress to show, a failure is passed on, not shown.
+ * A problem trying again won't fix: the file is gone, or the saved map is
+ * too old to carry on. The download manager doesn't try these again by itself.
  */
-export async function runDownload(
-  id: string,
-  first: Progress | undefined,
-  work: (signal: AbortSignal, onProgress: (p: Progress) => void) => Promise<void>,
-): Promise<void> {
-  if (downloads.get(id)?.state === "running") return
-  const abort = new AbortController()
-  let last = first
-  if (first) setDownload(id, { state: "running", ...first }, abort)
-  // Downloads stop when the app goes to the background: say so, don't pretend.
-  const onHide = () => document.visibilityState === "hidden" && abort.abort()
-  document.addEventListener("visibilitychange", onHide)
-  const job = (async () => {
-    try {
-      await work(abort.signal, (p) => {
-        last = p
-        setDownload(id, { state: "running", ...p }, abort)
-      })
-      clearDownload(id)
-    } catch (e) {
-      if (!last) throw e
-      const stopped = abort.signal.aborted
-      setDownload(id, { state: stopped ? "stopped" : "failed", ...last, error: stopped ? undefined : words(e) }, abort)
-    } finally {
-      document.removeEventListener("visibilitychange", onHide)
-      running.delete(id)
-    }
-  })()
-  running.set(id, job)
-  return job
-}
+export class LastingError extends Error {}
 
-/** Downloads an area file for the offline maps screen. See `fetchAreaFile`. */
-export async function downloadArea(device: Device, info: AreaInfo): Promise<void> {
-  try {
-    await runDownload(info.id, undefined, (signal, onProgress) => fetchAreaFile(device, info, signal, onProgress))
-  } finally {
-    changed()
+/** The area file was built again and the old one is gone. */
+export class MapGone extends LastingError {
+  constructor() {
+    super("This area has a newer map. Choose it again in Offline maps.")
   }
 }
 
@@ -259,8 +161,9 @@ export async function fetchAreaFile(
     headers: start > 0 ? { Range: `bytes=${start}-` } : {},
     signal,
   })
+  if (r.status === 404) throw new MapGone()
   if (!r.ok || !r.body) throw new Error("The map file can’t be reached")
-  if (start > 0 && r.status !== 206) throw new Error("The server can’t carry on a download. Remove the area and start again.")
+  if (start > 0 && r.status !== 206) throw new LastingError("The server can’t carry on a download. Remove the area and start again.")
   const reader = r.body.getReader()
   let buffer = new Uint8Array(CHUNK)
   let filled = 0
@@ -297,13 +200,9 @@ export async function fetchAreaFile(
   }
   if (area.stored !== info.bytes) throw new Error("The map file was shorter than expected. Try again.")
   // Count what is really stored before calling it complete.
-  if (!(await store.hasChunks(info.id, Math.ceil(info.bytes / CHUNK)))) throw new Error("Parts of the map file are missing. Remove the area and start again.")
+  if (!(await store.hasChunks(info.id, Math.ceil(info.bytes / CHUNK)))) throw new LastingError("Parts of the map file are missing. Remove the area and start again.")
   area = { ...area, complete: true }
   await store.putArea(area)
-}
-
-export function stopDownload(id: string) {
-  downloads.get(id)?.abort.abort()
 }
 
 // ---------------------------------------------------------------- reading

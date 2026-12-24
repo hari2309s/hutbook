@@ -1,7 +1,7 @@
 import { FetchSource, PMTiles } from "pmtiles"
 import type { MapStore, SavedArea } from "../platform/mapStore.js"
 import type { Device } from "../sync/device.js"
-import { downloadOf, mapStore, markChanged, runDownload, tileLat, tileLon, tileX, tileY, type Progress } from "./areas.js"
+import { LastingError, mapStore, markChanged, tileLat, tileLon, tileX, tileY, type Progress } from "./areas.js"
 import type { MapPoint } from "./MapView.js"
 
 // Saving the map around a trip, anywhere (decision D14). Tiles come from
@@ -52,7 +52,14 @@ export async function latestBuild(): Promise<string> {
   return key
 }
 
-export class AreaTooBig extends Error {}
+export class AreaTooBig extends LastingError {}
+
+/** A map saved before the app kept each map's list of parts: it can't carry on. */
+export class OlderSave extends LastingError {
+  constructor() {
+    super("This map was saved by an older version. Choose an area again.")
+  }
+}
 
 /** How far either side of the route a strip reaches. */
 export const STRIP_KM = 3
@@ -89,7 +96,7 @@ function areaBounds(points: MapPoint[]): Bounds {
  * Used only to say about how big a map will be before saving it: OpenStreetMap
  * tiles vary a lot, so it is shown as "about", and the real size as it saves.
  */
-const TYPICAL_TILE = 25_000
+export const TYPICAL_TILE = 25_000
 
 export type Tile = [number, number, number]
 export type AreaPlan = { kind: "strip" | "area"; bounds: Bounds; tiles: Tile[]; about: string; estimate: number }
@@ -162,15 +169,6 @@ function withList(area: SavedArea): SavedArea {
   return { ...area, tiles: { ...area.tiles!, list: undefined, listed: true } }
 }
 
-/** Starts saving a planned area, from scratch if anything about it changed. */
-export async function saveTripArea(device: Device, id: string, name: string, plan: AreaPlan): Promise<void> {
-  if (plan.tiles.length > MAX_TILES) throw new AreaTooBig()
-  if (!navigator.onLine) throw new Error("No internet. Saving a map needs internet.")
-  // Already saving: carry on with that, rather than change it under its feet.
-  if (downloadOf(id)?.state === "running") return
-  await downloadTiles(device, await prepareTripArea(device, id, name, plan))
-}
-
 /**
  * Gets a planned area ready to save: finds the latest map build, and stores
  * the area with its list of tiles. Starts from scratch if the build changed;
@@ -212,20 +210,6 @@ export async function prepareTripArea(device: Device, id: string, name: string, 
   return withList(area)
 }
 
-/** Carries on saving an area already started, with the tiles it chose then. */
-export async function resumeTripArea(device: Device, id: string): Promise<void> {
-  const area = await mapStore(device).area(id)
-  if (!area?.tiles?.list && !area?.tiles?.listed) throw new Error("This map was saved by an older version. Choose an area again.")
-  if (!navigator.onLine) throw new Error("No internet. Saving a map needs internet.")
-  await downloadTiles(device, { ...area, complete: false })
-}
-
-/** Runs `fetchTiles` with the progress the save-map screen shows. */
-function downloadTiles(device: Device, start: SavedArea): Promise<void> {
-  const first = { stored: start.stored, bytes: 0, done: start.tiles!.done, total: start.tiles!.total }
-  return runDownload(start.id, first, (signal, onProgress) => fetchTiles(device, start, signal, onProgress))
-}
-
 /** What saving tiles needs from the phone's map storage. */
 export type TileStore = Pick<MapStore, "tileList" | "putTileList" | "putTile" | "putArea" | "hasTile">
 /** One tile from the map service, or undefined where the map has nothing. */
@@ -249,7 +233,7 @@ export async function fetchTiles(
   let current = start
   try {
     const kept = await tileListOf(store, start)
-    if (kept === undefined) throw new Error("This map was saved by an older version. Choose an area again.")
+    if (kept === undefined) throw new OlderSave()
     // An older save keeps its list in the area: move it out once, so writing
     // the progress after each part doesn't write the whole list again.
     if (start.tiles!.list !== undefined) {
@@ -369,7 +353,7 @@ export async function checkTripArea(device: Device, id: string, onProgress?: (do
   const store = mapStore(device)
   const area = await store.area(id)
   const kept = area && (await tileListOf(store, area))
-  if (!area?.tiles || !kept) throw new Error("This map was saved by an older version, so it can’t be checked.")
+  if (!area?.tiles || !kept) throw new LastingError("This map was saved by an older version, so it can’t be checked.")
   const list = tilesOf(kept)
   const missing: Tile[] = []
   const damaged: Tile[] = []
@@ -394,16 +378,16 @@ export async function checkTripArea(device: Device, id: string, onProgress?: (do
   return { total: list.length, missing, damaged }
 }
 
-/** Design 52: forgets the bad tiles and fetches just those again. */
-export async function repairTripArea(device: Device, id: string, tiles: Tile[]): Promise<void> {
-  const store = mapStore(device)
+/**
+ * Design 52: forgets the bad tiles, so the next save fetches just those
+ * again. Storage only: the download manager (`jobs/runner.ts`) fetches them.
+ */
+export async function forgetTiles(device: Device, id: string, tiles: Tile[], store: Pick<MapStore, "area" | "dropTiles" | "putArea"> = mapStore(device)): Promise<void> {
   const area = await store.area(id)
-  if (!area) return
+  if (!area?.tiles) return
   await store.dropTiles(id, tiles)
-  const back: SavedArea = { ...area, complete: false, tiles: { ...area.tiles!, done: Math.max(0, area.tiles!.done - tiles.length), checkedAt: undefined, bad: undefined } }
-  await store.putArea(back)
+  await store.putArea({ ...area, complete: false, tiles: { ...area.tiles, done: Math.max(0, area.tiles.done - tiles.length), checkedAt: undefined, bad: undefined } })
   markChanged()
-  await downloadTiles(device, back)
 }
 
 /** Design 51: offer to remove the map once the trip is over. */

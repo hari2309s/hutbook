@@ -7450,3 +7450,12 @@ a.change-link {
   font-size: 14px;
   line-height: 1.2;
 }
+
+/* Offline maps rows: Carry on beside Remove (D37). */
+.area-row-buttons {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}

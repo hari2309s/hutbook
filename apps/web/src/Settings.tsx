@@ -14,6 +14,7 @@ import { setDisplayName, type Device } from "./sync/device.js"
 import { useSavedAreas } from "./maps/areas.js"
 import { setOnlyWhenTapped, useOnlyWhenTapped, useTrackError } from "./platform/track.js"
 import { deleteEverything } from "./platform/wipe.js"
+import { stopMapJobs } from "./maps/jobs/runner.js"
 import { useLock } from "./platform/lock.js"
 import { makeAllTripsPage } from "./sync/exportPage.js"
 import { sendFile } from "./sync/tripFile.js"
@@ -271,6 +272,8 @@ function DeleteEverything({ device }: { device: Device }) {
   const go = async () => {
     setError(undefined)
     try {
+      // Every map download ends first, so none writes a map back.
+      await stopMapJobs(device)
       await deleteEverything(device.slot)
       navigate("/")
       location.reload()

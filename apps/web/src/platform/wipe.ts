@@ -6,7 +6,7 @@ import { slotName } from "./slot.js"
 import { forgetTrack } from "./track.js"
 import { localStore, sessionStore } from "./local.js"
 
-const STORES = ["hutbook-documents", "hutbook-tracks", "hutbook-maps", "hutbook-files", "hutbook-device"]
+const STORES = ["hutbook-documents", "hutbook-tracks", "hutbook-maps", "hutbook-map-jobs", "hutbook-files", "hutbook-device"]
 
 export async function deleteEverything(slot: string | undefined): Promise<void> {
   // Every database this site keeps, where the browser can list them; else the ones the app makes.
