@@ -61,11 +61,15 @@ export default defineConfig({
         // Everything the app needs to open in airplane mode: scripts, styles,
         // fonts, icons, both WASM files and the world map (about 9 MB in all).
         globPatterns: ["**/*.{html,js,css,wasm,woff,woff2,svg,png,webmanifest,txt,pbf}", "overview/world.json"],
+        // The landing page (/welcome) is a web page about the app, not part of
+        // it: it isn't stored for airplane mode.
+        globIgnores: ["welcome/**"],
         maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
         navigateFallback: "/index.html",
         // Place search (D9) is a server answer, never the app page, and so is
-        // the account server (D21): its sign-in pages must reach Google.
-        navigateFallbackDenylist: [/^\/api\//, /^\/maps\//, /^\/sb\//, /^\/heights\//],
+        // the account server (D21): its sign-in pages must reach Google. The
+        // landing page is its own page, never the app.
+        navigateFallbackDenylist: [/^\/api\//, /^\/maps\//, /^\/sb\//, /^\/heights\//, /^\/welcome(\/|$)/],
         cleanupOutdatedCaches: true,
         // No runtime caching: the only other request is place search, which is live only.
         runtimeCaching: [],

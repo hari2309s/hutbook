@@ -11,6 +11,11 @@
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <title>Hutbook</title>
     <script>
+      // The landing page lives at /welcome/. Without the slash, a host may hand
+      // over the app instead: go on to the landing page before the app starts.
+      if (location.pathname === "/welcome") location.replace("/welcome/" + location.search + location.hash)
+    </script>
+    <script>
       // Pick light or dark before the first paint, so the page doesn't flash (D22).
       try {
         var t = localStorage.getItem("hutbook-theme")

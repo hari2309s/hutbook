@@ -23,7 +23,7 @@
 
 A local-first trip planner for solo wilderness treks, family and friends' trips, road trips and weddings. Every phone holds the whole trip and can open, read and edit it with no network. Phones sync directly with each other.
 
-Online at **https://hutbook.vercel.app**.
+Online at **https://hutbook.vercel.app**, with a page about it at **https://hutbook.vercel.app/welcome**.
 
 ## Local-first
 
@@ -70,6 +70,9 @@ Track points, map files and forecasts stay out of Automerge. Every document carr
 ```
 apps/web/          React + Vite PWA: trips, days, stops, tickets, money, packing,
                    offline maps, Here, sync, safety, settings
+apps/web/public/welcome/
+                   The landing page: one static HTML file with its own images
+                   and fonts. Not part of the app, not stored for offline use
 apps/web/api/      Vercel functions: place suggestions, emergency numbers,
                    and the pass-through for the optional account
 packages/core/     The trip plan, money, lists, hut book, battery plan,
