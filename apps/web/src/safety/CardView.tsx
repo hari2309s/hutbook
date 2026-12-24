@@ -6,7 +6,7 @@ import { appear, expand, stagger } from "../motion.js"
 import { CARD_FIELDS, cardEmpty, useCard, writeCard, type CardField, type EmergencyCard } from "../platform/card.js"
 import type { Device } from "../sync/device.js"
 import { setShowCard, useLock } from "../platform/lock.js"
-import { Switch } from "../PairPanel.js"
+import { Switch } from "../ui/Switch.js"
 import { useMyTrips } from "../sync/trips.js"
 import { formatDay, todayString } from "../trips/format.js"
 

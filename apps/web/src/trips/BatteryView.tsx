@@ -2,7 +2,7 @@ import { drainPerHour, eveningLevels, placedStops, tripDays, type BatteryState, 
 import { motion } from "motion/react"
 import { useEffect, useState } from "react"
 import { appear, stagger } from "../motion.js"
-import { Switch } from "../PairPanel.js"
+import { Switch } from "../ui/Switch.js"
 import { noteReading, phonePower, useReadings } from "../platform/power.js"
 import { setStretch, useStretch } from "../platform/stretch.js"
 import { setOnlyWhenTapped, useOnlyWhenTapped } from "../platform/track.js"
