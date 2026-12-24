@@ -22,6 +22,12 @@ type Offer = { kind: typeof KIND; to: string; trip: string }
 
 /** Trips handed over on this link, so the screen can say so. Not stored. */
 let given: ReadonlySet<string> = new Set()
+/**
+ * Trips handed to this phone, waiting to be noticed: the notice shows once
+ * the trip is really here, until OK. Not stored: a reload forgets them.
+ */
+let received: readonly Received[] = []
+export type Received = { trip: string; from: string }
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((l) => l())
 
@@ -47,6 +53,10 @@ async function receive(device: Device, from: string, trip: string) {
   // Someone this trip took off: it stays shut, so don't list it either.
   if (!mayShare(trip, from)) return
   noteSharedWith(device.slot, trip, from)
+  if (!received.some((r) => r.trip === trip)) {
+    received = [...received, { trip, from }]
+    emit()
+  }
   const entry = device.personal.doc().trips[trip]
   // Listed now, as before it arrives: the sync screen shows it coming in.
   if (!entry) await trackSave(device.personal.change(addTrip(trip, new Date().toISOString()))).catch(() => undefined)
@@ -73,4 +83,21 @@ export function useGiven(): (trip: string, peer: string) => boolean {
     () => given,
   )
   return (trip, peer) => set.has(`${trip}:${peer}`)
+}
+
+/** Trips handed to this phone that haven't been noticed yet. */
+export function useReceived(): readonly Received[] {
+  return useSyncExternalStore(
+    (cb) => {
+      listeners.add(cb)
+      return () => listeners.delete(cb)
+    },
+    () => received,
+  )
+}
+
+/** The notice for `trip` was seen: OK. */
+export function dismissReceived(trip: string) {
+  received = received.filter((r) => r.trip !== trip)
+  emit()
 }

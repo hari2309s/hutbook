@@ -912,9 +912,29 @@ h1[tabindex="-1"]:focus-visible {
   margin: 0 0 16px;
 }
 
+/* In first run the stack is part of the page, as the update notice was. */
+.app.first-run .frame-notices {
+  position: static;
+  width: auto;
+  max-width: none;
+  margin: 0;
+}
+
+/* "Sam gave you Lofoten." (D36), above the update notice. */
+.given-notices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 /* Room below the last thing on a screen, so the notice never covers it. */
 .app:not(.first-run):has(.banner.floating) .page {
   padding-bottom: calc(var(--nav) + 24px + 76px + env(safe-area-inset-bottom));
+}
+
+.app:not(.first-run):has(.given-notices .banner + .banner) .page,
+.app:not(.first-run):has(.given-notices .banner):has(.given-notices + [role="status"] .banner) .page {
+  padding-bottom: calc(var(--nav) + 24px + 160px + env(safe-area-inset-bottom));
 }
 
 /* The code and its button stay together. On a wide screen Sync flows into two
