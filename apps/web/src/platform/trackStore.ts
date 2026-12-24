@@ -13,6 +13,12 @@ export type SavedTrack = {
   file: string
   loadedAt: string
   points: TrackPoint[]
+  /**
+   * Where each piece of the track after the first starts, as indexes into
+   * `points`: a GPX file's separate segments, never joined up. Absent when
+   * the track is one piece, and in tracks loaded before this was added.
+   */
+  breaks?: number[]
   /** Heights in metres at each point, once read while online. */
   heights?: number[]
   heightsAt?: string
@@ -70,15 +76,41 @@ export function useTrack(slot: string | undefined, key: string): SavedTrack | nu
   return track
 }
 
-/** The points of a GPX file's tracks (or its route, if it has no track), about 50 m apart. */
-export function readGpx(text: string): TrackPoint[] {
+/** The track's pieces, as separate lines: a gap between two pieces is never drawn. */
+export function trackPieces(track: Pick<SavedTrack, "points" | "breaks">): TrackPoint[][] {
+  const starts = [0, ...(track.breaks ?? []), track.points.length]
+  return starts.slice(1).map((end, n) => track.points.slice(starts[n], end))
+}
+
+/**
+ * The points of a GPX file's tracks (or its routes, if it has no track),
+ * thinned to about 50 m apart (D25). Each `<trkseg>` (or `<rte>`) stays its
+ * own piece: `breaks` says where each piece after the first starts. A point
+ * with no readable position is left out, never guessed.
+ */
+export function readGpx(text: string): Pick<SavedTrack, "points" | "breaks"> {
   const doc = new DOMParser().parseFromString(text, "application/xml")
   if (doc.querySelector("parsererror")) throw new Error("This file isn’t a GPX track.")
-  let nodes = [...doc.getElementsByTagName("trkpt")]
-  if (nodes.length === 0) nodes = [...doc.getElementsByTagName("rtept")]
-  const points = nodes
-    .map((n) => ({ lat: Number(n.getAttribute("lat")), lon: Number(n.getAttribute("lon")) }))
-    .filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon) && Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180)
-  if (points.length < 2) throw new Error("This file has no track in it.")
-  return resample(points, 50)
+  const read = (n: Element) => {
+    const lat = n.getAttribute("lat")
+    const lon = n.getAttribute("lon")
+    // Number("") and Number(null) are 0: a missing position would sit at 0, 0.
+    if (lat === null || lon === null || lat.trim() === "" || lon.trim() === "") return undefined
+    const p = { lat: Number(lat), lon: Number(lon) }
+    return Number.isFinite(p.lat) && Number.isFinite(p.lon) && Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180 ? p : undefined
+  }
+  const piecesOf = (parent: string, child: string) =>
+    [...doc.getElementsByTagName(parent)].map((s) => [...s.getElementsByTagName(child)].map(read).filter((p): p is TrackPoint => p !== undefined)).filter((p) => p.length > 0)
+  let pieces = piecesOf("trkseg", "trkpt")
+  // Some apps write track points with no <trkseg> around them.
+  if (pieces.length === 0) pieces = piecesOf("trk", "trkpt")
+  if (pieces.length === 0) pieces = piecesOf("rte", "rtept")
+  if (pieces.reduce((n, p) => n + p.length, 0) < 2) throw new Error("This file has no track in it.")
+  const points: TrackPoint[] = []
+  const breaks: number[] = []
+  for (const piece of pieces) {
+    if (points.length > 0) breaks.push(points.length)
+    points.push(...resample(piece, 50))
+  }
+  return breaks.length ? { points, breaks } : { points }
 }

@@ -55,8 +55,7 @@ function Climb({ device, tripId, day, plan, track }: { device: Device; tripId: s
     setError(undefined)
     setBusy("Loading the track…")
     try {
-      const points = readGpx(await f.text())
-      const t: SavedTrack = { key, file: f.name, loadedAt: new Date().toISOString(), points }
+      const t: SavedTrack = { key, file: f.name, loadedAt: new Date().toISOString(), ...readGpx(await f.text()) }
       await writeTrack(device.slot, t)
       await getHeights(t)
     } catch (e) {
@@ -118,7 +117,7 @@ function Climb({ device, tripId, day, plan, track }: { device: Device; tripId: s
         <Headline text={`Day ${dayNumber(plan, day)},|the climb`} />
         <h2 className="climb-title">Heights need internet once</h2>
         <p className="climb-sub">
-          The track “{track.file}” is on this {deviceWord()}, {kmWords(along(track.points).at(-1) ?? 0)} long. Get the heights while you have internet, and the climb works offline.
+          The track “{track.file}” is on this {deviceWord()}, {kmWords(along(track.points, track.breaks).at(-1) ?? 0)} long. Get the heights while you have internet, and the climb works offline.
         </p>
         {messages}
         <div className="stack">
@@ -156,7 +155,7 @@ function Profile({ plan, day, track }: { plan: PlanDoc; day: string; track: Save
   const pos = useMyPosition()
   const here = lastPosition(pos)
   const { points, heights } = track
-  const km = along(points)
+  const km = along(points, track.breaks)
   const total = km.at(-1) ?? 0
   const near = here ? nearestPoint(points, here) : undefined
   const onTrack = near && near.offKm <= 0.5 ? near.index : undefined
