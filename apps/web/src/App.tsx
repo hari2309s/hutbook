@@ -31,6 +31,7 @@ import { TripView } from "./trips/TripView.js"
 import { TicketView } from "./trips/TicketView.js"
 import { StopView } from "./trips/StopView.js"
 import { PeopleView } from "./trips/PeopleView.js"
+import { GuestsView } from "./trips/GuestsView.js"
 import { AddView } from "./trips/AddView.js"
 import { CostView, MoneyView } from "./trips/MoneyView.js"
 import { PackingView } from "./trips/PackingView.js"
@@ -56,7 +57,7 @@ import { Here } from "./maps/Here.js"
 import { SearchView } from "./trips/SearchView.js"
 
 /** Screens that draw their own headline, under a map or in their own words. */
-const OWN_HEADLINE = new Set<Screen>(["people", "stop", "add", "savemap", "welcome", "trips", "trip", "day", "drive", "ticket", "money", "story", "packing", "battery", "here", "checkin", "climb", ...(__SHOW_DRAFTS__ ? (["emergency"] as const) : [])])
+const OWN_HEADLINE = new Set<Screen>(["guests", "people", "stop", "add", "savemap", "welcome", "trips", "trip", "day", "drive", "ticket", "money", "story", "packing", "battery", "here", "checkin", "climb", ...(__SHOW_DRAFTS__ ? (["emergency"] as const) : [])])
 /** Screens whose headline is the trip's name, the hut's, or the day's. */
 const TRIP_TITLED = new Set<Screen>(["ideas", "hut"])
 
@@ -89,6 +90,7 @@ const TITLES: Record<Screen, string> = {
   savemap: "Offline map",
   stop: "Change|this stop",
   people: "Your|people",
+  guests: "Wedding|replies",
   add: "Add|to the trip",
   story: "The finished trip",
   maps: "Offline maps",
@@ -266,6 +268,11 @@ export function App() {
                 <DayView device={opening.value} tripId={route.tripId} day={route.day} />
               </Screen>
             )}
+            {screen === "guests" && route.tripId && (
+              <Screen key={`guests-${route.tripId}`}>
+                <GuestsView device={opening.value} tripId={route.tripId} />
+              </Screen>
+            )}
             {screen === "people" && route.tripId && (
               <Screen key={`people-${route.tripId}`}>
                 <PeopleView device={opening.value} tripId={route.tripId} />
@@ -426,6 +433,7 @@ function backFor(route: ReturnType<typeof useRoute>, setupDone: boolean): { href
   if (route.screen === "book" && route.tripId && route.itemId) return { href: hutHref(route.tripId, route.itemId), label: "Back to the hut" }
   if (route.screen === "checkin" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "invite" && route.tripId) return { href: peopleHref(route.tripId), label: "Back to your people" }
+  if (route.screen === "guests" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "people" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "hut" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "battery") return route.tripId ? { href: tripHref(route.tripId), label: "Back to the trip" } : { href: hrefFor("settings"), label: "Back to settings" }

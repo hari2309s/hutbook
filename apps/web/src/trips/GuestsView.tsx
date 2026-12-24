@@ -1,0 +1,283 @@
+import {
+  addGuest,
+  guestPage,
+  guestParts,
+  guests,
+  itemsOn,
+  partsFor,
+  readReplyCode,
+  replies,
+  setForGuests,
+  setGuestReply,
+  tripDays,
+  type Guest,
+  type PlanDoc,
+} from "@hutbook/core"
+import type { DocHandle } from "@automerge/automerge-repo"
+import { useState } from "react"
+import { Headline } from "../Headline.js"
+import { drawMap } from "../safety/latePage.js"
+import type { Device } from "../sync/device.js"
+import { sendFile, sendText } from "../sync/tripFile.js"
+import { changePlan, useDoc, usePlan } from "../sync/trips.js"
+import { formatDay, formatLongDay } from "./format.js"
+
+// Design 28: wedding replies, for the hosts. With no server (D34): each guest
+// gets a page file, and pastes back the reply it makes. Counts are always
+// worked out from the replies, never stored, and say when the last reply
+// was put in.
+
+export function GuestsView({ device, tripId }: { device: Device; tripId: string }) {
+  const opening = usePlan(device, tripId)
+  if (opening.state === "opening") return null
+  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  return <Guests device={device} tripId={tripId} handle={opening.value} />
+}
+
+const FOOD = { all: "Eats everything", vegetarian: "Vegetarian", vegan: "Vegan" } as const
+
+function Guests({ device, tripId, handle }: { device: Device; tripId: string; handle: DocHandle<PlanDoc, any> }) {
+  const plan = useDoc<PlanDoc>(handle)
+  const me = device.identity.deviceId
+  const [name, setName] = useState("")
+  const [pasted, setPasted] = useState("")
+  const [said, setSaid] = useState("")
+  const [error, setError] = useState("")
+  const [show, setShow] = useState<"none" | "names" | "parts">("none")
+  if (!plan) return null
+
+  const r = replies(plan)
+  const parts = guestParts(plan)
+  const list = guests(plan)
+  const first = parts[0]?.slot.day
+  const host = device.identity.displayName || "the hosts"
+  const fail = (what: string) => () => setError(`This phone couldn’t store that. ${what}`)
+
+  const sendPage = async (g: Guest) => {
+    setSaid("")
+    setError("")
+    const mine = partsFor(plan, g)
+    const stops = mine.filter((i) => i.place).map((i) => ({ lat: i.place!.lat, lon: i.place!.lon, label: (i.text || i.place!.name).split(",")[0]! }))
+    let map: string | undefined
+    try {
+      map = stops.length ? await drawMap(stops, undefined, "Straight lines between places, not the roads") : undefined
+    } catch {
+      map = undefined
+    }
+    const where = (mine.find((i) => i.place)?.place?.name ?? plan.where?.name ?? "").split(",")[0]
+    const html = guestPage({
+      trip: tripId,
+      guest: g.id,
+      guestName: g.name,
+      title: plan.name || "Our celebration",
+      when: [first ? formatLongDay(first).replace(/^(\w{3})\w*/, "$1") : "", where].filter(Boolean).join(", "),
+      parts: mine.map((i) => ({ id: i.id, day: i.slot.day!, time: i.time?.local.slice(-5), name: i.text, note: i.note })),
+      all: !g.invited,
+      host,
+      madeAt: new Date().toISOString(),
+      map,
+    })
+    const file = new File([html], `${(plan.name || "invite").replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase()}-${g.name.replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase()}.html`, { type: "text/html" })
+    const result = await sendFile(file)
+    setSaid(result === "shared" ? `Passed on. Check with ${g.name} that it arrived.` : result === "downloading" ? `Saving ${file.name}. Send it to ${g.name} from your files.` : "Not sent.")
+  }
+
+  const putReply = () => {
+    setSaid("")
+    setError("")
+    const code = readReplyCode(pasted)
+    if (!code) return setError("That isn’t a reply from a guest page. Paste the whole message they sent.")
+    if (code.trip !== tripId) return setError("That reply is for another trip.")
+    const g = plan.guests?.[code.guest]
+    if (!g) return setError("That guest isn’t on this trip’s list.")
+    changePlan(handle, setGuestReply(g.id, { answers: code.answers, food: code.food, cantEat: code.cantEat, madeAt: code.madeAt, arrivedAt: new Date().toISOString() })).then(() => {
+      setPasted("")
+      setSaid(`${g.name}’s reply is in.`)
+    }, fail("The reply wasn’t put in."))
+  }
+
+  const remind = async () => {
+    const names = r.noReply.map((g) => g.name).join(", ")
+    const text = `Hello! We’d love to know if you can come to ${plan.name || "our celebration"}. Open the page we sent you and tap Send my reply. Thank you!`
+    const result = await sendText(text)
+    setSaid(
+      result === "shared"
+        ? `Passed on. Still waiting for: ${names}.`
+        : result === "copied"
+          ? `Copied. Send it to: ${names}.`
+          : "Not sent.",
+    )
+  }
+
+  const kitchen = async () => {
+    const text = [
+      `${plan.name || "Celebration"}: for the kitchen`,
+      ...Object.entries(FOOD).map(([k, label]) => `${label}: ${r.food[k as keyof typeof FOOD]}`),
+      ...(r.cantEat.length ? ["", "Can’t eat:", ...r.cantEat.map((c) => `${c.name}: ${c.what}`)] : []),
+      "",
+      `From ${r.coming + r.cantCome} replies of ${r.invited} invited${r.lastArrived ? `, the last put in ${new Date(r.lastArrived).toLocaleString()}` : ""}.`,
+    ].join("\n")
+    const result = await sendText(text)
+    setSaid(result === "shared" ? "Passed on." : result === "copied" ? "Copied the kitchen list." : "Not sent.")
+  }
+
+  return (
+    <section className="guests" aria-label="Wedding replies">
+      <Headline text="Wedding|replies" />
+      <p className="guests-sub">
+        {[plan.name, first ? formatLongDay(first).replace(/^(\w{3})\w*/, "$1") : ""].filter(Boolean).join(", ")}. {r.invited} invited
+      </p>
+
+      <div className="guests-stats" role="group" aria-label="Replies so far">
+        <p>
+          <span className="figure">{r.coming}</span> Coming
+        </p>
+        <p>
+          <span className="figure">{r.cantCome}</span> Can’t come
+        </p>
+        <p>
+          <span className="figure">{r.noReply.length}</span> No reply yet
+        </p>
+      </div>
+
+      {parts.length > 0 && (
+        <>
+          <h2 className="guests-heading">Who comes to what</h2>
+          <ul className="guests-list">
+            {r.perPart.map((p) => (
+              <li key={p.item.id}>
+                <span>
+                  {p.item.text}
+                  {p.item.time ? `, ${p.item.time.local.slice(-5)}` : ""}
+                </span>
+                <span className="figure">{p.yes}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      <h2 className="guests-heading">For the kitchen</h2>
+      <ul className="guests-list">
+        {(Object.keys(FOOD) as (keyof typeof FOOD)[]).map((k) => (
+          <li key={k}>
+            <span>{FOOD[k]}</span>
+            <span className="figure">{r.food[k]}</span>
+          </li>
+        ))}
+      </ul>
+      {r.cantEat.length > 0 && (
+        <p className="hint">
+          {r.cantEat.length === 1 ? "One of them" : `${r.cantEat.length} of them`} can’t eat something: {r.cantEat.map((c) => `${c.name} (${c.what})`).join(", ")}.
+        </p>
+      )}
+      <p className="hint">{r.lastArrived ? `Last reply put in ${when(r.lastArrived)}.` : "No replies put in yet."} Counts come from the replies pasted here.</p>
+
+      {said && (
+        <p className="notice" role="status">
+          {said}
+        </p>
+      )}
+      {error && (
+        <p className="error-text" role="alert">
+          {error}
+        </p>
+      )}
+
+      <div className="stop-end">
+        {r.noReply.length > 0 && (
+          <button type="button" className="button" onClick={() => void remind()}>
+            Remind the {r.noReply.length} without a reply
+          </button>
+        )}
+        <div className="button-pair">
+          <button type="button" className="button secondary" onClick={() => void kitchen()}>
+            Kitchen list
+          </button>
+          <button type="button" className="button secondary" aria-expanded={show === "names"} onClick={() => setShow(show === "names" ? "none" : "names")}>
+            Everyone by name
+          </button>
+        </div>
+      </div>
+
+      {show === "names" && (
+        <ul className="guests-names">
+          {list.map((g) => (
+            <li key={g.id}>
+              <span>
+                <span className="row-name">{g.name}</span>
+                <span className="row-sub">{answerWords(plan, g)}</span>
+              </span>
+              <button type="button" className="outline-button" disabled={parts.length === 0} onClick={() => void sendPage(g)}>
+                Send page
+              </button>
+            </li>
+          ))}
+          {list.length === 0 && <li className="hint">No guests yet.</li>}
+        </ul>
+      )}
+
+      <h2 className="guests-heading">Paste a reply</h2>
+      <textarea className="input guests-paste" rows={3} aria-label="Paste a reply" placeholder="The message a guest sent you" value={pasted} onChange={(e) => setPasted(e.target.value)} />
+      <button type="button" className="button secondary" disabled={!pasted.trim()} onClick={putReply}>
+        Put the reply in
+      </button>
+
+      <h2 className="guests-heading">Add a guest</h2>
+      <form
+        className="stop-idea-add"
+        onSubmit={(e) => {
+          e.preventDefault()
+          const n = name.trim()
+          if (!n) return
+          setName("")
+          changePlan(handle, addGuest({ id: crypto.randomUUID(), name: n, by: me, at: new Date().toISOString() })).catch(() => {
+            setName(n)
+            fail("The guest wasn’t added.")()
+          })
+        }}
+      >
+        <input className="input" aria-label="Guest’s name" placeholder="Nora" value={name} onChange={(e) => setName(e.target.value)} />
+        <button className="outline-button" disabled={!name.trim()}>
+          Add
+        </button>
+      </form>
+
+      <button type="button" className="text-button wide underline" aria-expanded={show === "parts"} onClick={() => setShow(show === "parts" ? "none" : "parts")}>
+        Which parts guests are invited to
+      </button>
+      {show === "parts" && (
+        <ul className="guests-names">
+          {tripDays(plan).flatMap((d) =>
+            itemsOn(plan, d).map((i) => (
+              <li key={i.id}>
+                <label className="guests-part">
+                  <input type="checkbox" checked={!!i.forGuests} onChange={(e) => void changePlan(handle, setForGuests(i.id, e.target.checked)).catch(fail("Nothing changed."))} />
+                  <span>
+                    <span className="row-name">{i.text}</span>
+                    <span className="row-sub">
+                      {formatDay(d)}
+                      {i.time ? `, ${i.time.local.slice(-5)}` : ""}
+                    </span>
+                  </span>
+                </label>
+              </li>
+            )),
+          )}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+function answerWords(plan: PlanDoc, g: Guest): string {
+  if (!g.reply) return "No reply yet"
+  const a = partsFor(plan, g).map((p) => `${p.text} ${g.reply!.answers[p.id] === "yes" ? "yes" : g.reply!.answers[p.id] === "no" ? "no" : "?"}`)
+  return [a.join(", "), g.reply.food && g.reply.food !== "all" ? FOOD[g.reply.food] : ""].filter(Boolean).join(". ")
+}
+
+function when(iso: string) {
+  const d = new Date(iso)
+  const time = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`
+  return new Date().toDateString() === d.toDateString() ? `today at ${time}` : `${d.getDate()}/${d.getMonth() + 1} at ${time}`
+}

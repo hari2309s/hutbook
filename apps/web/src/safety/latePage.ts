@@ -71,7 +71,7 @@ function cut(a: number[], b: number[], axis: 0 | 1, v: number): number[] {
 
 const mercY = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (Math.max(-85, Math.min(85, lat)) * Math.PI) / 360))
 
-async function drawMap(stops: Pt[], here?: Position): Promise<string | undefined> {
+export async function drawMap(stops: Pt[], here?: Position, note = "Straight lines between stops, not the trail"): Promise<string | undefined> {
   const pts: Pt[] = [...stops, ...(here ? [{ lat: here.lat, lon: here.lon }] : [])]
   if (pts.length === 0) return undefined
   const r = await fetch("/overview/world.json")
@@ -143,15 +143,30 @@ async function drawMap(stops: Pt[], here?: Position): Promise<string | undefined
 
   const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!)
   const line = stops.length > 1 ? `<polyline points="${stops.map((p) => `${x(p.lon).toFixed(1)},${y(p.lat).toFixed(1)}`).join(" ")}" fill="none" stroke="#24282D" stroke-width="1.6" stroke-dasharray="3 4"/>` : ""
+  // A name goes above its dot, or below if that space is taken, or is left
+  // out: stops close together would otherwise print over each other.
+  const taken: number[][] = []
+  const free = (b: number[]) => taken.every((t) => b[0]! >= t[2]! || b[2]! <= t[0]! || b[1]! >= t[3]! || b[3]! <= t[1]!)
   const dots = stops
-    .map(
-      (p) =>
-        `<circle cx="${x(p.lon).toFixed(1)}" cy="${y(p.lat).toFixed(1)}" r="4.5" fill="#FCFAF7" stroke="#24282D" stroke-width="2"/><text x="${x(p.lon).toFixed(1)}" y="${(y(p.lat) - 10).toFixed(1)}" text-anchor="middle">${esc(p.label ?? "")}</text>`,
-    )
+    .map((p) => {
+      const px = x(p.lon)
+      const py = y(p.lat)
+      const dot = `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.5" fill="#FCFAF7" stroke="#24282D" stroke-width="2"/>`
+      if (!p.label) return dot
+      const half = (p.label.length * 7) / 2 + 2
+      for (const base of [py - 10, py + 22]) {
+        const b = [px - half, base - 12, px + half, base + 3]
+        if (free(b)) {
+          taken.push(b)
+          return `${dot}<text x="${px.toFixed(1)}" y="${base.toFixed(1)}" text-anchor="middle">${esc(p.label)}</text>`
+        }
+      }
+      return dot
+    })
     .join("")
   const me = here
     ? `<circle cx="${x(here.lon).toFixed(1)}" cy="${y(here.lat).toFixed(1)}" r="7" fill="#24282D" stroke="#FCFAF7" stroke-width="2"/><text x="${x(here.lon).toFixed(1)}" y="${(y(here.lat) + 22).toFixed(1)}" text-anchor="middle">Last known, ${esc(new Date(here.at).toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit" }).replace(",", ""))}</text>`
     : ""
-  const note = stops.length > 1 ? `<text x="12" y="${H - 10}" text-anchor="start">Straight lines between stops, not the trail</text>` : ""
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of the trip with the last known position" font-family="-apple-system, Segoe UI, Roboto, sans-serif" font-size="13" fill="#24282D"><rect width="${W}" height="${H}" fill="#DCBBA9"/><path d="${shapes(world.layers.land)}" fill="#EED9CD" fill-rule="evenodd"/><path d="${shapes(world.layers.lakes)}" fill="#DCBBA9"/>${line}${dots}${me}${note}</svg>`
+  const notice = stops.length > 1 ? `<text x="12" y="${H - 10}" text-anchor="start">${esc(note)}</text>` : ""
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of the trip${here ? " with the last known position" : ""}" font-family="-apple-system, Segoe UI, Roboto, sans-serif" font-size="13" fill="#24282D"><rect width="${W}" height="${H}" fill="#DCBBA9"/><path d="${shapes(world.layers.land)}" fill="#EED9CD" fill-rule="evenodd"/><path d="${shapes(world.layers.lakes)}" fill="#DCBBA9"/>${line}${dots}${me}${notice}</svg>`
 }

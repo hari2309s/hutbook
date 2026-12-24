@@ -354,3 +354,13 @@ Recommended, 23 December 2026. Design 19.
 - **What it can't do:** reach into their phone. Their copy stays as it was, and the screen says so. A phone that hasn't received the change yet still syncs with them until it does.
 - **What stays:** everything they added, and what they owe or are owed in Money.
 - **Bringing back:** sets `back` on the entry; nothing is deleted.
+
+## D34. Wedding replies without a server
+
+Recommended, 24 December 2026. Designs 27 and 28.
+
+- **The guest's page** is one HTML file the host sends from their phone ("Send page", through the phone's own share sheet). It holds only what that guest is invited to: the parts, times, places, notes and a small map drawn on the host's phone. It works offline, needs no app and no account, and makes no requests.
+- **The reply** is a short text the guest sends back the same way ("Send my reply to host"). It starts with `HUTBOOK-REPLY ` and carries the trip, the guest, yes or no for each part, food and what they can't eat. The host pastes it in, and the counts on screen come only from replies pasted on this phone, which the screen says (rule 2).
+- **Why no server:** ARCHITECTURE.md decision 12 (a published copy for guests) is still only proposed and needs a server. This keeps rule 1 and rule 5 with nothing new to run. The cost: replies are only as current as what the host has pasted, and the page doesn't change once sent. Send it again after a change.
+- **Private:** guest names and replies live in the trip like any other change; nothing goes through our server. The page has a calendar file to download, made on the guest's phone.
+- **Not checked:** that every phone's share sheet passes the HTML file on as a file. Where it can't, the host can save it and send it another way.

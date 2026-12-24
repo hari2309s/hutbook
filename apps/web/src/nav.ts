@@ -4,11 +4,11 @@ import { useSyncExternalStore } from "react"
 // and nothing needs a server to route. Trip screens carry the trip's ID and,
 // for one day, its date: #trip/<id> and #trip/<id>/<YYYY-MM-DD>.
 
-export type Screen = "account" | "login" | "welcome" | "name" | "recovery" | "restore" | "trips" | "new" | "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "book" | "climb" | "battery" | "invite" | "checkin" | "maps" | "emergency" | "card" | "here" | "list" | "sync" | "file" | "settings" | "test" | "install" | "search" | "savemap" | "stop" | "add" | "people"
+export type Screen = "account" | "login" | "welcome" | "name" | "recovery" | "restore" | "trips" | "new" | "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "book" | "climb" | "battery" | "invite" | "checkin" | "maps" | "emergency" | "card" | "here" | "list" | "sync" | "file" | "settings" | "test" | "install" | "search" | "savemap" | "stop" | "add" | "people" | "guests"
 
 export type Route = { screen: Screen; tripId?: string; day?: string; itemId?: string; when?: "yesterday" | "week" | "start" }
 
-const HASHES: Record<Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "book" | "climb" | "battery" | "invite" | "checkin" | "savemap" | "stop" | "add" | "people">, string> = {
+const HASHES: Record<Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "book" | "climb" | "battery" | "invite" | "checkin" | "savemap" | "stop" | "add" | "people" | "guests">, string> = {
   trips: "",
   welcome: "#welcome",
   name: "#name",
@@ -30,7 +30,7 @@ const HASHES: Record<Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost
   search: "#search",
 }
 
-export function hrefFor(screen: Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "book" | "climb" | "battery" | "invite" | "checkin" | "savemap" | "stop" | "add" | "people">): string {
+export function hrefFor(screen: Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "book" | "climb" | "battery" | "invite" | "checkin" | "savemap" | "stop" | "add" | "people" | "guests">): string {
   return HASHES[screen] || "#"
 }
 
@@ -51,6 +51,11 @@ export function stopHref(tripId: string, day: string | null, itemId: string): st
 /** Adding to the trip in your own words (design 14), from a day or from the trip. */
 export function addHref(tripId: string, day?: string | null): string {
   return `#add/${encodeURIComponent(tripId)}${day === undefined ? "" : `/${day ?? "none"}`}`
+}
+
+/** Wedding replies, for the hosts (design 28). */
+export function guestsHref(tripId: string): string {
+  return `#guests/${encodeURIComponent(tripId)}`
 }
 
 /** Who is on the trip (design 19). */
@@ -168,6 +173,8 @@ function routeFromHash(hash: string): Route {
   if (money) return { screen: "money", tripId: decodeURIComponent(money[1]!) }
   const cost = /^#cost\/([^/]+)(?:\/([^/]+))?$/.exec(hash)
   if (cost) return { screen: "cost", tripId: decodeURIComponent(cost[1]!), ...(cost[2] ? { itemId: decodeURIComponent(cost[2]) } : {}) }
+  const guests = /^#guests\/([^/]+)$/.exec(hash)
+  if (guests) return { screen: "guests", tripId: decodeURIComponent(guests[1]!) }
   const people = /^#people\/([^/]+)$/.exec(hash)
   if (people) return { screen: "people", tripId: decodeURIComponent(people[1]!) }
   const stop = /^#stop\/([^/]+)\/(\d{4}-\d{2}-\d{2}|none)\/([^/]+)$/.exec(hash)
@@ -219,7 +226,7 @@ export function useScreen(): Screen {
   return useRoute().screen
 }
 
-export function goTo(screen: Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "book" | "climb" | "battery" | "invite" | "checkin" | "savemap" | "stop" | "add" | "people">) {
+export function goTo(screen: Exclude<Screen, "trip" | "day" | "ticket" | "money" | "cost" | "packing" | "ideas" | "clash" | "history" | "story" | "drive" | "hut" | "book" | "climb" | "battery" | "invite" | "checkin" | "savemap" | "stop" | "add" | "people" | "guests">) {
   location.hash = HASHES[screen]
 }
 

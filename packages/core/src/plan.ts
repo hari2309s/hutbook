@@ -3,6 +3,7 @@ import type { Cost } from "./money.js"
 import type { Companion, PackItem } from "./packing.js"
 import type { DriveLeg } from "./drive.js"
 import type { BookPage, HutDetails } from "./hut.js"
+import type { Guest } from "./wedding.js"
 
 // The plan document: one per trip, shared with everyone planning it.
 // docs/ARCHITECTURE.md, "Data and conflict rules". Rules kept here:
@@ -79,6 +80,8 @@ export type PlanItem = {
   options?: Record<string, ItemOption>
   /** Which idea each person picked, keyed by person. Each writes only their own. */
   picks?: Record<PersonId, string>
+  /** A part guests are invited to (design 27). */
+  forGuests?: boolean
 }
 
 export type ItemOption = { id: string; text: string; by: PersonId; addedAt: string; archived?: boolean }
@@ -125,6 +128,8 @@ export type PlanDoc = {
    * someone back sets `back`; the entry itself stays.
    */
   removed?: Record<PersonId, { by: PersonId; at: string; back?: string }>
+  /** Guests of a celebration, keyed by id (wedding.ts, designs 27 and 28). */
+  guests?: Record<string, Guest>
 }
 
 export type NumberUse = "police" | "ambulance" | "fire" | "general"

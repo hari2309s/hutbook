@@ -84,3 +84,21 @@ export async function sendFile(file: File): Promise<SendResult> {
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
   return "downloading"
 }
+
+/** Hands text to the share sheet, or copies it where there's none. Never says it arrived. */
+export async function sendText(text: string): Promise<"shared" | "copied" | "cancelled" | "failed"> {
+  if (navigator.share) {
+    try {
+      await navigator.share({ text })
+      return "shared"
+    } catch (e) {
+      if (e instanceof DOMException && e.name === "AbortError") return "cancelled"
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(text)
+    return "copied"
+  } catch {
+    return "failed"
+  }
+}
