@@ -100,7 +100,41 @@ export function decodePlanFile(file: Uint8Array): { header: TripFileHeader; docu
   if (doc.schemaVersion > PLAN_SCHEMA_VERSION) {
     throw new TripFileError("This trip file needs a newer version of the app.")
   }
+  if (!planLooksRight(doc as unknown as Record<string, unknown>)) throw new TripFileError("This trip file has something in it the app can't read.")
   return { header, document, name: doc.name }
+}
+
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v)
+const isString = (v: unknown): v is string => typeof v === "string"
+const inRange = (v: unknown, max: number) => typeof v === "number" && Number.isFinite(v) && Math.abs(v) <= max
+
+/** A place's position is two real numbers on the globe, and its words are words. */
+function placeLooksRight(p: unknown): boolean {
+  return isObject(p) && isString(p.name) && isString(p.source) && inRange(p.lat, 90) && inRange(p.lon, 180)
+}
+
+const timeLooksRight = (t: unknown) => t === undefined || (isObject(t) && isString(t.local) && isString(t.tz))
+
+/**
+ * The shape of the parts a trip page or screen shows: a file made by hand
+ * could put anything in them. Fields added later are left alone.
+ */
+function planLooksRight(doc: Record<string, unknown>): boolean {
+  if (doc.where !== undefined && !placeLooksRight(doc.where)) return false
+  if (doc.dates !== null && doc.dates !== undefined && !(isObject(doc.dates) && isString(doc.dates.start) && isString(doc.dates.end))) return false
+  if (doc.dayTitles !== undefined && !(isObject(doc.dayTitles) && Object.values(doc.dayTitles).every(isString))) return false
+  if (doc.members !== undefined && !(isObject(doc.members) && Object.values(doc.members).every((m) => isObject(m) && isString(m.name)))) return false
+  if (!isObject(doc.items)) return false
+  return Object.values(doc.items).every(
+    (i) =>
+      isObject(i) &&
+      isString(i.kind) &&
+      isString(i.text) &&
+      (i.place === undefined || placeLooksRight(i.place)) &&
+      timeLooksRight(i.time) &&
+      timeLooksRight(i.until) &&
+      (i.note === undefined || isString(i.note)),
+  )
 }
 
 /** The checks every trip file gets: format, damage, header. */
