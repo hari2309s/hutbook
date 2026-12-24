@@ -5,6 +5,7 @@ import type { Device } from "../sync/device.js"
 import { createTrip } from "../sync/trips.js"
 import { PlaceInput } from "../places/PlaceInput.js"
 import { deviceWord } from "../deviceWord.js"
+import { TickBox } from "../ui/Tick.js"
 
 // Design 11 (D31): where, when and what kind. "When" is two date boxes side
 // by side, so the phone's own date picker does the work and the days can be
@@ -17,15 +18,6 @@ const KIND_DETAILS: Record<TripKind, string> = {
   car: "Drive legs, driver swaps, charging stops",
   family: "Packing lists, shorter days",
   celebration: "Guest page and replies",
-}
-
-/** Short words for a kind, on the labels in Your trips. */
-export const KIND_TAGS: Record<TripKind, string> = {
-  remote: "Far from roads",
-  train: "Train",
-  car: "Car",
-  family: "Family",
-  celebration: "Celebration",
 }
 
 export const KIND_LABELS: Record<TripKind, string> = {
@@ -129,17 +121,6 @@ export function KindChoices({ f, set }: { f: TripFields; set: (f: TripFields) =>
         {f.kinds.length === 0 ? "Nothing chosen: you get a plain plan" : `${f.kinds.length} ${f.kinds.length === 1 ? "kind" : "kinds"} chosen`}. You can change this at any time.
       </p>
     </fieldset>
-  )
-}
-
-/** The square tick box from the designs: ink when ticked, with a light tick. */
-export function TickBox({ on }: { on: boolean }) {
-  return (
-    <span className={`tick-box${on ? " on" : ""}`} aria-hidden="true">
-      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M3 9.5L7.5 14L15 4.5" />
-      </svg>
-    </span>
   )
 }
 

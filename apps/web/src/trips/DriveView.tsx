@@ -8,7 +8,7 @@ import { appear, expand, stagger } from "../motion.js"
 import { tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
-import { formatDay } from "./format.js"
+import { formatDay, kmWords } from "./format.js"
 import { nameOf } from "./money.js"
 import { Headline } from "../Headline.js"
 
@@ -23,14 +23,6 @@ export function DriveView({ device, tripId, day }: { device: Device; tripId: str
   if (opening.state === "failed") return <p className="alert">{opening.error}</p>
   if (!plan || opening.state !== "open") return null
   return <Drive device={device} tripId={tripId} day={day} plan={plan} handle={opening.value} />
-}
-
-/** "140 km", "8.5 km", "under 1 km". Rounded, because a straight line is only a guide. */
-export function kmWords(km: number): string {
-  if (km < 1) return "under 1 km"
-  if (km < 10) return `${km.toFixed(1).replace(/\.0$/, "")} km`
-  if (km < 100) return `${Math.round(km)} km`
-  return `${Math.round(km / 10) * 10} km`
 }
 
 const stopName = (i: { text: string; place?: { name: string } }) => (i.text || i.place?.name || "A stop").split(",")[0]!

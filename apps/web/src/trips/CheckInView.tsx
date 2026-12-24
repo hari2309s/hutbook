@@ -11,7 +11,7 @@ import { sendFile } from "../sync/tripFile.js"
 import { useCheckIn, writeCheckIn, type CheckInSetup } from "../platform/checkin.js"
 import type { Device } from "../sync/device.js"
 import { useDoc, usePlan } from "../sync/trips.js"
-import { formatDay, todayString } from "./format.js"
+import { clockTime, formatDay, todayString } from "./format.js"
 import { TripTabletMap } from "../maps/TabletMap.js"
 import { deviceWord } from "../deviceWord.js"
 
@@ -43,9 +43,10 @@ export function CheckInView({ device, tripId }: { device: Device; tripId: string
 }
 
 /** "Sun 22 Aug, 20:00" in this phone's time. */
+/** "Mon 9 Aug, 18:00", never "today": these words go into a message read later. */
 function when(iso: string): string {
   const d = new Date(iso)
-  return `${formatDay(todayString(d))}, ${d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
+  return `${formatDay(todayString(d))}, ${clockTime(d)}`
 }
 
 /** A local "YYYY-MM-DDTHH:MM" for a datetime input. */

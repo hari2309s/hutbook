@@ -1,5 +1,5 @@
 import { words } from "../errorWords.js"
-import { along, climbBetween, itemsOn, nearestPoint, steepestDown, sunset, tripDays, type PlanDoc } from "@hutbook/core"
+import { along, climbBetween, dayNumber, itemsOn, nearestPoint, steepestDown, sunset, type PlanDoc } from "@hutbook/core"
 import { motion } from "motion/react"
 import { useRef, useState } from "react"
 import { clock, lastPosition, locate, useMyPosition } from "../maps/myPosition.js"
@@ -10,8 +10,7 @@ import { heightsAlong, HEIGHTS_SOURCE, TooFar } from "../platform/heights.js"
 import { readGpx, useTrack, writeTrack, type SavedTrack } from "../platform/trackStore.js"
 import type { Device } from "../sync/device.js"
 import { useDoc, usePlan } from "../sync/trips.js"
-import { kmWords } from "./DriveView.js"
-import { formatDay, todayString } from "./format.js"
+import { dayWhen, formatDay, kmWords } from "./format.js"
 import { deviceWord } from "../deviceWord.js"
 
 // Design 41: the day's climb, from a GPX track someone loaded and heights
@@ -26,11 +25,6 @@ export function ClimbView({ device, tripId, day }: { device: Device; tripId: str
   if (opening.state === "failed") return <p className="alert">{opening.error}</p>
   if (!plan || track === undefined) return null
   return <Climb device={device} tripId={tripId} day={day} plan={plan} track={track} />
-}
-
-/** The day number in the trip: "Day 4". */
-export function dayNumber(plan: PlanDoc, day: string): number {
-  return tripDays(plan).indexOf(day) + 1
 }
 
 function Climb({ device, tripId, day, plan, track }: { device: Device; tripId: string; day: string; plan: PlanDoc; track: SavedTrack | null }) {
@@ -273,7 +267,8 @@ function Profile({ plan, day, track }: { plan: PlanDoc; day: string; track: Save
   )
 }
 
+/** "today", or "on Mon 9 Aug". */
 function when(iso: string): string {
-  const d = new Date(iso)
-  return todayString(d) === todayString() ? "today" : `on ${formatDay(todayString(d))}`
+  const day = dayWhen(iso)
+  return day === "today" ? day : `on ${day}`
 }

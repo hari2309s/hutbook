@@ -8,6 +8,7 @@ import { planAt, planSteps } from "../sync/history.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
 import { money, nameOf } from "./money.js"
 import { deviceWord } from "../deviceWord.js"
+import { rowWhen } from "./format.js"
 
 // Design 19: who is on the trip, and taking someone off. Taking someone off
 // stops phones that have the change from syncing the trip with them. It
@@ -69,7 +70,7 @@ function People({ device, tripId, handle }: { device: Device; tripId: string; ha
                 <span className="row-name">{name}</span>
                 <span className="row-sub">
                   {starter === p ? "Started this trip. " : "Can edit. "}
-                  {last ? `Last change ${when(last)}` : "No changes yet"}
+                  {last ? `Last change ${rowWhen(last)}` : "No changes yet"}
                 </span>
               </span>
               <button type="button" className="outline-button" aria-expanded={asking === p} onClick={() => setAsking(asking === p ? undefined : p)}>
@@ -121,7 +122,7 @@ function People({ device, tripId, handle }: { device: Device; tripId: string; ha
               <li key={p}>
                 <span>
                   <span className="row-name">{nameOf(plan, p, me)}</span>
-                  <span className="row-sub">Taken off by {nameOf(plan, plan.removed![p]!.by, me)}, {when(Date.parse(plan.removed![p]!.at))}</span>
+                  <span className="row-sub">Taken off by {nameOf(plan, plan.removed![p]!.by, me)}, {rowWhen(plan.removed![p]!.at)}</span>
                 </span>
                 <button type="button" className="outline-button" onClick={() => void changePlan(handle, bringBackPerson(p, new Date().toISOString())).catch(() => setError(`This ${deviceWord()} couldn’t store that.`))}>
                   Bring back
@@ -139,8 +140,3 @@ function People({ device, tripId, handle }: { device: Device; tripId: string; ha
   )
 }
 
-function when(ms: number) {
-  const d = new Date(ms)
-  const time = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`
-  return new Date().toDateString() === d.toDateString() ? `today ${time}` : `${d.getDate()}/${d.getMonth() + 1} ${time}`
-}

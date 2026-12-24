@@ -4102,7 +4102,7 @@ h1[tabindex="-1"]:focus-visible {
 
 .book-row {
   display: grid;
-  grid-template-columns: 62px minmax(0, 1fr);
+  grid-template-columns: 62px minmax(0, 1fr) auto;
   min-height: 62px;
   color: var(--ink);
   line-height: 1.2;
@@ -4150,6 +4150,16 @@ h1[tabindex="-1"]:focus-visible {
 .book-who {
   color: var(--muted);
   font-size: 15px;
+}
+
+.book-archive {
+  align-self: center;
+  margin: 8px 8px 8px 0;
+}
+
+.book-archived-words {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .book-empty {
@@ -6192,6 +6202,12 @@ a.change-link {
   white-space: nowrap;
 }
 
+.guests-buttons {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
 .guests-list li,
 .guests-names li {
   display: flex;
@@ -6624,161 +6640,29 @@ a.change-link {
   /* Screens about lists, forms or codes: two columns under one headline.
      The content flows down the left column, then the right one; a block is
      never split between them. A short screen stays one column, and a form
-     on its own splits its fields. */
-  :is(.app[data-screen="search"],
-  .app[data-screen="new"],
-  .app[data-screen="ticket"],
-  .app[data-screen="ideas"],
-  .app[data-screen="people"],
-  .app[data-screen="invite"],
-  .app[data-screen="money"],
-  .app[data-screen="cost"],
-  .app[data-screen="history"],
-  .app[data-screen="guests"],
-  .app[data-screen="sync"],
-  .app[data-screen="file"],
-  .app[data-screen="card"],
-  .app[data-screen="battery"],
-  .app[data-screen="climb"],
-  .app[data-screen="book"],
-  .app[data-screen="test"],
-  .app[data-screen="list"],
-  .app[data-screen="clash"],
-  .app[data-screen="account"],
-  .app[data-screen="login"]) .page {
+     on its own splits its fields. App.tsx says which screens these are.
+     Clashes (design 10) get the wide page but stay one column. */
+  .app.two-columns .page,
+  .app[data-screen="clash"] .page {
     max-width: calc(420px * 2 + 50px + var(--gutter) * 2);
   }
 
-  :is(.app[data-screen="search"],
-  .app[data-screen="new"],
-  .app[data-screen="ticket"],
-  .app[data-screen="ideas"],
-  .app[data-screen="people"],
-  .app[data-screen="invite"],
-  .app[data-screen="money"],
-  .app[data-screen="cost"],
-  .app[data-screen="history"],
-  .app[data-screen="guests"],
-  .app[data-screen="sync"],
-  .app[data-screen="file"],
-  .app[data-screen="card"],
-  .app[data-screen="battery"],
-  .app[data-screen="climb"],
-  .app[data-screen="book"],
-  .app[data-screen="test"],
-  .app[data-screen="list"],
-  .app[data-screen="account"],
-  .app[data-screen="login"]) .page > div > :is(section, form):has(> :nth-child(5)),
-  :is(.app[data-screen="search"],
-  .app[data-screen="new"],
-  .app[data-screen="ticket"],
-  .app[data-screen="ideas"],
-  .app[data-screen="people"],
-  .app[data-screen="invite"],
-  .app[data-screen="money"],
-  .app[data-screen="cost"],
-  .app[data-screen="history"],
-  .app[data-screen="guests"],
-  .app[data-screen="sync"],
-  .app[data-screen="file"],
-  .app[data-screen="card"],
-  .app[data-screen="battery"],
-  .app[data-screen="climb"],
-  .app[data-screen="book"],
-  .app[data-screen="test"],
-  .app[data-screen="list"],
-  .app[data-screen="account"],
-  .app[data-screen="login"]) .page > div > section > form:only-child {
+  .app.two-columns .page > div > :is(section, form):has(> :nth-child(5)),
+  .app.two-columns .page > div > section > form:only-child {
     columns: 2;
     column-gap: 50px;
   }
 
-  :is(.app[data-screen="search"],
-  .app[data-screen="new"],
-  .app[data-screen="ticket"],
-  .app[data-screen="ideas"],
-  .app[data-screen="people"],
-  .app[data-screen="invite"],
-  .app[data-screen="money"],
-  .app[data-screen="cost"],
-  .app[data-screen="history"],
-  .app[data-screen="guests"],
-  .app[data-screen="sync"],
-  .app[data-screen="file"],
-  .app[data-screen="card"],
-  .app[data-screen="battery"],
-  .app[data-screen="climb"],
-  .app[data-screen="book"],
-  .app[data-screen="test"],
-  .app[data-screen="list"],
-  .app[data-screen="account"],
-  .app[data-screen="login"]) .page > div > :is(section, form):not(:has(> :nth-child(5))):not(:has(> form:only-child)) {
+  .app.two-columns .page > div > :is(section, form):not(:has(> :nth-child(5))):not(:has(> form:only-child)) {
     max-width: 520px;
   }
 
-  :is(.app[data-screen="search"],
-  .app[data-screen="new"],
-  .app[data-screen="ticket"],
-  .app[data-screen="ideas"],
-  .app[data-screen="people"],
-  .app[data-screen="invite"],
-  .app[data-screen="money"],
-  .app[data-screen="cost"],
-  .app[data-screen="history"],
-  .app[data-screen="guests"],
-  .app[data-screen="sync"],
-  .app[data-screen="file"],
-  .app[data-screen="card"],
-  .app[data-screen="battery"],
-  .app[data-screen="climb"],
-  .app[data-screen="book"],
-  .app[data-screen="test"],
-  .app[data-screen="list"],
-  .app[data-screen="account"],
-  .app[data-screen="login"]) .page > div > :is(section, form) > *,
-  :is(.app[data-screen="search"],
-  .app[data-screen="new"],
-  .app[data-screen="ticket"],
-  .app[data-screen="ideas"],
-  .app[data-screen="people"],
-  .app[data-screen="invite"],
-  .app[data-screen="money"],
-  .app[data-screen="cost"],
-  .app[data-screen="history"],
-  .app[data-screen="guests"],
-  .app[data-screen="sync"],
-  .app[data-screen="file"],
-  .app[data-screen="card"],
-  .app[data-screen="battery"],
-  .app[data-screen="climb"],
-  .app[data-screen="book"],
-  .app[data-screen="test"],
-  .app[data-screen="list"],
-  .app[data-screen="account"],
-  .app[data-screen="login"]) .page > div > section > form:only-child > * {
+  .app.two-columns .page > div > :is(section, form) > *,
+  .app.two-columns .page > div > section > form:only-child > * {
     break-inside: avoid;
   }
 
-  :is(.app[data-screen="search"],
-  .app[data-screen="new"],
-  .app[data-screen="ticket"],
-  .app[data-screen="ideas"],
-  .app[data-screen="people"],
-  .app[data-screen="invite"],
-  .app[data-screen="money"],
-  .app[data-screen="cost"],
-  .app[data-screen="history"],
-  .app[data-screen="guests"],
-  .app[data-screen="sync"],
-  .app[data-screen="file"],
-  .app[data-screen="card"],
-  .app[data-screen="battery"],
-  .app[data-screen="climb"],
-  .app[data-screen="book"],
-  .app[data-screen="test"],
-  .app[data-screen="list"],
-  .app[data-screen="account"],
-  .app[data-screen="login"]) .page > div > section > .headline {
+  .app.two-columns .page > div > section > .headline {
     column-span: all;
   }
 
@@ -7507,4 +7391,11 @@ a.change-link {
   .side-menu .download-bar {
     background: var(--highlight);
   }
+}
+
+/* AM or PM under a planned time in a narrow time column, where this phone uses them. */
+.time-period {
+  display: block;
+  font-size: 14px;
+  line-height: 1.2;
 }

@@ -21,6 +21,7 @@ import { finishSetup, useSetup } from "./platform/setup.js"
 import type { Device } from "./sync/device.js"
 import { makeRecoveryFile, restoreFromFile } from "./sync/recovery.js"
 import { deviceWord } from "./deviceWord.js"
+import { clockTime, savedWhen } from "./trips/format.js"
 
 // The optional account (D21): sign up or log in with Google or an email,
 // then keep a copy of your trips online. Nothing here is needed to plan.
@@ -217,7 +218,7 @@ function SignedIn({ device, email, via }: { device: Device; email?: string; via:
     try {
       await uploadBackup(await makeRecoveryFile(device))
       // Said only once the server has it (rule 2).
-      setDone(`Copy saved online at ${clock(new Date())}.`)
+      setDone(`Copy saved online at ${clockTime(new Date())}.`)
     } catch (e) {
       setError(`Not saved online: ${words(e)}`)
       return setBusy(undefined)
@@ -264,7 +265,7 @@ function SignedIn({ device, email, via }: { device: Device; email?: string; via:
             ? "Checking…"
             : info === null
               ? "No copy online yet."
-              : `Saved ${when(info.savedAt)}${info.size ? `, ${size(info.size)}` : ""}.`}
+              : `Saved ${savedWhen(info.savedAt)}${info.size ? `, ${size(info.size)}` : ""}.`}
       </p>
       <p className="hint">It isn’t updated on its own. Back up again after changes.</p>
 
@@ -314,17 +315,6 @@ function SignedIn({ device, email, via }: { device: Device; email?: string; via:
       <p className="hint">Signing out keeps your trips on this {deviceWord()} and the copy online.</p>
     </motion.section>
   )
-}
-
-function clock(d: Date): string {
-  return d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
-}
-
-function when(iso: string): string {
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return "earlier"
-  const today = new Date().toDateString() === d.toDateString()
-  return today ? `today at ${clock(d)}` : `${d.toLocaleDateString(undefined, { day: "numeric", month: "long" })} at ${clock(d)}`
 }
 
 function size(bytes: number): string {

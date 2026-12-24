@@ -1,5 +1,6 @@
 import {
   addGuest,
+  archivedGuests,
   guestPage,
   guestParts,
   guests,
@@ -8,6 +9,7 @@ import {
   readReplyCode,
   replies,
   setForGuests,
+  setGuestArchived,
   setGuestReply,
   tripDays,
   type Guest,
@@ -19,8 +21,9 @@ import { Headline } from "../Headline.js"
 import { drawMap } from "../safety/latePage.js"
 import type { Device } from "../sync/device.js"
 import { sendFile, sendText } from "../sync/tripFile.js"
+import { keep } from "../sync/saving.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
-import { formatDay, formatLongDay } from "./format.js"
+import { formatDay, formatLongDay, planClock, rowWhen } from "./format.js"
 import { deviceWord } from "../deviceWord.js"
 
 // Design 28: wedding replies, for the hosts. With no server (D34): each guest
@@ -57,6 +60,7 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
   const r = replies(plan)
   const parts = guestParts(plan)
   const list = guests(plan)
+  const archived = archivedGuests(plan)
   const first = parts[0]?.slot.day
   const host = device.identity.displayName || "the hosts"
   const fail = (what: string) => () => {
@@ -113,6 +117,14 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
       setPasted("")
       setSaid(`${g.name}’s reply is in.`)
     }, fail("The reply wasn’t put in."))
+  }
+
+  // Archived, never deleted: a guest taken off waits under Archived guests.
+  const archive = (g: Guest, on: boolean) => {
+    setSaid("")
+    setError("")
+    setAt("top")
+    void keep(changePlan(handle, setGuestArchived(g.id, on)), setError)
   }
 
   const remind = async () => {
@@ -184,7 +196,7 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
               <li key={p.item.id}>
                 <span>
                   {p.item.text}
-                  {p.item.time ? `, ${p.item.time.local.slice(-5)}` : ""}
+                  {p.item.time ? `, ${planClock(p.item.time.local)}` : ""}
                 </span>
                 <span className="figure">{p.yes}</span>
               </li>
@@ -207,7 +219,7 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
           {r.cantEat.length === 1 ? "One of them" : `${r.cantEat.length} of them`} can’t eat something: {r.cantEat.map((c) => `${c.name} (${c.what})`).join(", ")}.
         </p>
       )}
-      <p className="hint">{r.lastArrived ? `Last reply put in ${when(r.lastArrived)}.` : "No replies put in yet."} Counts come from the replies pasted here.</p>
+      <p className="hint">{r.lastArrived ? `Last reply put in ${rowWhen(r.lastArrived, " at ")}.` : "No replies put in yet."} Counts come from the replies pasted here.</p>
 
       {at === "top" && messages}
 
@@ -235,13 +247,33 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
                 <span className="row-name">{g.name}</span>
                 <span className="row-sub">{answerWords(plan, g)}</span>
               </span>
-              <button type="button" className="outline-button" disabled={parts.length === 0} onClick={() => void sendPage(g)}>
-                Send page
-              </button>
+              <span className="guests-buttons">
+                <button type="button" className="outline-button" disabled={parts.length === 0} onClick={() => void sendPage(g)}>
+                  Send page
+                </button>
+                <button type="button" className="outline-button" onClick={() => archive(g, true)}>
+                  Archive
+                </button>
+              </span>
             </li>
           ))}
           {list.length === 0 && <li className="hint">No guests yet.</li>}
         </ul>
+      )}
+      {show === "names" && archived.length > 0 && (
+        <details className="archived">
+          <summary>Archived guests ({archived.length})</summary>
+          <ul className="plain-list">
+            {archived.map((g) => (
+              <li key={g.id} className="archived-row">
+                <span>{g.name}</span>
+                <button type="button" className="outline-button" onClick={() => archive(g, false)}>
+                  Bring back
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
 
       <h2 className="guests-heading">Paste a reply</h2>
@@ -295,7 +327,7 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
                     <span className="row-name">{i.text}</span>
                     <span className="row-sub">
                       {formatDay(d)}
-                      {i.time ? `, ${i.time.local.slice(-5)}` : ""}
+                      {i.time ? `, ${planClock(i.time.local)}` : ""}
                     </span>
                   </span>
                 </label>
@@ -314,8 +346,3 @@ function answerWords(plan: PlanDoc, g: Guest): string {
   return [a.join(", "), g.reply.food && g.reply.food !== "all" ? FOOD[g.reply.food] : ""].filter(Boolean).join(". ")
 }
 
-function when(iso: string) {
-  const d = new Date(iso)
-  const time = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`
-  return new Date().toDateString() === d.toDateString() ? `today at ${time}` : `${d.getDate()}/${d.getMonth() + 1} at ${time}`
-}

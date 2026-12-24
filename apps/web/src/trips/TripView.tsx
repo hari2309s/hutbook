@@ -22,10 +22,10 @@ import { batteryHref, checkInHref, climbHref, clashHref, goTo, historyHref, idea
 import type { Device } from "../sync/device.js"
 import { archiveTrip, changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
 import { couldntStore, keep } from "../sync/saving.js"
-import { countLabel, formatDay, formatDayNumber, formatLongDay, formatMidDay, formatWeekday, todayString, whoAdded } from "./format.js"
+import { countLabel, formatDay, formatDayNumber, formatLongDay, formatMidDay, formatWeekday, kmWords, todayString, whoAdded } from "./format.js"
+import { PlanTime } from "./PlanTime.js"
 import { ShareTrip } from "./TripFiles.js"
 import { TripMap } from "../maps/TripMap.js"
-import { kmWords } from "./DriveView.js"
 import { OfflineCheck } from "./OfflineCheck.js"
 import { tripPoints, tripStops } from "./points.js"
 import { useEmergencyLookup } from "../safety/numbers.js"
@@ -211,7 +211,7 @@ function DayPanel({ tripId, plan, me, day }: { tripId: string; plan: PlanDoc; me
           <ul className="day-panel-items" aria-label="The whole day">
             {items.map((i) => (
               <li key={i.id}>
-                <span className="day-panel-time figure">{i.time?.local.slice(-5) ?? ""}</span>
+                <span className="day-panel-time figure">{i.time && <PlanTime local={i.time.local} />}</span>
                 <span className="day-panel-what">{i.text || i.place?.name || "(no words)"}</span>
               </li>
             ))}

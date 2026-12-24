@@ -2,7 +2,7 @@ import { addPlanItem, itemsOn, straightKm, tripDays, type Place, type PlanDoc } 
 import type { TripHandle } from "../sync/trips.js"
 import { useEffect, useState } from "react"
 import { Headline } from "../Headline.js"
-import { Tick } from "../ListView.js"
+import { Tick } from "../ui/Tick.js"
 import { tripHref, navigate } from "../nav.js"
 import { searchTowns, type PlaceHit } from "../places/search.js"
 import type { Device } from "../sync/device.js"

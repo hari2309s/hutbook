@@ -15,7 +15,9 @@ import { usePalette } from "./platform/theme.js"
 import { setStretch, useStretch } from "./platform/stretch.js"
 import { deviceWord } from "./deviceWord.js"
 import { ShareTrips } from "./ShareTrips.js"
+import { Switch } from "./ui/Switch.js"
 import { words } from "./errorWords.js"
+import { arrivedWhen } from "./trips/format.js"
 
 // Sync side by side, no internet: this phone shows a code, the other scans it
 // and shows one back, and this phone scans that. Pasting works too.
@@ -341,13 +343,6 @@ function SyncingView({ arrivals, peer }: { arrivals: Syncing; peer: string }) {
 }
 
 /** When a change was made, by the clock of the phone that made it. */
-function arrivedWhen(ms: number) {
-  const d = new Date(ms)
-  const time = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`
-  const today = new Date().toDateString() === d.toDateString()
-  return today ? `today ${time}` : `${d.toLocaleDateString(undefined, { day: "numeric", month: "short" })} ${time}`
-}
-
 function Steps({ steps }: { steps: string[] }) {
   return (
     <ol className="numbered sync-steps" aria-label="Steps">
@@ -360,17 +355,6 @@ function Steps({ steps }: { steps: string[] }) {
         </li>
       ))}
     </ol>
-  )
-}
-
-/** The square switch from the designs (D31): ink when on, with the square on the right. */
-export function Switch({ on }: { on: boolean }) {
-  const c = usePalette()
-  return (
-    <svg aria-hidden="true" width="50" height="28" viewBox="0 0 50 28" className="switch">
-      <motion.rect x="0.75" y="0.75" width="48.5" height="26.5" rx="4" strokeWidth="1.5" stroke={c.ink} initial={false} animate={{ fill: on ? c.ink : c.card }} transition={quick} />
-      <motion.rect y="6" width="16" height="16" rx="2" initial={false} animate={{ x: on ? 28 : 6, fill: on ? c.card : c.ink }} transition={settle} />
-    </svg>
   )
 }
 

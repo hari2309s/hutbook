@@ -83,6 +83,13 @@ export function guests(d: PlanDoc): Guest[] {
     .sort((a, b) => a.name.localeCompare(b.name))
 }
 
+/** Archived guests, to bring back. */
+export function archivedGuests(d: PlanDoc): Guest[] {
+  return Object.values(d.guests ?? {})
+    .filter((g) => g.archived)
+    .sort((a, b) => a.name.localeCompare(b.name))
+}
+
 /** The parts one guest is invited to. */
 export function partsFor(d: PlanDoc, g: Guest): PlanItem[] {
   const all = guestParts(d)
@@ -130,17 +137,9 @@ const PREFIX = "HUTBOOK-REPLY "
 
 export type ReplyCode = { trip: string; guest: string; answers: Record<string, Answer>; food?: Food; cantEat?: string; madeAt: string }
 
-// Base64url by hand: core has no browser or Node globals (globals.d.ts).
+// The guest page writes the code (guestPage.ts). Base64url read by hand:
+// core has no browser or Node globals (globals.d.ts).
 const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
-function b64(s: string): string {
-  const bytes = new TextEncoder().encode(s)
-  let out = ""
-  for (let i = 0; i < bytes.length; i += 3) {
-    const n = (bytes[i]! << 16) | ((bytes[i + 1] ?? 0) << 8) | (bytes[i + 2] ?? 0)
-    out += ABC[(n >> 18) & 63]! + ABC[(n >> 12) & 63]! + (i + 1 < bytes.length ? ABC[(n >> 6) & 63]! : "") + (i + 2 < bytes.length ? ABC[n & 63]! : "")
-  }
-  return out
-}
 function unb64(s: string): string {
   const bytes: number[] = []
   let n = 0
@@ -156,10 +155,6 @@ function unb64(s: string): string {
     }
   }
   return new TextDecoder().decode(Uint8Array.from(bytes))
-}
-
-export function replyCode(r: ReplyCode): string {
-  return PREFIX + b64(JSON.stringify({ v: 1, t: r.trip, g: r.guest, a: r.answers, f: r.food, c: r.cantEat, m: r.madeAt }))
 }
 
 /** Finds a reply code anywhere in pasted text, or nothing. */

@@ -51,17 +51,28 @@ export function addBookPage(itemId: string, pageId: string, page: BookPage): Pla
   }
 }
 
-export function archiveBookPage(itemId: string, pageId: string): PlanChange {
+/** Archives a page, or brings one back. */
+export function setBookPageArchived(itemId: string, pageId: string, archived: boolean): PlanChange {
   return (d) => {
     const p = d.hutBook?.[itemId]?.[pageId]
-    if (p) p.archived = true
+    if (!p) return
+    if (archived) p.archived = true
+    else if (p.archived) delete p.archived
   }
 }
 
 /** The pages for a hut, newest first, leaving out archived ones. */
 export function bookPages(doc: PlanDoc, itemId: string): (BookPage & { id: string })[] {
+  return pagesOf(doc, itemId).filter((p) => !p.archived)
+}
+
+/** The archived pages for a hut, newest first. */
+export function archivedBookPages(doc: PlanDoc, itemId: string): (BookPage & { id: string })[] {
+  return pagesOf(doc, itemId).filter((p) => p.archived)
+}
+
+function pagesOf(doc: PlanDoc, itemId: string): (BookPage & { id: string })[] {
   return Object.entries(doc.hutBook?.[itemId] ?? {})
-    .filter(([, p]) => !p.archived)
     .map(([id, p]) => ({ ...p, id }))
     .sort((a, b) => (b.day + b.at).localeCompare(a.day + a.at))
 }

@@ -2,10 +2,10 @@ import { words } from "./errorWords.js"
 import type { ListItem } from "@hutbook/core"
 import { AnimatePresence, Reorder, motion, useDragControls } from "motion/react"
 import { useEffect, useRef, useState } from "react"
-import { appear, expand, quick, settle } from "./motion.js"
+import { appear, expand, settle } from "./motion.js"
 import { useSharedList, type Device, type ListState } from "./sync/device.js"
 import { useSavesPending } from "./sync/saving.js"
-import { usePalette } from "./platform/theme.js"
+import { Tick } from "./ui/Tick.js"
 
 type Save = (action: Promise<void>) => Promise<boolean>
 
@@ -278,35 +278,5 @@ function Row(props: {
         )}
       </AnimatePresence>
     </Reorder.Item>
-  )
-}
-
-/** The checkbox from the packing design: slate fill and a tick that draws in. */
-export function Tick({ on }: { on: boolean }) {
-  const c = usePalette()
-  return (
-    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
-      <motion.rect
-        x="2"
-        y="2"
-        width="20"
-        height="20"
-        rx="3"
-        stroke={c.action}
-        strokeWidth="2"
-        initial={false}
-        animate={{ fill: on ? c.action : c.card }}
-        transition={quick}
-      />
-      <motion.path
-        d="M7 12.5L10.5 16L17 8.5"
-        fill="none"
-        stroke={c.onAction}
-        strokeWidth="2.6"
-        initial={false}
-        animate={{ pathLength: on ? 1 : 0, opacity: on ? 1 : 0 }}
-        transition={quick}
-      />
-    </svg>
   )
 }

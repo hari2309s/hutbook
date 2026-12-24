@@ -1,11 +1,12 @@
 import { words } from "../errorWords.js"
-import { addBookPage, bookPages, type PlanDoc, type PlanItem } from "@hutbook/core"
+import { addBookPage, archivedBookPages, bookPages, setBookPageArchived, type PlanDoc, type PlanItem } from "@hutbook/core"
 import type { TripHandle } from "../sync/trips.js"
 import { motion } from "motion/react"
 import { useState } from "react"
 import { appear, stagger } from "../motion.js"
 import { hutHref, tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
+import { keep } from "../sync/saving.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
 import { formatDay, formatDayNumber, formatMonthShort, formatWeekday, todayString } from "./format.js"
 import { nameOf } from "./money.js"
@@ -40,6 +41,7 @@ export function BookView({ device, tripId, itemId }: { device: Device; tripId: s
 function Book({ device, tripId, plan, item, handle }: { device: Device; tripId: string; plan: PlanDoc; item: PlanItem; handle: TripHandle }) {
   const me = device.identity.deviceId
   const pages = bookPages(plan, item.id)
+  const archived = archivedBookPages(plan, item.id)
   const today = todayString()
   const [text, setText] = useState("")
   const [busy, setBusy] = useState(false)
@@ -61,6 +63,12 @@ function Book({ device, tripId, plan, item, handle }: { device: Device; tripId: 
     }
   }
 
+  // Archived, never deleted: a page taken back waits under Archived pages.
+  const archive = (pageId: string, on: boolean) => {
+    setError(undefined)
+    void keep(changePlan(handle, setBookPageArchived(item.id, pageId, on)), setError)
+  }
+
   return (
     <motion.section aria-label="Hut book" className="book" {...appear}>
       {pages.length > 0 ? (
@@ -76,11 +84,31 @@ function Book({ device, tripId, plan, item, handle }: { device: Device; tripId: 
                 <span className="book-words">{p.text}</span>
                 <span className="book-who">{nameOf(plan, p.by, me)}</span>
               </span>
+              <button type="button" className="outline-button book-archive" onClick={() => archive(p.id, true)}>
+                Archive
+              </button>
             </motion.li>
           ))}
         </ul>
       ) : (
         <p className="book-empty">Nobody on this trip has written in it yet.</p>
+      )}
+      {archived.length > 0 && (
+        <details className="archived">
+          <summary>Archived pages ({archived.length})</summary>
+          <ul className="plain-list">
+            {archived.map((p) => (
+              <li key={p.id} className="archived-row">
+                <span className="book-archived-words">
+                  {formatDay(p.day)}, {nameOf(plan, p.by, me)}: {p.text}
+                </span>
+                <button type="button" className="outline-button" onClick={() => archive(p.id, false)}>
+                  Bring back
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
 
       <form

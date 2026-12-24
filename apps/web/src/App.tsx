@@ -18,6 +18,14 @@ import { deviceSlot } from "./platform/slot.js"
 import { deviceWord } from "./deviceWord.js"
 import { useScreenFocus, useScreenTitle } from "./screenFocus.js"
 
+/** Screens about lists, forms or codes: two columns on a tablet (the
+ *  `two-columns` rules in styles.css). Clashes get the wide page there too,
+ *  but stay one column. */
+const TWO_COLUMNS: ReadonlySet<Screen> = new Set<Screen>([
+  "search", "new", "ticket", "ideas", "people", "invite", "money", "cost", "history", "guests",
+  "sync", "file", "card", "battery", "climb", "book", "test", "list", "account", "login",
+])
+
 /** Each screen keeps its own place when you come back to it. */
 function useScrollPerScreen(screen: Screen) {
   const positions = useRef(new Map<Screen, number>())
@@ -77,7 +85,7 @@ export function App() {
 
   return (
     // The screen's name lets the tablet layouts pick a shape per screen.
-    <div className={`app${firstRun ? " first-run" : ""}`} data-screen={screen}>
+    <div className={`app${firstRun ? " first-run" : ""}${TWO_COLUMNS.has(screen) ? " two-columns" : ""}`} data-screen={screen}>
       <div className="top-fade" aria-hidden="true" />
       <div className="top-bar">
         {back ? (

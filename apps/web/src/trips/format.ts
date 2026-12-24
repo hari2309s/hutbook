@@ -101,10 +101,93 @@ export function tripWhen(dates: PlanDoc["dates"], today: string): { when: TripWh
   return { when: "coming", label }
 }
 
+// Moments (an ISO time or milliseconds), in this phone's time zone. Each
+// line below has its own shape on screen; they share these pieces.
+
+/** "08:10", or "8:10 AM", as this phone shows times. */
+export function clockTime(d: Date): string {
+  return d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
+}
+
+/**
+ * A planned time ("2026-08-09T08:10" or "08:10"), as this phone shows times:
+ * "08:10", or "8:10" with "AM". Never moved to another time zone: it is the
+ * time on the clock where the plan happens.
+ */
+export function planClockParts(local: string): { time: string; period: string } {
+  const m = /(\d{1,2}):(\d{2})$/.exec(local)
+  if (!m) return { time: local, period: "" }
+  const parts = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", timeZone: "UTC" }).formatToParts(new Date(Date.UTC(2000, 0, 1, Number(m[1]), Number(m[2]))))
+  return {
+    time: parts.filter((p) => p.type !== "dayPeriod").map((p) => p.value).join("").trim(),
+    period: parts.filter((p) => p.type === "dayPeriod").map((p) => p.value).join(""),
+  }
+}
+
+/** A planned time on one line: "08:10" or "8:10 AM". */
+export function planClock(local: string): string {
+  const { time, period } = planClockParts(local)
+  return period ? `${time} ${period}` : time
+}
+
+/** A planned day and time: "Mon 9 Aug, 08:10", or just the time if it has no day. */
+export function planWhen(local: string): string {
+  const day = /^\d{4}-\d{2}-\d{2}/.exec(local)?.[0]
+  return day ? `${formatDay(day)}, ${planClock(local)}` : planClock(local)
+}
+
+/** "today", or the day in one of four shapes: "9/8", "9 Aug", "9 August" or "Mon 9 Aug". */
+function dayWords(d: Date, shape: "numeric" | "short" | "long" | "day"): string {
+  const day = todayString(d)
+  if (day === todayString()) return "today"
+  if (shape === "numeric") return `${d.getDate()}/${d.getMonth() + 1}`
+  if (shape === "day") return formatDay(day)
+  return d.toLocaleDateString(undefined, { day: "numeric", month: shape })
+}
+
+/** "today", or "Mon 9 Aug". */
+export function dayWhen(iso: string): string {
+  return dayWords(new Date(iso), "day")
+}
+
 /** "today, 08:10", or "Mon 9 Aug, 08:10". */
 export function backupWhen(iso: string): string {
   const d = new Date(iso)
-  const time = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-  const day = todayString(d)
-  return `${day === todayString() ? "today" : formatDay(day)}, ${time}`
+  return `${dayWords(d, "day")}, ${clockTime(d)}`
+}
+
+/** "today 14:12", or "21 Dec 14:12": when a cost or a clashing stay was
+ *  added, by the clock of the phone that added it. */
+export function addedWhen(iso: string): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return "at an unknown time"
+  return `${dayWords(d, "short")} ${clockTime(d)}`
+}
+
+/** "today 14:12", or "21 Dec 2:12 PM": when changes arrived from another phone. */
+export function arrivedWhen(ms: number): string {
+  const d = new Date(ms)
+  return `${dayWords(d, "short")} ${clockTime(d)}`
+}
+
+/** "today 08:10", or "9/8 8:10 AM": short enough for a list
+ *  row. `join` goes between the day and the time. */
+export function rowWhen(at: number | string, join = " "): string {
+  const d = new Date(at)
+  return `${dayWords(d, "numeric")}${join}${clockTime(d)}`
+}
+
+/** "today at 08:10", or "9 August at 08:10"; "earlier" if unreadable. */
+export function savedWhen(iso: string): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return "earlier"
+  return `${dayWords(d, "long")} at ${clockTime(d)}`
+}
+
+/** "140 km", "8.5 km", "under 1 km". Rounded, because a straight line is only a guide. */
+export function kmWords(km: number): string {
+  if (km < 1) return "under 1 km"
+  if (km < 10) return `${km.toFixed(1).replace(/\.0$/, "")} km`
+  if (km < 100) return `${Math.round(km)} km`
+  return `${Math.round(km / 10) * 10} km`
 }
