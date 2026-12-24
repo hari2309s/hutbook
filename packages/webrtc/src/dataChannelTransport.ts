@@ -8,6 +8,9 @@ const LAST = 0
 // Above this much queued data, wait for the channel to drain before sending more.
 const HIGH_WATER = 1024 * 1024
 const LOW_WATER = 256 * 1024
+// The largest frame accepted from the other phone. A peer that keeps sending
+// "more follows" past this is dropped, so it can't fill this phone's memory.
+export const MAX_FRAME = 64 * 1024 * 1024
 
 export type TransportCounters = {
   bytesSent: number
@@ -37,6 +40,7 @@ export function dataChannelTransport(
   const waiting: { resolve: (b: Uint8Array) => void; reject: (e: Error) => void }[] = []
   const disconnectListeners: (() => void)[] = []
   let partial: Uint8Array[] = []
+  let partialSize = 0
   let closed = channel.readyState === "closing" || channel.readyState === "closed"
 
   const deliver = (frame: Uint8Array) => {
@@ -62,15 +66,23 @@ export function dataChannelTransport(
     counters.bytesReceived += chunk.byteLength
     if (chunk.byteLength === 0) return
     partial.push(chunk.subarray(1))
+    partialSize += chunk.byteLength - 1
+    if (partialSize > MAX_FRAME) {
+      partial = []
+      partialSize = 0
+      channel.close()
+      markClosed()
+      return
+    }
     if (chunk[0] === MORE) return
-    const size = partial.reduce((n, p) => n + p.byteLength, 0)
-    const frame = new Uint8Array(size)
+    const frame = new Uint8Array(partialSize)
     let at = 0
     for (const p of partial) {
       frame.set(p, at)
       at += p.byteLength
     }
     partial = []
+    partialSize = 0
     deliver(frame)
   }
 
@@ -90,23 +102,33 @@ export function dataChannelTransport(
       channel.addEventListener("close", done)
     })
 
+  const send = async (bytes: Uint8Array) => {
+    // An empty frame still goes out as one LAST chunk.
+    let offset = 0
+    do {
+      if (closed || channel.readyState !== "open") throw new ClosedError()
+      if (channel.bufferedAmount > HIGH_WATER) await drained()
+      const end = Math.min(offset + CHUNK_PAYLOAD, bytes.byteLength)
+      const chunk = new Uint8Array(1 + end - offset)
+      chunk[0] = end < bytes.byteLength ? MORE : LAST
+      chunk.set(bytes.subarray(offset, end), 1)
+      channel.send(chunk)
+      counters.bytesSent += chunk.byteLength
+      offset = end
+    } while (offset < bytes.byteLength)
+  }
+
+  // One frame at a time: a frame waiting for the channel to drain must not
+  // have another frame's chunks slip in between its own.
+  let queue: Promise<void> = Promise.resolve()
+
   return {
     counters,
 
-    async sendBytes(bytes) {
-      // An empty frame still goes out as one LAST chunk.
-      let offset = 0
-      do {
-        if (closed || channel.readyState !== "open") throw new ClosedError()
-        if (channel.bufferedAmount > HIGH_WATER) await drained()
-        const end = Math.min(offset + CHUNK_PAYLOAD, bytes.byteLength)
-        const chunk = new Uint8Array(1 + end - offset)
-        chunk[0] = end < bytes.byteLength ? MORE : LAST
-        chunk.set(bytes.subarray(offset, end), 1)
-        channel.send(chunk)
-        counters.bytesSent += chunk.byteLength
-        offset = end
-      } while (offset < bytes.byteLength)
+    sendBytes(bytes) {
+      const next = queue.then(() => send(bytes))
+      queue = next.catch(() => undefined)
+      return next
     },
 
     recvBytes() {

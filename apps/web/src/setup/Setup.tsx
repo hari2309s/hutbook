@@ -8,7 +8,7 @@ import { canLock, LockError, turnOffLock, turnOnLock, useLock } from "../platfor
 import { Switch } from "../PairPanel.js"
 import { finishSetup, noteRecoverySaved, useSetup } from "../platform/setup.js"
 import { setDisplayName, type Device } from "../sync/device.js"
-import { makeRecoveryFile, restoreFromFile } from "../sync/recovery.js"
+import { recoveryFile, restoreFromFile } from "../sync/recovery.js"
 import { describePlanImport, importPlanFile } from "../sync/planFile.js"
 import { sendFile } from "../sync/tripFile.js"
 import { deviceWord } from "../deviceWord.js"
@@ -242,16 +242,23 @@ export function Recovery({ device }: { device: Device }) {
     }
     if (way !== "file") return
     try {
-      const file = await makeRecoveryFile(device)
+      const { file, skipped } = await recoveryFile(device)
       const result = await sendFile(file)
       if (result === "cancelled") return setMessage("Not saved.")
       // We only know the file was handed over, not where it ended up.
       await noteRecoverySaved(new Date().toISOString())
       await finishSetup()
+      // Trips in your list that never arrived here can't be in the file: say so.
+      const left =
+        skipped === 0
+          ? ""
+          : skipped === 1
+            ? ` One trip isn’t on this ${deviceWord()}, so it isn’t in the file.`
+            : ` ${skipped} trips aren’t on this ${deviceWord()}, so they aren’t in the file.`
       setMessage(
-        result === "shared"
+        (result === "shared"
           ? "Recovery file passed on. Check it arrived where you meant it to go."
-          : `Saving ${file.name}. Move it somewhere other than this ${deviceWord()}.`,
+          : `Saving ${file.name}. Move it somewhere other than this ${deviceWord()}.`) + left,
       )
     } catch (e) {
       setError(`No recovery file made: ${e instanceof Error ? e.message : String(e)}`)

@@ -160,7 +160,16 @@ function keyFromPath(path: string): string {
   return p === "/" ? "" : `#${p.slice(1)}`
 }
 
+/** A damaged address (a stray "%" in a pasted link) opens Your trips instead of a blank app. */
 function routeFromHash(hash: string): Route {
+  try {
+    return parseRoute(hash)
+  } catch {
+    return { screen: "trips" }
+  }
+}
+
+function parseRoute(hash: string): Route {
   const history = /^#history\/([^/]+)(?:\/(yesterday|week|start))?$/.exec(hash)
   if (history) return { screen: "history", tripId: decodeURIComponent(history[1]!), ...(history[2] ? { when: history[2] as "yesterday" | "week" | "start" } : {}) }
   const checkin = /^#checkin\/([^/]+)$/.exec(hash)

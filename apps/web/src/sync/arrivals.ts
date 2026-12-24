@@ -29,14 +29,12 @@ export function startArrivals(device: Device) {
   state = { since: Date.now(), count: 0, recent: [], fresh: [] }
   emit()
   const me = device.identity.deviceId
-  const watched = new Map<string, { handle: DocHandle<PlanDoc, any>; known: Set<string>; off: () => void }>()
+  const watched = new Map<string, { off: () => void }>()
   let ended = false
-
-  const hashes = (h: DocHandle<PlanDoc, any>) => A.getAllChanges(h.doc() as A.Doc<PlanDoc>).map((raw) => A.decodeChange(raw))
 
   const watch = (id: string, isNew: boolean) => {
     if (watched.has(id)) return
-    watched.set(id, { handle: undefined as never, known: new Set(), off: () => {} })
+    watched.set(id, { off: () => {} })
     if (isNew && state) {
       state = { ...state, fresh: [...state.fresh, id] }
       emit()
@@ -44,26 +42,33 @@ export function startArrivals(device: Device) {
     openPlan(device, id).then(
       (handle) => {
         if (ended) return
-        // A trip this phone has never had: everything in it arrived.
-        const known = new Set(isNew ? [] : hashes(handle).map((c) => c.hash))
-        const read = () => look(handle, known)
+        // What this phone had when it started watching: only changes after
+        // it count. A trip this phone has never had: everything in it arrived.
+        const seen = { heads: isNew ? [] : A.getHeads(handle.doc() as A.Doc<PlanDoc>) }
+        const read = () => look(handle, seen)
         handle.on("change", read)
-        watched.set(id, { handle, known, off: () => handle.off("change", read) })
+        watched.set(id, { off: () => handle.off("change", read) })
         if (isNew) read()
       },
       () => watched.delete(id),
     )
   }
 
-  const look = (handle: DocHandle<PlanDoc, any>, known: Set<string>) => {
+  // Only the changes since the last look are read, never the whole history
+  // again, so a big first sync doesn't slow down as it goes.
+  const look = (handle: DocHandle<PlanDoc, any>, seen: { heads: A.Heads }) => {
     if (!state) return
-    const plan = handle.doc() as PlanDoc | undefined
-    if (!plan) return
+    const doc = handle.doc() as A.Doc<PlanDoc> | undefined
+    if (!doc) return
+    const plan = doc as PlanDoc
+    const changes = A.getChangesMetaSince(doc, seen.heads)
+    seen.heads = A.getHeads(doc)
     const fresh: Arrival[] = []
     let count = 0
-    for (const c of hashes(handle)) {
-      if (known.has(c.hash)) continue
-      known.add(c.hash)
+    // Describing a change compares the trip before and after it, so only
+    // the newest few are described: the screen shows at most 20.
+    const describeFrom = changes.length - 20
+    for (const [n, c] of changes.entries()) {
       let by: string | undefined
       try {
         const note = c.message ? (JSON.parse(c.message) as { by?: unknown }) : {}
@@ -73,6 +78,7 @@ export function startArrivals(device: Device) {
       }
       if (by === me) continue
       count++
+      if (n < describeFrom) continue
       const words = describe(planAt(handle, c.deps), planAt(handle, [c.hash]), (id) => nameOf(plan, id, me))
       if (words[0]) fresh.push({ key: c.hash, text: words[0], who: by ? nameOf(plan, by, me) : "Someone", time: c.time * 1000, trip: plan.name, tripId: handle.documentId })
     }
@@ -81,7 +87,8 @@ export function startArrivals(device: Device) {
     emit()
   }
 
-  // The trips this phone has now, and any that arrive while syncing.
+  // The trips this phone has now, and any the other phone gives it while
+  // linked (offers.ts lists them, D36).
   const tripIds = (p: PersonalDoc | undefined) => (p ? [...myTrips(p), ...archivedTrips(p)].map((t) => t.id as string) : [])
   for (const id of tripIds(device.personal.doc() as PersonalDoc | undefined)) watch(id, false)
   const onPersonal = () => {

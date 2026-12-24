@@ -118,7 +118,11 @@ test("a trip new to this phone can be watched as it arrives (design 06)", async 
 
   await pair(a, b)
 
+  // Linking shares no trips by itself (D36): the first phone gives this one.
   const arriving = b.getByRole("link", { name: /new to this (phone|tablet|computer)/ })
+  await expect(arriving).toHaveCount(0)
+  await a.getByRole("button", { name: "Give Berlin to Trieste" }).click()
+  await expect(a.getByText("Given. It comes over while both stay open.")).toBeVisible()
   await expect(arriving).toBeVisible({ timeout: 30_000 })
   await arriving.click()
   await expect(b.getByRole("heading", { name: /Getting\s*your trip/ })).toBeVisible()

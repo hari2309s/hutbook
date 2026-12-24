@@ -374,3 +374,21 @@ Recommended, 24 December 2026. The owner asked for the "#" to go.
 - **Moving between screens** never reloads the page: the app keeps taps on its own links and updates the address itself, and the back button works as before.
 - **Old links** with "#" (shared, bookmarked, on a home screen) still open the right screen and are turned into the plain address.
 - **Not checked:** the deployed site with every address, and a home-screen app on a real phone opening an old "#" link.
+
+## D36. Linking two phones shares nothing until you give a trip
+
+Recommended, 24 December 2026. Fixes a sharing hole found in review.
+
+- **The hole:** every document synced with every linked phone. Your trip list has the same fixed ID on every install, so linking with a friend for one trip merged both trip lists for good and gave each phone every trip of the other, solo and archived ones too, to change. Taking someone off a trip (D33) could be stepped around with a new key, because any new key was let in.
+- **Now nothing is shared by default.** The sync rule (`sync/access.ts`) lets a document move only when one of these says so:
+  - **The sync test list:** any phone, as before. It holds nothing private.
+  - **Your trip list:** your own devices only. For now that is only this phone's own key, which a phone restored from your recovery file carries. In effect it never syncs with anyone else.
+  - **A trip:** a phone on it (its `members`), or a phone this phone gave it to or got it from side by side. Never a phone taken off it, whatever else says yes.
+- **Giving a trip (design 55):** while two phones are linked, the sync screen lists your trips under "Give a trip to …", and Give hands that one trip to that one phone. The offer goes as an ephemeral message on the sync test list, addressed to that phone's checked key. Both phones then allow that trip, and only that trip, between the two, and remember it on the phone (`hutbook-shared-with`, local storage, never synced or in a recovery file). The receiving phone lists the trip at once, so "Getting your trip" (design 06) works as before. Offers for your trip list or the test list are ignored.
+- **Trip files** (D30) still bring a trip to anyone who opens one. That is a deliberate hand-over too. A file whose ID is your trip list or the test list is refused, and so is one that shares no history with the trip of the same ID on the phone.
+- **What it costs:**
+  - People without a name aren't written in `members`, so a friend of a friend without a name syncs a trip only with the phone that gave it to them, until someone gives it again.
+  - An archived trip isn't opened when the app opens, so until it is opened it syncs only with phones it was given to or got from.
+  - The phone that receives an offer lists the trip without asking. Only a phone you linked to side by side can send one.
+  - Two of your own phones don't share a trip list yet. "Add a second phone" and "My other phone" (D10) are still not built. When they are, pairing them should record the other phone's key as yours, and the trip list rule will let it in.
+- **Not checked:** on two real phones. The browser test (`e2e/twoDevices.spec.ts`) gives a trip and watches it arrive, but it only runs on Linux.
