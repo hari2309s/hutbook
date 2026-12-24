@@ -917,8 +917,13 @@ h1[tabindex="-1"]:focus-visible {
   padding-bottom: calc(var(--nav) + 24px + 76px + env(safe-area-inset-bottom));
 }
 
+/* The code and its button stay together. On a wide screen Sync flows into two
+   columns, and WebKit split an opening fallback between them: the button went
+   to the top of the other column, and each new layout (a hover was enough)
+   moved it back and forth, so a tap could land on the empty box it left. */
 .fallback {
   margin-top: 8px;
+  break-inside: avoid;
 }
 
 .fallback summary {
