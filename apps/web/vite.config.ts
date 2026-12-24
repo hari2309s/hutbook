@@ -62,9 +62,16 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Everything the app needs to open in airplane mode: scripts, styles,
-        // fonts, icons, both WASM files and the world map (about 9 MB in all).
-        globPatterns: ["**/*.{html,js,css,wasm,woff,woff2,svg,png,webmanifest,txt,pbf}", "overview/world.json"],
+        // Everything the app needs to open in airplane mode: about 15.8 MB in
+        // all (measured 24 December 2026). Both WASM files 7.2 MB, scripts
+        // 2.9 MB, the world map 2.3 MB (true coastlines, never simplified),
+        // map label glyphs 2.1 MB (Latin, Greek and Cyrillic in the three
+        // Noto fonts the map styles use, D13), the town list 1.2 MB (D9),
+        // and fonts and icons.
+        // Fonts as .woff2 only: every browser the app runs on reads it, and
+        // the .woff copies the font CSS also lists are only fetched by ones
+        // that don't.
+        globPatterns: ["**/*.{html,js,css,wasm,woff2,svg,png,webmanifest,txt,pbf}", "overview/world.json"],
         // The landing page (/welcome) is a web page about the app, not part of
         // it: it isn't stored for airplane mode.
         globIgnores: ["welcome/**"],
