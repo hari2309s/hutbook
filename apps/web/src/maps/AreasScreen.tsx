@@ -7,7 +7,11 @@ import type { SavedArea } from "../platform/mapStore.js"
 import type { Device } from "../sync/device.js"
 import { SaveFacts } from "./SaveFacts.js"
 import { Squares } from "./Squares.js"
-import { downloadArea, downloadOf, fetchCatalogue, isUsable, removeArea, stopDownload, useDownload, useDownloads, useSavedAreas, type AreaInfo } from "./areas.js"
+import { fetchCatalogue, isUsable, useSavedAreas, type AreaInfo } from "./areas.js"
+import { isActive } from "./jobs/machine.js"
+import { mapJobs } from "./jobs/runner.js"
+import { useMapJob, useMapJobs } from "./jobs/state.js"
+import { endingWords, lineAction, lineWords } from "./jobs/words.js"
 import { TabletMap } from "./TabletMap.js"
 import { deviceWord } from "../deviceWord.js"
 import { words } from "../errorWords.js"
@@ -24,15 +28,17 @@ function age(iso: string): string {
 }
 
 function Progress({ device, info, saved }: { device: Device; info: AreaInfo; saved?: SavedArea }) {
-  const d = useDownload(info.id)
-  const stored = d?.stored ?? saved?.stored ?? 0
+  const job = useMapJob(device.slot, info.id)
+  const stored = job?.progress?.stored ?? saved?.stored ?? 0
   const [asked, setAsked] = useState(false)
   const free = useFreeSpace()
-  const start = () => void downloadArea(device, info)
+  const start = () => void mapJobs(device).enqueueAreaFile(info)
   const needed = info.bytes - stored
+  const state = job?.state
+  const running = state === "running" || state === "preparing"
 
   // Design 36: not enough room. Read from the phone, never assumed.
-  if (d?.state !== "running" && free !== undefined && free < needed) {
+  if (!running && free !== undefined && free < needed) {
     return (
       <motion.div className="download" {...appear}>
         <h3 className="download-title">
@@ -49,7 +55,7 @@ function Progress({ device, info, saved }: { device: Device; info: AreaInfo; sav
 
   // Design 48: before a big first download, ask about Wi-Fi. Phones don't
   // tell web apps which connection they're on, so we can't check.
-  if (!d && stored === 0 && info.bytes > BIG && !asked) {
+  if (!job && stored === 0 && info.bytes > BIG && !asked) {
     return (
       <motion.div className="download" {...appear}>
         <h3 className="download-title">
@@ -83,8 +89,9 @@ function Progress({ device, info, saved }: { device: Device; info: AreaInfo; sav
     )
   }
 
-  const running = d?.state === "running"
-  const failed = d?.state === "failed"
+  const failed = state === "failed"
+  // Waiting its turn, or for something to pass: it carries on by itself.
+  const waiting = !!job && !running && !failed && state !== "done" && state !== "full" && state !== "paused" && lineAction(job) !== "carryOn"
   return (
     <motion.div className="download" {...appear}>
       <h3 className="download-title" role="status">
@@ -105,17 +112,19 @@ function Progress({ device, info, saved }: { device: Device; info: AreaInfo; sav
       <p className="download-name">{info.name}</p>
       <p className="download-about">{failed || (!running && stored > 0) ? `${MB(stored)} of ${MB(info.bytes)}. What you have is safe.` : info.about}</p>
       <Squares done={stored} total={info.bytes} label="Map saved so far" running={running} />
-      <p className={running ? "download-text" : "download-text warn"}>
+      <p className={running || waiting ? "download-text" : "download-text warn"}>
         {running
           ? `Keep the app open. Downloads stop when your ${deviceWord()} locks.`
-          : failed
-            ? `${(d.error ?? "").replace(/([^.])$/, "$1.")} This map isn’t ready to use yet. Don’t leave without finishing it.`
-            : "This map isn’t ready to use yet. Don’t leave without finishing it."}
+          : job && waiting
+            ? lineWords(job)
+            : failed
+              ? `${job?.words ? `${job.words} ` : ""}This map isn’t ready to use yet. Don’t leave without finishing it.`
+              : "This map isn’t ready to use yet. Don’t leave without finishing it."}
       </p>
       <SaveFacts remaining={info.bytes - stored} from={`${info.source}, ${builtOn(info.builtAt)}`} />
       <div className="stack">
-        {running ? (
-          <button className="button" onClick={() => stopDownload(info.id)}>
+        {running || waiting ? (
+          <button className="button" onClick={() => void mapJobs(device).pause(info.id)}>
             Pause
           </button>
         ) : (
@@ -153,7 +162,7 @@ const BEFORE: [string, string?][] = [
 export function Areas({ device }: { device: Device }) {
   const saved = useSavedAreas(device)
   // Parts saved so far come from the download as they arrive, not from storage.
-  useDownloads()
+  const jobs = useMapJobs(device.slot)
   const [catalogue, setCatalogue] = useState<AreaInfo[] | "loading" | { error: string }>()
   const [picked, setPicked] = useState<string>()
 
@@ -176,41 +185,62 @@ export function Areas({ device }: { device: Device }) {
 
       {saved.length > 0 && (
         <ul className="area-rows">
-          {saved.map((a) => (
-            <li key={a.id} className="area-row">
-              <span>
-                <span className="row-name">{a.name}</span>
-                <span className={isUsable(a) ? "row-sub" : "row-sub warn"}>
-                  {a.complete && !isUsable(a)
-                    ? a.tiles?.bad
-                      ? `${a.tiles.bad === 1 ? "One part is" : `${a.tiles.bad} parts are`} damaged. Open its trip to fetch ${a.tiles.bad === 1 ? "it" : "them"} again.`
-                      : "Saved, not checked yet. Open its trip to check it."
-                    : a.complete
-                    ? a.removeAfter && a.removeAfter < new Date().toISOString().slice(0, 10)
-                      ? `${MB(a.tiles ? a.stored : a.bytes)}. Trip finished on ${builtOn(a.removeAfter)}, so it can go`
-                      : `${MB(a.tiles ? a.stored : a.bytes)}, ${age(a.builtAt)}`
-                    : a.tiles
-                      ? `Not finished, ${downloadOf(a.id)?.done ?? a.tiles.done} of ${a.tiles.total} parts. Open its trip to carry on.`
-                      : `Not finished, ${MB(downloadOf(a.id)?.stored ?? a.stored)} of ${MB(a.bytes)}`}
+          {saved.map((a) => {
+            const job = jobs.find((j) => j.id === a.id)
+            // A download under way, or waiting to carry on: the manager's own words.
+            const live = job && (job.state === "queued" || isActive(job.state) || job.state === "held" || job.state === "offline" || job.state === "paused" || job.state === "failed" || job.state === "full")
+            const progress = job?.progress
+            const carry = !a.complete && (!job || job.state === "paused" || job.state === "failed" || job.state === "full" || lineAction(job) === "carryOn")
+            return (
+              <li key={a.id} className="area-row">
+                <span>
+                  <span className="row-name">{a.name}</span>
+                  <span className={isUsable(a) || (live && job.state !== "failed" && job.state !== "full") ? "row-sub" : "row-sub warn"}>
+                    {live
+                      ? job.state === "failed" || job.state === "full"
+                        ? endingWords(job)
+                        : lineWords(job)
+                      : a.complete && !isUsable(a)
+                        ? a.tiles?.bad
+                          ? `${a.tiles.bad === 1 ? "One part is" : `${a.tiles.bad} parts are`} damaged. Open its trip to fetch ${a.tiles.bad === 1 ? "it" : "them"} again.`
+                          : "Saved, not checked yet. Open its trip to check it."
+                        : a.complete
+                          ? a.removeAfter && a.removeAfter < new Date().toISOString().slice(0, 10)
+                            ? `${MB(a.tiles ? a.stored : a.bytes)}. Trip finished on ${builtOn(a.removeAfter)}, so it can go`
+                            : `${MB(a.tiles ? a.stored : a.bytes)}, ${age(a.builtAt)}`
+                          : a.tiles
+                            ? `Not finished, ${progress?.done ?? a.tiles.done} of ${a.tiles.total} parts.`
+                            : `Not finished, ${MB(progress?.stored ?? a.stored)} of ${MB(a.bytes)}`}
+                  </span>
                 </span>
-              </span>
-              {a.complete || a.tiles ? (
-                <button className="outline-button" onClick={() => void removeArea(device, a.id)}>
-                  Remove
-                </button>
-              ) : (
-                <button
-                  className="outline-button"
-                  onClick={() => {
-                    setPicked(a.id)
-                    loadCatalogue()
-                  }}
-                >
-                  Continue
-                </button>
-              )}
-            </li>
-          ))}
+                <span className="area-row-buttons">
+                  {carry && (
+                    <button
+                      className="outline-button"
+                      onClick={() =>
+                        void mapJobs(device)
+                          .carryOn(a.id)
+                          .then((queued) => {
+                            // An area file the manager can't carry on by itself needs the list again.
+                            if (!queued) {
+                              setPicked(a.id)
+                              loadCatalogue()
+                            }
+                          })
+                      }
+                    >
+                      Carry on
+                    </button>
+                  )}
+                  {(a.complete || a.tiles) && (
+                    <button className="outline-button" onClick={() => void mapJobs(device).removeMap(a.id)}>
+                      Remove
+                    </button>
+                  )}
+                </span>
+              </li>
+            )
+          })}
         </ul>
       )}
       {unfinished.length > 0 && <p className="warning-text">A map that isn’t finished and checked can’t be used offline.</p>}

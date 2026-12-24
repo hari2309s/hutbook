@@ -4,7 +4,9 @@
 // Automerge's WASM takes a while to compile on a phone, and the page was
 // blank until it had.
 import { APP_NAME } from "@hutbook/core/brand"
-import { useEffect, useLayoutEffect, useRef } from "react"
+import { LayoutGroup } from "motion/react"
+import { useEffect, useLayoutEffect, useRef, type RefObject } from "react"
+import { DownloadNotice } from "./DownloadNotice.js"
 import { openAccount } from "./platform/account.js"
 import { BottomNav } from "./BottomNav.js"
 import { SideMenu } from "./SideMenu.js"
@@ -38,6 +40,38 @@ function useScrollPerScreen(screen: Screen) {
   }, [screen])
 }
 
+/**
+ * Room for the floating notices below the last thing on a screen, measured
+ * as they come and go, never guessed. Set as `--notice-room` on the frame.
+ * Driven by the notices' own changes, never a timer (rule 6).
+ */
+function useNoticeRoom(stack: RefObject<HTMLDivElement | null>, frame: RefObject<HTMLDivElement | null>) {
+  useLayoutEffect(() => {
+    const el = stack.current
+    if (!el || typeof ResizeObserver !== "function") return
+    let last = -1
+    const measure = () => {
+      // Only notices that show: a tablet lying down moves the line to the side menu.
+      const shown = [...el.querySelectorAll<HTMLElement>(".notice.banner.floating, .download-notices .frame-notice")].filter((n) => n.offsetParent !== null)
+      const top = Math.min(...shown.map((n) => n.getBoundingClientRect().top))
+      const room = shown.length > 0 ? Math.ceil(el.getBoundingClientRect().bottom - top) + 8 : 0
+      if (room === last) return
+      last = room
+      frame.current?.style.setProperty("--notice-room", `${room}px`)
+    }
+    const resized = new ResizeObserver(measure)
+    resized.observe(el)
+    // A notice that has finished going changes no size of its own.
+    const changed = new MutationObserver(measure)
+    changed.observe(el, { childList: true, subtree: true })
+    measure()
+    return () => {
+      resized.disconnect()
+      changed.disconnect()
+    }
+  }, [stack, frame])
+}
+
 export function App() {
   const opening = useLoaded()
   const route = useRoute()
@@ -48,6 +82,9 @@ export function App() {
   const setup = useSetup()
   const lock = useLock(deviceSlot())
   const back = backFor(route, setup.done)
+  const frame = useRef<HTMLDivElement>(null)
+  const notices = useRef<HTMLDivElement>(null)
+  useNoticeRoom(notices, frame)
 
   // An account, only if someone is signed in or just came back from signing
   // in (D21). Then go where the sign-in started.
@@ -85,7 +122,7 @@ export function App() {
 
   return (
     // The screen's name lets the tablet layouts pick a shape per screen.
-    <div className={`app${firstRun ? " first-run" : ""}${TWO_COLUMNS.has(screen) ? " two-columns" : ""}`} data-screen={screen}>
+    <div ref={frame} className={`app${firstRun ? " first-run" : ""}${TWO_COLUMNS.has(screen) ? " two-columns" : ""}`} data-screen={screen}>
       <div className="top-fade" aria-hidden="true" />
       <div className="top-bar">
         {back ? (
@@ -102,10 +139,16 @@ export function App() {
       </div>
 
       <main className="page">
-        {/* The frame's notices, stacked above the bottom menu. */}
-        <div className="frame-notices">
+        {/* One stack for the frame's notices: a given trip, the update notice
+            and the map downloads (D37), so they sit on top of each other and
+            move smoothly as they come and go. Never on the lock screen: trip
+            names don't show there. */}
+        <div ref={notices} className="frame-notices">
           {opening.state === "open" && !firstRun && screen !== "emergency" && <opening.value.ui.GivenNotices device={opening.value.device} />}
-          <UpdateBanner />
+          <LayoutGroup>
+            <UpdateBanner />
+            <DownloadNotice firstRun={firstRun} />
+          </LayoutGroup>
         </div>
         {/* Only while this phone's storage opens, and gone the moment it has:
             fading out, it sat over the first screen and pushed it down. */}

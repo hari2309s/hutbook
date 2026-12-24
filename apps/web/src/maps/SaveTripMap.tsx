@@ -10,11 +10,15 @@ import { readTrack } from "../platform/trackStore.js"
 import type { Device } from "../sync/device.js"
 import { useDoc, usePlan } from "../sync/trips.js"
 import { tripPoints } from "../trips/points.js"
-import { stopDownload, useDownload, useSavedAreas } from "./areas.js"
+import { useSavedAreas } from "./areas.js"
+import { isActive, isEnded } from "./jobs/machine.js"
+import { mapJobs } from "./jobs/runner.js"
+import { useMapJob } from "./jobs/state.js"
+import { lineAction, lineWords } from "./jobs/words.js"
 import { Overview } from "./Overview.js"
 import { SaveFacts } from "./SaveFacts.js"
 import { Squares } from "./Squares.js"
-import { AreaTooBig, checkTripArea, MAX_TILES, planArea, repairTripArea, resumeTripArea, saveTripArea, setRemoveAfter, type AreaPlan, type CheckResult } from "./tripArea.js"
+import { AreaTooBig, MAX_TILES, planArea, setRemoveAfter, type AreaPlan } from "./tripArea.js"
 import { deviceWord } from "../deviceWord.js"
 import { words } from "../errorWords.js"
 
@@ -23,6 +27,10 @@ import { words } from "../errorWords.js"
 // read back from this phone and compared with what arrived (50). Damaged
 // parts are fetched again (52); a checked map is ready (51). Sizes before
 // saving are estimates and say so; everything after is measured.
+//
+// The download manager (`jobs/runner.ts`, D37) does the work, the check
+// included, so leaving this screen stops nothing and skips nothing. This
+// screen shows the saved map and the job, and passes taps on.
 
 const MB = (b: number) => (b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` : `${Math.max(1, Math.round(b / 1e6))} MB`)
 /** Over this estimate, ask about Wi-Fi first (design 48). */
@@ -40,13 +48,12 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
   const id = `trip-${tripId}`
   const areas = useSavedAreas(device)
   const area = areas?.find((a) => a.id === id)
-  const d = useDownload(id)
+  const job = useMapJob(device.slot, id)
   const points = useMemo(() => tripPoints(plan), [plan])
   const [tracks, setTracks] = useState<{ lat: number; lon: number }[][]>()
   const [kind, setKind] = useState<"strip" | "area">("strip")
   const [asking, setAsking] = useState(false)
   const [error, setError] = useState<string>()
-  const [check, setCheck] = useState<{ done: number; total: number } | CheckResult>()
 
   // The day tracks loaded from GPX files, read once from this phone, and
   // again only if the trip's days change. If they can't be read, the strip
@@ -75,20 +82,12 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
 
   const plans = useMemo(() => (tracks && points.length > 0 ? { strip: planArea("strip", points, tracks), area: planArea("area", points, tracks) } : undefined), [tracks, points])
 
-  // Once everything has arrived, check it (design 50). Runs once per finish.
-  const finished = area?.complete && !area.tiles?.checkedAt
+  // Saved in full but never checked (an older version, or the app closed in
+  // between): the download manager checks it. Asking twice changes nothing.
+  const unchecked = !!area?.complete && !area.tiles?.checkedAt && !area.tiles?.bad
   useEffect(() => {
-    if (!finished) return
-    let live = true
-    setCheck({ done: 0, total: area!.tiles?.total ?? 0 })
-    checkTripArea(device, id, (done, total) => live && setCheck({ done, total })).then(
-      (r) => live && setCheck(r),
-      (e: unknown) => live && setError(words(e)),
-    )
-    return () => {
-      live = false
-    }
-  }, [finished, device, id])
+    if (unchecked) void mapJobs(device).ensureChecked(tripId, plan.name)
+  }, [unchecked, device, tripId, plan.name])
 
   if (!areas || !tracks) return null
 
@@ -153,41 +152,47 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
     )
   }
 
-  // ---------------------------------------------------------------- 50 and 52: checking
-  if (area?.complete && check) {
-    if ("missing" in check && (check.missing.length > 0 || check.damaged.length > 0)) {
-      const bad = [...check.damaged, ...check.missing]
-      const n = bad.length
-      return (
-        <motion.section aria-label="Damaged parts" className="savemap" {...appear}>
-          <Headline text={n === 1 ? "One part\nis damaged" : `${n} parts\nare damaged`} />
-          <p className="download-text">
-            The rest of the map is fine. {n === 1 ? "This one didn’t" : "These didn’t"} survive the download, or changed on this {deviceWord()} since.
-          </p>
-          <Squares done={check.total - n} total={check.total} label="Parts that are fine" />
-          <p className="download-text warn">Don’t set off yet. The map has {n === 1 ? "a hole" : "holes"} where {n === 1 ? "that part is" : "those parts are"}.</p>
-          {errorLine}
-          <div className="savemap-end">
-            <button type="button" className="button" onClick={() => void run(() => repairTripArea(device, id, bad))}>
-              Fetch {n === 1 ? "that one" : `those ${n}`} again
-            </button>
-            <a className="button secondary" href={tripHref(tripId)}>
-              Finish later
-            </a>
-          </div>
-        </motion.section>
-      )
-    }
-    const done = "missing" in check ? check.total : check.done
+  // ---------------------------------------------------------------- 52: damaged
+  const fixing = !!job && (job.state === "queued" || isActive(job.state))
+  if (area?.complete && area.tiles?.bad && !fixing) {
+    const n = area.tiles.bad
+    const total = area.tiles.total
+    return (
+      <motion.section aria-label="Damaged parts" className="savemap" {...appear}>
+        <Headline text={n === 1 ? "One part\nis damaged" : `${n} parts\nare damaged`} />
+        <p className="download-text">
+          The rest of the map is fine. {n === 1 ? "This one didn’t" : "These didn’t"} survive the download, or changed on this {deviceWord()} since.
+        </p>
+        <Squares done={total - n} total={total} label="Parts that are fine" />
+        <p className="download-text warn">Don’t set off yet. The map has {n === 1 ? "a hole" : "holes"} where {n === 1 ? "that part is" : "those parts are"}.</p>
+        {errorLine}
+        <div className="savemap-end">
+          <button type="button" className="button" onClick={() => void run(() => mapJobs(device).fixDamaged(id))}>
+            Fetch {n === 1 ? "that one" : `those ${n}`} again
+          </button>
+          <a className="button secondary" href={tripHref(tripId)}>
+            Finish later
+          </a>
+        </div>
+      </motion.section>
+    )
+  }
+
+  // ---------------------------------------------------------------- 50: checking
+  if (area?.complete) {
+    const checking = job?.state === "checking"
+    const total = area.tiles?.total ?? 0
+    const done = checking ? (job.progress?.done ?? 0) : 0
+    const waiting = job && !checking && !isEnded(job.state) && job.state !== "queued" && job.state !== "preparing"
     return (
       <motion.section aria-label="Checking the map" className="savemap" {...appear}>
         <Headline text="Checking|the map" />
         <p className="download-text">Everything arrived. Now every part is read back from this {deviceWord()} and compared with what arrived.</p>
-        <Squares done={done} total={check.total || 1} label="Parts checked" running />
+        <Squares done={done} total={total || 1} label="Parts checked" running={checking} />
         <ul className="check-lines savemap-checks">
           <li>
             <span>
-              <span className="row-name">All {area.tiles?.total} parts arrived</span>
+              <span className="row-name">All {total} parts arrived</span>
               <span className="row-sub">{MB(area.bytes)}</span>
             </span>
             <Tick on />
@@ -196,37 +201,54 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
             <span>
               <span className="row-name">No part is damaged</span>
               <span className="row-sub">
-                {done} of {check.total} compared with the original
+                {done} of {total} compared with the original
               </span>
             </span>
             <Tick on={false} />
           </li>
         </ul>
-        <p className="download-text">Keep {APP_NAME} open. If you close it, this check starts again next time.</p>
+        {waiting ? <p className="download-text">{lineWords(job)}</p> : <p className="download-text">Keep {APP_NAME} open. If you close it, this check starts again next time.</p>}
+        {job?.state === "failed" && job.words && <p className="download-text warn">{job.words}</p>}
         {errorLine}
+        {job && (lineAction(job) === "carryOn" || job.state === "failed") && (
+          <div className="savemap-end">
+            <button type="button" className="button" onClick={() => void run(() => mapJobs(device).carryOn(id).then(() => undefined))}>
+              {job.state === "failed" ? "Try again now" : "Carry on"}
+            </button>
+          </div>
+        )}
       </motion.section>
     )
   }
 
   // ---------------------------------------------------------------- 34 and 49: saving
   if (area && !area.complete) {
-    const running = d?.state === "running"
-    const failed = d?.state === "failed"
-    const done = d?.done ?? area.tiles?.done ?? 0
-    const total = d?.total ?? area.tiles?.total ?? 0
-    const stored = d?.stored ?? area.stored
+    const state = job?.state
+    const running = state === "running" || state === "preparing"
+    const failed = state === "failed"
+    const full = state === "full"
+    // Waiting its turn, or for something to pass: it carries on by itself.
+    const waiting = !!job && !running && !failed && !full && state !== "paused" && lineAction(job) !== "carryOn"
+    const done = job?.progress?.done ?? area.tiles?.done ?? 0
+    const total = job?.progress?.total ?? area.tiles?.total ?? 0
+    const stored = job?.progress?.stored ?? area.stored
+    const canPause = !!job && !isEnded(job.state) && state !== "paused" && lineAction(job) !== "carryOn"
     return (
       <motion.section aria-label="Saving the map" className="savemap" {...appear}>
-        <Headline text={failed ? "Connection|lost" : running ? `${done} of|${total} parts` : "Map not|finished"} />
+        <Headline text={full ? `This ${deviceWord()}|is full` : failed ? "Connection|lost" : running ? `${done} of|${total} parts` : "Map not|finished"} />
         <p className="download-name">{plan.name}</p>
         <p className="download-about">
-          {stored > 0 ? `${MB(stored)} so far.` : "Nothing saved yet."} {failed || !running ? "Nothing you have is lost." : area.about}
+          {stored > 0 ? `${MB(stored)} so far.` : "Nothing saved yet."} {running ? area.about : "Nothing you have is lost."}
         </p>
         <Squares done={done} total={total} label="Map saved so far" running={running} />
-        <p className={running ? "download-text" : "download-text warn"}>
-          {running ? `Keep the app open. Downloads stop when your ${deviceWord()} locks.` : "This map isn’t ready to use yet. Don’t leave without finishing it."}
+        <p className={running || waiting ? "download-text" : "download-text warn"}>
+          {running
+            ? `Keep the app open. Downloads stop when your ${deviceWord()} locks.`
+            : job && waiting
+              ? lineWords(job)
+              : "This map isn’t ready to use yet. Don’t leave without finishing it."}
         </p>
-        {failed && d?.error && <p className="download-text">{d.error}</p>}
+        {failed && job?.words && <p className="download-text">{job.words}</p>}
         {!running && (
           <ul className="check-lines savemap-checks">
             <li>
@@ -238,7 +260,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
             <li>
               <span>
                 <span className="row-name">With {APP_NAME} closed or locked</span>
-                <span className="row-sub">It waits. Open this screen again to carry on.</span>
+                <span className="row-sub">It waits, and carries on when you open {APP_NAME} again.</span>
               </span>
             </li>
           </ul>
@@ -246,12 +268,12 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
         {running && <SaveFacts from={`OpenStreetMap, ${new Date(area.builtAt).toLocaleDateString(undefined, { day: "numeric", month: "long" })}`} />}
         {errorLine}
         <div className="savemap-end">
-          {running ? (
-            <button type="button" className="button" onClick={() => stopDownload(id)}>
+          {canPause ? (
+            <button type="button" className="button" onClick={() => void mapJobs(device).pause(id)}>
               Pause
             </button>
           ) : (
-            <button type="button" className="button" onClick={() => void run(() => resumeTripArea(device, id))}>
+            <button type="button" className="button" onClick={() => void run(() => mapJobs(device).carryOn(id).then(() => undefined))}>
               {failed ? "Try again now" : "Carry on"}
             </button>
           )}
@@ -274,7 +296,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
   }
   const picked: AreaPlan = plans[kind]
   const tooBig = picked.tiles.length > MAX_TILES
-  const start = () => run(() => saveTripArea(device, id, plan.name, picked))
+  const start = () => run(() => mapJobs(device).enqueueTripMap(tripId, plan.name, picked))
 
   if (asking) {
     return (

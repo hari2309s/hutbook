@@ -143,6 +143,23 @@ Fill in one row per try. "Seconds" is the stopwatch time. "Edits lost" means an 
 | Trip file, first open | |
 | Trip file, second open | |
 
+## Map downloads (D37)
+
+Not part of the sync test: a separate checklist for map downloads that carry on across screens. Run it on an iPhone Safari tab, the iPhone home screen app, an Android Chrome tab, the Android home screen app, and desktop Chrome, Safari and Firefox. Note which, and what happened, beside each line.
+
+- [ ] Start a map of about 100 MB, then use 3 other screens and another trip. The progress line stays true. The "ready" notice appears once, VoiceOver or TalkBack reads it once, and focus doesn't move.
+- [ ] Lock the phone for 10 seconds, then for 3 minutes, then unlock. It says it paused, carries on, and never showed "Saving" while locked.
+- [ ] Switch to another app for 1 minute and come back: the same.
+- [ ] Airplane mode on and off part-way: it waits, then carries on by itself.
+- [ ] Wi-Fi with no internet (a phone hotspot with no data): it says "stopped", needs a tap, and doesn't try again and again.
+- [ ] Android: Wi-Fi to mobile data with more than 100 MB left: it holds and asks. (Only once the mobile-data hold is switched on: see D37.)
+- [ ] A nearly full phone: the "full" notice, nothing broken, and removing a map frees space.
+- [ ] A new version deployed part-way, then Reload: it carries on from where it was.
+- [ ] Two desktop windows: one downloads, the other says so; close the first and the other takes over.
+- [ ] App lock on: no trip names in any notice on the lock screen.
+- [ ] Stretch mode: nothing carries on by itself.
+- [ ] Chrome, two windows: the waiting window's lock request doesn't stop Chrome from discarding it while it's in the background.
+
 ## How to judge it
 
 Count the tries in **Test A** and **Test B** separately.

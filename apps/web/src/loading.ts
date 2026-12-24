@@ -19,6 +19,9 @@ let loaded: Opening<Loaded> | undefined
 export function load(): Promise<Loaded> {
   loading ??= import("./Screens.js").then(async (ui) => {
     const value = { device: await ui.getDevice(), ui }
+    // Map downloads belong to the app, not a screen: they carry on across
+    // screens and while the app is locked (D37).
+    ui.startMapJobs(value.device)
     loaded = { state: "open", value }
     return value
   })
