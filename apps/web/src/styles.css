@@ -3644,9 +3644,30 @@ code {
 }
 
 .drive-leg-who {
-  grid-column: 1 / -1;
+  grid-column: 1;
+  grid-row: 2;
   color: var(--muted);
   font-size: 15px;
+}
+
+/* Design 26: each leg's distance in the serif figure, on the right. */
+.drive-leg-km {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  font-family: var(--serif-font);
+  font-size: 26px;
+  font-weight: 300;
+  color: var(--figure);
+  white-space: nowrap;
+}
+
+.drive-legs li:last-child {
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.drive .drive-sub {
+  margin: 6px 0 0;
 }
 
 .drive-edit {
@@ -3656,7 +3677,7 @@ code {
 }
 
 .drive-hint {
-  margin: 10px 0 0;
+  margin: 24px 0 0;
   color: var(--muted);
   font-size: 15px;
   line-height: 1.3;
