@@ -1,7 +1,7 @@
 import { words } from "./errorWords.js"
 import { APP_NAME, TAGLINE } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
-import { useState } from "react"
+import { useId, useState } from "react"
 import { appear, quick } from "./motion.js"
 import { batteryHref, hrefFor, navigate } from "./nav.js"
 import { cardEmpty, useCard } from "./platform/card.js"
@@ -357,6 +357,7 @@ export function NameField({ device }: { device: Device }) {
   const [saved, setSaved] = useState(device.identity.displayName)
   const [draft, setDraft] = useState(saved)
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "failed">("idle")
+  const failedId = useId()
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -381,6 +382,7 @@ export function NameField({ device }: { device: Device }) {
             className="input"
             value={draft}
             autoComplete="nickname"
+            aria-describedby={status === "failed" ? failedId : undefined}
             onChange={(e) => {
               setDraft(e.target.value)
               if (status !== "saving") setStatus("idle")
@@ -397,7 +399,7 @@ export function NameField({ device }: { device: Device }) {
       </p>
       <AnimatePresence>
         {status === "failed" && (
-          <motion.p role="alert" className="alert" {...appear}>
+          <motion.p role="alert" className="alert" id={failedId} {...appear}>
             Not saved. Try again.
           </motion.p>
         )}
