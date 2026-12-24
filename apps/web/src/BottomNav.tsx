@@ -44,6 +44,13 @@ const UNDER: Partial<Record<Screen, Place>> = {
   climb: "here",
   history: "sync",
   file: "sync",
+  getting: "sync",
+  savemap: "trips",
+  stop: "trips",
+  add: "trips",
+  people: "trips",
+  guests: "trips",
+  checkin: "trips",
 }
 
 /** The tab a screen sits under, for the highlight. */
