@@ -90,8 +90,18 @@ export function useSavedAreas(device: Device): SavedArea[] | undefined {
   return areas
 }
 
-export async function removeArea(device: Device, id: string) {
-  await mapStore(device).remove(id)
+/**
+ * Removes an area. A download still saving it is stopped first, and the
+ * removal waits for it to end, so its next part can't write the area back.
+ */
+export async function removeArea(device: Device, id: string, store: Pick<MapStore, "remove"> = mapStore(device)) {
+  const job = running.get(id)
+  if (job) {
+    downloads.get(id)?.abort.abort()
+    await job.catch(() => undefined)
+  }
+  await store.remove(id)
+  if (downloads.delete(id)) downloadChanged()
   changed()
 }
 

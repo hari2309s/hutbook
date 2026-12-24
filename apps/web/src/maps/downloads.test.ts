@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { CHUNK, type SavedArea } from "../platform/mapStore.js"
 import type { Device } from "../sync/device.js"
-import { downloadOf, fetchAreaFile, runDownload, type AreaFileStore, type AreaInfo } from "./areas.js"
+import { downloadOf, fetchAreaFile, removeArea, runDownload, type AreaFileStore, type AreaInfo } from "./areas.js"
 import { fetchTiles, type TileSource, type TileStore } from "./tripArea.js"
 
 // The download loops with the phone's storage and the network replaced by
@@ -194,5 +194,40 @@ describe("the screens' download wrapper", () => {
     const first = { stored: 0, bytes: 0, done: 0, total: 40 }
     await runDownload("trip-d", first, (signal, onProgress) => fetchTiles(device, start, signal, onProgress, { store, source }))
     expect(downloadOf("trip-d")).toMatchObject({ state: "stopped", error: undefined, done: store.tileCount("trip-d") })
+  })
+
+  it("removing a map while it saves stops the download first, so the map stays gone", async () => {
+    const store = new FakeStore()
+    const start = await tripArea(store, "trip-e", 40)
+    let release!: () => void
+    const late = new Promise<void>((r) => (release = r))
+    let calls = 0
+    // One tile arrives, one arrives late whatever happens, the rest wait until stopped.
+    const source: TileSource = async (_z, _x, _y, signal) => {
+      const n = ++calls
+      if (n === 1) return tile()
+      if (n === 2) return late.then(tile)
+      return stopped(signal)
+    }
+    let written!: () => void
+    const firstWritten = new Promise<void>((r) => (written = r))
+    const first = { stored: 0, bytes: 0, done: 0, total: 40 }
+    const job = runDownload("trip-e", first, (signal, onProgress) =>
+      fetchTiles(device, start, signal, (p) => (onProgress(p), p.done === 1 && written()), { store, source }),
+    )
+    await firstWritten
+
+    let removed = false
+    const removing = removeArea(device, "trip-e", store).then(() => (removed = true))
+    await settle()
+    // Still waiting for the late tile's loop to end.
+    expect(removed).toBe(false)
+    release()
+    await removing
+    await job
+    await settle()
+    expect(store.records.has("trip-e")).toBe(false)
+    expect(store.parts.size).toBe(0)
+    expect(downloadOf("trip-e")).toBeUndefined()
   })
 })
