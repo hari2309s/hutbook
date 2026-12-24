@@ -547,7 +547,60 @@ describe("matching saved jobs with saved maps on open", () => {
   })
 })
 
-describe("windows of the app", () => {
+describe("two windows of the app", () => {
+  it("only one downloads; the other says so, and takes over when the first goes to the background", async () => {
+    const jobs = new MemoryJobStore()
+    const store = new FakeStore()
+    const locks = new FakeLocks()
+    const bus = new FakeBus()
+    const s = slot()
+    const one = setup({ jobs, store, locks, bus, slot: `${s}-one` })
+    const two = setup({ jobs, store, locks, bus, slot: `${s}-two` })
+    await one.runner.start()
+    await two.runner.start()
+
+    await one.runner.enqueueAreaFile(info("a"))
+    await until(() => one.work.started.length === 1)
+    await until(() => two.runner.jobs[0]?.reason === "elsewhere", "the second window to hear")
+    expect(jobOf(two.s, "a")).toMatchObject({ state: "held", reason: "elsewhere" })
+    expect(two.work.started).toEqual([])
+    expect(one.runner.holding).toBe(true)
+    expect(two.runner.holding).toBe(false)
+
+    // A tap in the second window goes to the first.
+    await two.runner.pause("a")
+    await until(() => one.runner.jobs[0]?.state === "paused", "the pause to arrive")
+    await one.runner.carryOn("a")
+    await until(() => one.work.started.length === 2)
+
+    one.env.emit("hidden")
+    await until(() => two.work.started.length === 1, "the second window to take over")
+    expect(two.runner.holding).toBe(true)
+    two.work.ends.get("a")!.resolve()
+    await until(() => two.runner.jobs[0]?.state === "done")
+    expect(one.work.started).toHaveLength(2)
+  })
+
+  it("a map asked for in the second window waits its turn in the first", async () => {
+    const jobs = new MemoryJobStore()
+    const store = new FakeStore()
+    const locks = new FakeLocks()
+    const bus = new FakeBus()
+    const s = slot()
+    const one = setup({ jobs, store, locks, bus, slot: `${s}-one` })
+    const two = setup({ jobs, store, locks, bus, slot: `${s}-two` })
+    await one.runner.start()
+    await two.runner.start()
+    await one.runner.enqueueAreaFile(info("a"))
+    await until(() => one.work.started.length === 1)
+    await two.runner.enqueueAreaFile(info("b"))
+    await until(() => one.runner.jobs.some((j) => j.id === "b"), "the ask to arrive")
+    one.work.ends.get("a")!.resolve()
+    await until(() => one.work.started.length === 2)
+    expect(one.work.started).toEqual(["a", "b"])
+    expect(two.work.started).toEqual([])
+  })
+
   it("without Web Locks, behaves as the only window", async () => {
     const { runner, work } = setup()
     await runner.start()

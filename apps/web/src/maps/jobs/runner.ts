@@ -758,6 +758,21 @@ function browserEnv(): RunnerEnv {
   }
 }
 
+function broadcast(name: string): Channel {
+  const channel = new BroadcastChannel(name)
+  return {
+    post: (m) => channel.postMessage(m),
+    listen(cb) {
+      const on = (e: MessageEvent) => cb(e.data as Message)
+      channel.addEventListener("message", on)
+      return () => {
+        channel.removeEventListener("message", on)
+        channel.close()
+      }
+    },
+  }
+}
+
 /**
  * Starts the download manager for this device, once: called as soon as the
  * device opens, so it lives outside the screens. Screens get it again with
@@ -768,8 +783,9 @@ export function startMapJobs(device: Device): MapJobs {
   const running = runners.get(key)
   if (running) return running
   const store = mapStore(device)
-  // One window for now: Web Locks and messages between windows come next.
-  const windows = {}
+  const nav = navigator as Navigator & { locks?: Locks }
+  // Both, or this window behaves as the only one.
+  const windows = nav.locks && typeof BroadcastChannel === "function" ? { locks: nav.locks, channel: broadcast(slotName(LOCK, device.slot)) } : {}
   const runner = new Runner({
     slot: device.slot,
     jobs: jobStore(device.slot),
