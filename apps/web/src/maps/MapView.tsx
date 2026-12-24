@@ -432,7 +432,7 @@ export default function MapView({
   if (top) {
     return (
       <figure className={`overview saved-map${short ? " short" : ""}`}>
-        <div ref={box} className="overview-canvas" role="img" aria-label={`Map of ${area.name}`} />
+        <div ref={box} className="overview-canvas" role="group" aria-label={`Map of ${area.name}`} />
         {/* A partly saved map shows its own squares, for the parts still to come. */}
         {!holes?.length && <MapVeil drawn={drawn} />}
         <figcaption className="saved-map-credit">
@@ -469,7 +469,7 @@ export default function MapView({
   return (
     <figure className="map">
       <div className="map-box">
-        <div ref={box} className="map-canvas" role="img" aria-label={`Map of ${area.name}`} />
+        <div ref={box} className="map-canvas" role="group" aria-label={`Map of ${area.name}`} />
         {!holes?.length && <MapVeil drawn={drawn} />}
       </div>
       <figcaption className="map-caption">

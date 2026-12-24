@@ -86,6 +86,11 @@ function makeMap(theme: string): Live {
     pitchWithRotate: false,
   })
   m.touchZoomRotate.disableRotation()
+  // A picture here, named by the box around it: no tab stop or name of its own.
+  const canvas = m.getCanvas()
+  canvas.tabIndex = -1
+  canvas.removeAttribute("role")
+  canvas.removeAttribute("aria-label")
   const live: Live = { map: m, el, theme, ready: false, labels: [], taken: false, gone: false }
   m.on("load", () => {
     void loadWorld()
