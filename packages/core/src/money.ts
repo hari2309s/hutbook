@@ -1,4 +1,4 @@
-import type { PersonId, PlanChange, PlanDoc } from "./plan.js"
+import { isRemoved, type PersonId, type PlanChange, type PlanDoc } from "./plan.js"
 
 // Money on a trip (designs 11 and 28). Rules kept here (CLAUDE.md, data rules):
 // - Amounts are integer cents.
@@ -23,12 +23,18 @@ export type Cost = {
   kind?: "payment"
   /** This entry undoes the one named. */
   reverses?: string
+  /**
+   * This entry replaces a cost, together with the reversal named here. It
+   * counts only while that reversal counts: when two phones correct the same
+   * cost while apart, one correction counts, not both.
+   */
+  corrects?: string
   by: PersonId
   /** Their phone's clock, ISO. */
   addedAt: string
 }
 
-export type NewCost = Omit<Cost, "reverses">
+export type NewCost = Omit<Cost, "reverses" | "corrects">
 
 export const MAX_CENTS = 100_000_000_00
 
@@ -42,6 +48,7 @@ function copy(c: Cost): Cost {
   const out: Cost = { id: c.id, what: c.what, cents: c.cents, currency: c.currency, paidBy: c.paidBy, split: [...new Set(c.split)], by: c.by, addedAt: c.addedAt }
   if (c.kind) out.kind = c.kind
   if (c.reverses) out.reverses = c.reverses
+  if (c.corrects) out.corrects = c.corrects
   return out
 }
 
@@ -57,18 +64,57 @@ export function addCost(c: NewCost): PlanChange {
 
 /**
  * Adds an entry that undoes `targetId`, with the same people and the
- * opposite amount. A correction is this followed by a new cost.
+ * opposite amount. Does nothing if it is already undone. To replace a cost
+ * with a new one, use correctCost.
  */
 export function reverseCost(targetId: string, r: { id: string; by: PersonId; at: string }): PlanChange {
   return (d) => {
     const t = d.costs?.[targetId]
     if (!t || t.reverses || d.costs![r.id]) return
-    if (reversalOf(d, targetId)) return
+    if (reversalOf(d, targetId) || !costCounts(d, targetId)) return
     d.costs![r.id] = copy({ ...t, id: r.id, cents: -t.cents, reverses: targetId, by: r.by, addedAt: r.at })
   }
 }
 
+/**
+ * Replaces `targetId` with `c`: an entry that undoes the old one, and the
+ * new one linked to it. Does nothing at all, adding neither, if the old one
+ * is already undone, so a correction is never counted on top of another.
+ */
+export function correctCost(targetId: string, c: NewCost, r: { id: string; by: PersonId; at: string }): PlanChange {
+  checkCost(c)
+  return (d) => {
+    const t = d.costs?.[targetId]
+    if (!t || t.reverses || d.costs![r.id] || d.costs![c.id] || r.id === c.id) return
+    if (reversalOf(d, targetId) || !costCounts(d, targetId)) return
+    d.costs![r.id] = copy({ ...t, id: r.id, cents: -t.cents, reverses: targetId, by: r.by, addedAt: r.at })
+    d.costs![c.id] = copy({ ...c, corrects: r.id })
+  }
+}
+
 // ---------------------------------------------------------------- reading
+
+/**
+ * Everyone on the trip, and anyone named in its money: you first, then the
+ * others by name. Pass `current` when picking people for something new: it
+ * leaves out people taken off the trip, except you and anyone in `keep`
+ * (say, the people on a cost being corrected). Past entries still name them.
+ */
+export function tripPeople(plan: PlanDoc, me: PersonId, opts: { current?: boolean; keep?: readonly PersonId[] } = {}): PersonId[] {
+  const ids = new Set<PersonId>([me, ...Object.keys(plan.members)])
+  for (const c of Object.values(plan.costs ?? {})) {
+    ids.add(c.paidBy)
+    for (const p of c.split) ids.add(p)
+  }
+  const keep = new Set(opts.keep ?? [])
+  for (const p of keep) ids.add(p)
+  const name = (p: PersonId) => plan.members[p]?.name?.trim() ?? ""
+  const others = [...ids]
+    .filter((p) => p !== me && !(opts.current && isRemoved(plan, p) && !keep.has(p)))
+    // Named people by name, then those with no name; ties by id, the same on every phone.
+    .sort((a, b) => Number(!name(a)) - Number(!name(b)) || name(a).localeCompare(name(b)) || (a < b ? -1 : 1))
+  return [me, ...others]
+}
 
 function all(d: PlanDoc): Cost[] {
   return Object.values(d.costs ?? {})
@@ -90,14 +136,51 @@ export function reversalOf(d: PlanDoc, targetId: string): Cost | undefined {
   return best
 }
 
-/** Entries that count: everything except a second reversal of the same entry, or a reversal of a reversal. */
-export function countedCosts(d: PlanDoc): Cost[] {
+/**
+ * Whether one entry counts. Everything counts except: a second reversal of
+ * the same entry, a reversal of a reversal, a reversal of an entry that
+ * doesn't count, and a correcting cost whose reversal doesn't count. The
+ * last is how only one of two corrections made apart counts. Corrections
+ * stored before `corrects` existed have no link, and count as before.
+ */
+function countsIn(d: PlanDoc): (id: string) => boolean {
   const costs = d.costs ?? {}
-  return costLines(d).filter((c) => {
-    if (!c.reverses) return true
-    const t = costs[c.reverses]
-    return !!t && !t.reverses && reversalOf(d, c.reverses)?.id === c.id
-  })
+  // The reversal that counts for each entry, as reversalOf picks it.
+  const first = new Map<string, string>()
+  for (const c of all(d)) {
+    if (!c.reverses) continue
+    const best = first.get(c.reverses)
+    if (best === undefined || c.id < best) first.set(c.reverses, c.id)
+  }
+  const known = new Map<string, boolean>()
+  const counts = (id: string): boolean => {
+    const seen = known.get(id)
+    if (seen !== undefined) return seen
+    // Guards against a loop in odd data: an entry in a loop doesn't count.
+    known.set(id, false)
+    const c = costs[id]
+    let yes = !!c
+    if (c?.reverses) {
+      const t = costs[c.reverses]
+      yes = !!t && !t.reverses && first.get(c.reverses) === c.id && counts(c.reverses)
+    } else if (c?.corrects) {
+      yes = !!costs[c.corrects]?.reverses && counts(c.corrects)
+    }
+    known.set(id, yes)
+    return yes
+  }
+  return counts
+}
+
+/** Whether the entry `id` counts towards the money. See countedCosts. */
+export function costCounts(d: PlanDoc, id: string): boolean {
+  return countsIn(d)(id)
+}
+
+/** Entries that count, oldest first. */
+export function countedCosts(d: PlanDoc): Cost[] {
+  const counts = countsIn(d)
+  return costLines(d).filter((c) => counts(c.id))
 }
 
 /**
