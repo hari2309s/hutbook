@@ -16,7 +16,8 @@ type Hit = { key: string; name: string; sub: string; href: string }
 const KIND_WORDS: Record<PlanItem["kind"], string> = { note: "Note", place: "Place", stay: "Booking", transit: "Travel" }
 
 export function SearchView({ device }: { device: Device }) {
-  const trips = useMyTrips(device)
+  // Search covers archived trips too, so they open here.
+  const trips = useMyTrips(device, { archived: true })
   const [q, setQ] = useState("")
   const words = q.trim().toLowerCase()
   const hits = words && trips.state === "open" ? search(trips.value, words) : []

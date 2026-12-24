@@ -13,6 +13,7 @@ import { announce, usePeerName } from "./sync/peerStatus.js"
 import { usePalette } from "./platform/theme.js"
 import { setStretch, useStretch } from "./platform/stretch.js"
 import { deviceWord } from "./deviceWord.js"
+import { ShareTrips } from "./ShareTrips.js"
 
 // Sync side by side, no internet: this phone shows a code, the other scans it
 // and shows one back, and this phone scans that. Pasting works too.
@@ -121,6 +122,7 @@ export function PairPanel() {
     return (
       <section aria-label="Sync">
         <SyncingView arrivals={arrivals} peer={peer ?? "the other phone"} />
+        <ShareTrips peer={current.adapter?.peerId} />
         <div className="status-row">
           <StatusIcon status={current.status} />
           <p role="status" aria-label="Sync status">
