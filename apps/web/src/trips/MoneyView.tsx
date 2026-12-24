@@ -17,6 +17,7 @@ import {
   type PlanDoc,
   tripPeople,
 } from "@hutbook/core"
+import { APP_NAME } from "@hutbook/core"
 import type { DocHandle } from "@automerge/automerge-repo"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useState } from "react"
@@ -105,7 +106,7 @@ function Money({ device, tripId, plan, handle }: { device: Device; tripId: strin
     return (
       <motion.section aria-label="Money" {...appear}>
         <Headline text="No costs|yet" />
-        <p className="lead">Add what you pay for on this trip. Hutbook works out who owes what.</p>
+        <p className="lead">Add what you pay for on this trip. {APP_NAME} works out who owes what.</p>
         <div className="stack">
           <a className="button" href={costHref(tripId)}>
             Add a cost

@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "motion/react"
 import { along, climbBetween, itemsOn, nearestPoint, straightKm, type PlanDoc } from "@hutbook/core"
+import { APP_NAME } from "@hutbook/core"
 import { lazy, Suspense, useMemo, useState } from "react"
 import { readRecorded } from "../platform/track.js"
 import { trackPieces, useTrack, type SavedTrack } from "../platform/trackStore.js"
@@ -164,7 +165,7 @@ function LocationOff({ device, last }: { device: Device; last?: { at: string; ac
   return (
     <motion.section aria-label="Here" className="here" {...appear}>
       <Headline text="Location|is off" />
-      <p className="here-sub">Your {deviceWord()} isn’t letting Hutbook see where you are. The map still works, but without your position.</p>
+      <p className="here-sub">Your {deviceWord()} isn’t letting {APP_NAME} see where you are. The map still works, but without your position.</p>
       {last && (
         <div className="notice here-last">
           <span className="here-last-when">Last known, {clock(last.at)}</span>

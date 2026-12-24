@@ -1,3 +1,4 @@
+import { APP_NAME } from "@hutbook/core/brand"
 import { useSyncExternalStore } from "react"
 import { slotName } from "./slot.js"
 import { deviceWord } from "../deviceWord.js"
@@ -71,7 +72,7 @@ export async function turnOnLock(slot: string | undefined, name: string): Promis
   try {
     cred = (await navigator.credentials.create({
       publicKey: {
-        rp: { name: "Hutbook lock" },
+        rp: { name: `${APP_NAME} lock` },
         user: { id: random(16), name: name || `This ${deviceWord()}`, displayName: name || `This ${deviceWord()}` },
         challenge: random(32),
         pubKeyCredParams: [

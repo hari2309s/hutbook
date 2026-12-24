@@ -1,4 +1,5 @@
 import { itemFiles, type PlanDoc } from "@hutbook/core"
+import { APP_NAME } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useState } from "react"
 import { stagger } from "../motion.js"
@@ -126,7 +127,7 @@ export function OfflineCheck({ device, tripId, plan }: { device: Device; tripId:
         )}
       </ul>
       <p className="hint">
-        Hutbook can’t check these yet: satellite beacon, {__SHOW_DRAFTS__ ? "" : "emergency numbers, "}someone who expects you back, weather.
+        {APP_NAME} can’t check these yet: satellite beacon, {__SHOW_DRAFTS__ ? "" : "emergency numbers, "}someone who expects you back, weather.
       </p>
       {action && (
         <button type="button" className="button" onClick={action.run}>

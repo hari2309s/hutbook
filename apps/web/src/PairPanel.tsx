@@ -189,7 +189,7 @@ export function PairPanel() {
             <p className="sync-lead">Nothing is lost. Your changes stay on this {deviceWord()}.</p>
             <h2 className="sync-heading">Check these, then try again</h2>
             <Steps
-              steps={["Both on the same hotspot or Wi-Fi", "Hutbook is open on both screens", `If your ${deviceWord()} asks to find nearby devices, choose Allow`, "Stand close, within a few metres"]}
+              steps={["Both on the same hotspot or Wi-Fi", `${APP_NAME} is open on both screens`, `If your ${deviceWord()} asks to find nearby devices, choose Allow`, "Stand close, within a few metres"]}
             />
             <p className="hint">Some public Wi-Fi blocks phones from seeing each other. A phone’s own hotspot usually works.</p>
             <div className="stack">

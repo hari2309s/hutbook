@@ -1,4 +1,5 @@
 import { tripDays, type PlanDoc } from "@hutbook/core"
+import { APP_NAME } from "@hutbook/core"
 import { motion } from "motion/react"
 import { useEffect, useMemo, useState } from "react"
 import { Headline } from "../Headline.js"
@@ -200,7 +201,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
             <Tick on={false} />
           </li>
         </ul>
-        <p className="download-text">Keep Hutbook open. If you close it, this check starts again next time.</p>
+        <p className="download-text">Keep {APP_NAME} open. If you close it, this check starts again next time.</p>
         {errorLine}
       </motion.section>
     )
@@ -235,7 +236,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
             </li>
             <li>
               <span>
-                <span className="row-name">With Hutbook closed or locked</span>
+                <span className="row-name">With {APP_NAME} closed or locked</span>
                 <span className="row-sub">It waits. Open this screen again to carry on.</span>
               </span>
             </li>
@@ -355,7 +356,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
 
 const BEFORE: [string, string?][] = [
   ["Plug in, or have plenty of battery"],
-  ["Keep Hutbook open until it’s done", `Downloads stop when your ${deviceWord()} locks.`],
+  [`Keep ${APP_NAME} open until it’s done`, `Downloads stop when your ${deviceWord()} locks.`],
   ["Do it at home, not at the trailhead"],
 ]
 

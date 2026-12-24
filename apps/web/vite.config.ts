@@ -35,6 +35,8 @@ export default defineConfig({
   plugins: [
     react(),
     wasm(),
+    // The display name lives in one constant: index.html gets it from there too.
+    { name: "app-name", transformIndexHtml: (html: string) => html.replaceAll("__APP_NAME__", APP_NAME) },
     VitePWA({
       // A new version waits until the person taps Reload: never swap the app
       // under someone mid-edit. Updates are checked on open, never polled.
