@@ -4,10 +4,9 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
 import "maplibre-gl/dist/maplibre-gl.css"
 import { useLayoutEffect, useRef } from "react"
 import { goToTrip } from "../nav.js"
-import { mapColours } from "./style.js"
+import { mapColours, useMapTheme } from "./style.js"
 import { addLabels } from "./labels.js"
 import { moveTo, park, takeAway } from "./parking.js"
-import { useTheme } from "../platform/theme.js"
 import { clock, lastPosition, locate, useMyPosition } from "./myPosition.js"
 
 // The world map at the top of Your trips and a trip (designs 01, 02, 21,
@@ -42,7 +41,7 @@ function style(): StyleSpecification {
       { id: "land", type: "fill", source: "land", paint: { "fill-color": C.land } },
       { id: "coast", type: "line", source: "land", paint: { "line-color": C.waterEdge, "line-width": 0.8 } },
       { id: "lakes", type: "fill", source: "lakes", paint: { "fill-color": C.water, "fill-outline-color": C.waterEdge } },
-      { id: "rivers", type: "line", source: "rivers", paint: { "line-color": C.waterEdge, "line-width": 1.1 } },
+      { id: "rivers", type: "line", source: "rivers", paint: { "line-color": C.river, "line-width": 1.1 } },
       { id: "borders", type: "line", source: "borders", paint: { "line-color": C.border, "line-width": 1, "line-dasharray": [5, 3] } },
     ],
   }
@@ -165,7 +164,7 @@ export default function OverviewMap({ places, stops = [], label, locate: canLoca
   const box = useRef<HTMLDivElement>(null)
   const map = useRef<Live>(undefined)
 
-  const theme = useTheme()
+  const theme = useMapTheme()
   // Before the first paint, so the screen never shows the box empty.
   useLayoutEffect(() => {
     if (!box.current) return
