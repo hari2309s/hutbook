@@ -6383,14 +6383,16 @@ a.change-link {
   :is(.app[data-screen="trips"]:has(.home:not(.empty-trips)),
   .app[data-screen="trip"],
   .app[data-screen="day"]:has(.day-view .overview),
-  .app[data-screen="here"]:has(.here .map, .here .here-map)) .page {
+  .app[data-screen="here"]:has(.here .map, .here .here-map),
+  .app:is([data-screen="savemap"], [data-screen="drive"], [data-screen="hut"], [data-screen="climb"]):has(.page .overview, .page .map)) .page {
     max-width: calc(var(--column) + var(--gutter) * 2);
   }
 
   :is(.app[data-screen="trips"]:has(.home:not(.empty-trips)),
   .app[data-screen="trip"],
   .app[data-screen="day"]:has(.day-view .overview),
-  .app[data-screen="here"]:has(.here .map, .here .here-map)) .top-fade {
+  .app[data-screen="here"]:has(.here .map, .here .here-map),
+  .app:is([data-screen="savemap"], [data-screen="drive"], [data-screen="hut"], [data-screen="climb"]):has(.page .overview, .page .map)) .top-fade {
     display: none;
   }
 
@@ -6398,7 +6400,8 @@ a.change-link {
   .day-view .overview,
   .trip-view #trip-map > .overview,
   .here .map,
-  .here .here-map {
+  .here .here-map,
+  .app:is([data-screen="savemap"], [data-screen="drive"], [data-screen="hut"], [data-screen="climb"]) .page :is(.overview, .map) {
     position: fixed;
     z-index: 0;
     top: 0;
@@ -6419,6 +6422,7 @@ a.change-link {
 
   .home > .overview::after,
   .day-view .overview::after,
+  .app:is([data-screen="savemap"], [data-screen="drive"], [data-screen="hut"], [data-screen="climb"]) .page .overview::after,
   .trip-view #trip-map .overview::after {
     display: none;
   }
@@ -6473,6 +6477,216 @@ a.change-link {
   /* The side menu says what is saved where. */
   .home-saved {
     display: none;
+  }
+
+  /* Screens about lists, forms or codes: two columns under one headline.
+     The content flows down the left column, then the right one; a block is
+     never split between them. A short screen stays one column, and a form
+     on its own splits its fields. */
+  :is(.app[data-screen="search"],
+  .app[data-screen="new"],
+  .app[data-screen="ticket"],
+  .app[data-screen="ideas"],
+  .app[data-screen="people"],
+  .app[data-screen="invite"],
+  .app[data-screen="money"],
+  .app[data-screen="cost"],
+  .app[data-screen="history"],
+  .app[data-screen="guests"],
+  .app[data-screen="sync"],
+  .app[data-screen="file"],
+  .app[data-screen="card"],
+  .app[data-screen="battery"],
+  .app[data-screen="climb"],
+  .app[data-screen="book"],
+  .app[data-screen="settings"],
+  .app[data-screen="test"],
+  .app[data-screen="list"],
+  .app[data-screen="maps"],
+  .app[data-screen="clash"],
+  .app[data-screen="story"],
+  .app[data-screen="account"],
+  .app[data-screen="login"]) .page {
+    max-width: calc(420px * 2 + 50px + var(--gutter) * 2);
+  }
+
+  :is(.app[data-screen="search"],
+  .app[data-screen="new"],
+  .app[data-screen="ticket"],
+  .app[data-screen="ideas"],
+  .app[data-screen="people"],
+  .app[data-screen="invite"],
+  .app[data-screen="money"],
+  .app[data-screen="cost"],
+  .app[data-screen="history"],
+  .app[data-screen="guests"],
+  .app[data-screen="sync"],
+  .app[data-screen="file"],
+  .app[data-screen="card"],
+  .app[data-screen="battery"],
+  .app[data-screen="climb"],
+  .app[data-screen="book"],
+  .app[data-screen="settings"],
+  .app[data-screen="test"],
+  .app[data-screen="list"],
+  .app[data-screen="maps"],
+  .app[data-screen="clash"],
+  .app[data-screen="story"],
+  .app[data-screen="account"],
+  .app[data-screen="login"]) .page > div > :is(section, form):has(> :nth-child(5)),
+  :is(.app[data-screen="search"],
+  .app[data-screen="new"],
+  .app[data-screen="ticket"],
+  .app[data-screen="ideas"],
+  .app[data-screen="people"],
+  .app[data-screen="invite"],
+  .app[data-screen="money"],
+  .app[data-screen="cost"],
+  .app[data-screen="history"],
+  .app[data-screen="guests"],
+  .app[data-screen="sync"],
+  .app[data-screen="file"],
+  .app[data-screen="card"],
+  .app[data-screen="battery"],
+  .app[data-screen="climb"],
+  .app[data-screen="book"],
+  .app[data-screen="settings"],
+  .app[data-screen="test"],
+  .app[data-screen="list"],
+  .app[data-screen="maps"],
+  .app[data-screen="clash"],
+  .app[data-screen="story"],
+  .app[data-screen="account"],
+  .app[data-screen="login"]) .page > div > section > form:only-child {
+    columns: 2;
+    column-gap: 50px;
+  }
+
+  :is(.app[data-screen="search"],
+  .app[data-screen="new"],
+  .app[data-screen="ticket"],
+  .app[data-screen="ideas"],
+  .app[data-screen="people"],
+  .app[data-screen="invite"],
+  .app[data-screen="money"],
+  .app[data-screen="cost"],
+  .app[data-screen="history"],
+  .app[data-screen="guests"],
+  .app[data-screen="sync"],
+  .app[data-screen="file"],
+  .app[data-screen="card"],
+  .app[data-screen="battery"],
+  .app[data-screen="climb"],
+  .app[data-screen="book"],
+  .app[data-screen="settings"],
+  .app[data-screen="test"],
+  .app[data-screen="list"],
+  .app[data-screen="maps"],
+  .app[data-screen="clash"],
+  .app[data-screen="story"],
+  .app[data-screen="account"],
+  .app[data-screen="login"]) .page > div > :is(section, form):not(:has(> :nth-child(5))):not(:has(> form:only-child)) {
+    max-width: 520px;
+  }
+
+  :is(.app[data-screen="search"],
+  .app[data-screen="new"],
+  .app[data-screen="ticket"],
+  .app[data-screen="ideas"],
+  .app[data-screen="people"],
+  .app[data-screen="invite"],
+  .app[data-screen="money"],
+  .app[data-screen="cost"],
+  .app[data-screen="history"],
+  .app[data-screen="guests"],
+  .app[data-screen="sync"],
+  .app[data-screen="file"],
+  .app[data-screen="card"],
+  .app[data-screen="battery"],
+  .app[data-screen="climb"],
+  .app[data-screen="book"],
+  .app[data-screen="settings"],
+  .app[data-screen="test"],
+  .app[data-screen="list"],
+  .app[data-screen="maps"],
+  .app[data-screen="clash"],
+  .app[data-screen="story"],
+  .app[data-screen="account"],
+  .app[data-screen="login"]) .page > div > :is(section, form) > *,
+  :is(.app[data-screen="search"],
+  .app[data-screen="new"],
+  .app[data-screen="ticket"],
+  .app[data-screen="ideas"],
+  .app[data-screen="people"],
+  .app[data-screen="invite"],
+  .app[data-screen="money"],
+  .app[data-screen="cost"],
+  .app[data-screen="history"],
+  .app[data-screen="guests"],
+  .app[data-screen="sync"],
+  .app[data-screen="file"],
+  .app[data-screen="card"],
+  .app[data-screen="battery"],
+  .app[data-screen="climb"],
+  .app[data-screen="book"],
+  .app[data-screen="settings"],
+  .app[data-screen="test"],
+  .app[data-screen="list"],
+  .app[data-screen="maps"],
+  .app[data-screen="clash"],
+  .app[data-screen="story"],
+  .app[data-screen="account"],
+  .app[data-screen="login"]) .page > div > section > form:only-child > * {
+    break-inside: avoid;
+  }
+
+  :is(.app[data-screen="search"],
+  .app[data-screen="new"],
+  .app[data-screen="ticket"],
+  .app[data-screen="ideas"],
+  .app[data-screen="people"],
+  .app[data-screen="invite"],
+  .app[data-screen="money"],
+  .app[data-screen="cost"],
+  .app[data-screen="history"],
+  .app[data-screen="guests"],
+  .app[data-screen="sync"],
+  .app[data-screen="file"],
+  .app[data-screen="card"],
+  .app[data-screen="battery"],
+  .app[data-screen="climb"],
+  .app[data-screen="book"],
+  .app[data-screen="settings"],
+  .app[data-screen="test"],
+  .app[data-screen="list"],
+  .app[data-screen="maps"],
+  .app[data-screen="clash"],
+  .app[data-screen="story"],
+  .app[data-screen="account"],
+  .app[data-screen="login"]) .page > div > section > .headline {
+    column-span: all;
+  }
+
+  /* Packing (design 25): three columns. */
+  .app[data-screen="packing"] .page {
+    max-width: calc(280px * 3 + 30px * 2 + var(--gutter) * 2);
+  }
+
+  .app[data-screen="packing"] .page > div > section:has(> :nth-child(5)) {
+    columns: 3;
+    column-gap: 30px;
+  }
+
+  .app[data-screen="packing"] .page > div > section:not(:has(> :nth-child(5))) {
+    max-width: 520px;
+  }
+
+  .app[data-screen="packing"] .page > div > section > * {
+    break-inside: avoid;
+  }
+
+  .app[data-screen="packing"] .page > div > section > .headline {
+    column-span: all;
   }
 
   /* First-time screens: a clay panel with the headline on the left, the
