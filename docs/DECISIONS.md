@@ -364,3 +364,13 @@ Recommended, 24 December 2026. Designs 27 and 28.
 - **Why no server:** ARCHITECTURE.md decision 12 (a published copy for guests) is still only proposed and needs a server. This keeps rule 1 and rule 5 with nothing new to run. The cost: replies are only as current as what the host has pasted, and the page doesn't change once sent. Send it again after a change.
 - **Private:** guest names and replies live in the trip like any other change; nothing goes through our server. The page has a calendar file to download, made on the guest's phone.
 - **Not checked:** that every phone's share sheet passes the HTML file on as a file. Where it can't, the host can save it and send it another way.
+
+## D35. Plain addresses, no "#"
+
+Recommended, 24 December 2026. The owner asked for the "#" to go.
+
+- **What changed:** screens have plain addresses: `/settings`, `/trip/<id>`, `/trip/<id>/<YYYY-MM-DD>`. They used to be in the hash (`#trip/<id>`). The app's first screen is `/start`, because `/welcome` is the landing page, and saved maps are `/offline-maps`, because `/maps/` holds map files.
+- **How it still works with no network:** the service worker hands the app's page to any address it doesn't know (as before). Online, `vercel.json` sends every address except files, `/api/` and `/welcome` to the app.
+- **Moving between screens** never reloads the page: the app keeps taps on its own links and updates the address itself, and the back button works as before.
+- **Old links** with "#" (shared, bookmarked, on a home screen) still open the right screen and are turned into the plain address.
+- **Not checked:** the deployed site with every address, and a home-screen app on a real phone opening an old "#" link.

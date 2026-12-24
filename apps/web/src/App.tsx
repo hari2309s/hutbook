@@ -9,7 +9,7 @@ import { NightColours } from "./NightColours.js"
 import { ListView } from "./ListView.js"
 import { appear, screen as screenMotion } from "./motion.js"
 import { Install } from "./Install.js"
-import { historyHref, hrefFor, hutHref, moneyHref, peopleHref, tripHref, useRoute, type Screen } from "./nav.js"
+import { historyHref, hrefFor, hutHref, moneyHref, peopleHref, tripHref, useRoute, type Screen, navigate } from "./nav.js"
 import { Opening } from "./Opening.js"
 import { PairPanel } from "./PairPanel.js"
 import { Settings } from "./Settings.js"
@@ -149,7 +149,7 @@ export function App() {
   // in (D21). Then go where the sign-in started.
   useEffect(() => {
     void openAccount().then((after) => {
-      if (after) location.hash = after
+      if (after) navigate(after, { replace: true })
     })
   }, [])
   // Designs 41 to 43: the trail screens are true black in the dark theme (D31).
@@ -194,7 +194,7 @@ export function App() {
       <main className="page">
         <UpdateBanner />
         {!OWN_HEADLINE.has(screen) && opening.state === "open" && (
-          <motion.div key={location.hash || "#"} {...screenMotion}>
+          <motion.div key={location.pathname} {...screenMotion}>
             {route.tripId && TRIP_TITLED.has(screen) ? (
               <TripTitle device={opening.value} tripId={route.tripId} day={route.day} ideas={screen === "ideas"} hut={screen === "hut" ? route.itemId : undefined} climb={screen === "climb"} />
             ) : (

@@ -30,7 +30,7 @@ async function watchOpening(page: Page) {
     const maps = new WeakSet<Element>()
     const isOpening = (n: Node) => n instanceof Element && (n.matches(".opening") || !!n.querySelector(".opening") || !!n.textContent?.includes("Opening your trips"))
     new MutationObserver((records) => {
-      for (const r of records) for (const n of r.addedNodes) if (isOpening(n)) window.openingSeen.push(location.hash || "#")
+      for (const r of records) for (const n of r.addedNodes) if (isOpening(n)) window.openingSeen.push(location.pathname)
       if (document.querySelector(".opening") && document.querySelector(".page h1:not(.opening-title)")) window.openingOverScreen = true
       for (const c of document.querySelectorAll(".overview canvas")) {
         if (!maps.has(c)) {
@@ -71,7 +71,9 @@ async function newTrip(page: Page) {
   await page.getByLabel("Last day").fill("2027-07-03")
   await page.getByRole("button", { name: "Start planning" }).click()
   await expect(page.getByRole("heading", { level: 1, name: "A trip in July" })).toBeVisible()
-  return new URL(page.url()).hash
+  // The trip's old-style address ("#trip/<id>"): opened as a hash, it still
+  // leads to the plain address, so the rest of these tests use both.
+  return `#${new URL(page.url()).pathname.slice(1)}`
 }
 
 test("moving between screens never shows the opening screen again, or a blank page", async ({ page }) => {
@@ -137,7 +139,7 @@ test("the opening screen shows on a cold start, then goes", async ({ page }) => 
   await page.goto("/#settings")
   await expect(page.getByRole("heading", { level: 1, name: "Your settings" })).toBeVisible()
   await expect(page.getByText("Opening your trips")).toHaveCount(0)
-  expect(await page.evaluate(() => window.openingSeen)).toEqual(["#settings"])
+  expect(await page.evaluate(() => window.openingSeen)).toEqual(["/settings"])
   // Gone the moment storage is open, not fading out over the screen.
   expect(await page.evaluate(() => window.openingOverScreen)).toBe(false)
 })

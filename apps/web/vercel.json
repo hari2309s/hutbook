@@ -15,6 +15,10 @@
     {
       "source": "/heights/:z/:x/:y",
       "destination": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/:z/:x/:y"
+    },
+    {
+      "source": "/((?!api/|welcome).*)",
+      "destination": "/index.html"
     }
   ]
 }
