@@ -7,6 +7,7 @@ import { useDoc, usePlan } from "../sync/trips.js"
 import { USE_LABEL, useTripCountries } from "./numbers.js"
 import { LocationError, phoneLocation } from "../platform/location.js"
 import { recheckNetwork, useNetwork, type NetworkState } from "../platform/network.js"
+import { clockTime } from "../trips/format.js"
 
 // DRAFT. Design 46 (was 15). Rule 4: this app is not a rescue device, and
 // emergency advice must not be written or changed without the owner. The
@@ -63,6 +64,9 @@ export function Emergency({ device, tripId }: { device: Device; tripId?: string 
             </p>
             <p className="position-big">{deg(p.at.lat, "North", "South")}</p>
             <p className="position-big">{deg(p.at.lon, "East", "West")}</p>
+            {/* Approved by the owner, 24 December 2026 (L8). Only for this
+                phone's own location: other sources need their own wording. */}
+            <p className="position-source">From this phone’s location, at {clockTime(new Date(p.at.at))}.</p>
           </>
         ) : (
           <p className="position-meta">

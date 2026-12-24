@@ -1,6 +1,7 @@
 import type { DocumentId } from "@automerge/automerge-repo"
 import { APP_NAME, archivedTrips, type PlanDoc, decodeRecoveryFile, encodeRecoveryFile, myTrips, TRIP_FILE_EXTENSION } from "@hutbook/core"
 import { readSeed, replaceSeed } from "../platform/identity.js"
+import { loadSharedWith, mergeSharedWith } from "../platform/sharedWith.js"
 import { finishSetup } from "../platform/setup.js"
 import type { Device } from "./device.js"
 import { SHARED_LIST_ID } from "./sharedList.js"
@@ -54,7 +55,9 @@ export async function recoveryFile(device: Device, now = new Date()): Promise<{ 
     }
   }
   const bytes = encodeRecoveryFile(
-    { seed: await readSeed(device.slot), documents, files },
+    // Who each trip was given to or came from (D36), so a restored phone
+    // keeps syncing with the same people.
+    { seed: await readSeed(device.slot), documents, files, sharedWith: loadSharedWith(device.slot) },
     { exportedAt: now.toISOString(), from: device.identity.displayName },
   )
   const day = now.toISOString().slice(0, 10)
@@ -75,6 +78,8 @@ export async function restoreFromFile(device: Device, file: Blob): Promise<{ tri
   }
   await device.repo.flush(contents.documents.map((d) => d.id as DocumentId))
   for (const f of contents.files ?? []) await fileStore(device).put(f.id, new Blob([f.bytes as BlobPart], { type: f.type }))
+  // Older files have none: nothing to add.
+  if (contents.sharedWith) mergeSharedWith(device.slot, contents.sharedWith)
   await replaceSeed(device.slot, contents.seed)
   // The name lives beside the key, not in a document: bring it back too.
   if (contents.from) await device.identity.setDisplayName(contents.from)

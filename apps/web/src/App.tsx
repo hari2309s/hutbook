@@ -102,7 +102,11 @@ export function App() {
       </div>
 
       <main className="page">
-        <UpdateBanner />
+        {/* The frame's notices, stacked above the bottom menu. */}
+        <div className="frame-notices">
+          {opening.state === "open" && !firstRun && screen !== "emergency" && <opening.value.ui.GivenNotices device={opening.value.device} />}
+          <UpdateBanner />
+        </div>
         {/* Only while this phone's storage opens, and gone the moment it has:
             fading out, it sat over the first screen and pushed it down. */}
         {opening.state === "opening" && <Opening />}
