@@ -1,5 +1,5 @@
 import { itemFiles, type PlanDoc } from "@hutbook/core"
-import type { DocHandle } from "@automerge/automerge-repo"
+import type { TripHandle } from "../sync/trips.js"
 import { motion } from "motion/react"
 import { useEffect, useState } from "react"
 import { coverage, useDownload, useSavedAreas } from "../maps/areas.js"
@@ -8,7 +8,7 @@ import { goTo, saveMapHref, tripHref } from "../nav.js"
 import { useNetwork } from "../platform/network.js"
 import { stopArrivals, useArrivals } from "../sync/arrivals.js"
 import { closeLinks, useAttempts } from "../sync/attempts.js"
-import type { Device } from "../sync/device.js"
+import { saveNow, type Device } from "../sync/device.js"
 import { usePeerName } from "../sync/peerStatus.js"
 import { openPlan, planReadable, UNREADABLE_TRIP, useDoc } from "../sync/trips.js"
 import { trackSave } from "../sync/saving.js"
@@ -93,7 +93,7 @@ export function GettingView({ device, tripId }: { device: Device; tripId: string
     // What arrived is written to storage first, then the link closes.
     let kept = true
     try {
-      await trackSave(device.repo.flush())
+      await trackSave(saveNow(device))
     } catch {
       kept = false
     }
@@ -163,8 +163,8 @@ export function GettingView({ device, tripId }: { device: Device; tripId: string
  * The trip's plan, once it is on this phone. A trip still on its way can't
  * be opened yet; it is tried again as changes arrive over the link.
  */
-function useArrivingPlan(device: Device, id: string, arrived: number, connected: boolean): DocHandle<PlanDoc, any> | undefined {
-  const [handle, setHandle] = useState<DocHandle<PlanDoc, any>>()
+function useArrivingPlan(device: Device, id: string, arrived: number, connected: boolean): TripHandle | undefined {
+  const [handle, setHandle] = useState<TripHandle>()
   useEffect(() => {
     if (handle) return
     let stale = false
@@ -185,7 +185,7 @@ function useFinalCheck(device: Device, here: boolean): "waiting" | "done" | "fai
   useEffect(() => {
     if (!here) return
     let stale = false
-    device.repo.flush().then(
+    saveNow(device).then(
       () => !stale && setState("done"),
       () => !stale && setState("failed"),
     )

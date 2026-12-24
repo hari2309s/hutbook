@@ -1,5 +1,4 @@
 import { APP_NAME } from "@hutbook/core"
-import { joinPairing, startPairing, type PeerLink } from "@hutbook/webrtc"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useRef, useState } from "react"
 import { appear, expand, quick, settle } from "./motion.js"
@@ -9,7 +8,8 @@ import { QrCode } from "./qr/QrCode.js"
 import { Scanner } from "./qr/Scanner.js"
 import { addAttempt, checkLinksWhenVisible, updateAttempt, useAttempts, type Attempt } from "./sync/attempts.js"
 import { startArrivals, stopArrivals, useArrivals, type Syncing } from "./sync/arrivals.js"
-import { getDevice, syncOver } from "./sync/device.js"
+import { getDevice, saveNow, transport } from "./sync/device.js"
+import type { Link, SyncConnection } from "./sync/transport.js"
 import { announce, usePeerName } from "./sync/peerStatus.js"
 import { usePalette } from "./platform/theme.js"
 import { setStretch, useStretch } from "./platform/stretch.js"
@@ -35,21 +35,21 @@ export function PairPanel() {
   const [cameraFirst, setCameraFirst] = useState(false)
   const attempts = useAttempts()
   const current = attempts.at(-1)
-  const links = useRef(new Set<PeerLink>())
+  const links = useRef(new Set<Link>())
 
   useEffect(() => () => links.current.forEach((l) => l.close()), [])
   useEffect(checkLinksWhenVisible, [])
 
-  function track(role: Attempt["role"], link: PeerLink) {
+  function track(role: Attempt["role"], link: Link) {
     for (const old of links.current) old.close()
     links.current = new Set([link])
     const attempt = addAttempt({ role, cameraFirst, link })
     link.opened.then(
-      async (channel) => {
+      async () => {
         updateAttempt(attempt.id, { status: "linked" })
-        let adapter: Awaited<ReturnType<typeof syncOver>>
+        let adapter: SyncConnection
         try {
-          adapter = await syncOver(channel)
+          adapter = await transport.sync(link)
         } catch (e) {
           // Else the screen stays on "Linked, checking…" for ever.
           return updateAttempt(attempt.id, { status: "failed", error: words(e) })
@@ -86,9 +86,9 @@ export function PairPanel() {
     run(
       async () => {
         setPhase({ kind: "working", text: `Finding this ${deviceWord()} on the network…` })
-        const { link, code, acceptAnswer } = await gather(startPairing)
+        const { link, code, accept } = await gather(() => transport.start())
         track("start", link)
-        setPhase({ kind: "started", code, accept: acceptAnswer, scanning: false })
+        setPhase({ kind: "started", code, accept, scanning: false })
       },
       () => setPhase({ kind: "idle" }),
     )
@@ -103,7 +103,7 @@ export function PairPanel() {
   const join = (code: string) =>
     run(async () => {
       setPhase({ kind: "working", text: "Making your reply code…" })
-      const { link, code: reply } = await gather(() => joinPairing(code))
+      const { link, code: reply } = await gather(() => transport.join(code))
       track("join", link)
       setPhase({ kind: "joined", code: reply })
     }, () => setPhase({ kind: "joining", scanning: false }))
@@ -117,8 +117,7 @@ export function PairPanel() {
   // Stop: what has arrived is written to storage first, then the link closes.
   const stopHere = () =>
     run(async () => {
-      const { repo } = await getDevice()
-      await repo.flush()
+      await saveNow(await getDevice())
       for (const l of links.current) l.close()
       links.current = new Set()
       stopArrivals()

@@ -2,6 +2,7 @@ import { APP_NAME } from "@hutbook/core/brand"
 import { useSyncExternalStore } from "react"
 import { slotName } from "./slot.js"
 import { deviceWord } from "../deviceWord.js"
+import { localStore } from "./local.js"
 
 // The app lock (designs 02, 31, 32): asks for the phone's face, fingerprint
 // or code before showing trips. It uses the phone's own check through
@@ -29,7 +30,7 @@ const key = (slot: string | undefined) => slotName("hutbook-lock", slot)
 
 function read(slot: string | undefined): Stored | null {
   try {
-    const s = JSON.parse(localStorage.getItem(key(slot)) ?? "null") as Stored | null
+    const s = JSON.parse(localStore.get(key(slot)) ?? "null") as Stored | null
     return s && typeof s.credentialId === "string" && s.publicKey ? s : null
   } catch {
     return null
@@ -37,8 +38,8 @@ function read(slot: string | undefined): Stored | null {
 }
 
 function write(slot: string | undefined, s: Stored | null) {
-  if (s) localStorage.setItem(key(slot), JSON.stringify(s))
-  else localStorage.removeItem(key(slot))
+  if (s) localStore.set(key(slot), JSON.stringify(s))
+  else localStore.remove(key(slot))
   emit()
 }
 

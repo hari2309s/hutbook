@@ -1,5 +1,5 @@
 import { addPlanItem, itemsOn, straightKm, tripDays, type Place, type PlanDoc } from "@hutbook/core"
-import type { DocHandle } from "@automerge/automerge-repo"
+import type { TripHandle } from "../sync/trips.js"
 import { useEffect, useState } from "react"
 import { Headline } from "../Headline.js"
 import { Tick } from "../ListView.js"
@@ -25,7 +25,7 @@ export function AddView({ device, tripId, day }: { device: Device; tripId: strin
 
 const NUMBER_WORDS = ["Nothing", "One thing", "Two things", "Three things"]
 
-function AddBody({ device, tripId, from, handle }: { device: Device; tripId: string; from?: string; handle: DocHandle<PlanDoc, any> }) {
+function AddBody({ device, tripId, from, handle }: { device: Device; tripId: string; from?: string; handle: TripHandle }) {
   const plan = useDoc<PlanDoc>(handle)
   const [text, setText] = useState("")
   const [place, setPlace] = useState<PlaceHit>()

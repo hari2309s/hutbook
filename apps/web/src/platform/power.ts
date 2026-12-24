@@ -1,6 +1,7 @@
 import type { BatteryReading, BatteryState, Power } from "@hutbook/core"
 import { useSyncExternalStore } from "react"
 import { isStretch } from "./stretch.js"
+import { localStore } from "./local.js"
 
 // The phone's battery (design 36), behind the Power boundary. Chrome on
 // Android tells web apps the level; iPhones don't, so there people type it.
@@ -61,7 +62,7 @@ const listeners = new Set<() => void>()
 
 function load(): BatteryReading[] {
   try {
-    const v = JSON.parse(localStorage.getItem(KEY) ?? "[]")
+    const v = JSON.parse(localStore.get(KEY) ?? "[]")
     return Array.isArray(v) ? v : []
   } catch {
     return []
@@ -77,7 +78,7 @@ export function noteReading(s: BatteryState, source: BatteryReading["source"]) {
   if (isStretch()) r.stretch = true
   readings = [...readings, r].slice(-MAX)
   try {
-    localStorage.setItem(KEY, JSON.stringify(readings))
+    localStore.set(KEY, JSON.stringify(readings))
   } catch {
     // Not stored: it still counts for this visit.
   }

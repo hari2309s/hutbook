@@ -1,4 +1,4 @@
-import { APP_NAME, myTrips, type PlanDoc } from "@hutbook/core"
+import { APP_NAME, type PlanDoc } from "@hutbook/core"
 import { motion } from "motion/react"
 import { lazy, Suspense, useEffect } from "react"
 import { Headline } from "./Headline.js"
@@ -12,7 +12,7 @@ import { TripFilePanel } from "./TripFilePanel.js"
 import { useArrivals } from "./sync/arrivals.js"
 import { type Device } from "./sync/device.js"
 import { usePeerName } from "./sync/peerStatus.js"
-import { useDoc, usePlan } from "./sync/trips.js"
+import { hasTrips, useDoc, usePlan } from "./sync/trips.js"
 import { DayView } from "./trips/DayView.js"
 import { formatDay } from "./trips/format.js"
 import { Home } from "./trips/Home.js"
@@ -133,7 +133,7 @@ export function Screens({ device, route, setupDone }: { device: Device; route: R
   // First open: welcome, unless this phone already has trips.
   useEffect(() => {
     if (setupDone || screen !== "trips") return
-    if (myTrips(device.personal.doc()).length === 0) goTo("welcome")
+    if (!hasTrips(device)) goTo("welcome")
   }, [device, setupDone, screen])
 
   return (

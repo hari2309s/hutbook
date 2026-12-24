@@ -8,21 +8,20 @@ import {
   setPlanDates,
   setPlanName,
   setPlanWhere,
-  setTripArchived,
   setTripKind,
   TRIP_KINDS,
   tripDays,
   type PlanDoc,
   type PlanItem,
 } from "@hutbook/core"
-import type { DocHandle } from "@automerge/automerge-repo"
+import type { TripHandle } from "../sync/trips.js"
 import { motion } from "motion/react"
 import { useEffect, useRef, useState } from "react"
 import { appear, expand } from "../motion.js"
 import { batteryHref, checkInHref, climbHref, clashHref, goTo, historyHref, ideasHref, inviteHref, storyHref, driveHref, moneyHref, packingHref, peopleHref, guestsHref, tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
-import { changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
-import { couldntStore, keep, trackSave } from "../sync/saving.js"
+import { archiveTrip, changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
+import { couldntStore, keep } from "../sync/saving.js"
 import { countLabel, formatDay, formatDayNumber, formatLongDay, formatMidDay, formatWeekday, todayString, whoAdded } from "./format.js"
 import { ShareTrip } from "./TripFiles.js"
 import { TripMap } from "../maps/TripMap.js"
@@ -45,14 +44,14 @@ export function TripView({ device, tripId }: { device: Device; tripId: string })
   return <TripBody device={device} tripId={tripId} handle={opening.value} />
 }
 
-function TripBody({ device, tripId, handle }: { device: Device; tripId: string; handle: DocHandle<PlanDoc, any> }) {
+function TripBody({ device, tripId, handle }: { device: Device; tripId: string; handle: TripHandle }) {
   const plan = useDoc<PlanDoc>(handle)
   useEffect(() => noteMyName(device, handle), [device, handle])
   if (!plan) return null
   return <TripContent device={device} tripId={tripId} handle={handle} plan={plan} />
 }
 
-function TripContent({ device, tripId, handle, plan }: { device: Device; tripId: string; handle: DocHandle<PlanDoc, any>; plan: PlanDoc }) {
+function TripContent({ device, tripId, handle, plan }: { device: Device; tripId: string; handle: TripHandle; plan: PlanDoc }) {
   useEmergencyLookup(tripId, handle, plan)
 
   const days = tripDays(plan)
@@ -255,7 +254,7 @@ function stayWords(plan: PlanDoc, stays: PlanItem[], me: string, tripId: string,
   return `${what}, not booked yet`
 }
 
-function TripDetails({ device, tripId, handle, plan }: { device: Device; tripId: string; handle: DocHandle<PlanDoc, any>; plan: PlanDoc }) {
+function TripDetails({ device, tripId, handle, plan }: { device: Device; tripId: string; handle: TripHandle; plan: PlanDoc }) {
   const [open, setOpen] = useState(false)
   const [f, set] = useState<TripFields>(() => fromPlan(plan))
   const [error, setError] = useState("")
@@ -313,7 +312,7 @@ function TripDetails({ device, tripId, handle, plan }: { device: Device; tripId:
             className="text-button wide underline"
             onClick={async () => {
               setError("")
-              if (await keep(trackSave(device.personal.change(setTripArchived(tripId, true))), setError, `${couldntStore()} The trip is still in your list.`)) goTo("trips")
+              if (await keep(archiveTrip(device, tripId, true), setError, `${couldntStore()} The trip is still in your list.`)) goTo("trips")
             }}
           >
             Archive this trip

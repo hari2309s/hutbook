@@ -1,5 +1,5 @@
 import { balances, bringBackPerson, isRemoved, removePerson, type PlanDoc } from "@hutbook/core"
-import type { DocHandle } from "@automerge/automerge-repo"
+import type { TripHandle } from "../sync/trips.js"
 import { useMemo, useState } from "react"
 import { Headline } from "../Headline.js"
 import { inviteHref } from "../nav.js"
@@ -20,7 +20,7 @@ export function PeopleView({ device, tripId }: { device: Device; tripId: string 
   return <People device={device} tripId={tripId} handle={opening.value} />
 }
 
-function People({ device, tripId, handle }: { device: Device; tripId: string; handle: DocHandle<PlanDoc, any> }) {
+function People({ device, tripId, handle }: { device: Device; tripId: string; handle: TripHandle }) {
   const plan = useDoc<PlanDoc>(handle)
   const me = device.identity.deviceId
   const [asking, setAsking] = useState<string>()

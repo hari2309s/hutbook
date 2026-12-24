@@ -6,7 +6,7 @@ import { describe } from "../trips/historyWords.js"
 import { nameOf } from "../trips/money.js"
 import type { Device } from "./device.js"
 import { planAt } from "./history.js"
-import { openPlan } from "./trips.js"
+import { handleOf, openPlan } from "./trips.js"
 
 // What another phone brought while syncing side by side (design 55). Counted
 // from the moment the link connects: changes made by someone else that this
@@ -40,8 +40,9 @@ export function startArrivals(device: Device) {
       emit()
     }
     openPlan(device, id).then(
-      (handle) => {
+      (trip) => {
         if (ended) return
+        const handle = handleOf(trip)
         // What this phone had when it started watching: only changes after
         // it count. A trip this phone has never had: everything in it arrived.
         const seen = { heads: isNew ? [] : A.getHeads(handle.doc() as A.Doc<PlanDoc>) }

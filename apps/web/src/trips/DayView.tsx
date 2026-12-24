@@ -16,7 +16,7 @@ import {
   type PlanDoc,
   type PlanItem,
 } from "@hutbook/core"
-import type { DocHandle } from "@automerge/automerge-repo"
+import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useState } from "react"
 import { appear, expand, press, settle } from "../motion.js"
@@ -43,7 +43,7 @@ export function DayView({ device, tripId, day }: { device: Device; tripId: strin
   return <DayBody device={device} tripId={tripId} handle={opening.value} day={day === "none" ? null : day} />
 }
 
-function DayBody({ device, tripId, handle, day }: { device: Device; tripId: string; handle: DocHandle<PlanDoc, any>; day: string | null }) {
+function DayBody({ device, tripId, handle, day }: { device: Device; tripId: string; handle: TripHandle; day: string | null }) {
   const plan = useDoc<PlanDoc>(handle)
   useEffect(() => noteMyName(device, handle), [device, handle])
   const saving = useSaveState()

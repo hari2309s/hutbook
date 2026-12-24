@@ -1,6 +1,6 @@
 import { words } from "../errorWords.js"
 import { bookPages, HUT_FIELDS, hutDetails, hutLastChecked, setHutDetail, straightKm, type HutField, type PlanDoc, type PlanItem } from "@hutbook/core"
-import type { DocHandle } from "@automerge/automerge-repo"
+import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useState } from "react"
 import { clock, lastPosition, locate, useMyPosition } from "../maps/myPosition.js"
@@ -42,7 +42,7 @@ export function HutView({ device, tripId, itemId }: { device: Device; tripId: st
 const LABELS: Record<HutField, string> = { sleeps: "Sleeps", water: "Water", heat: "Heat", toilet: "Toilet", signal: "Phone signal" }
 const EXAMPLES: Record<HutField, string> = { sleeps: "6, first come", water: "From the lake, 40 m. Boil it", heat: "A stove, but no fuel", toilet: "Behind the hut", signal: "None" }
 
-function Hut({ device, tripId, plan, item, handle }: { device: Device; tripId: string; plan: PlanDoc; item: PlanItem; handle: DocHandle<PlanDoc, any> }) {
+function Hut({ device, tripId, plan, item, handle }: { device: Device; tripId: string; plan: PlanDoc; item: PlanItem; handle: TripHandle }) {
   const me = device.identity.deviceId
   const details = hutDetails(plan, item.id)
   const last = hutLastChecked(plan, item.id)

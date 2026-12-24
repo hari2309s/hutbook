@@ -1,6 +1,6 @@
 import * as A from "@automerge/automerge"
 import type { PlanDoc } from "@hutbook/core"
-import type { DocHandle } from "@automerge/automerge-repo"
+import type { TripHandle } from "./trips.js"
 
 // A trip's history, for "What changed" (design 29). Every change made on
 // this phone carries a short note saying which phone made it (and, for an
@@ -30,7 +30,7 @@ export type Step = {
   undo?: string
 }
 
-function docOf(handle: DocHandle<PlanDoc, any>): A.Doc<PlanDoc> {
+function docOf(handle: TripHandle): A.Doc<PlanDoc> {
   return handle.doc() as A.Doc<PlanDoc>
 }
 
@@ -55,7 +55,7 @@ const knownSteps = new WeakMap<object, { heads: string[]; steps: Step[] }>()
 const sameHeads = (a: string[], b: string[]) => a.length === b.length && a.every((h) => b.includes(h))
 
 /** Every change to the trip, oldest first: each one after the changes it builds on. A new array each time. */
-export function planSteps(handle: DocHandle<PlanDoc, any>): Step[] {
+export function planSteps(handle: TripHandle): Step[] {
   const doc = docOf(handle)
   const heads = A.getHeads(doc)
   const known = knownSteps.get(handle)
@@ -71,7 +71,7 @@ export function planSteps(handle: DocHandle<PlanDoc, any>): Step[] {
 }
 
 /** The trip as it was at these heads. Nothing can be changed in it. */
-export function planAt(handle: DocHandle<PlanDoc, any>, heads: string[]): Partial<PlanDoc> {
+export function planAt(handle: TripHandle, heads: string[]): Partial<PlanDoc> {
   if (heads.length === 0) return {}
   return A.view(docOf(handle), heads) as Partial<PlanDoc>
 }
@@ -190,7 +190,7 @@ function copyTouched(state: Json, touched: Map<string, Set<string> | "all">, cos
  * with Automerge's own patches, which only carry what differs. Make one for
  * each pass over the history.
  */
-export function stepDiffs(handle: DocHandle<PlanDoc, any>): (step: Step) => StepDiff {
+export function stepDiffs(handle: TripHandle): (step: Step) => StepDiff {
   let diffs = knownDiffs.get(handle)
   if (!diffs) knownDiffs.set(handle, (diffs = new Map()))
   const known = diffs
@@ -243,7 +243,7 @@ export function stepDiffs(handle: DocHandle<PlanDoc, any>): (step: Step) => Step
 }
 
 /** The newest change that changed this item, and what it did, looking back at most `upTo` changes. */
-export function lastItemChange(handle: DocHandle<PlanDoc, any>, itemId: string, upTo: number): { step: Step; diff: StepDiff } | undefined {
+export function lastItemChange(handle: TripHandle, itemId: string, upTo: number): { step: Step; diff: StepDiff } | undefined {
   const diffOf = stepDiffs(handle)
   const doc = docOf(handle)
   for (const step of planSteps(handle)

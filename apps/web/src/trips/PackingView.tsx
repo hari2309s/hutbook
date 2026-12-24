@@ -1,6 +1,6 @@
 import { words } from "../errorWords.js"
 import { addCompanion, addPackItem, tripPeople, companions, packItems, setPackArchived, setPacked, type PackItem, type PlanChange, type PlanDoc } from "@hutbook/core"
-import type { DocHandle } from "@automerge/automerge-repo"
+import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useState } from "react"
 import { appear, expand, quick } from "../motion.js"
@@ -24,7 +24,7 @@ export function PackingView({ device, tripId }: { device: Device; tripId: string
 
 type Group = { who: string; label: string; items: PackItem[] }
 
-function Packing({ device, plan, handle }: { device: Device; plan: PlanDoc; handle: DocHandle<PlanDoc, any> }) {
+function Packing({ device, plan, handle }: { device: Device; plan: PlanDoc; handle: TripHandle }) {
   const me = device.identity.deviceId
   const [error, setError] = useState<string>()
   const [adding, setAdding] = useState(false)

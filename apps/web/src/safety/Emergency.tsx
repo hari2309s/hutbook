@@ -1,5 +1,5 @@
 import type { CountryNumbers, PlanDoc, Position } from "@hutbook/core"
-import type { DocHandle } from "@automerge/automerge-repo"
+import type { TripHandle } from "../sync/trips.js"
 import { useState } from "react"
 import { countryName } from "../places/search.js"
 import type { Device } from "../sync/device.js"
@@ -135,7 +135,7 @@ function TripNumbers({ device, tripId }: { device: Device; tripId: string }) {
   return <SavedNumbers handle={opening.value} />
 }
 
-function SavedNumbers({ handle }: { handle: DocHandle<PlanDoc, any> }) {
+function SavedNumbers({ handle }: { handle: TripHandle }) {
   const plan = useDoc<PlanDoc>(handle)
   const countries = useTripCountries(plan ?? EMPTY)
   if (!plan || !countries || countries.length === 0) return null

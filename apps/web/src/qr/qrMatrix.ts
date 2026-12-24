@@ -1,5 +1,5 @@
-import { decodeDetails, detailsToText, detailsFromText, encodeDetails } from "@hutbook/webrtc"
 import { encode } from "uqr"
+import { codeFromBytes, codeToBytes } from "../sync/transport.js"
 
 // A QR code carries the connection code as raw bytes (byte mode), about a
 // quarter smaller than the text form used for copy and paste. A typical code
@@ -12,7 +12,7 @@ export type QrMatrix = { size: number; version: number; dark: (x: number, y: num
 
 /** The QR code for a text connection code. */
 export function qrMatrix(code: string): QrMatrix {
-  const bytes = encodeDetails(detailsFromText(code))
+  const bytes = codeToBytes(code)
   if (bytes.length > MAX_QR_BYTES) throw new Error("This code is too long for one QR code")
   const { data, size, version } = encode([...bytes], { ecc: "M", border: 4 })
   return { size, version, dark: (x, y) => data[y]?.[x] === true }
@@ -20,7 +20,7 @@ export function qrMatrix(code: string): QrMatrix {
 
 /** Turns the bytes read from a QR code back into the text form. Throws if damaged. */
 export function codeFromQrBytes(bytes: ArrayLike<number>): string {
-  return detailsToText(decodeDetails(Uint8Array.from(bytes)))
+  return codeFromBytes(Uint8Array.from(bytes))
 }
 
 /** Renders the matrix as RGBA pixels, `scale` pixels per module. For tests. */

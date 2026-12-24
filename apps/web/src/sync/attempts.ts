@@ -1,5 +1,6 @@
-import type { DataChannelNetworkAdapter, PeerLink } from "@hutbook/webrtc"
 import { useSyncExternalStore } from "react"
+import { transport } from "./device.js"
+import type { Link, SyncConnection } from "./transport.js"
 
 // Every pairing attempt in this session, newest last, for the Sync panel and
 // the test page. Kept in memory only: nothing about connections is stored.
@@ -11,8 +12,8 @@ export type Attempt = {
   role: "start" | "join"
   /** Was the camera on while this device found its network addresses? */
   cameraFirst: boolean
-  link: PeerLink
-  adapter?: DataChannelNetworkAdapter
+  link: Link
+  adapter?: SyncConnection
   status: SyncStatus
   /** When the sync backend confirmed the other device. */
   connectedAt?: number
@@ -41,7 +42,7 @@ export function updateAttempt(id: number, patch: Partial<Attempt>) {
   emit()
 }
 
-/** Closes every link to another phone. Save what arrived first (repo.flush). */
+/** Closes every link to another phone. Save what arrived first (saveNow). */
 export function closeLinks() {
   for (const a of attempts) a.link.close()
 }
@@ -58,9 +59,7 @@ export function checkLinksWhenVisible(): () => void {
     if (document.visibilityState !== "visible") return
     for (const a of attempts) {
       if (a.status !== "linked" && a.status !== "connected") continue
-      const { pc, channel } = a.link
-      const gone = channel.readyState !== "open" || pc.connectionState === "failed" || pc.connectionState === "closed"
-      if (gone) updateAttempt(a.id, { status: "closed", error: DROPPED_IN_BACKGROUND })
+      if (transport.dropped(a.link)) updateAttempt(a.id, { status: "closed", error: DROPPED_IN_BACKGROUND })
     }
   }
   document.addEventListener("visibilitychange", check)

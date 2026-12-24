@@ -1,13 +1,13 @@
-import { archivedTrips, setTripArchived, type PersonalDoc, type PlanDoc } from "@hutbook/core"
+import { archivedTrips, type PersonalDoc, type PlanDoc } from "@hutbook/core"
 import { motion } from "motion/react"
 import { useState } from "react"
 import { appear, stagger } from "../motion.js"
 import { goTo, tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
-import { keep, trackSave } from "../sync/saving.js"
+import { keep } from "../sync/saving.js"
 import { useSetup } from "../platform/setup.js"
 import { hrefFor } from "../nav.js"
-import { useDoc, useMyTrips } from "../sync/trips.js"
+import { archiveTrip, useDoc, useMyTrips } from "../sync/trips.js"
 import { formatDay, formatDayNumber, formatMonthShort, formatRange, formatWeekday, todayString, tripWhen, type TripWhen } from "./format.js"
 import { OpenTripFile, SaveAllTrips } from "./TripFiles.js"
 import { Overview } from "../maps/Overview.js"
@@ -114,7 +114,7 @@ function ArchivedList({ device }: { device: Device }) {
   const plans = new Map(trips.value.map((t) => [t.id, t.plan]))
   const restore = (id: string) => {
     setError("")
-    void keep(trackSave(device.personal.change(setTripArchived(id, false))), setError)
+    void keep(archiveTrip(device, id, false), setError)
   }
   return (
     <>
