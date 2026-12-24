@@ -29,6 +29,7 @@ import { amount, listWords, money, nameIn, nameOf, parseAmount, ways } from "./m
 import { Headline } from "../Headline.js"
 import { TickBox } from "./NewTrip.js"
 import { deviceWord } from "../deviceWord.js"
+import { localStore } from "../platform/local.js"
 
 // Designs 11 (Money) and 28 (Add a cost). Entries are never overwritten: a
 // correction adds a line that undoes the old one. Who owes what is worked
@@ -58,7 +59,7 @@ const SEEN = (tripId: string) => `hutbook-money-seen:${tripId}`
 function useLastLooked(tripId: string): string | null {
   const [seen] = useState(() => {
     try {
-      return localStorage.getItem(SEEN(tripId))
+      return localStore.get(SEEN(tripId))
     } catch {
       return null
     }
@@ -66,7 +67,7 @@ function useLastLooked(tripId: string): string | null {
   useEffect(
     () => () => {
       try {
-        localStorage.setItem(SEEN(tripId), new Date().toISOString())
+        localStore.set(SEEN(tripId), new Date().toISOString())
       } catch {
         // Private mode: the list just won't remember.
       }

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react"
 import { isStretch, subscribeStretch } from "./stretch.js"
+import { localStore } from "./local.js"
 
 // Light or dark (D22). Follows the phone's own setting unless someone picks
 // one in Settings. Listens for the phone's change; never polls (rule 6).
@@ -12,7 +13,7 @@ const media = typeof matchMedia === "function" ? matchMedia("(prefers-color-sche
 
 function readChoice(): ThemeChoice {
   try {
-    const v = localStorage.getItem(KEY)
+    const v = localStore.get(KEY)
     return v === "light" || v === "dark" ? v : "phone"
   } catch {
     return "phone"
@@ -31,7 +32,7 @@ let night: { dark: boolean; until: number; place: string } | null = readNight()
 
 function readNightOn(): boolean {
   try {
-    return localStorage.getItem(NIGHT_KEY) === "on"
+    return localStore.get(NIGHT_KEY) === "on"
   } catch {
     return false
   }
@@ -39,7 +40,7 @@ function readNightOn(): boolean {
 
 function readNight(): typeof night {
   try {
-    const v = JSON.parse(localStorage.getItem(NIGHT_NOW_KEY) ?? "null")
+    const v = JSON.parse(localStore.get(NIGHT_NOW_KEY) ?? "null")
     return v && typeof v.until === "number" && v.until > Date.now() ? v : null
   } catch {
     return null
@@ -49,8 +50,8 @@ function readNight(): typeof night {
 export function setNightColours(on: boolean) {
   nightOn = on
   try {
-    if (on) localStorage.setItem(NIGHT_KEY, "on")
-    else localStorage.removeItem(NIGHT_KEY)
+    if (on) localStore.set(NIGHT_KEY, "on")
+    else localStore.remove(NIGHT_KEY)
   } catch {
     // Not stored: it still applies for this visit.
   }
@@ -61,8 +62,8 @@ export function setNightColours(on: boolean) {
 export function setNightNow(next: typeof night) {
   night = next
   try {
-    if (next) localStorage.setItem(NIGHT_NOW_KEY, JSON.stringify(next))
-    else localStorage.removeItem(NIGHT_NOW_KEY)
+    if (next) localStore.set(NIGHT_NOW_KEY, JSON.stringify(next))
+    else localStore.remove(NIGHT_NOW_KEY)
   } catch {
     // Not stored: the next visit works it out again.
   }
@@ -100,8 +101,8 @@ media?.addEventListener("change", () => choice === "phone" && apply())
 export function setThemeChoice(next: ThemeChoice) {
   choice = next
   try {
-    if (next === "phone") localStorage.removeItem(KEY)
-    else localStorage.setItem(KEY, next)
+    if (next === "phone") localStore.remove(KEY)
+    else localStore.set(KEY, next)
   } catch {
     // Not stored: it still applies for this visit.
   }

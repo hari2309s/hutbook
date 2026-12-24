@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react"
 import { slotName } from "./slot.js"
+import { localStore } from "./local.js"
 
 // The emergency card (design 39), kept on this phone only: never in a trip,
 // never synced, never in the recovery file (D28). Medical details stay with
@@ -18,7 +19,7 @@ function read(slot: string | undefined): EmergencyCard | null {
   if (!cache.has(k)) {
     let card: EmergencyCard | null = null
     try {
-      card = JSON.parse(localStorage.getItem(k) ?? "null")
+      card = JSON.parse(localStore.get(k) ?? "null")
     } catch {
       card = null
     }
@@ -34,7 +35,7 @@ export function writeCard(slot: string | undefined, card: EmergencyCard) {
     const v = card[f]?.trim()
     if (v) clean[f] = v
   }
-  localStorage.setItem(key(slot), JSON.stringify(clean))
+  localStore.set(key(slot), JSON.stringify(clean))
   cache.set(key(slot), clean)
   for (const l of listeners) l()
 }

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react"
 import { slotName } from "./slot.js"
+import { localStore } from "./local.js"
 
 // Check-in (design 32, D29): who should hear from you and when you planned to
 // be back, kept on this phone only, per trip. The app never sends anything
@@ -22,7 +23,7 @@ function read(k: string): CheckInSetup | null {
   if (!cache.has(k)) {
     let v: CheckInSetup | null = null
     try {
-      v = JSON.parse(localStorage.getItem(k) ?? "null")
+      v = JSON.parse(localStore.get(k) ?? "null")
     } catch {
       v = null
     }
@@ -34,7 +35,7 @@ function read(k: string): CheckInSetup | null {
 /** Keeps the setup. Throws if the phone refuses to store it. */
 export function writeCheckIn(slot: string | undefined, tripId: string, setup: CheckInSetup) {
   const k = key(slot, tripId)
-  localStorage.setItem(k, JSON.stringify(setup))
+  localStore.set(k, JSON.stringify(setup))
   cache.set(k, setup)
   for (const l of listeners) l()
 }

@@ -4,6 +4,7 @@
 
 import { slotName } from "./slot.js"
 import { forgetTrack } from "./track.js"
+import { localStore, sessionStore } from "./local.js"
 
 const STORES = ["hutbook-documents", "hutbook-tracks", "hutbook-maps", "hutbook-files", "hutbook-device"]
 
@@ -26,6 +27,6 @@ export async function deleteEverything(slot: string | undefined): Promise<void> 
   // The recorded track waits in memory between writes: drop it too, or it
   // would be written back as the page closes.
   forgetTrack()
-  localStorage.clear()
-  sessionStorage.clear()
+  localStore.clear()
+  sessionStore.clear()
 }

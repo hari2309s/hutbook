@@ -2,6 +2,7 @@ import type { Position } from "@hutbook/core"
 import { useSyncExternalStore } from "react"
 import { watchPosition, type LocationError } from "./location.js"
 import { deviceWord } from "../deviceWord.js"
+import { localStore } from "./local.js"
 
 // "Location only when I tap" (design 31, D31). On, the default: GPS only
 // when tapped (rule 6). Off: the app records a track while it is open and
@@ -32,7 +33,7 @@ const listeners = new Set<() => void>()
 
 function read(): boolean {
   try {
-    return localStorage.getItem(KEY) !== "off"
+    return localStore.get(KEY) !== "off"
   } catch {
     return true
   }
@@ -58,8 +59,8 @@ export function useTrackError(): string | undefined {
 export function setOnlyWhenTapped(on: boolean) {
   onlyWhenTapped = on
   try {
-    if (on) localStorage.removeItem(KEY)
-    else localStorage.setItem(KEY, "off")
+    if (on) localStore.remove(KEY)
+    else localStore.set(KEY, "off")
   } catch {
     // Not stored: it still applies while the app is open.
   }
@@ -68,7 +69,7 @@ export function setOnlyWhenTapped(on: boolean) {
 
 function readStored(): RecordedPoint[] {
   try {
-    const v = JSON.parse(localStorage.getItem(TRACK) ?? "[]")
+    const v = JSON.parse(localStore.get(TRACK) ?? "[]")
     return Array.isArray(v) ? v : []
   } catch {
     return []
@@ -115,7 +116,7 @@ function keep(p: Position) {
 function write() {
   if (!points || unwritten === 0) return
   try {
-    localStorage.setItem(TRACK, JSON.stringify(points))
+    localStore.set(TRACK, JSON.stringify(points))
     unwritten = 0
     error = undefined
   } catch {

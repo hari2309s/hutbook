@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { useSyncExternalStore } from "react"
 import { deviceSlot, slotName } from "./slot.js"
+import { localStore, sessionStore } from "./local.js"
 
 // An optional account, only to keep a copy of your trips online (D21). The
 // app never needs it: no account, no signal, everything still works.
@@ -47,7 +48,7 @@ export function useAccount(): AccountState {
 
 function hasStoredSession(): boolean {
   try {
-    return localStorage.getItem(STORAGE_KEY) !== null
+    return localStore.get(STORAGE_KEY) !== null
   } catch {
     return false
   }
@@ -89,15 +90,15 @@ export async function openAccount(): Promise<string | undefined> {
     if (current.state === "opening") set({ state: "signed-out" })
   }
   if (cameBackFromSignIn()) history.replaceState(null, "", location.pathname + location.hash)
-  const after = sessionStorage.getItem(AFTER_SIGN_IN) ?? undefined
-  sessionStorage.removeItem(AFTER_SIGN_IN)
+  const after = sessionStore.get(AFTER_SIGN_IN) ?? undefined
+  sessionStore.remove(AFTER_SIGN_IN)
   return after
 }
 
 /** Leaves the app for Google's sign-in page, then comes back to `returnTo`. */
 export async function signInWithGoogle(returnTo: string): Promise<void> {
   const c = await sb()
-  sessionStorage.setItem(AFTER_SIGN_IN, returnTo)
+  sessionStore.set(AFTER_SIGN_IN, returnTo)
   const { error } = await c.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/` } })
   if (error) throw new Error(words(error.message))
 }
@@ -105,7 +106,7 @@ export async function signInWithGoogle(returnTo: string): Promise<void> {
 /** Returns "confirm" when the address must be confirmed from the email first. */
 export async function signUpWithEmail(email: string, password: string, returnTo: string): Promise<"signed-in" | "confirm"> {
   const c = await sb()
-  sessionStorage.setItem(AFTER_SIGN_IN, returnTo)
+  sessionStore.set(AFTER_SIGN_IN, returnTo)
   const { data, error } = await c.auth.signUp({ email, password, options: { emailRedirectTo: `${location.origin}/` } })
   if (error) throw new Error(words(error.message))
   return data.session ? "signed-in" : "confirm"

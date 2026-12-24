@@ -1,4 +1,5 @@
 import { slotName } from "./slot.js"
+import { localStore } from "./local.js"
 
 // Which phones this phone has handed each trip to, or got it from, side by
 // side (D36). Kept on this phone only: never in a trip, never synced, never
@@ -10,7 +11,7 @@ const key = (slot: string | undefined) => slotName("hutbook-shared-with", slot)
 
 export function loadSharedWith(slot: string | undefined): SharedWith {
   try {
-    const v = JSON.parse(localStorage.getItem(key(slot)) ?? "{}") as unknown
+    const v = JSON.parse(localStore.get(key(slot)) ?? "{}") as unknown
     if (!v || typeof v !== "object" || Array.isArray(v)) return {}
     const out: SharedWith = {}
     for (const [trip, peers] of Object.entries(v)) {
@@ -29,7 +30,7 @@ export function noteSharedWith(slot: string | undefined, trip: string, peer: str
   if (peers.includes(peer)) return
   all[trip] = [...peers, peer]
   try {
-    localStorage.setItem(key(slot), JSON.stringify(all))
+    localStore.set(key(slot), JSON.stringify(all))
   } catch {
     // Storage full or refused: the trip still syncs while the app stays open.
   }

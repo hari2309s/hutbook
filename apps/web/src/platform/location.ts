@@ -1,5 +1,6 @@
 import type { Location, Position } from "@hutbook/core"
 import { deviceWord } from "../deviceWord.js"
+import { localStore } from "./local.js"
 
 // GPS only when tapped (rule 6), unless the person turns off "Location only
 // when I tap" in Settings (D31): then `watch` records a track, and only
@@ -63,7 +64,7 @@ const LAST = "hutbook-last-position"
 
 export function keepPosition(p: Position): void {
   try {
-    localStorage.setItem(LAST, JSON.stringify(p))
+    localStore.set(LAST, JSON.stringify(p))
   } catch {
     // Storage full or blocked: the position still shows for this visit.
   }
@@ -71,7 +72,7 @@ export function keepPosition(p: Position): void {
 
 export function keptPosition(): Position | undefined {
   try {
-    const p = JSON.parse(localStorage.getItem(LAST) ?? "null") as Position | null
+    const p = JSON.parse(localStore.get(LAST) ?? "null") as Position | null
     return p && Number.isFinite(p.lat) && Number.isFinite(p.lon) && Number.isFinite(p.accuracy) && typeof p.at === "string" && typeof p.source === "string" ? p : undefined
   } catch {
     return undefined
