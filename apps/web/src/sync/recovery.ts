@@ -10,18 +10,39 @@ import { fileStore } from "./tickets.js"
 // The recovery file: this phone's key and every trip on it (decision 10).
 
 export async function makeRecoveryFile(device: Device, now = new Date()): Promise<File> {
+  return (await recoveryFile(device, now)).file
+}
+
+/**
+ * The recovery file, and how many trips in your list it left out because
+ * they aren't on this phone (listed, but never arrived).
+ */
+export async function recoveryFile(device: Device, now = new Date()): Promise<{ file: File; skipped: number }> {
   const personal = device.personal.doc()
-  const ids = [PERSONAL_ID, SHARED_LIST_ID, ...[...myTrips(personal), ...archivedTrips(personal)].map((t) => t.id as DocumentId)]
-  await device.repo.flush(ids)
+  const tripIds = [...myTrips(personal), ...archivedTrips(personal)].map((t) => t.id as DocumentId)
+  await device.repo.flush([PERSONAL_ID, SHARED_LIST_ID, ...tripIds])
   const documents: { id: string; bytes: Uint8Array }[] = []
-  for (const id of ids) {
+  for (const id of [PERSONAL_ID, SHARED_LIST_ID]) {
     const bytes = await device.repo.export(id)
     if (bytes) documents.push({ id, bytes })
   }
   // Saved tickets named by any trip, if this phone has them.
   const files: { id: string; type: string; bytes: Uint8Array }[] = []
-  for (const id of ids.slice(2)) {
-    const plan = (await device.repo.find<PlanDoc>(id)).doc() as PlanDoc
+  let skipped = 0
+  for (const id of tripIds) {
+    let plan: PlanDoc
+    try {
+      // A trip that never arrived here can't be opened: leave it out rather
+      // than fail the whole file.
+      const handle = await device.repo.find<PlanDoc>(id)
+      const bytes = await device.repo.export(id)
+      if (!bytes) throw new Error("Not on this phone")
+      documents.push({ id, bytes })
+      plan = handle.doc() as PlanDoc
+    } catch {
+      skipped++
+      continue
+    }
     for (const item of Object.values(plan.items ?? {})) {
       for (const f of Object.values(item.files ?? {})) {
         const blob = await fileStore(device).get(f.id)
@@ -29,14 +50,15 @@ export async function makeRecoveryFile(device: Device, now = new Date()): Promis
       }
     }
   }
-  const file = encodeRecoveryFile(
+  const bytes = encodeRecoveryFile(
     { seed: await readSeed(device.slot), documents, files },
     { exportedAt: now.toISOString(), from: device.identity.displayName },
   )
   const day = now.toISOString().slice(0, 10)
-  return new File([file as BlobPart], `${APP_NAME.toLowerCase()}-recovery-${day}${TRIP_FILE_EXTENSION}`, {
+  const file = new File([bytes as BlobPart], `${APP_NAME.toLowerCase()}-recovery-${day}${TRIP_FILE_EXTENSION}`, {
     type: "application/octet-stream",
   })
+  return { file, skipped }
 }
 
 /**
