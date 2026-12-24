@@ -46,7 +46,20 @@ export function TripMap({
   const started = areas?.find((a) => a.id === id)
   const partial = started && !started.complete && hasTileList(started) ? started : undefined
   const squares = useSquares(device, partial ? id : undefined, job?.progress?.done)
-  if (!areas) return <>{between}</>
+
+  // `between` always sits in the same place, whatever the map above it is.
+  // Moved, React would draw it again from scratch, and focus on its day
+  // squares or buttons would fall to the page: a screen reader or keyboard
+  // user would lose their place each time a map arrived.
+  const layout = (map: React.ReactNode, after: React.ReactNode = null) => (
+    <>
+      {map}
+      {between}
+      {after}
+    </>
+  )
+
+  if (!areas) return layout(null)
 
   // Only a map that is whole and checked is drawn as the trip's map (rule 2).
   const { area } = coverage(areas, points)
@@ -59,7 +72,7 @@ export function TripMap({
   if (area) {
     const inside = points.filter((p) => covers(area, p.lat, p.lon))
     const outside = points.length - inside.length
-    return (
+    return layout(
       <>
         <Suspense fallback={loading(outside > 0)}>
           <MapView device={device} area={area} points={points} stops={stops} top short={outside > 0} />
@@ -81,8 +94,7 @@ export function TripMap({
             </a>
           </div>
         )}
-        {between}
-      </>
+      </>,
     )
   }
 
@@ -91,7 +103,8 @@ export function TripMap({
     const running = saving
     // Stopped for a while (no internet, the background, another window): it carries on by itself.
     const waits = job?.state === "offline" || job?.state === "held"
-    return (
+    // The same shape as the saved map's above, so the map stays as it finishes.
+    return layout(
       <>
         <Suspense fallback={loading(true)}>
           <MapView device={device} area={partial} points={points} stops={stops} holes={squares.holes} top short />
@@ -116,8 +129,7 @@ export function TripMap({
             Carry on without the background
           </button>
         </div>
-        {between}
-      </>
+      </>,
     )
   }
 
@@ -125,25 +137,20 @@ export function TripMap({
   const overview = <Overview places={points.map((p) => ({ lat: p.lat, lon: p.lon, label: p.label }))} stops={stops} label={`World map with the places in ${name}`} locate={false} />
 
   if (points.length === 0) {
-    return (
-      <>
-      {overview}
-      {between}
+    return layout(
+      overview,
       <p className="no-map">
         Pick a place from the suggestions for Where, or add a Place to a day, and the trip can have an offline map.{" "}
         <a href={hrefFor("maps")}>Offline maps</a>
-      </p>
-      </>
+      </p>,
     )
   }
 
   const done = job?.progress?.done ?? started?.tiles?.done ?? 0
   const total = job?.progress?.total ?? started?.tiles?.total ?? 0
 
-  return (
-    <>
-    {overview}
-    {between}
+  return layout(
+    overview,
     <div className="no-map map-offer">
       <div className="map-offer-part">
         <p className="map-offer-lead" role="status">
@@ -171,8 +178,7 @@ export function TripMap({
           {saving ? "See the download" : started ? "Carry on with the map" : "Save the map for this trip"}
         </a>
       </div>
-    </div>
-    </>
+    </div>,
   )
 }
 
