@@ -57,6 +57,7 @@ import { SaveTripMap } from "./maps/SaveTripMap.js"
 import { Emergency } from "./safety/Emergency.js"
 import { Here } from "./maps/Here.js"
 import { SearchView } from "./trips/SearchView.js"
+import { deviceWord } from "./deviceWord.js"
 
 /** Screens that draw their own headline, under a map or in their own words. */
 const OWN_HEADLINE = new Set<Screen>(["guests", "people", "stop", "add", "savemap", "welcome", "trips", "trip", "day", "drive", "ticket", "money", "story", "packing", "battery", "here", "checkin", "climb", ...(__SHOW_DRAFTS__ ? (["emergency"] as const) : [])])
@@ -69,7 +70,7 @@ const TITLES: Record<Screen, string> = {
   login: "Log in",
   welcome: APP_NAME,
   name: "What do friends\ncall you?",
-  recovery: "If you lose\nthis phone",
+  recovery: `If you lose\nthis ${deviceWord()}`,
   restore: "Get your\ntrips back",
   trips: "Your trips",
   new: "Plan a trip",

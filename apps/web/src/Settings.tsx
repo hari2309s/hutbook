@@ -16,6 +16,7 @@ import { deleteEverything } from "./platform/wipe.js"
 import { useLock } from "./platform/lock.js"
 import { makeAllTripsPage } from "./sync/exportPage.js"
 import { sendFile } from "./sync/tripFile.js"
+import { deviceWord } from "./deviceWord.js"
 
 // Design 31 (D31): your name, the way back in and safety first, then three
 // switches, then maps, battery, export and units. Things the design doesn't
@@ -37,7 +38,7 @@ function ColourChoice() {
           </button>
         ))}
       </div>
-      <p className="hint">Automatic follows your phone’s setting. Dark uses less power on many phones.</p>
+      <p className="hint">Automatic follows your {deviceWord()}’s setting. Dark uses less power on many screens.</p>
     </>
   )
 }
@@ -151,7 +152,7 @@ export function Settings({ device, visible }: { device: Device; visible: boolean
         </ul>
       )}
 
-      <p className="group-label later">On this phone</p>
+      <p className="group-label later">On this {deviceWord()}</p>
       {/* Read again each time the screen shows; nothing is polled. */}
       {visible && <PhoneFacts device={device} />}
 
@@ -237,12 +238,12 @@ function DeleteEverything({ device }: { device: Device }) {
     <div className="delete-all">
       {!asking ? (
         <button type="button" className="delete-link" onClick={() => setAsking(true)}>
-          Delete everything on this phone
+          Delete everything on this {deviceWord()}
         </button>
       ) : (
         <motion.div className="notice" role="group" aria-label="Delete everything" {...appear}>
-          <p className="row-name">Delete everything on this phone?</p>
-          <p>Your trips, your key and your settings go from this phone. Trips you shared stay with the others. Without a recovery file, nobody can bring the rest back.</p>
+          <p className="row-name">Delete everything on this {deviceWord()}?</p>
+          <p>Your trips, your key and your settings go from this {deviceWord()}. Trips you shared stay with the others. Without a recovery file, nobody can bring the rest back.</p>
           {error && (
             <p className="alert" role="alert">
               {error}
@@ -348,7 +349,7 @@ export function NameField({ device }: { device: Device }) {
       </form>
       <p className="hint">This is all others see. You can change it later.</p>
       <p role="status" aria-label="Name status" className="saving">
-        {status === "saving" ? "Saving…" : status === "saved" ? "Saved on this phone" : ""}
+        {status === "saving" ? "Saving…" : status === "saved" ? `Saved on this ${deviceWord()}` : ""}
       </p>
       <AnimatePresence>
         {status === "failed" && (

@@ -5,15 +5,11 @@ import { settle } from "./motion.js"
 import { hrefFor, type Screen } from "./nav.js"
 import { useSetup } from "./platform/setup.js"
 import { backupWhen } from "./trips/Home.js"
+import { deviceWord } from "./deviceWord.js"
 
 // The tablet's menu, lying down (tablet designs): the bottom menu becomes a
 // 204 px column on the left with the name, the four places, Add, and what is
 // saved where. Standing up, the bottom menu stays. CSS picks one of the two.
-
-/** "tablet" on a touch screen, "computer" with a mouse: what this device is. */
-function deviceWord(): string {
-  return matchMedia("(pointer: coarse)").matches ? "tablet" : "computer"
-}
 
 export function SideMenu({ current }: { current: Screen }) {
   const tab = tabFor(current)
