@@ -64,3 +64,9 @@ export function drawHoles(m: MapLibre, holes: TileId[], C: { clay: string; soft:
     }
   })
 }
+
+/** Takes every square off, at once: for a map kept between screens. */
+export function clearHoles(m: MapLibre) {
+  shown.delete(m)
+  for (const id of ["holes", "holes-in"]) (m.getSource(id) as { setData?: (d: Shape) => void } | undefined)?.setData?.(shape([]))
+}

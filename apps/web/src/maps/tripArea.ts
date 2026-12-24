@@ -1,7 +1,8 @@
 import { FetchSource, PMTiles } from "pmtiles"
 import type { MapStore, SavedArea } from "../platform/mapStore.js"
 import type { Device } from "../sync/device.js"
-import { mapStore, markChanged, setDownload, clearDownload, downloadOf } from "./areas.js"
+import { words } from "../errorWords.js"
+import { mapStore, markChanged, setDownload, clearDownload, downloadOf, tileLat, tileLon, tileX, tileY } from "./areas.js"
 import type { MapPoint } from "./MapView.js"
 
 // Saving the map around a trip, anywhere (decision D14). Tiles come from
@@ -14,18 +15,12 @@ export const MAX_TILES = 6000
 
 type Bounds = [number, number, number, number]
 
-const lon2x = (lon: number, z: number) => Math.floor(((lon + 180) / 360) * 2 ** z)
-const lat2y = (lat: number, z: number) => {
-  const r = (lat * Math.PI) / 180
-  return Math.floor(((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * 2 ** z)
-}
-
 /** The tiles covering the bounds at every zoom up to street level. */
 export function tilesFor([w, s, e, n]: Bounds, maxzoom = MAX_ZOOM): [number, number, number][] {
   const out: [number, number, number][] = []
   for (let z = 0; z <= maxzoom; z++) {
-    for (let x = lon2x(w, z); x <= lon2x(e, z); x++) {
-      for (let y = lat2y(n, z); y <= lat2y(s, z); y++) out.push([z, x, y])
+    for (let x = tileX(w, z); x <= tileX(e, z); x++) {
+      for (let y = tileY(n, z); y <= tileY(s, z); y++) out.push([z, x, y])
     }
   }
   return out
@@ -68,7 +63,7 @@ const AREA_KM = [15, 10, 6]
 /** The number of tiles `tilesFor` would give, without listing them. */
 function tileCount([w, s, e, n]: Bounds, maxzoom = MAX_ZOOM): number {
   let count = 0
-  for (let z = 0; z <= maxzoom; z++) count += (lon2x(e, z) - lon2x(w, z) + 1) * (lat2y(s, z) - lat2y(n, z) + 1)
+  for (let z = 0; z <= maxzoom; z++) count += (tileX(e, z) - tileX(w, z) + 1) * (tileY(s, z) - tileY(n, z) + 1)
   return count
 }
 
@@ -101,8 +96,6 @@ export type Tile = [number, number, number]
 export type AreaPlan = { kind: "strip" | "area"; bounds: Bounds; tiles: Tile[]; about: string; estimate: number }
 
 const R = 6371
-const tileLon = (x: number, z: number) => (x / 2 ** z) * 360 - 180
-const tileLat = (y: number, z: number) => (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / 2 ** z))) * 180) / Math.PI
 
 /** Distance in km from a point to a polyline, on a local flat projection. */
 function kmToLine(lat: number, lon: number, line: { lat: number; lon: number }[]): number {
@@ -291,7 +284,7 @@ async function fetchTiles(device: Device, start: SavedArea): Promise<void> {
         bytes: 0,
         done: current.tiles!.done,
         total,
-        error: stopped ? undefined : e instanceof Error ? e.message : String(e),
+        error: stopped ? undefined : words(e),
       },
       abort,
     )

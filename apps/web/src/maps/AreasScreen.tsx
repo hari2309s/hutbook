@@ -9,6 +9,7 @@ import { Squares } from "./Squares.js"
 import { downloadArea, downloadOf, fetchCatalogue, isUsable, removeArea, stopDownload, useDownload, useDownloads, useSavedAreas, type AreaInfo } from "./areas.js"
 import { TabletMap } from "./TabletMap.js"
 import { deviceWord } from "../deviceWord.js"
+import { words } from "../errorWords.js"
 
 // Designs 35 (areas), 34, 48 and 49 (downloads): the map areas saved on this phone, and
 // saving another. Progress counts only what is written to the phone.
@@ -160,7 +161,7 @@ export function Areas({ device }: { device: Device }) {
 
   const loadCatalogue = () => {
     setCatalogue("loading")
-    fetchCatalogue().then(setCatalogue, (e: unknown) => setCatalogue({ error: e instanceof Error ? e.message : String(e) }))
+    fetchCatalogue().then(setCatalogue, (e: unknown) => setCatalogue({ error: words(e) }))
   }
 
   if (!saved) return null

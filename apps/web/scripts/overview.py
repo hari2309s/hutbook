@@ -1,8 +1,10 @@
-"""Builds public/overview/world.json, the world map under the trips (decision D17).
+"""Builds public/overview/<layer>.json, the world map under the trips (decision D17).
 
 Natural Earth 1:50m (public domain): land, country borders on land, lakes and
 rivers. Only shapes are kept, and positions are written to 3 decimals (about
 100 m). That is finer than the 1:50m data itself, so nothing visible moves.
+One file per layer, so a map loads each by its address and MapLibre's worker
+reads it, off the main thread.
 
 Usage: python3 -I scripts/overview.py <folder with the ne_50m_*.geojson files>
 Source: https://github.com/nvkelso/natural-earth-vector/tree/master/geojson
@@ -28,7 +30,9 @@ def rnd(c):
     return out
 
 src = sys.argv[1]
-world = {}
+here = os.path.dirname(os.path.abspath(__file__))
+folder = os.path.join(here, "..", "public", "overview")
+os.makedirs(folder, exist_ok=True)
 for key, name in LAYERS.items():
     with open(os.path.join(src, name + ".geojson")) as f:
         fc = json.load(f)
@@ -38,11 +42,7 @@ for key, name in LAYERS.items():
         if not g:
             continue
         feats.append({"type": "Feature", "properties": {}, "geometry": {"type": g["type"], "coordinates": rnd(g["coordinates"])}})
-    world[key] = {"type": "FeatureCollection", "features": feats}
-
-here = os.path.dirname(os.path.abspath(__file__))
-out = os.path.join(here, "..", "public", "overview", "world.json")
-os.makedirs(os.path.dirname(out), exist_ok=True)
-with open(out, "w") as f:
-    json.dump({"source": "Natural Earth 1:50m", "layers": world}, f, separators=(",", ":"))
-print(out, os.path.getsize(out))
+    out = os.path.join(folder, key + ".json")
+    with open(out, "w") as f:
+        json.dump({"type": "FeatureCollection", "features": feats}, f, separators=(",", ":"))
+    print(out, os.path.getsize(out))
