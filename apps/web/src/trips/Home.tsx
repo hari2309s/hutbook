@@ -82,6 +82,9 @@ export function Home({ device }: { device: Device }) {
         </svg>
       </a>
       <Headline plain="Your" serif="trips" />
+      <a className="home-search-field" href={hrefFor("search")}>
+        Search trips, places, bookings
+      </a>
       <ul className="trip-list">
         {sorted.map(({ id, plan, timing }, n) => (
           <TripRow key={id} id={id} plan={plan} label={timing.label} when={timing.when} me={device.identity.deviceId} n={n} next={id === nextId} />
@@ -110,7 +113,7 @@ export function Home({ device }: { device: Device }) {
 }
 
 /** "today, 08:10", or "Mon 9 Aug, 08:10". */
-function backupWhen(iso: string): string {
+export function backupWhen(iso: string): string {
   const d = new Date(iso)
   const time = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
   const day = todayString(d)

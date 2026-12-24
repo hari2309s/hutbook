@@ -28,8 +28,11 @@ export const expand = {
  * nothing left the page blank between screens, which read as loading.
  */
 export const screen = {
-  initial: { y: 8 },
-  animate: { y: 0, transition: { duration: 0.22, ease: [0.2, 0, 0, 1] } },
+  // The top edge moves, not a transform: on a tablet the map is pinned beside
+  // the list, and a transform here would carry it along while the screen settles.
+  style: { position: "relative" },
+  initial: { top: 8 },
+  animate: { top: 0, transition: { duration: 0.22, ease: [0.2, 0, 0, 1] } },
 } as const
 
 /** Rows that arrive together come in one after another, briefly. */

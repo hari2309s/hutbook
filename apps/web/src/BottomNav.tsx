@@ -8,7 +8,7 @@ import { goTo, hrefFor, type Screen } from "./nav.js"
 
 type Place = "trips" | "here" | "sync" | "settings"
 
-const places: { screen: Place; label: string }[] = [
+export const places: { screen: Place; label: string }[] = [
   { screen: "trips", label: "Trips" },
   { screen: "here", label: "Here" },
   { screen: "sync", label: "Sync" },
@@ -46,8 +46,30 @@ const UNDER: Partial<Record<Screen, Place>> = {
   file: "sync",
 }
 
+/** The tab a screen sits under, for the highlight. */
+export function tabFor(current: Screen): Screen {
+  return UNDER[current] ?? current
+}
+
+/** What "+" (or Add) does here: add to the list or the day, or plan a new trip. */
+export function addHere(current: Screen) {
+  const field = current === "list" ? "new-item" : current === "day" ? "new-plan-item" : null
+  if (!field) return goTo("new")
+  // Wait one frame for the screen to show, then put the cursor in the box.
+  requestAnimationFrame(() => {
+    const input = document.getElementById(field)
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches
+    input?.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" })
+    input?.focus({ preventScroll: true })
+  })
+}
+
+export function addLabel(current: Screen): string {
+  return current === "list" ? "Add to the list" : current === "day" ? "Add to this day" : "Plan a trip"
+}
+
 export function BottomNav({ current }: { current: Screen }) {
-  const tab = UNDER[current] ?? current
+  const tab = tabFor(current)
   const link = ({ screen, label }: (typeof places)[number]) => {
     const here = tab === screen
     return (
@@ -64,19 +86,9 @@ export function BottomNav({ current }: { current: Screen }) {
       <button
         type="button"
         className="nav-add"
-        aria-label={current === "list" ? "Add to the list" : current === "day" ? "Add to this day" : "Plan a trip"}
-        onClick={() => {
-          // On a day or the list, add there. Anywhere else, plan a new trip.
-          const field = current === "list" ? "new-item" : current === "day" ? "new-plan-item" : null
-          if (!field) return goTo("new")
-          // Wait one frame for the screen to show, then put the cursor in the box.
-          requestAnimationFrame(() => {
-            const input = document.getElementById(field)
-            const still = matchMedia("(prefers-reduced-motion: reduce)").matches
-            input?.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" })
-            input?.focus({ preventScroll: true })
-          })
-        }}
+        aria-label={addLabel(current)}
+        // On a day or the list, add there. Anywhere else, plan a new trip.
+        onClick={() => addHere(current)}
       >
         <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
           <path d="M11 4V18M4 11H18" />

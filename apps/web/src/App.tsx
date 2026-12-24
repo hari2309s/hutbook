@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef } from "react"
 import { AccountScreen } from "./AccountScreen.js"
 import { openAccount } from "./platform/account.js"
 import { BottomNav } from "./BottomNav.js"
+import { SideMenu } from "./SideMenu.js"
 import { Headline } from "./Headline.js"
 import { NightColours } from "./NightColours.js"
 import { ListView } from "./ListView.js"
@@ -175,7 +176,8 @@ export function App() {
   }
 
   return (
-    <div className={`app${firstRun ? " first-run" : ""}`}>
+    // The screen's name lets the tablet layouts pick a shape per screen.
+    <div className={`app${firstRun ? " first-run" : ""}`} data-screen={screen}>
       <div className="top-fade" aria-hidden="true" />
       <div className="top-bar">
         {back ? (
@@ -415,7 +417,12 @@ export function App() {
       </main>
 
       {/* Design 46 has no menu: nothing to tap by mistake. */}
-      {!firstRun && screen !== "emergency" && <BottomNav current={screen} />}
+      {!firstRun && screen !== "emergency" && (
+        <>
+          <BottomNav current={screen} />
+          <SideMenu current={screen} />
+        </>
+      )}
       {opening.state === "open" && <NightColours device={opening.value} />}
     </div>
   )

@@ -6198,3 +6198,333 @@ a.change-link {
 .syncing-new {
   margin-top: 16px;
 }
+
+/* ---------------------------------------------------------------- tablets (the tablet designs) */
+/* The side menu and the search field only show on a tablet lying down (below). */
+.side-menu,
+.home-search-field {
+  display: none;
+}
+
+/* Standing up (design 57): the bottom menu stays, the page gets wider. */
+@media (min-width: 700px) and (orientation: portrait) {
+  :root {
+    --gutter: 40px;
+  }
+
+  .app {
+    max-width: none;
+  }
+
+  .bottom-nav {
+    max-width: 544px;
+  }
+
+  .headline {
+    font-size: 62px;
+  }
+
+  .overview {
+    height: calc(540px + env(safe-area-inset-top));
+  }
+
+  .overview::after {
+    height: 160px;
+  }
+
+  .trip-view .overview {
+    height: calc(540px + env(safe-area-inset-top));
+  }
+
+  /* Design 57: the days spread across the width, as big squares. */
+  .day-strip-day {
+    flex: 1 0 72px;
+    width: auto;
+  }
+
+  .day-square {
+    width: 100%;
+    height: 86px;
+    font-size: 26px;
+  }
+}
+
+/* Lying down: the menu becomes a 204 px column on the left. Screens about a
+   place are a 336 px column next to a map that fills the rest. Screens about
+   lists, forms or codes get the room of one wide column. */
+@media (min-width: 1000px) and (orientation: landscape) {
+  :root {
+    --side: 205px; /* the menu and its divider */
+    --column: 336px;
+    --gutter: 32px;
+    --map-left: calc(var(--side) + var(--gutter) * 2 + var(--column));
+    --nav: 0px;
+  }
+
+  .app {
+    max-width: none;
+    margin: 0;
+    padding-left: var(--side);
+  }
+
+  .bottom-nav,
+  .top-bar .wordmark {
+    display: none;
+  }
+
+  .side-menu {
+    position: fixed;
+    z-index: 3;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 204px;
+    display: flex;
+    flex-direction: column;
+    padding: calc(28px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+    background: linear-gradient(var(--fade-start), var(--fade-mid) 34%, var(--page) 72%);
+    box-shadow: 1px 0 0 var(--line-soft);
+  }
+
+  .side-name {
+    margin: 2px 12px 22px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .side-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .side-item {
+    position: relative;
+    height: 48px;
+    padding: var(--nudge) 12px 0;
+    display: flex;
+    align-items: center;
+    border-radius: var(--radius);
+    color: var(--ink);
+    font-size: 18px;
+    text-decoration: none;
+  }
+
+  .side-item.here .side-word {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+
+  .side-word {
+    position: relative;
+  }
+
+  .side-mark {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+    background: var(--page);
+  }
+
+  .side-item:not(.here):hover .side-word {
+    text-decoration: underline;
+    text-decoration-color: var(--line-soft);
+    text-underline-offset: 5px;
+  }
+
+  .button.side-add {
+    min-height: 48px;
+    margin-top: 18px;
+    font-size: 17px;
+  }
+
+  .side-saved {
+    margin: auto 12px 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .top-fade {
+    left: var(--side);
+    height: calc(360px + env(safe-area-inset-top));
+  }
+
+  .top-bar {
+    left: calc(var(--side) + var(--gutter) - 2px);
+    right: var(--gutter);
+    top: calc(24px + env(safe-area-inset-top));
+  }
+
+  .page {
+    max-width: calc(var(--column) * 2 + var(--gutter) * 3);
+    padding: calc(80px + env(safe-area-inset-top)) var(--gutter) calc(48px + env(safe-area-inset-bottom));
+  }
+
+  html {
+    scroll-padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  }
+
+  .headline {
+    font-size: 62px;
+  }
+
+  .headline[data-size="l"],
+  .headline[data-size="xl"],
+  .headline[data-size="xxl"] {
+    font-size: 54px;
+  }
+
+  /* Screens about a place: the list in a column, the map pinned beside it,
+     from the top of the screen to the bottom. */
+  :is(.app[data-screen="trips"]:has(.home:not(.empty-trips)),
+  .app[data-screen="trip"],
+  .app[data-screen="day"]:has(.day-view .overview),
+  .app[data-screen="here"]:has(.here .map, .here .here-map)) .page {
+    max-width: calc(var(--column) + var(--gutter) * 2);
+  }
+
+  :is(.app[data-screen="trips"]:has(.home:not(.empty-trips)),
+  .app[data-screen="trip"],
+  .app[data-screen="day"]:has(.day-view .overview),
+  .app[data-screen="here"]:has(.here .map, .here .here-map)) .top-fade {
+    display: none;
+  }
+
+  .home > .overview,
+  .day-view .overview,
+  .trip-view #trip-map > .overview,
+  .here .map,
+  .here .here-map {
+    position: fixed;
+    z-index: 0;
+    top: 0;
+    bottom: 0;
+    left: var(--map-left);
+    right: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    background: var(--water);
+  }
+
+  .here .here-map > *,
+  .here .map > * {
+    height: 100%;
+    margin: 0;
+  }
+
+  .home > .overview::after,
+  .day-view .overview::after,
+  .trip-view #trip-map .overview::after {
+    display: none;
+  }
+
+  .overview-source {
+    top: calc(20px + env(safe-area-inset-top));
+    bottom: auto;
+    right: 24px;
+  }
+
+  .overview-note {
+    top: calc(44px + env(safe-area-inset-top));
+    bottom: auto;
+    right: 24px;
+  }
+
+  .overview .maplibregl-ctrl-bottom-left {
+    top: calc(20px + env(safe-area-inset-top));
+    bottom: auto;
+  }
+
+  .overview .maplibregl-ctrl-scale {
+    margin: 0 0 0 24px;
+  }
+
+  /* Design 09: a search field under the headline, instead of the button. */
+  .home-search {
+    display: none;
+  }
+
+  .home-search-field {
+    display: flex;
+    align-items: center;
+    height: 48px;
+    margin: 16px 0 12px;
+    padding: var(--nudge) 14px 0;
+    border: 1px solid var(--field-edge);
+    border-radius: var(--radius);
+    color: var(--muted);
+    font-size: 16px;
+    text-decoration: none;
+  }
+
+  .home-search-field:hover {
+    border-color: var(--ink);
+  }
+
+  .home > .headline {
+    margin-top: 0;
+  }
+
+  /* The side menu says what is saved where. */
+  .home-saved {
+    display: none;
+  }
+
+  /* First-time screens: a clay panel with the headline on the left, the
+     choices on the right. */
+  .app.first-run .top-fade {
+    position: fixed;
+    left: 0;
+    right: auto;
+    top: 0;
+    bottom: 0;
+    width: 40%;
+    height: auto;
+    background: linear-gradient(var(--fade-start), var(--fade-mid));
+  }
+
+  .app.first-run .top-bar {
+    left: 36px;
+  }
+
+  .app.first-run .top-bar .wordmark {
+    display: inline;
+  }
+
+  .app.first-run {
+    padding-left: 0;
+  }
+
+  .app.first-run .page {
+    max-width: none;
+    margin-left: 40%;
+    padding: calc(96px + env(safe-area-inset-top)) 80px 64px 88px;
+  }
+
+  .app.first-run .page .headline {
+    position: fixed;
+    left: 40px;
+    bottom: 72px;
+    width: calc(40% - 80px);
+    margin: 0;
+    font-size: 58px;
+  }
+
+  /* Design 46: no menu, nothing to tap by mistake. */
+  .app[data-screen="emergency"] {
+    padding-left: 0;
+  }
+
+  .app[data-screen="emergency"] .top-fade {
+    left: 0;
+  }
+
+  .app[data-screen="emergency"] .top-bar {
+    left: var(--gutter);
+  }
+}
