@@ -2050,6 +2050,16 @@ h1[tabindex="-1"]:focus-visible {
   line-height: 1.15;
 }
 
+/* Bold Overpass, as on every emergency screen: never the thin serif. */
+.emergency .position-source {
+  margin-top: 6px;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
 .emergency .numbered {
   margin-top: 16px;
 }
