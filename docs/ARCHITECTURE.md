@@ -124,6 +124,8 @@ When offline edits collide:
 - **Same hotel booked twice:** no merge can prevent this. The app shows both bookings, what keeping each one costs, and leaves the choice to people.
 - **Weather and routes:** results stay in the local cache unless someone pins one, with its source and time.
 
+Every document carries a `schemaVersion`, and changes only add fields. *Agreed by the owner, 24 December 2026 (audit L9):* `schemaVersion` is not raised for a change that only adds fields. Raise it only for a change older copies can't read. The recovery file's format number follows the same rule.
+
 ## Safety and battery rules
 
 The app is a planner and reference, not a rescue device. It tells people to carry a paper map and a satellite beacon.

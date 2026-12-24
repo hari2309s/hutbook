@@ -105,11 +105,11 @@ Design 27-Ticket. Any plan item can hold files: a ticket PDF, or a photo of one.
 
 ## D12. Export as a readable page
 
-*22 December 2026. Proposed.*
+*22 December 2026. Proposed. Saving as a file agreed by the owner, 24 December 2026.*
 
 Trips export as one plain web page: no script, no network, system fonts, readable in any browser and printable. It holds every day, item, time and time zone, who added what, positions with their source, and the names of saved tickets (not the files). Archived items are counted, not shown.
 
-- **One trip:** "Save as a page to read or print" hands the page to the share sheet, or downloads it, like the other pages. *Changed 24 December 2026, waiting for the owner:* it used to open in a new tab from a `blob:` link, but such a tab runs at the app's own address, beside the device key and trips, and a trip can come from someone else's file. Opened from Files or Downloads, the page has no such access. The page also forbids scripts and requests itself.
+- **One trip:** "Save as a page to read or print" hands the page to the share sheet, or downloads it, like the other pages. *Changed 24 December 2026, agreed by the owner:* a trip page is saved as a file, not opened in a new tab. It used to open in a new tab from a `blob:` link, but such a tab runs at the app's own address, beside the device key and trips, and a trip can come from someone else's file. Opened from Files or Downloads, the page has no such access. The page also forbids scripts and requests itself.
 - **All trips:** "Save all trips as a readable page" on Your trips, archived trips last.
 - It is a copy: the page says changes there don't go back into the app. A trip file or recovery file is still the way to move or restore trips.
 
@@ -140,7 +140,7 @@ A trip with places offers "Save the map for this trip". The app takes a box arou
 
 ## D15. Offline check on each trip, and the emergency page as a draft
 
-*22 December 2026. The owner chose: use the design's emergency text, marked as a draft.*
+*22 December 2026. The owner chose: use the design's emergency text, marked as a draft. 24 December 2026: the owner agreed it shows only in local builds with `HUTBOOK_DRAFTS=1`, until a rescue organisation has reviewed it.*
 
 **Offline check (design 06).** Each trip page ends with "Ready to go offline" or "Not ready to go offline yet". Each line is checked on this phone when the page opens, never assumed:
 
@@ -150,7 +150,9 @@ A trip with places offers "Save the map for this trip". The app takes a box arou
 
 The design also checks a satellite beacon, emergency numbers, a trusted contact and weather. Hutbook can't check those yet, so the page names them as unchecked instead of ticking them. The design says each item "is opened with the network off". A web app can't turn the network off, so the page says what it really does: "from this phone's storage only".
 
-**Emergency page (design 15).** The wording is copied from the design, with one exception: the design's Greenland police number is left out, because it is wrong anywhere else. The page carries a "Draft: not reviewed" note. It only appears in builds where `__SHOW_DRAFTS__` is true: those made with `HUTBOOK_DRAFTS=1`, on a developer's own machine. No deploy sets it, previews included (changed 24 December 2026: previews used to show it). It stays out of production until a rescue organisation has reviewed it (rule 4).
+**Emergency page (design 15).** The wording is copied from the design, with one exception: the design's Greenland police number is left out, because it is wrong anywhere else. The page carries a "Draft: not reviewed" note. It only appears in builds where `__SHOW_DRAFTS__` is true: those made with `HUTBOOK_DRAFTS=1`, on a developer's own machine. No deploy sets it, previews included (changed 24 December 2026: previews used to show it). It stays out of production until a rescue organisation has reviewed it (rule 4). *Agreed by the owner, 24 December 2026.*
+
+**Where the position comes from (L8).** *24 December 2026, wording approved by the owner.* Under the position: "From this phone's location, at 14:05.", in bold Overpass, with the position's own time as this phone shows times. The page only ever finds its position from this phone's location, one reading per tap. If it ever takes one from elsewhere (a saved place, another phone, a typed position), that needs its own wording from the owner first.
 
 Open points for the owner:
 - "There is no phone signal on this trail" is the design's sentence, but the app doesn't know that. It needs a wording that doesn't claim it.
@@ -379,21 +381,26 @@ Recommended, 24 December 2026. The owner asked for the "#" to go.
 
 ## D36. Linking two phones shares nothing until you give a trip
 
-Recommended, 24 December 2026. Fixes a sharing hole found in review.
+Recommended, 24 December 2026. Fixes a sharing hole found in review. Four follow-ups agreed by the owner the same day (see "Agreed later" below).
 
 - **The hole:** every document synced with every linked phone. Your trip list has the same fixed ID on every install, so linking with a friend for one trip merged both trip lists for good and gave each phone every trip of the other, solo and archived ones too, to change. Taking someone off a trip (D33) could be stepped around with a new key, because any new key was let in.
 - **Now nothing is shared by default.** The sync rule (`sync/access.ts`) lets a document move only when one of these says so:
   - **The sync test list:** any phone, as before. It holds nothing private.
   - **Your trip list:** your own devices only. For now that is only this phone's own key, which a phone restored from your recovery file carries. In effect it never syncs with anyone else.
   - **A trip:** a phone on it (its `members`), or a phone this phone gave it to or got it from side by side. Never a phone taken off it, whatever else says yes.
-- **Giving a trip (design 55):** while two phones are linked, the sync screen lists your trips under "Give a trip to …", and Give hands that one trip to that one phone. The offer goes as an ephemeral message on the sync test list, addressed to that phone's checked key. Both phones then allow that trip, and only that trip, between the two, and remember it on the phone (`hutbook-shared-with`, local storage, never synced or in a recovery file). The receiving phone lists the trip at once, so "Getting your trip" (design 06) works as before. Offers for your trip list or the test list are ignored.
+- **Giving a trip (design 55):** while two phones are linked, the sync screen lists your trips under "Give a trip to …", and Give hands that one trip to that one phone. The offer goes as an ephemeral message on the sync test list, addressed to that phone's checked key. Both phones then allow that trip, and only that trip, between the two, and remember it on the phone (`hutbook-shared-with`, local storage, never synced; the recovery file carries a copy, see below). The receiving phone lists the trip at once, so "Getting your trip" (design 06) works as before. Offers for your trip list or the test list are ignored.
 - **Trip files** (D30) still bring a trip to anyone who opens one. That is a deliberate hand-over too. A file whose ID is your trip list or the test list is refused, and so is one that shares no history with the trip of the same ID on the phone.
 - **What it costs:**
   - People without a name aren't written in `members`, so a friend of a friend without a name syncs a trip only with the phone that gave it to them, until someone gives it again.
   - An archived trip isn't opened when the app opens, so until it is opened it syncs only with phones it was given to or got from.
   - The phone that receives an offer lists the trip without asking. Only a phone you linked to side by side can send one.
-  - Two of your own phones don't share a trip list yet. "Add a second phone" and "My other phone" (D10) are still not built. When they are, pairing them should record the other phone's key as yours, and the trip list rule will let it in.
-- **Not checked:** on two real phones. The browser test (`e2e/twoDevices.spec.ts`) gives a trip and watches it arrive, but it only runs on Linux.
+  - Two of your own phones don't share a trip list yet. "Add a second phone" and "My other phone" (D10) are still not built.
+- **Agreed later, 24 December 2026, by the owner:**
+  - **A given trip is still taken without asking.** The receiving phone now says so in a notice above the bottom menu: "Sam gave you Lofoten.", with the giver's name from the trip or the link, or "A linked phone gave you Lofoten." when there is none. It shows only once the trip is on the phone and readable, never while it is on its way (rule 2), and stays until OK. It is kept in memory only: if the app reloads before the trip arrives, no notice shows.
+  - **The recovery file remembers who each trip was given to and who it came from** (`hutbook-shared-with`), so a restored phone keeps syncing with the same people. It is an added field: the file's format number stays 1, older apps skip it, and older files without it still restore. Restoring adds to what the phone already remembers.
+  - **The Sync screen keeps its words.**
+  - **"My other phone" stays unbuilt.** When it is built: when two of your own phones pair, both confirm "This is my phone" and remember each other's key as yours. The trip list rule then lets it in.
+- **Not checked:** on two real phones. The browser test (`e2e/twoDevices.spec.ts`) gives a trip and watches it arrive, but it only runs on Linux. The given-trip notice and restoring the shared-with list have no test yet.
 
 ## D37. Map downloads carry on across screens, and tell you when they end
 
