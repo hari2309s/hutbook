@@ -11,6 +11,8 @@ import { useCheckIn, writeCheckIn, type CheckInSetup } from "../platform/checkin
 import type { Device } from "../sync/device.js"
 import { useDoc, usePlan } from "../sync/trips.js"
 import { formatDay, todayString } from "./format.js"
+import { TripTabletMap } from "../maps/TabletMap.js"
+import { deviceWord } from "../deviceWord.js"
 
 // Design 32: tell someone you're OK, through the phone's own messages (D29).
 // The app sends nothing itself, so it never says "sent": it says the message
@@ -26,13 +28,16 @@ export function CheckInView({ device, tripId }: { device: Device; tripId: string
   if (opening.state === "failed") return <p className="alert">{opening.error}</p>
   if (!plan) return null
   return (
-    <AnimatePresence mode="wait" initial={false}>
+    <>
+      <TripTabletMap plan={plan} />
+      <AnimatePresence mode="wait" initial={false}>
       {!setup || editing ? (
         <Setup key="setup" device={device} tripId={tripId} plan={plan} setup={setup} onDone={() => setEditing(false)} onCancel={setup ? () => setEditing(false) : undefined} />
       ) : (
         <CheckIn key="checkin" device={device} tripId={tripId} plan={plan} setup={setup} onEdit={() => setEditing(true)} />
       )}
-    </AnimatePresence>
+      </AnimatePresence>
+    </>
   )
 }
 
@@ -92,7 +97,7 @@ function Setup({ device, tripId, plan, setup, onDone, onCancel }: { device: Devi
         <span className="field-label">When you plan to be back</span>
         <input className="input" type="datetime-local" value={back} onChange={(e) => setBack(e.target.value)} />
       </label>
-      <p className="checkin-note">Kept on this phone only. The app doesn’t tell them this time, and doesn’t alert anyone if you’re late.</p>
+      <p className="checkin-note">Kept on this {deviceWord()} only. The app doesn’t tell them this time, and doesn’t alert anyone if you’re late.</p>
       {error && (
         <p className="alert" role="alert">
           {error}
@@ -174,7 +179,7 @@ function CheckIn({ device, tripId, plan, setup, onEdit }: { device: Device; trip
       await navigator.clipboard.writeText(text)
       setCopied(true)
     } catch {
-      setError("This phone wouldn’t copy it. Copy the message from above by hand.")
+      setError(`This ${deviceWord()} wouldn’t copy it. Copy the message from above by hand.`)
     }
   }
 

@@ -29,6 +29,8 @@ import { Overview } from "../maps/Overview.js"
 import { addHref, hutHref, stopHref, ticketHref } from "../nav.js"
 import { nameOf } from "./money.js"
 import { Headline } from "../Headline.js"
+import { TripTabletMap } from "../maps/TabletMap.js"
+import { deviceWord } from "../deviceWord.js"
 
 // Design 03-Day: one day's plan, in order. Times are what people planned,
 // never a live timetable. Votes (the design's "two ideas") come with groups
@@ -64,6 +66,7 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
           label={`Map of the places on ${formatDay(day)}`}
         />
       )}
+      {!(day && stops.length > 0) && <TripTabletMap plan={plan} />}
       <Headline text={day ? formatMidDay(day).replace(" ", ", ") : "Not on a day yet"} />
       {day && <DayTitle title={plan.dayTitles[day] ?? ""} onSave={(t) => change(setDayTitle(day, t))} />}
       {outside && (
@@ -128,7 +131,7 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
         Or write it any way you like
       </a>
       <p className="saving" aria-live="polite">
-        {saving ? "Saving on this phone…" : ""}
+        {saving ? `Saving on this ${deviceWord()}…` : ""}
       </p>
       <p className="day-note">Times are your plan, not a live timetable.</p>
 
@@ -215,7 +218,7 @@ function AddPlanItem({ onAdd }: { onAdd: (text: string, kind: ItemKind, place: P
         } catch {
           setText(keep)
           setPlace(keepPlace)
-          setError("This phone couldn’t store that. It wasn’t added.")
+          setError(`This ${deviceWord()} couldn’t store that. It wasn’t added.`)
         }
       }}
     >

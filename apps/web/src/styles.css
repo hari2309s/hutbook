@@ -6398,7 +6398,8 @@ a.change-link {
   .app[data-screen="trip"],
   .app[data-screen="day"]:has(.day-view .overview),
   .app[data-screen="here"]:has(.here .map, .here .here-map),
-  .app:is([data-screen="savemap"], [data-screen="drive"], [data-screen="hut"], [data-screen="climb"]):has(.page .overview, .page .map)) .page {
+  .app:is([data-screen="savemap"], [data-screen="drive"], [data-screen="hut"], [data-screen="climb"]):has(.page .overview, .page .map),
+  .app:has(.page .tablet-map)) .page {
     max-width: calc(var(--column) + var(--gutter) * 2);
   }
 
@@ -6406,7 +6407,8 @@ a.change-link {
   .app[data-screen="trip"],
   .app[data-screen="day"]:has(.day-view .overview),
   .app[data-screen="here"]:has(.here .map, .here .here-map),
-  .app:is([data-screen="savemap"], [data-screen="drive"], [data-screen="hut"], [data-screen="climb"]):has(.page .overview, .page .map)) .top-fade {
+  .app:is([data-screen="savemap"], [data-screen="drive"], [data-screen="hut"], [data-screen="climb"]):has(.page .overview, .page .map),
+  .app:has(.page .tablet-map)) .top-fade {
     display: none;
   }
 
@@ -6415,7 +6417,8 @@ a.change-link {
   .trip-view #trip-map > .overview,
   .here .map,
   .here .here-map,
-  .app:is([data-screen="savemap"], [data-screen="drive"], [data-screen="hut"], [data-screen="climb"]) .page :is(.overview, .map) {
+  .app:is([data-screen="savemap"], [data-screen="drive"], [data-screen="hut"], [data-screen="climb"]) .page :is(.overview, .map),
+  .tablet-map > .overview {
     position: fixed;
     z-index: 0;
     top: 0;
@@ -6437,7 +6440,8 @@ a.change-link {
   .home > .overview::after,
   .day-view .overview::after,
   .app:is([data-screen="savemap"], [data-screen="drive"], [data-screen="hut"], [data-screen="climb"]) .page .overview::after,
-  .trip-view #trip-map .overview::after {
+  .trip-view #trip-map .overview::after,
+  .tablet-map > .overview::after {
     display: none;
   }
 
@@ -6513,10 +6517,8 @@ a.change-link {
   .app[data-screen="battery"],
   .app[data-screen="climb"],
   .app[data-screen="book"],
-  .app[data-screen="settings"],
   .app[data-screen="test"],
   .app[data-screen="list"],
-  .app[data-screen="maps"],
   .app[data-screen="clash"],
   .app[data-screen="account"],
   .app[data-screen="login"]) .page {
@@ -6539,10 +6541,8 @@ a.change-link {
   .app[data-screen="battery"],
   .app[data-screen="climb"],
   .app[data-screen="book"],
-  .app[data-screen="settings"],
   .app[data-screen="test"],
   .app[data-screen="list"],
-  .app[data-screen="maps"],
   .app[data-screen="account"],
   .app[data-screen="login"]) .page > div > :is(section, form):has(> :nth-child(5)),
   :is(.app[data-screen="search"],
@@ -6561,10 +6561,8 @@ a.change-link {
   .app[data-screen="battery"],
   .app[data-screen="climb"],
   .app[data-screen="book"],
-  .app[data-screen="settings"],
   .app[data-screen="test"],
   .app[data-screen="list"],
-  .app[data-screen="maps"],
   .app[data-screen="account"],
   .app[data-screen="login"]) .page > div > section > form:only-child {
     columns: 2;
@@ -6587,10 +6585,8 @@ a.change-link {
   .app[data-screen="battery"],
   .app[data-screen="climb"],
   .app[data-screen="book"],
-  .app[data-screen="settings"],
   .app[data-screen="test"],
   .app[data-screen="list"],
-  .app[data-screen="maps"],
   .app[data-screen="account"],
   .app[data-screen="login"]) .page > div > :is(section, form):not(:has(> :nth-child(5))):not(:has(> form:only-child)) {
     max-width: 520px;
@@ -6612,10 +6608,8 @@ a.change-link {
   .app[data-screen="battery"],
   .app[data-screen="climb"],
   .app[data-screen="book"],
-  .app[data-screen="settings"],
   .app[data-screen="test"],
   .app[data-screen="list"],
-  .app[data-screen="maps"],
   .app[data-screen="account"],
   .app[data-screen="login"]) .page > div > :is(section, form) > *,
   :is(.app[data-screen="search"],
@@ -6634,10 +6628,8 @@ a.change-link {
   .app[data-screen="battery"],
   .app[data-screen="climb"],
   .app[data-screen="book"],
-  .app[data-screen="settings"],
   .app[data-screen="test"],
   .app[data-screen="list"],
-  .app[data-screen="maps"],
   .app[data-screen="account"],
   .app[data-screen="login"]) .page > div > section > form:only-child > * {
     break-inside: avoid;
@@ -6659,10 +6651,8 @@ a.change-link {
   .app[data-screen="battery"],
   .app[data-screen="climb"],
   .app[data-screen="book"],
-  .app[data-screen="settings"],
   .app[data-screen="test"],
   .app[data-screen="list"],
-  .app[data-screen="maps"],
   .app[data-screen="account"],
   .app[data-screen="login"]) .page > div > section > .headline {
     column-span: all;
@@ -7149,5 +7139,63 @@ a.change-link {
 
   .story-right > .story-buttons .button {
     margin: 0;
+  }
+
+  /* Tablet design 31: the list on the left, a line, then what this device
+     keeps for itself on the right. */
+  .app[data-screen="settings"] .page {
+    max-width: none;
+    padding-right: 40px;
+  }
+
+  .settings-split {
+    display: grid;
+    grid-template-columns: minmax(0, 400px) minmax(0, 440px);
+    column-gap: 36px;
+    align-items: start;
+  }
+
+  .settings-detail {
+    padding-left: 36px;
+    border-left: 1px solid var(--line-soft);
+  }
+
+  .settings-detail-title {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 300;
+    line-height: 1.25;
+  }
+
+  .settings-detail-sub {
+    margin: 6px 0 14px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  .settings-detail .switch-block {
+    margin: 0;
+  }
+
+  .settings-why {
+    margin: 26px 0 0;
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1.3;
+  }
+
+  .settings-why-text {
+    margin: 8px 0 24px;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .settings-list .link-row {
+    min-height: 58px;
+  }
+
+  .settings-list .link-row-name {
+    font-size: 17px;
   }
 }

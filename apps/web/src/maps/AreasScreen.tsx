@@ -6,6 +6,8 @@ import type { Device } from "../sync/device.js"
 import { SaveFacts } from "./SaveFacts.js"
 import { Squares } from "./Squares.js"
 import { downloadArea, fetchCatalogue, removeArea, stopDownload, useDownload, useSavedAreas, type AreaInfo } from "./areas.js"
+import { TabletMap } from "./TabletMap.js"
+import { deviceWord } from "../deviceWord.js"
 
 // Designs 35 (areas), 34, 48 and 49 (downloads): the map areas saved on this phone, and
 // saving another. Progress counts only what is written to the phone.
@@ -31,13 +33,13 @@ function Progress({ device, info, saved }: { device: Device; info: AreaInfo; sav
     return (
       <motion.div className="download" {...appear}>
         <h3 className="download-title">
-          This phone <span className="serif-half">is full</span>
+          This {deviceWord()} <span className="serif-half">is full</span>
         </h3>
         <p className="download-text">
           The map needs {MB(needed)} more, but only {MB(free)} is free for this app. Don’t set off until it’s finished.
         </p>
         {stored > 0 && <p className="download-text warn">{info.name}: {MB(stored)} of {MB(info.bytes)} saved. Not ready to use offline.</p>}
-        <p className="download-text">Remove a map you don’t need above, or free up space in your phone’s settings. Your plans and notes stay.</p>
+        <p className="download-text">Remove a map you don’t need above, or free up space in your {deviceWord()}’s settings. Your plans and notes stay.</p>
       </motion.div>
     )
   }
@@ -102,7 +104,7 @@ function Progress({ device, info, saved }: { device: Device; info: AreaInfo; sav
       <Squares done={stored} total={info.bytes} label="Map saved so far" running={running} />
       <p className={running ? "download-text" : "download-text warn"}>
         {running
-          ? "Keep the app open. Downloads stop when your phone locks."
+          ? `Keep the app open. Downloads stop when your ${deviceWord()} locks.`
           : failed
             ? `${(d.error ?? "").replace(/([^.])$/, "$1.")} This map isn’t ready to use yet. Don’t leave without finishing it.`
             : "This map isn’t ready to use yet. Don’t leave without finishing it."}
@@ -144,7 +146,7 @@ const BIG = 100e6
 
 const BEFORE: [string, string?][] = [
   ["Plug in, or have plenty of battery"],
-  ["Keep Hutbook open until it’s done", "Downloads stop when your phone locks."],
+  ["Keep Hutbook open until it’s done", `Downloads stop when your ${deviceWord()} locks.`],
   ["Do it at home, not at the trailhead"],
 ]
 
@@ -165,6 +167,7 @@ export function Areas({ device }: { device: Device }) {
 
   return (
     <section aria-label="Offline maps">
+      <TabletMap places={saved.map((a) => ({ lat: (a.bounds[1] + a.bounds[3]) / 2, lon: (a.bounds[0] + a.bounds[2]) / 2, label: a.name }))} label="Map of the saved areas" />
       <p className="areas-sub">
         {saved.length === 0 ? "No map areas saved." : `${saved.length} ${saved.length === 1 ? "area" : "areas"} saved, ${total >= 1e9 ? `${(total / 1e9).toFixed(1)} GB` : MB(total)}.`} Outside the saved outlines there is no map.
       </p>
