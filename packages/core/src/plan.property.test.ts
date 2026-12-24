@@ -17,6 +17,7 @@ import {
   type PlanChange,
   type PlanDoc,
 } from "./plan.js"
+import { checkPlanShape } from "./planShape.js"
 
 // Three simulated phones edit one trip while offline, then sync in random
 // order. Once everyone has synced with everyone, all three hold the same plan,
@@ -138,6 +139,8 @@ describe("three phones planning one trip offline", () => {
         const heads = A.getHeads(first!).sort()
         const view = placed(first!)
 
+        // Every plan the app makes passes the check trips get when they arrive.
+        expect(checkPlanShape(first)).toBe(true)
         for (const doc of rest) {
           expect(A.getHeads(doc).sort()).toEqual(heads)
           expect(A.toJS(doc)).toEqual(A.toJS(first!))
