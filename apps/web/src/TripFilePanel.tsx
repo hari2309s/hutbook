@@ -42,7 +42,7 @@ export function TripFilePanel() {
       const result = await importTripFile(await getDevice(), file)
       setMessage(describe(result))
     } catch (e) {
-      setError(e instanceof TripFileError ? `${e.message} Nothing was changed.` : `Not opened: ${String(e)}`)
+      setError(e instanceof TripFileError ? `${e.message} Nothing was changed.` : `Not opened: ${words(e)}`)
     } finally {
       if (input.current) input.current.value = ""
     }

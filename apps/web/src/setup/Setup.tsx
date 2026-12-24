@@ -340,7 +340,7 @@ export function Restore({ device }: { device: Device }) {
       location.reload()
     } catch (e) {
       setBusy(false)
-      setError(e instanceof TripFileError ? `${e.message} Nothing was changed.` : `Not restored: ${String(e)}`)
+      setError(e instanceof TripFileError ? `${e.message} Nothing was changed.` : `Not restored: ${words(e)}`)
     } finally {
       if (input.current) input.current.value = ""
     }
