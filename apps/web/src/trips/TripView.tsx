@@ -78,7 +78,7 @@ function TripContent({ device, tripId, handle, plan }: { device: Device; tripId:
   const between = (
     <>
       <Headline text={plan.name || "This trip"} scroll />
-      {days.length > 0 ? <DayStrip days={days} picked={picked} onPick={pick} /> : <p className="trip-nodates">No dates yet</p>}
+      {days.length > 0 ? <DayStrip days={days} picked={picked} onPick={pick} titles={plan.dayTitles} /> : <p className="trip-nodates">No dates yet</p>}
       <DayPanel tripId={tripId} plan={plan} me={me} day={days.length > 0 ? picked : null} />
       <ul className="link-rows trip-more" aria-label="More for this trip">
         {more.map(([href, name, value]) => (
@@ -156,7 +156,8 @@ export function Chevron() {
 }
 
 /** Every day of the trip as a square, its weekday above. Longer trips scroll sideways. */
-function DayStrip({ days, picked, onPick }: { days: string[]; picked: string; onPick: (d: string) => void }) {
+/** On a tablet lying down the squares become rows, with the weekday and the day's name inside (tablet design 12). */
+function DayStrip({ days, picked, onPick, titles }: { days: string[]; picked: string; onPick: (d: string) => void; titles: Record<string, string> }) {
   const strip = useRef<HTMLDivElement>(null)
   // Bring the picked day into view when the screen opens.
   useEffect(() => {
@@ -172,6 +173,12 @@ function DayStrip({ days, picked, onPick }: { days: string[]; picked: string; on
           </span>
           <button type="button" className="day-square" aria-pressed={d === picked} aria-label={formatLongDay(d)} onClick={() => onPick(d)}>
             <span>{formatDayNumber(d)}</span>
+            <span className="day-square-week" aria-hidden="true">
+              {formatWeekday(d)}
+            </span>
+            <span className="day-square-title" aria-hidden="true">
+              {titles[d] ?? ""}
+            </span>
           </button>
         </div>
       ))}
@@ -199,6 +206,17 @@ function DayPanel({ tripId, plan, me, day }: { tripId: string; plan: PlanDoc; me
           </p>
         ))}
         {stays.length > 0 && <p className="day-panel-stay">{stayWords(plan, stays, me, tripId, day)}</p>}
+        {/* The whole day, shown only on a tablet lying down (tablet design 12). */}
+        {items.length > 0 && (
+          <ul className="day-panel-items" aria-label="The whole day">
+            {items.map((i) => (
+              <li key={i.id}>
+                <span className="day-panel-time figure">{i.time?.local.slice(-5) ?? ""}</span>
+                <span className="day-panel-what">{i.text || i.place?.name || "(no words)"}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </motion.div>
       <nav className="day-buttons" aria-label="This day and trip">
         <a className="button secondary" href={tripHref(tripId, day ?? "none")}>

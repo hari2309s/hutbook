@@ -13,6 +13,7 @@ import { Overview } from "../maps/Overview.js"
 import type { OverviewPlace } from "../maps/OverviewMap.js"
 import { tripPoints } from "./points.js"
 import { Headline } from "../Headline.js"
+import { deviceWord } from "../deviceWord.js"
 
 // Your trips: design 09, or 08 when there are none (D31). The world map at
 // the top shows every trip's places.
@@ -37,7 +38,8 @@ export function Home({ device }: { device: Device }) {
       if (a.timing.when !== b.timing.when) return order[a.timing.when] - order[b.timing.when]
       return a.timing.when === "past" ? s(b).localeCompare(s(a)) : s(a).localeCompare(s(b))
     })
-  const nextId = (sorted.find((t) => t.timing.when === "now") ?? sorted.find((t) => t.timing.when === "coming"))?.id
+  const next = sorted.find((t) => t.timing.when === "now") ?? sorted.find((t) => t.timing.when === "coming")
+  const nextId = next?.id
   const restore = (id: string) => void trackSave(device.personal.change(setTripArchived(id, false)))
   const archivedList = archived.length > 0 && (
     <details className="archived">
@@ -91,7 +93,7 @@ export function Home({ device }: { device: Device }) {
         ))}
       </ul>
       <p className="home-saved">
-        Saved on this phone.{" "}
+        Saved on this {deviceWord()}.{" "}
         {setup.recoverySavedAt ? (
           `Last backup ${backupWhen(setup.recoverySavedAt)}.`
         ) : (
@@ -108,7 +110,31 @@ export function Home({ device }: { device: Device }) {
       </div>
       <SaveAllTrips device={device} />
       {archivedList}
+      {next && <NextCard id={next.id} plan={next.plan} me={device.identity.deviceId} now={next.timing.when === "now"} />}
     </section>
+  )
+}
+
+/** The next trip, on a card over the map. Shown only on a tablet lying down (tablet design 09). */
+function NextCard({ id, plan, me, now }: { id: string; plan: PlanDoc; me: string; now: boolean }) {
+  const others = Object.entries(plan.members)
+    .filter(([person]) => person !== me)
+    .map(([, m]) => m.name)
+    .filter(Boolean)
+  const range = formatRange(plan.dates)
+  return (
+    <motion.aside className="home-next" aria-label={now ? "Under way" : "Next trip"} {...appear}>
+      <div className="home-next-words">
+        <h2 className="home-next-name">{plan.name || "This trip"}</h2>
+        <p className="home-next-line">
+          {range}
+          {others.length > 0 ? `, with ${peopleWords(others)}` : ""}
+        </p>
+      </div>
+      <a className="button home-next-open" href={tripHref(id)}>
+        Open
+      </a>
+    </motion.aside>
   )
 }
 
