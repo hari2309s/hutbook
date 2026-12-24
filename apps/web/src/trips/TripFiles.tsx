@@ -1,3 +1,4 @@
+import { words } from "../errorWords.js"
 import { TripFileError } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useRef, useState } from "react"
@@ -51,7 +52,7 @@ export function ShareTrip({ device, tripId, plan }: { device: Device; tripId: st
             : "Not sent.",
       )
     } catch (e) {
-      setError(`No trip file made: ${e instanceof Error ? e.message : String(e)}`)
+      setError(`No trip file made: ${words(e)}`)
     }
   }
   return (
@@ -116,7 +117,7 @@ export function SaveAllTrips({ device }: { device: Device }) {
             : "Not saved.",
       )
     } catch (e) {
-      setError(`No page made: ${e instanceof Error ? e.message : String(e)}`)
+      setError(`No page made: ${words(e)}`)
     }
   }
   return (

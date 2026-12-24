@@ -1,3 +1,4 @@
+import { words } from "./errorWords.js"
 import { APP_NAME, TAGLINE } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useState } from "react"
@@ -258,7 +259,7 @@ function ExportEverything({ device }: { device: Device }) {
       const result = await sendFile(file)
       setMessage(result === "shared" ? "Passed on. Check that it arrived." : result === "downloading" ? `Saving ${file.name}.` : "Not saved.")
     } catch (e) {
-      setMessage(`No file made: ${e instanceof Error ? e.message : String(e)}`)
+      setMessage(`No file made: ${words(e)}`)
     }
   }
   return (
@@ -287,7 +288,7 @@ function DeleteEverything({ device }: { device: Device }) {
       navigate("/")
       location.reload()
     } catch (e) {
-      setError(`Not everything was deleted: ${e instanceof Error ? e.message : String(e)}`)
+      setError(`Not everything was deleted: ${words(e)}`)
     }
   }
   return (

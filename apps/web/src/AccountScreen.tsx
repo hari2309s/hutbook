@@ -1,3 +1,4 @@
+import { words } from "./errorWords.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useState } from "react"
 import { appear, quick } from "./motion.js"
@@ -61,7 +62,7 @@ function SignInForm({ startMode }: { startMode: AccountMode }) {
         await signInWithEmail(email.trim(), password)
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
+      setError(words(err))
     } finally {
       setBusy(false)
     }
@@ -74,7 +75,7 @@ function SignInForm({ startMode }: { startMode: AccountMode }) {
       await signInWithGoogle("#account")
     } catch (err) {
       setBusy(false)
-      setError(err instanceof Error ? err.message : String(err))
+      setError(words(err))
     }
   }
 
@@ -85,7 +86,7 @@ function SignInForm({ startMode }: { startMode: AccountMode }) {
       await sendPasswordReset(email.trim())
       setMessage(`If there’s an account for ${email.trim()}, a link to set a new password is on its way.`)
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
+      setError(words(err))
     }
   }
 
@@ -182,7 +183,7 @@ function SignedIn({ device, email, via }: { device: Device; email?: string; via:
     let gone = false
     backupInfo().then(
       (i) => !gone && setInfo(i),
-      (e) => !gone && setError(e instanceof Error ? e.message : String(e)),
+      (e) => !gone && setError(words(e)),
     )
     return () => {
       gone = true
@@ -198,7 +199,7 @@ function SignedIn({ device, email, via }: { device: Device; email?: string; via:
       // Said only once the server has it (rule 2).
       setDone(`Copy saved online at ${clock(new Date())}.`)
     } catch (e) {
-      setError(`Not saved online: ${e instanceof Error ? e.message : String(e)}`)
+      setError(`Not saved online: ${words(e)}`)
       return setBusy(undefined)
     }
     // The copy is saved. Reading its details back is a separate step: if
@@ -223,7 +224,7 @@ function SignedIn({ device, email, via }: { device: Device; email?: string; via:
       location.reload()
     } catch (e) {
       setBusy(undefined)
-      setError(`Not brought back: ${e instanceof Error ? e.message : String(e)}`)
+      setError(`Not brought back: ${words(e)}`)
     }
   }
 

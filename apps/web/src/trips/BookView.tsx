@@ -1,3 +1,4 @@
+import { words } from "../errorWords.js"
 import { addBookPage, bookPages, type PlanDoc, type PlanItem } from "@hutbook/core"
 import type { DocHandle } from "@automerge/automerge-repo"
 import { motion } from "motion/react"
@@ -54,7 +55,7 @@ function Book({ device, tripId, plan, item, handle }: { device: Device; tripId: 
       setText("")
       setAdded(true)
     } catch (e) {
-      setError(`Not added: ${e instanceof Error ? e.message : String(e)}`)
+      setError(`Not added: ${words(e)}`)
     } finally {
       setBusy(false)
     }

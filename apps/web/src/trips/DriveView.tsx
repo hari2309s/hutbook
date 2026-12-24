@@ -1,3 +1,4 @@
+import { words } from "../errorWords.js"
 import { companions, dayLegs, isRemoved, tripPeople, placedStops, setDriveLeg, type Leg, type PlanDoc } from "@hutbook/core"
 import type { DocHandle } from "@automerge/automerge-repo"
 import { AnimatePresence, motion } from "motion/react"
@@ -56,7 +57,7 @@ function Drive({ device, tripId, day, plan, handle }: { device: Device; tripId: 
       await changePlan(handle, setDriveLeg(leg.to.id, { driver, note, by: me, at: new Date().toISOString() }))
       setEditing(undefined)
     } catch (e) {
-      setError(`Not kept: ${e instanceof Error ? e.message : String(e)}`)
+      setError(`Not kept: ${words(e)}`)
     }
   }
 

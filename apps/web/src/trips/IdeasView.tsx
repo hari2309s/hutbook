@@ -1,3 +1,4 @@
+import { words } from "../errorWords.js"
 import { addPlanItem, itemsOn, tripPeople, moveToSlot, setVote, tripDays, type PlanChange, type PlanDoc, type PlanItem } from "@hutbook/core"
 import type { DocHandle } from "@automerge/automerge-repo"
 import { AnimatePresence, motion } from "motion/react"
@@ -35,7 +36,7 @@ function Ideas({ device, tripId, plan, handle }: { device: Device; tripId: strin
 
   const run = (fn: PlanChange) => {
     setError(undefined)
-    return changePlan(handle, fn).catch((e) => setError(`Not changed: ${e instanceof Error ? e.message : String(e)}`))
+    return changePlan(handle, fn).catch((e) => setError(`Not changed: ${words(e)}`))
   }
 
   const add = (e: React.FormEvent) => {

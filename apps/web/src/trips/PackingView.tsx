@@ -1,3 +1,4 @@
+import { words } from "../errorWords.js"
 import { addCompanion, addPackItem, tripPeople, companions, packItems, setPackArchived, setPacked, type PackItem, type PlanChange, type PlanDoc } from "@hutbook/core"
 import type { DocHandle } from "@automerge/automerge-repo"
 import { AnimatePresence, motion } from "motion/react"
@@ -36,7 +37,7 @@ function Packing({ device, plan, handle }: { device: Device; plan: PlanDoc; hand
 
   const run = (fn: PlanChange) => {
     setError(undefined)
-    changePlan(handle, fn).catch((e) => setError(`Not changed: ${e instanceof Error ? e.message : String(e)}`))
+    changePlan(handle, fn).catch((e) => setError(`Not changed: ${words(e)}`))
   }
 
   // You first, then the others with phones, then those without, then things nobody has taken yet.

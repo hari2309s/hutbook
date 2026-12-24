@@ -1,3 +1,4 @@
+import { words } from "../errorWords.js"
 import { itemsOn, totalSpent, tripDays, undoStep, type PlanDoc } from "@hutbook/core"
 import type { DocHandle } from "@automerge/automerge-repo"
 import { AnimatePresence, motion } from "motion/react"
@@ -58,7 +59,7 @@ function History({ device, tripId, plan, handle }: { device: Device; tripId: str
       const result = undoStep(planAt(handle, s.deps), planAt(handle, [s.hash]), plan, { person: me, at: new Date().toISOString(), newId: () => crypto.randomUUID() })
       if (!result.ok) return setError(result.why === "changed-since" ? "Not undone: it has been changed again since." : "That can’t be undone.")
       setError(undefined)
-      changePlan(handle, result.change, { undo: s.hash }).catch((e) => setError(`${note}: ${e instanceof Error ? e.message : String(e)}`))
+      changePlan(handle, result.change, { undo: s.hash }).catch((e) => setError(`${note}: ${words(e)}`))
     }
 
     const out: Row[] = []

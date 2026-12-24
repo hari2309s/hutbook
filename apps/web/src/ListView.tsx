@@ -1,3 +1,4 @@
+import { words } from "./errorWords.js"
 import type { ListItem } from "@hutbook/core"
 import { AnimatePresence, Reorder, motion, useDragControls } from "motion/react"
 import { useEffect, useRef, useState } from "react"
@@ -23,7 +24,7 @@ export function ListView({ device }: { device: Device }) {
         return true
       },
       (err: unknown) => {
-        setError(`Not saved: ${err instanceof Error ? err.message : String(err)}`)
+        setError(`Not saved: ${words(err)}`)
         return false
       },
     )

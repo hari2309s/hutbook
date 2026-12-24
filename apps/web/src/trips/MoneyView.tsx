@@ -1,3 +1,4 @@
+import { words } from "../errorWords.js"
 import {
   addCost,
   correctCost,
@@ -92,11 +93,11 @@ function Money({ device, tripId, plan, handle }: { device: Device; tripId: strin
   const debts = settleUp(plan)
   const changed = lastLooked ? lines.filter((c) => c.by !== me && c.addedAt > lastLooked) : []
 
-  const run = (fn: PlanChange, words: string) => {
+  const run = (fn: PlanChange, failed: string) => {
     setError(undefined)
     changePlan(handle, fn).then(
       () => undefined,
-      (e) => setError(`${words}: ${e instanceof Error ? e.message : String(e)}`),
+      (e) => setError(`${failed}: ${words(e)}`),
     )
   }
 
@@ -388,7 +389,7 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
   }
 
   /** Stores the change, then checks the line `id` is really there. */
-  const store = async (fn: PlanChange, id: string, words: string) => {
+  const store = async (fn: PlanChange, id: string, said: string) => {
     setBusy(true)
     try {
       await changePlan(handle, fn)
@@ -397,11 +398,11 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
         return setError("Nothing changed: this cost was already corrected, maybe on another phone.")
       }
       // Only once this phone has stored it (rule 2).
-      justSaved = `${words} Others see it after you next sync.`
+      justSaved = `${said} Others see it after you next sync.`
       navigate(moneyHref(tripId))
     } catch (err) {
       setBusy(false)
-      setError(`Not added: ${err instanceof Error ? err.message : String(err)}`)
+      setError(`Not added: ${words(err)}`)
     }
   }
 

@@ -1,3 +1,4 @@
+import { words } from "../errorWords.js"
 import { tripDays, type PlanDoc } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useState } from "react"
@@ -48,7 +49,7 @@ export function CardView({ device }: { device: Device }) {
       writeCard(device.slot, next)
       setEditing(false)
     } catch (e) {
-      setError(`Not kept: ${e instanceof Error ? e.message : String(e)}`)
+      setError(`Not kept: ${words(e)}`)
     }
   }
 

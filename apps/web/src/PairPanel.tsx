@@ -73,7 +73,7 @@ export function PairPanel() {
     try {
       await action()
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(words(e))
       onError?.()
     }
   }

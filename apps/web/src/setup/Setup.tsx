@@ -1,3 +1,4 @@
+import { words } from "../errorWords.js"
 import { TripFileError } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useRef, useState } from "react"
@@ -29,7 +30,7 @@ export function Welcome({ device }: { device: Device }) {
       const r = await importPlanFile(device, file)
       setAdded(`${describePlanImport(r)} Next, tell them what to call you.`)
     } catch (e) {
-      setError(e instanceof TripFileError ? `${e.message} Nothing was changed.` : `Not opened: ${e instanceof Error ? e.message : String(e)}`)
+      setError(e instanceof TripFileError ? `${e.message} Nothing was changed.` : `Not opened: ${words(e)}`)
     } finally {
       if (input.current) input.current.value = ""
     }
@@ -261,7 +262,7 @@ export function Recovery({ device }: { device: Device }) {
           : `Saving ${file.name}. Move it somewhere other than this ${deviceWord()}.`) + left,
       )
     } catch (e) {
-      setError(`No recovery file made: ${e instanceof Error ? e.message : String(e)}`)
+      setError(`No recovery file made: ${words(e)}`)
     }
   }
 

@@ -1,3 +1,4 @@
+import { words } from "../errorWords.js"
 import {
   activeKinds,
   addCompanion,
@@ -53,7 +54,7 @@ function Story({ device, tripId, plan, handle }: { device: Device; tripId: strin
 
   const run = (fn: PlanChange) => {
     setError(undefined)
-    return changePlan(handle, fn).catch((e) => setError(`Not kept: ${e instanceof Error ? e.message : String(e)}`))
+    return changePlan(handle, fn).catch((e) => setError(`Not kept: ${words(e)}`))
   }
 
   // Who wrote this trip: anyone who added to it or wrote a line.
@@ -87,7 +88,7 @@ function Story({ device, tripId, plan, handle }: { device: Device; tripId: strin
       goToTrip(id)
     } catch (e) {
       setCopying(false)
-      setError(`No new trip: ${e instanceof Error ? e.message : String(e)}`)
+      setError(`No new trip: ${words(e)}`)
     }
   }
 

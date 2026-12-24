@@ -1,3 +1,4 @@
+import { words } from "../errorWords.js"
 import { along, climbBetween, itemsOn, nearestPoint, steepestDown, sunset, tripDays, type PlanDoc } from "@hutbook/core"
 import { motion } from "motion/react"
 import { useRef, useState } from "react"
@@ -44,7 +45,7 @@ function Climb({ device, tripId, day, plan, track }: { device: Device; tripId: s
       const heights = await heightsAlong(t.points)
       await writeTrack(device.slot, { ...t, heights, heightsAt: new Date().toISOString(), heightsSource: HEIGHTS_SOURCE })
     } catch (e) {
-      setError(e instanceof TooFar ? e.message : `No heights yet: ${navigator.onLine ? (e instanceof Error ? e.message : String(e)) : "this needs internet once."}`)
+      setError(e instanceof TooFar ? e.message : `No heights yet: ${navigator.onLine ? words(e) : "this needs internet once."}`)
     } finally {
       setBusy(undefined)
     }
@@ -59,7 +60,7 @@ function Climb({ device, tripId, day, plan, track }: { device: Device; tripId: s
       await writeTrack(device.slot, t)
       await getHeights(t)
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(words(e))
       setBusy(undefined)
     }
   }

@@ -1,3 +1,4 @@
+import { words } from "../errorWords.js"
 import { bookPages, HUT_FIELDS, hutDetails, hutLastChecked, setHutDetail, straightKm, type HutField, type PlanDoc, type PlanItem } from "@hutbook/core"
 import type { DocHandle } from "@automerge/automerge-repo"
 import { AnimatePresence, motion } from "motion/react"
@@ -60,7 +61,7 @@ function Hut({ device, tripId, plan, item, handle }: { device: Device; tripId: s
       })
       setEditing(false)
     } catch (e) {
-      setError(`Not kept: ${e instanceof Error ? e.message : String(e)}`)
+      setError(`Not kept: ${words(e)}`)
     }
   }
 
