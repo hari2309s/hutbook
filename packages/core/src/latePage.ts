@@ -1,5 +1,5 @@
 import { APP_NAME } from "./brand.js"
-import { escapeHtml } from "./exportPage.js"
+import { escapeHtml, scriptJson } from "./exportPage.js"
 
 // Design 45: the page a trusted contact keeps for if the person is late.
 // One HTML file that opens in any browser, with no app and no network. It
@@ -86,15 +86,15 @@ ${
 <p class="made">Made by ${e(p.who)} with ${e(APP_NAME)} on ${e(fmt(p.madeAt))}. It doesn’t change after that.</p>
 <script>
 (function () {
-  var due = new Date(${JSON.stringify(p.due)});
+  var due = new Date(${scriptJson(p.due)});
   var now = new Date();
   var at = function (d) { return d.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
   var lead = document.getElementById("lead");
   if (now < due) {
     document.getElementById("title").innerHTML = "Not late <span>yet</span>";
-    lead.textContent = ${JSON.stringify(p.who)} + " plans to check in by " + at(due) + ". Open this page again if you haven’t heard by then.";
+    lead.textContent = ${scriptJson(p.who)} + " plans to check in by " + at(due) + ". Open this page again if you haven’t heard by then.";
   } else {
-    lead.textContent = ${JSON.stringify(p.who)} + " planned to check in by " + at(due) + ". It’s now " + at(now) + ".";
+    lead.textContent = ${scriptJson(p.who)} + " planned to check in by " + at(due) + ". It’s now " + at(now) + ".";
   }
   var b = document.getElementById("share");
   if (navigator.share) {

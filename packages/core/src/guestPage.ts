@@ -1,5 +1,5 @@
 import { APP_NAME } from "./brand.js"
-import { escapeHtml } from "./exportPage.js"
+import { escapeHtml, scriptJson } from "./exportPage.js"
 
 // Design 27: the page a wedding guest gets. One HTML file that opens in any
 // browser, with no app and no network. The guest answers each part; the page
@@ -108,8 +108,8 @@ ${p.travel ? `<p class="quiet">${e(p.travel)}</p>` : ""}
 <script>
 (function () {
   var answers = {}, food = "";
-  var ids = ${JSON.stringify(p.parts.map((x) => x.id))};
-  var parts = ${JSON.stringify(ics)};
+  var ids = ${scriptJson(p.parts.map((x) => x.id))};
+  var parts = ${scriptJson(ics)};
   function left() {
     var n = ids.filter(function (id) { return !answers[id]; }).length;
     document.getElementById("left").textContent = n === 0 ? "All answered." : n + " still to answer";
@@ -139,24 +139,24 @@ ${p.travel ? `<p class="quiet">${e(p.travel)}</p>` : ""}
   }
   document.getElementById("send").onclick = function () {
     var cant = document.getElementById("cant").value.trim();
-    var body = { v: 1, t: ${JSON.stringify(p.trip)}, g: ${JSON.stringify(p.guest)}, a: answers, m: new Date().toISOString() };
+    var body = { v: 1, t: ${scriptJson(p.trip)}, g: ${scriptJson(p.guest)}, a: answers, m: new Date().toISOString() };
     if (food) body.f = food;
     if (cant) body.c = cant;
-    var words = ${JSON.stringify(p.parts.map((x) => x.name))}.map(function (n, i) {
+    var words = ${scriptJson(p.parts.map((x) => x.name))}.map(function (n, i) {
       var a = answers[ids[i]];
       return n + ": " + (a === "yes" ? "yes" : a === "no" ? "no" : "not answered");
     }).join(", ");
-    var text = ${JSON.stringify(p.guestName)} + " – " + words + ".\\n\\nHUTBOOK-REPLY " + b64(JSON.stringify(body));
+    var text = ${scriptJson(p.guestName)} + " – " + words + ".\\n\\nHUTBOOK-REPLY " + b64(JSON.stringify(body));
     var code = document.getElementById("code"), said = document.getElementById("said");
     code.value = text;
     code.hidden = false;
     if (navigator.share) {
       navigator.share({ text: text }).then(function () {
-        said.textContent = "Passed on. Check with " + ${JSON.stringify(p.host)} + " that it arrived.";
+        said.textContent = "Passed on. Check with " + ${scriptJson(p.host)} + " that it arrived.";
       }, function () { said.textContent = "Not sent. You can copy your reply below and send it any way you like."; });
     } else {
       code.select();
-      said.textContent = "Copy your reply below and send it to " + ${JSON.stringify(p.host)} + " any way you like.";
+      said.textContent = "Copy your reply below and send it to " + ${scriptJson(p.host)} + " any way you like.";
     }
   };
   document.getElementById("cal").onclick = function () {
@@ -167,7 +167,7 @@ ${p.travel ? `<p class="quiet">${e(p.travel)}</p>` : ""}
       var d = x.day.replace(/-/g, "");
       lines.push("BEGIN:VEVENT", "UID:" + ids[i] + "@hutbook", "DTSTAMP:" + stamp,
         x.time ? "DTSTART:" + d + "T" + x.time.replace(":", "") + "00" : "DTSTART;VALUE=DATE:" + d,
-        "SUMMARY:" + (x.name + " – " + ${JSON.stringify(p.title)}).replace(/[,;]/g, "\\\\$&"),
+        "SUMMARY:" + (x.name + " – " + ${scriptJson(p.title)}).replace(/[,;]/g, "\\\\$&"),
         x.note ? "DESCRIPTION:" + x.note.replace(/[,;]/g, "\\\\$&") : "", "END:VEVENT");
     });
     lines.push("END:VCALENDAR");
