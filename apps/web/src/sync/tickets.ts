@@ -1,5 +1,5 @@
-import { attachFile, type PlanDoc } from "@hutbook/core"
-import type { DocHandle } from "@automerge/automerge-repo"
+import { attachFile } from "@hutbook/core"
+import type { TripHandle } from "./trips.js"
 import { useEffect, useState } from "react"
 import { FileStore } from "../platform/files.js"
 import type { Device } from "./device.js"
@@ -20,7 +20,7 @@ export function fileStore(device: Device): FileStore {
 
 export class FileTooBig extends Error {}
 
-export async function addTicket(device: Device, handle: DocHandle<PlanDoc, any>, itemId: string, file: File): Promise<void> {
+export async function addTicket(device: Device, handle: TripHandle, itemId: string, file: File): Promise<void> {
   if (file.size > MAX_FILE_BYTES) throw new FileTooBig()
   const id = crypto.randomUUID()
   await fileStore(device).put(id, file)

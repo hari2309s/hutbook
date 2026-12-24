@@ -13,7 +13,7 @@ import {
   type Guest,
   type PlanDoc,
 } from "@hutbook/core"
-import type { DocHandle } from "@automerge/automerge-repo"
+import type { TripHandle } from "../sync/trips.js"
 import { useId, useRef, useState } from "react"
 import { Headline } from "../Headline.js"
 import { drawMap } from "../safety/latePage.js"
@@ -37,7 +37,7 @@ export function GuestsView({ device, tripId }: { device: Device; tripId: string 
 
 const FOOD = { all: "Eats everything", vegetarian: "Vegetarian", vegan: "Vegan" } as const
 
-function Guests({ device, tripId, handle }: { device: Device; tripId: string; handle: DocHandle<PlanDoc, any> }) {
+function Guests({ device, tripId, handle }: { device: Device; tripId: string; handle: TripHandle }) {
   const plan = useDoc<PlanDoc>(handle)
   const me = device.identity.deviceId
   const [name, setName] = useState("")

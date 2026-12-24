@@ -1,6 +1,6 @@
 import { words } from "../errorWords.js"
 import { addBookPage, bookPages, type PlanDoc, type PlanItem } from "@hutbook/core"
-import type { DocHandle } from "@automerge/automerge-repo"
+import type { TripHandle } from "../sync/trips.js"
 import { motion } from "motion/react"
 import { useState } from "react"
 import { appear, stagger } from "../motion.js"
@@ -37,7 +37,7 @@ export function BookView({ device, tripId, itemId }: { device: Device; tripId: s
   return <Book device={device} tripId={tripId} plan={plan} item={item} handle={opening.value} />
 }
 
-function Book({ device, tripId, plan, item, handle }: { device: Device; tripId: string; plan: PlanDoc; item: PlanItem; handle: DocHandle<PlanDoc, any> }) {
+function Book({ device, tripId, plan, item, handle }: { device: Device; tripId: string; plan: PlanDoc; item: PlanItem; handle: TripHandle }) {
   const me = device.identity.deviceId
   const pages = bookPages(plan, item.id)
   const today = todayString()

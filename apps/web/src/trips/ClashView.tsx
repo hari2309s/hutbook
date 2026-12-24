@@ -1,6 +1,6 @@
 import { words } from "../errorWords.js"
 import { itemsOn, setItemArchived, type PlanDoc, type PlanItem } from "@hutbook/core"
-import type { DocHandle } from "@automerge/automerge-repo"
+import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useState } from "react"
 import { appear, quick, stagger } from "../motion.js"
@@ -27,7 +27,7 @@ export function ClashView({ device, tripId, day }: { device: Device; tripId: str
   return <Clash device={device} tripId={tripId} day={day} plan={plan} handle={opening.value} />
 }
 
-function Clash({ device, tripId, day, plan, handle }: { device: Device; tripId: string; day: string; plan: PlanDoc; handle: DocHandle<PlanDoc, any> }) {
+function Clash({ device, tripId, day, plan, handle }: { device: Device; tripId: string; day: string; plan: PlanDoc; handle: TripHandle }) {
   const me = device.identity.deviceId
   const stays = bookedStays(plan, day === "none" ? null : day)
   const [keep, setKeep] = useState<string>()

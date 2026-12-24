@@ -1,6 +1,6 @@
 import { words } from "../errorWords.js"
 import { addPlanItem, itemsOn, tripPeople, moveToSlot, setVote, tripDays, type PlanChange, type PlanDoc, type PlanItem } from "@hutbook/core"
-import type { DocHandle } from "@automerge/automerge-repo"
+import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useState } from "react"
 import { appear, expand, quick, stagger } from "../motion.js"
@@ -22,7 +22,7 @@ export function IdeasView({ device, tripId }: { device: Device; tripId: string }
   return <Ideas device={device} tripId={tripId} plan={plan} handle={opening.value} />
 }
 
-function Ideas({ device, tripId, plan, handle }: { device: Device; tripId: string; plan: PlanDoc; handle: DocHandle<PlanDoc, any> }) {
+function Ideas({ device, tripId, plan, handle }: { device: Device; tripId: string; plan: PlanDoc; handle: TripHandle }) {
   const me = device.identity.deviceId
   const people = tripPeople(plan, me)
   const ideas = itemsOn(plan, null)

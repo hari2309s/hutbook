@@ -14,7 +14,7 @@ import {
   type PlanDoc,
   tripPeople,
 } from "@hutbook/core"
-import type { DocHandle } from "@automerge/automerge-repo"
+import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useState } from "react"
 import { appear, expand, stagger } from "../motion.js"
@@ -44,7 +44,7 @@ export function StoryView({ device, tripId }: { device: Device; tripId: string }
 
 const NUMBERS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"]
 
-function Story({ device, tripId, plan, handle }: { device: Device; tripId: string; plan: PlanDoc; handle: DocHandle<PlanDoc, any> }) {
+function Story({ device, tripId, plan, handle }: { device: Device; tripId: string; plan: PlanDoc; handle: TripHandle }) {
   const me = device.identity.deviceId
   const days = tripDays(plan)
   const people = tripPeople(plan, me)

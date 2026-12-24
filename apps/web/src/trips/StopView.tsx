@@ -16,7 +16,7 @@ import {
   type PlanDoc,
   type PlanItem,
 } from "@hutbook/core"
-import type { DocHandle } from "@automerge/automerge-repo"
+import type { TripHandle } from "../sync/trips.js"
 import { useMemo, useState } from "react"
 import { Headline } from "../Headline.js"
 import { tripHref, navigate } from "../nav.js"
@@ -43,7 +43,7 @@ export function StopView({ device, tripId, day, itemId }: { device: Device; trip
   return <StopBody device={device} tripId={tripId} back={day} handle={opening.value} itemId={itemId} />
 }
 
-function StopBody({ device, tripId, back, handle, itemId }: { device: Device; tripId: string; back: string; handle: DocHandle<PlanDoc, any>; itemId: string }) {
+function StopBody({ device, tripId, back, handle, itemId }: { device: Device; tripId: string; back: string; handle: TripHandle; itemId: string }) {
   const plan = useDoc<PlanDoc>(handle)
   const item = plan?.items[itemId]
   if (!plan || !item) {
@@ -68,7 +68,7 @@ function StopForm({
   device: Device
   tripId: string
   back: string
-  handle: DocHandle<PlanDoc, any>
+  handle: TripHandle
   plan: PlanDoc
   item: PlanItem
 }) {
@@ -302,7 +302,7 @@ function StopForm({
 }
 
 /** "Clara: Moved Swim from 17:00 to 16:00, today 14:10", from the trip's history. */
-function useLastChange(handle: DocHandle<PlanDoc, any>, plan: PlanDoc, itemId: string, me: string): string | undefined {
+function useLastChange(handle: TripHandle, plan: PlanDoc, itemId: string, me: string): string | undefined {
   return useMemo(() => {
     // Looks only at changes that touched this stop, newest first (sync/history.ts).
     const last = lastItemChange(handle, itemId, 200)

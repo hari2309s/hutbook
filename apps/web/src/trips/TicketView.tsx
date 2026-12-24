@@ -1,5 +1,5 @@
 import { itemFiles, setFileArchived, type Attachment, type PlanDoc, type PlanItem } from "@hutbook/core"
-import type { DocHandle } from "@automerge/automerge-repo"
+import type { TripHandle } from "../sync/trips.js"
 import { motion } from "motion/react"
 import { useState } from "react"
 import { appear } from "../motion.js"
@@ -22,7 +22,7 @@ export function TicketView({ device, tripId, itemId }: { device: Device; tripId:
   return <TicketBody device={device} handle={opening.value} itemId={itemId} />
 }
 
-function TicketBody({ device, handle, itemId }: { device: Device; handle: DocHandle<PlanDoc, any>; itemId: string }) {
+function TicketBody({ device, handle, itemId }: { device: Device; handle: TripHandle; itemId: string }) {
   const plan = useDoc<PlanDoc>(handle)
   const [error, setError] = useState("")
   if (!plan) return null

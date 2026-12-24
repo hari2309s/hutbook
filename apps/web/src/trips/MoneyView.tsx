@@ -18,7 +18,7 @@ import {
   tripPeople,
 } from "@hutbook/core"
 import { APP_NAME } from "@hutbook/core"
-import type { DocHandle } from "@automerge/automerge-repo"
+import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useId, useRef, useState } from "react"
 import { appear, stagger } from "../motion.js"
@@ -77,7 +77,7 @@ function useLastLooked(tripId: string): string | null {
   return seen
 }
 
-function Money({ device, tripId, plan, handle }: { device: Device; tripId: string; plan: PlanDoc; handle: DocHandle<PlanDoc, any> }) {
+function Money({ device, tripId, plan, handle }: { device: Device; tripId: string; plan: PlanDoc; handle: TripHandle }) {
   const me = device.identity.deviceId
   const lastLooked = useLastLooked(tripId)
   const [saved] = useState(() => {
@@ -354,7 +354,7 @@ export function CostView({ device, tripId, costId }: { device: Device; tripId: s
   return <CostForm key={costId ?? "new"} device={device} tripId={tripId} plan={plan} handle={handle} old={old} />
 }
 
-function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripId: string; plan: PlanDoc; handle: DocHandle<PlanDoc, any>; old?: Cost }) {
+function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripId: string; plan: PlanDoc; handle: TripHandle; old?: Cost }) {
   const me = device.identity.deviceId
   // People taken off the trip aren't offered for a new cost. A correction
   // still shows the people on the old one, so they can be unticked.

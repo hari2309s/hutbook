@@ -33,19 +33,40 @@ export function openPersonal<R extends Repo<any>>(repo: R) {
   return repo.import<PersonalDoc>(personalGenesis(), { docId: PERSONAL_ID })
 }
 
-/** Follows a document handle's contents. */
-export function useDoc<T>(handle: DocHandle<T, any> | undefined): T | undefined {
-  const [doc, setDoc] = useState<T | undefined>(() => handle?.doc())
+/**
+ * A document as the screens hold it. They read it, and follow or change it
+ * only through the functions in sync/ (useDoc, changePlan...), never through
+ * Automerge itself, so a native shell can bring its own.
+ */
+export interface DocRef<T> {
+  readonly documentId: string
+  doc(): T
+}
+
+/** A trip's plan, as the screens hold it. */
+export type TripHandle = DocRef<PlanDoc>
+
+type PlanHandle = DocHandle<PlanDoc, any>
+
+/** For sync/ only: the Automerge handle behind a document the screens hold. */
+export function handleOf<T>(ref: DocRef<T>): DocHandle<T, any> {
+  return ref as DocHandle<T, any>
+}
+
+/** Follows a document's contents. */
+export function useDoc<T>(ref: DocRef<T> | undefined): T | undefined {
+  const [doc, setDoc] = useState<T | undefined>(() => ref?.doc())
   useEffect(() => {
-    if (!handle) return
+    if (!ref) return
+    const handle = handleOf(ref)
     const update = () => setDoc(handle.doc())
     update()
     handle.on("change", update)
     return () => {
       handle.off("change", update)
     }
-  }, [handle])
-  return handle ? doc : undefined
+  }, [ref])
+  return ref ? doc : undefined
 }
 
 // A trip from another phone could hold anything. Screens show a trip only if
@@ -61,23 +82,28 @@ export function planReadable(doc: unknown): boolean {
 export const UNREADABLE_TRIP = "This trip has something in it the app can’t read."
 
 // Open plan handles, shared by every screen that shows the same trip.
-const plans = new Map<string, Promise<DocHandle<PlanDoc, any>>>()
+const plans = new Map<string, Promise<PlanHandle>>()
 // The same handles once they have opened, so a screen shown again has its
 // trip at once instead of an empty frame while a promise settles.
-const openPlans = new Map<string, Opening<DocHandle<PlanDoc, any>>>()
+const openPlans = new Map<string, Opening<PlanHandle>>()
 // Trips in your list whose last open failed: not on this phone yet. Your
 // trips leaves them out at once rather than waiting on them each time.
 const notHere = new Set<string>()
 
-function keepOpen(id: string, handle: DocHandle<PlanDoc, any>) {
+function keepOpen(id: string, handle: PlanHandle) {
   openPlans.set(id, { state: "open", value: handle })
   notHere.delete(id)
 }
 
-export function openPlan(device: Device, id: string): Promise<DocHandle<PlanDoc, any>> {
+/** Opens a trip's plan, or rejects if it isn't on this phone. */
+export function openPlan(device: Device, id: string): Promise<TripHandle> {
+  return openHandle(device, id)
+}
+
+function openHandle(device: Device, id: string): Promise<PlanHandle> {
   let p = plans.get(id)
   if (!p) {
-    p = device.repo.find<PlanDoc>(id as DocumentId) as Promise<DocHandle<PlanDoc, any>>
+    p = device.repo.find<PlanDoc>(id as DocumentId) as Promise<PlanHandle>
     p.then(
       (handle) => {
         keepOpen(id, handle)
@@ -116,9 +142,9 @@ function refsOf(personal: PersonalDoc, archived: boolean) {
 const OPENING: Opening<never> = { state: "opening" }
 const UNREADABLE: Opening<never> = { state: "failed", error: UNREADABLE_TRIP }
 
-export function usePlan(device: Device, id: string | undefined): Opening<DocHandle<PlanDoc, any>> {
+export function usePlan(device: Device, id: string | undefined): Opening<TripHandle> {
   // What the last open of this screen's trip came to, for the trip it was for.
-  const [settled, setSettled] = useState<{ id: string; result: Opening<DocHandle<PlanDoc, any>> }>()
+  const [settled, setSettled] = useState<{ id: string; result: Opening<TripHandle> }>()
   const cached = id ? openPlans.get(id) : undefined
   const result = cached ?? (id && settled?.id === id ? settled.result : OPENING)
   const handle = result.state === "open" ? result.value : undefined
@@ -157,20 +183,20 @@ export async function createTrip(device: Device, fields: Omit<NewPlan, "by" | "b
   const start = newPlan({ ...fields, by: identity.deviceId, byName: identity.displayName ?? "" })
   fill?.(start)
   const handle = await trackSave(device.repo.create<PlanDoc>(start))
-  plans.set(handle.documentId, Promise.resolve(handle as DocHandle<PlanDoc, any>))
-  keepOpen(handle.documentId, handle as DocHandle<PlanDoc, any>)
+  plans.set(handle.documentId, Promise.resolve(handle as PlanHandle))
+  keepOpen(handle.documentId, handle as PlanHandle)
   await trackSave(device.personal.change(addTrip(handle.documentId, new Date().toISOString())))
   return handle.documentId
 }
 
-export function changePlan(handle: DocHandle<PlanDoc, any>, fn: PlanChange, note?: ChangeNote): Promise<unknown> {
-  return trackSave(handle.change(fn, changeOptions(note)))
+export function changePlan(trip: TripHandle, fn: PlanChange, note?: ChangeNote): Promise<unknown> {
+  return trackSave(handleOf(trip).change(fn, changeOptions(note)))
 }
 
 /** Your trips with their plans, for the home screen. Trips not yet on this phone are left out. */
 export type TripSummary = { id: string; plan: PlanDoc; archived: boolean }
 
-function summaries(handles: DocHandle<PlanDoc, any>[], personal: PersonalDoc): TripSummary[] {
+function summaries(handles: PlanHandle[], personal: PersonalDoc): TripSummary[] {
   const archived = new Set(archivedTrips(personal).map((t) => t.id))
   // A trip the screens can't read is left out, as one not on this phone is.
   return handles.filter((h) => planReadable(h.doc())).map((h) => ({ id: h.documentId as string, plan: h.doc(), archived: archived.has(h.documentId) }))
@@ -179,7 +205,7 @@ function summaries(handles: DocHandle<PlanDoc, any>[], personal: PersonalDoc): T
 /** Your trips straight away, if every one of them has already opened or failed to; else nothing yet. */
 function tripsIfOpen(personal: PersonalDoc | undefined, archived: boolean): Opening<TripSummary[]> {
   if (!personal) return OPENING
-  const handles: DocHandle<PlanDoc, any>[] = []
+  const handles: PlanHandle[] = []
   for (const r of refsOf(personal, archived)) {
     const open = openPlans.get(r.id)
     if (open?.state === "open") handles.push(open.value)
@@ -199,13 +225,13 @@ export function useMyTrips(device: Device, { archived = false }: { archived?: bo
   useEffect(() => {
     if (!personal) return
     let cancelled = false
-    const handles: DocHandle<PlanDoc, any>[] = []
+    const handles: PlanHandle[] = []
     const refs = refsOf(personal, archived)
     const read = () => {
       if (cancelled) return
       setResult({ state: "open", value: summaries(handles, personal) })
     }
-    Promise.allSettled(refs.map((r) => openPlan(device, r.id))).then((settled) => {
+    Promise.allSettled(refs.map((r) => openHandle(device, r.id))).then((settled) => {
       for (const s of settled) if (s.status === "fulfilled") handles.push(s.value)
       for (const h of handles) h.on("change", read)
       read()
@@ -220,7 +246,7 @@ export function useMyTrips(device: Device, { archived = false }: { archived?: bo
 }
 
 /** Records this phone's name in a trip it has open, if it changed. */
-export function noteMyName(device: Device, handle: DocHandle<PlanDoc, any>) {
+export function noteMyName(device: Device, handle: TripHandle) {
   const name = device.identity.displayName
   if (name && handle.doc().members[device.identity.deviceId]?.name !== name) {
     // Nobody asked for this: a failure shows in the save line, not here.

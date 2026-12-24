@@ -1,6 +1,6 @@
 import { words } from "../errorWords.js"
 import { itemsOn, totalSpent, tripDays, undoStep, type PlanDoc } from "@hutbook/core"
-import type { DocHandle } from "@automerge/automerge-repo"
+import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useMemo, useState } from "react"
 import { appear, stagger } from "../motion.js"
@@ -34,7 +34,7 @@ export function HistoryView({ device, tripId, when }: { device: Device; tripId: 
 
 type Row = { step: Step; who: string; words: string[]; undo?: () => void; redo?: () => void; undoneBy?: string; settle?: string }
 
-function History({ device, tripId, plan, handle }: { device: Device; tripId: string; plan: PlanDoc; handle: DocHandle<PlanDoc, any> }) {
+function History({ device, tripId, plan, handle }: { device: Device; tripId: string; plan: PlanDoc; handle: TripHandle }) {
   const me = device.identity.deviceId
   const [error, setError] = useState<string>()
   const [more, setMore] = useState(false)
@@ -209,7 +209,7 @@ function History({ device, tripId, plan, handle }: { device: Device; tripId: str
 
 // ---------------------------------------------------------------- the trip as it was
 
-function AsItWas({ device, tripId, plan, handle, when }: { device: Device; tripId: string; plan: PlanDoc; handle: DocHandle<PlanDoc, any>; when: LookBack }) {
+function AsItWas({ device, tripId, plan, handle, when }: { device: Device; tripId: string; plan: PlanDoc; handle: TripHandle; when: LookBack }) {
   const me = device.identity.deviceId
   const steps = useMemo(() => planSteps(handle), [handle, plan])
   const time = when === "start" ? steps[0]?.time : Date.now() - (when === "week" ? 7 : 1) * DAY

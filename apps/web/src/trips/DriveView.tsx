@@ -1,6 +1,6 @@
 import { words } from "../errorWords.js"
 import { companions, dayLegs, isRemoved, tripPeople, placedStops, setDriveLeg, type Leg, type PlanDoc } from "@hutbook/core"
-import type { DocHandle } from "@automerge/automerge-repo"
+import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useRef, useState } from "react"
 import { Overview } from "../maps/Overview.js"
@@ -35,7 +35,7 @@ export function kmWords(km: number): string {
 
 const stopName = (i: { text: string; place?: { name: string } }) => (i.text || i.place?.name || "A stop").split(",")[0]!
 
-function Drive({ device, tripId, day, plan, handle }: { device: Device; tripId: string; day: string; plan: PlanDoc; handle: DocHandle<PlanDoc, any> }) {
+function Drive({ device, tripId, day, plan, handle }: { device: Device; tripId: string; day: string; plan: PlanDoc; handle: TripHandle }) {
   const me = device.identity.deviceId
   const stops = placedStops(plan, day)
   const legs = dayLegs(plan, day)

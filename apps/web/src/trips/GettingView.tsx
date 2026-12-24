@@ -1,5 +1,5 @@
 import { itemFiles, type PlanDoc } from "@hutbook/core"
-import type { DocHandle } from "@automerge/automerge-repo"
+import type { TripHandle } from "../sync/trips.js"
 import { motion } from "motion/react"
 import { useEffect, useState } from "react"
 import { coverage, useDownload, useSavedAreas } from "../maps/areas.js"
@@ -163,8 +163,8 @@ export function GettingView({ device, tripId }: { device: Device; tripId: string
  * The trip's plan, once it is on this phone. A trip still on its way can't
  * be opened yet; it is tried again as changes arrive over the link.
  */
-function useArrivingPlan(device: Device, id: string, arrived: number, connected: boolean): DocHandle<PlanDoc, any> | undefined {
-  const [handle, setHandle] = useState<DocHandle<PlanDoc, any>>()
+function useArrivingPlan(device: Device, id: string, arrived: number, connected: boolean): TripHandle | undefined {
+  const [handle, setHandle] = useState<TripHandle>()
   useEffect(() => {
     if (handle) return
     let stale = false

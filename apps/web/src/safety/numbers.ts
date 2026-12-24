@@ -1,5 +1,5 @@
 import { setEmergencyNumbers, type CountryNumbers, type NumberUse, type PlanDoc } from "@hutbook/core"
-import type { DocHandle } from "@automerge/automerge-repo"
+import type { TripHandle } from "../sync/trips.js"
 import { useEffect, useState } from "react"
 import { countryAt } from "../places/search.js"
 import { useNetwork } from "../platform/network.js"
@@ -69,7 +69,7 @@ async function lookUp(country: string): Promise<CountryNumbers | undefined> {
  * with no numbers yet, or old ones. Once per country per app session: a
  * failure waits for the next time the app opens, never a timer.
  */
-export function useEmergencyLookup(tripId: string, handle: DocHandle<PlanDoc, any>, plan: PlanDoc) {
+export function useEmergencyLookup(tripId: string, handle: TripHandle, plan: PlanDoc) {
   const countries = useTripCountries(plan)
   const net = useNetwork()
   const online = net.state === "online"

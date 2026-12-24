@@ -4,7 +4,7 @@ import { addTrip, APP_NAME, decodePlanFile, encodeTripFile, myTrips, setTripArch
 import type { Device } from "./device.js"
 import { trackSave } from "./saving.js"
 import { SHARED_LIST_ID } from "./sharedList.js"
-import { openPlan, PERSONAL_ID } from "./trips.js"
+import { handleOf, openPlan, PERSONAL_ID } from "./trips.js"
 import { deviceWord } from "../deviceWord.js"
 
 // One trip as a file: a backup, or a way to hand it to another phone with no
@@ -66,9 +66,9 @@ export async function importPlanFile(device: Device, file: Blob): Promise<PlanIm
   let before: PlanDoc | undefined
   let headsBefore = ""
   if (known) {
-    let h: Awaited<ReturnType<typeof openPlan>> | undefined
+    let h: ReturnType<typeof handleOf<PlanDoc>> | undefined
     try {
-      h = await openPlan(device, tripId)
+      h = handleOf(await openPlan(device, tripId))
     } catch {
       // Listed but not on this phone: the file brings it.
     }
