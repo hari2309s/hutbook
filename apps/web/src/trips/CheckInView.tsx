@@ -2,7 +2,7 @@ import { words } from "../errorWords.js"
 import { tripDays, type PlanDoc } from "@hutbook/core"
 import { Headline } from "../Headline.js"
 import { AnimatePresence, motion } from "motion/react"
-import { useState } from "react"
+import { useId, useState } from "react"
 import { clock, lastPosition, locate, useMyPosition } from "../maps/myPosition.js"
 import { appear, expand } from "../motion.js"
 import { useCard } from "../platform/card.js"
@@ -62,11 +62,15 @@ function Setup({ device, tripId, plan, setup, onDone, onCancel }: { device: Devi
   const [number, setNumber] = useState(setup?.number ?? card?.callNumber ?? "")
   const [back, setBack] = useState(setup ? localInput(setup.backBy) : last ? `${last}T20:00` : "")
   const [error, setError] = useState<string>()
+  // Which field the error is about, so a screen reader reads it with that field.
+  const [errorFor, setErrorFor] = useState<"name" | "back">()
+  const errorId = useId()
   const keep = () => {
     setError(undefined)
+    setErrorFor(undefined)
     const at = new Date(back)
-    if (!name.trim()) return setError("Add who should hear from you.")
-    if (Number.isNaN(at.getTime())) return setError("Choose when you plan to be back.")
+    if (!name.trim()) return (setErrorFor("name"), setError("Add who should hear from you."))
+    if (Number.isNaN(at.getTime())) return (setErrorFor("back"), setError("Choose when you plan to be back."))
     try {
       writeCheckIn(device.slot, tripId, { ...setup, name: name.trim(), number: number.trim() || undefined, backBy: at.toISOString() })
       onDone()
@@ -88,7 +92,7 @@ function Setup({ device, tripId, plan, setup, onDone, onCancel }: { device: Devi
       <p className="checkin-sub">Your check-ins go to them from your own message app.</p>
       <label className="field">
         <span className="field-label">Their name</span>
-        <input className="input" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
+        <input className="input" value={name} maxLength={60} aria-invalid={error && errorFor === "name" ? true : undefined} aria-describedby={error && errorFor === "name" ? errorId : undefined} onChange={(e) => setName(e.target.value)} />
       </label>
       <label className="field">
         <span className="field-label">Their phone number</span>
@@ -96,11 +100,11 @@ function Setup({ device, tripId, plan, setup, onDone, onCancel }: { device: Devi
       </label>
       <label className="field">
         <span className="field-label">When you plan to be back</span>
-        <input className="input" type="datetime-local" value={back} onChange={(e) => setBack(e.target.value)} />
+        <input className="input" type="datetime-local" value={back} aria-invalid={error && errorFor === "back" ? true : undefined} aria-describedby={error && errorFor === "back" ? errorId : undefined} onChange={(e) => setBack(e.target.value)} />
       </label>
       <p className="checkin-note">Kept on this {deviceWord()} only. The app doesn’t tell them this time, and doesn’t alert anyone if you’re late.</p>
       {error && (
-        <p className="alert" role="alert">
+        <p className="alert" role="alert" id={errorId}>
           {error}
         </p>
       )}

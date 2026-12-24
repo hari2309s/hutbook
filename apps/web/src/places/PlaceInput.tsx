@@ -30,7 +30,10 @@ export function PlaceInput({
   const [online, setOnline] = useState<PlaceHit[]>([])
   const [state, setState] = useState<"idle" | "searching" | "offline" | "unavailable">("idle")
   const [focused, setFocused] = useState(false)
+  const [closed, setClosed] = useState(false)
+  const [active, setActive] = useState(-1)
   const typed = useRef(false)
+  const box = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!typed.current || !focused) return
@@ -72,10 +75,60 @@ export function PlaceInput({
   // An online answer for a town already listed (same name, within about 5 km) adds nothing.
   const near = (a: PlaceHit, b: PlaceHit) => Math.abs(a.lat - b.lat) < 0.05 && Math.abs(a.lon - b.lon) < 0.05
   const hits = [...towns, ...online.filter((o) => !towns.some((t) => t.name === o.name && near(t, o)))]
-  const show = focused && typed.current && value.trim().length >= 2
+  const show = focused && typed.current && !closed && value.trim().length >= 2
+  const open = show && hits.length > 0
+  const current = open && active >= 0 && active < hits.length ? active : -1
+  const optionId = (i: number) => `${listId}-${i}`
+  const note =
+    state === "searching"
+      ? "Looking online too…"
+      : state === "offline"
+        ? "No internet: towns only."
+        : state === "unavailable"
+          ? "Online search isn’t answering. Towns only."
+          : hits.length === 0
+            ? "No suggestions. You can keep what you typed."
+            : "Places: GeoNames, © OpenStreetMap contributors"
+
+  const pick = (h: PlaceHit) => {
+    typed.current = false
+    setFocused(false)
+    setActive(-1)
+    onPick(h)
+  }
+
+  // The list and the field are one control (a combobox): focus moving between
+  // them keeps the list open. Arrow keys move through the suggestions, Enter
+  // picks one, Escape closes the list and keeps what was typed.
+  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "ArrowDown" && open) {
+      e.preventDefault()
+      setActive(current < hits.length - 1 ? current + 1 : 0)
+    } else if (e.key === "ArrowUp" && open) {
+      e.preventDefault()
+      setActive(current > 0 ? current - 1 : hits.length - 1)
+    } else if (e.key === "Enter" && current >= 0) {
+      e.preventDefault()
+      pick(hits[current]!)
+    } else if (e.key === "Escape" && show) {
+      e.preventDefault()
+      setClosed(true)
+      setActive(-1)
+    }
+  }
 
   return (
-    <div className="place-input">
+    <div
+      className="place-input"
+      ref={box}
+      onBlur={(e) => {
+        if (box.current?.contains(e.relatedTarget as Node | null)) return
+        // Let a tap on a suggestion land before the list goes away.
+        setTimeout(() => {
+          if (!box.current?.contains(document.activeElement)) setFocused(false)
+        }, 150)
+      }}
+    >
       <label className="field">
         <span className="field-label">{label}</span>
         <input
@@ -83,15 +136,20 @@ export function PlaceInput({
           className="input"
           value={value}
           autoComplete="off"
-          aria-describedby={show ? listId : undefined}
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={open}
+          aria-controls={show ? listId : undefined}
+          aria-activedescendant={current >= 0 ? optionId(current) : undefined}
           onFocus={() => {
             warmTowns()
             setFocused(true)
           }}
-          // Let a tap on a suggestion land before the list goes away.
-          onBlur={() => setTimeout(() => setFocused(false), 150)}
+          onKeyDown={onKeyDown}
           onChange={(e) => {
             typed.current = true
+            setClosed(false)
+            setActive(-1)
             onChange(e.target.value)
           }}
         />
@@ -99,45 +157,35 @@ export function PlaceInput({
       {/* After picking, only which place it is (its country or area). The
           source was shown with each suggestion while choosing. */}
       {picked && !show && picked.detail && <p className="hint place-picked">{picked.detail}</p>}
+      {/* Always here, so a screen reader hears when the search changes. */}
+      <p className="sr-only" role="status">
+        {show && (hits.length === 0 || state !== "idle") ? note : ""}
+      </p>
       <AnimatePresence>
       {show && (
-        <motion.div id={listId} className="suggestions" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={quick}>
-          {hits.length > 0 && (
-            <ul aria-label="Suggestions">
-              {hits.map((h) => (
-                <li key={`${h.source}-${h.name}-${h.lat}-${h.lon}`}>
-                  <motion.button
-                    type="button"
-                    className="suggestion"
-                    layout="position"
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => {
-                      typed.current = false
-                      setFocused(false)
-                      onPick(h)
-                    }}
-                  >
-                    <span className="suggestion-name">{h.name}</span>
-                    <span className="suggestion-detail">
-                      {h.detail ? `${h.detail} · ` : ""}
-                      {h.source}
-                    </span>
-                  </motion.button>
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className="suggestions-note" aria-live="polite">
-            {state === "searching"
-              ? "Looking online too…"
-              : state === "offline"
-                ? "No internet: towns only."
-                : state === "unavailable"
-                  ? "Online search isn’t answering. Towns only."
-                  : hits.length === 0
-                    ? "No suggestions. You can keep what you typed."
-                    : "Places: GeoNames, © OpenStreetMap contributors"}
-          </p>
+        <motion.div className="suggestions" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={quick}>
+          <ul id={listId} role="listbox" aria-label="Suggestions" hidden={hits.length === 0}>
+            {hits.map((h, i) => (
+              <motion.li
+                key={`${h.source}-${h.name}-${h.lat}-${h.lon}`}
+                id={optionId(i)}
+                role="option"
+                aria-selected={i === current}
+                tabIndex={-1}
+                className="suggestion"
+                layout="position"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => pick(h)}
+              >
+                <span className="suggestion-name">{h.name}</span>
+                <span className="suggestion-detail">
+                  {h.detail ? `${h.detail} · ` : ""}
+                  {h.source}
+                </span>
+              </motion.li>
+            ))}
+          </ul>
+          <p className="suggestions-note">{note}</p>
         </motion.div>
       )}
       </AnimatePresence>

@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "motion/react"
 import { along, climbBetween, itemsOn, nearestPoint, straightKm, type PlanDoc } from "@hutbook/core"
+import { APP_NAME } from "@hutbook/core"
 import { lazy, Suspense, useMemo, useState } from "react"
 import { readRecorded } from "../platform/track.js"
 import { trackPieces, useTrack, type SavedTrack } from "../platform/trackStore.js"
@@ -84,7 +85,7 @@ export function Here({ device }: { device: Device }) {
           <motion.div key="looking" {...appear}>
             <Headline text="Finding|you" />
             <p className="here-sub">Stand in the open, away from cliffs.</p>
-            <p className="here-line" role="status" aria-label="Position">
+            <p className="here-line">
               Looking for satellites, this can take minutes
             </p>
           </motion.div>
@@ -110,7 +111,7 @@ export function Here({ device }: { device: Device }) {
                 <p className="position-big">{deg(p.lon, "East", "West")}</p>
               </>
             )}
-            <p className="here-sub" role="status" aria-label="Position">
+            <p className="here-sub">
               From {p.source} at {clock(p.at)}, within {Math.round(p.accuracy)} m.
             </p>
             {minutes >= 10 && <p className="here-line warn">Position is {ageWords(p.at)} old</p>}
@@ -119,15 +120,19 @@ export function Here({ device }: { device: Device }) {
         ) : (
           <motion.div key="ask" {...appear}>
             <Headline text="Where|you are" />
-            <p className="here-sub" role="status" aria-label="Position">
+            <p className="here-sub">
               {me.state === "failed" ? me.message : "Uses GPS once, only when you tap."}
             </p>
           </motion.div>
         )}
       </AnimatePresence>
+      {/* Always here, so a screen reader hears the position change. */}
+      <p className="sr-only" role="status">
+        {looking ? "Looking for satellites, this can take minutes" : p ? `From ${p.source} at ${clock(p.at)}, within ${Math.round(p.accuracy)} m.` : me.state === "failed" ? me.message : ""}
+      </p>
       <CheckInLink device={device} />
       <div className="here-actions">
-        <button type="button" className="button here-find" disabled={looking} onClick={() => void locate()}>
+        <button type="button" className="button here-find" aria-disabled={looking || undefined} onClick={() => !looking && void locate()}>
           {looking ? "Looking…" : "Find me"}
         </button>
         {__SHOW_DRAFTS__ && (
@@ -160,7 +165,7 @@ function LocationOff({ device, last }: { device: Device; last?: { at: string; ac
   return (
     <motion.section aria-label="Here" className="here" {...appear}>
       <Headline text="Location|is off" />
-      <p className="here-sub">Your {deviceWord()} isn’t letting Hutbook see where you are. The map still works, but without your position.</p>
+      <p className="here-sub">Your {deviceWord()} isn’t letting {APP_NAME} see where you are. The map still works, but without your position.</p>
       {last && (
         <div className="notice here-last">
           <span className="here-last-when">Last known, {clock(last.at)}</span>

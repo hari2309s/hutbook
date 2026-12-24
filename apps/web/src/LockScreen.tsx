@@ -1,3 +1,4 @@
+import { APP_NAME } from "@hutbook/core"
 import { motion } from "motion/react"
 import { useState } from "react"
 import { Headline } from "./Headline.js"
@@ -33,7 +34,7 @@ export function LockScreen({ slot, device }: { slot: string | undefined; device?
   if (showing === "card" && device && card) {
     return (
       <motion.section aria-label="Emergency card" className="card lock-card" {...appear}>
-        <Headline text="Emergency|card" />
+        <Headline text="Emergency|card" className="emergency-headline" />
         <Card device={device} card={card} />
         <div className="stack">
           <button type="button" className="button secondary" onClick={() => setShowing("lock")}>
@@ -46,7 +47,7 @@ export function LockScreen({ slot, device }: { slot: string | undefined; device?
 
   return (
     <motion.section aria-label="Locked" className="lock" {...appear}>
-      <Headline text="Hutbook|is locked" />
+      <Headline text={`${APP_NAME}|is locked`} />
       {showing === "stuck" ? (
         <>
           <p className="lock-text">Open your recovery file. It holds this {deviceWord()}’s key, so it proves it’s you. The lock turns off, and nothing else changes.</p>

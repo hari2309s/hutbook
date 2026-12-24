@@ -271,7 +271,9 @@ export function Recovery({ device }: { device: Device }) {
       <p className="setup-text">Nobody can reset this for you, including us. Set up one way back in now. Two is better.</p>
       <div role="radiogroup" aria-label="Way back in">
         {WAYS.map((w) => (
-          <button key={w.way} type="button" role="radio" className="choice" aria-checked={way === w.way} disabled={!w.ready} onClick={() => setWay(w.way)}>
+          // A real radio button inside each card: one tab stop, arrow keys move between them.
+          <label key={w.way} className="choice">
+            <input type="radio" className="choice-input" name="way-back-in" value={w.way} checked={way === w.way} disabled={!w.ready} onChange={() => setWay(w.way)} />
             <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
               <circle className="choice-ring" cx="12" cy="12" r="10" />
               <circle className="choice-dot" cx="12" cy="12" r="5.5" />
@@ -280,7 +282,7 @@ export function Recovery({ device }: { device: Device }) {
               <span className="choice-name">{w.title}</span>
               <span className="choice-sub">{w.ready ? w.detail : `${w.detail} Not ready yet in this version.`}</span>
             </span>
-          </button>
+          </label>
         ))}
       </div>
       <AnimatePresence mode="wait">
@@ -291,12 +293,17 @@ export function Recovery({ device }: { device: Device }) {
       {setup.recoverySavedAt && !message && (
         <p className="setup-text quiet">Last recovery file: {new Date(setup.recoverySavedAt).toLocaleString()}. Save a new one after adding trips.</p>
       )}
+      {/* Always here, so a screen reader hears the message arrive. */}
+      <div role="status">
+        <AnimatePresence>
+          {message && (
+            <motion.p className="notice" {...appear}>
+              {message}
+            </motion.p>
+          )}
+        </AnimatePresence>
+      </div>
       <AnimatePresence>
-        {message && (
-          <motion.p role="status" aria-label="Recovery status" className="notice" {...appear}>
-            {message}
-          </motion.p>
-        )}
         {error && (
           <motion.p role="alert" className="alert" {...appear}>
             {error}

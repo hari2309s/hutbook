@@ -112,7 +112,7 @@ export default function LiveMap({ p, lines = NO_LINES }: { p: Position; lines?: 
   return (
     <figure className="map">
       <div className="map-box">
-        <div ref={box} className="map-canvas" role="img" aria-label="Online map around your position" />
+        <div ref={box} className="map-canvas" role="group" aria-label="Online map around your position" />
         <MapVeil drawn={drawn} />
       </div>
       <figcaption className="map-caption">

@@ -1,4 +1,5 @@
 import { tripDays, type PlanDoc } from "@hutbook/core"
+import { APP_NAME } from "@hutbook/core"
 import { motion } from "motion/react"
 import { useEffect, useMemo, useState } from "react"
 import { Headline } from "../Headline.js"
@@ -200,7 +201,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
             <Tick on={false} />
           </li>
         </ul>
-        <p className="download-text">Keep Hutbook open. If you close it, this check starts again next time.</p>
+        <p className="download-text">Keep {APP_NAME} open. If you close it, this check starts again next time.</p>
         {errorLine}
       </motion.section>
     )
@@ -235,7 +236,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
             </li>
             <li>
               <span>
-                <span className="row-name">With Hutbook closed or locked</span>
+                <span className="row-name">With {APP_NAME} closed or locked</span>
                 <span className="row-sub">It waits. Open this screen again to carry on.</span>
               </span>
             </li>
@@ -318,7 +319,9 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
       {tracksFailed && <p className="download-text warn">The day tracks on this {deviceWord()} couldn’t be read, so the strip follows the straight lines between stops.</p>}
       <div role="radiogroup" aria-label="How much map">
         {(["strip", "area"] as const).map((k) => (
-          <button key={k} type="button" role="radio" aria-checked={kind === k} className="choice savemap-choice" onClick={() => setKind(k)}>
+          // A real radio button inside each card: one tab stop, arrow keys move between them.
+          <label key={k} className="choice savemap-choice">
+            <input type="radio" className="choice-input" name="how-much-map" value={k} checked={kind === k} onChange={() => setKind(k)} />
             <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
               <circle className="choice-ring" cx="12" cy="12" r="10" />
               <circle className="choice-dot" cx="12" cy="12" r="5.5" />
@@ -328,7 +331,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
               <span className="choice-sub">{k === "strip" ? (tracks.length > 0 ? "A strip either side of your tracks" : "A strip either side of the line between stops") : "Room for a detour"}</span>
             </span>
             <span className="figure savemap-size">{plans[k].tiles.length > MAX_TILES ? "Too big" : `about ${MB(plans[k].estimate)}`}</span>
-          </button>
+          </label>
         ))}
       </div>
       <p className="download-heading">In both</p>
@@ -355,7 +358,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
 
 const BEFORE: [string, string?][] = [
   ["Plug in, or have plenty of battery"],
-  ["Keep Hutbook open until it’s done", `Downloads stop when your ${deviceWord()} locks.`],
+  [`Keep ${APP_NAME} open until it’s done`, `Downloads stop when your ${deviceWord()} locks.`],
   ["Do it at home, not at the trailhead"],
 ]
 

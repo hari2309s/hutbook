@@ -108,6 +108,17 @@ function History({ device, tripId, plan, handle }: { device: Device; tripId: str
   }
   const now = Date.now()
   const can = { yesterday: !!headsAt(steps, now - DAY), week: !!headsAt(steps, now - 7 * DAY), start: steps.length > 0 }
+  // The choices that can't be picked yet, named on screen with the reason.
+  const notYet = (
+    [
+      ["yesterday", "Yesterday"],
+      ["week", "Last week"],
+      ["start", "The start"],
+    ] as const
+  )
+    .filter(([w]) => !can[w])
+    .map(([, label]) => label)
+  const notYetId = `history-not-yet-${tripId}`
 
   return (
     <motion.section aria-label="What changed" className="history" {...appear}>
@@ -178,12 +189,18 @@ function History({ device, tripId, plan, handle }: { device: Device; tripId: str
               {label}
             </a>
           ) : (
-            <span key={w} aria-disabled="true" title="The trip didn’t exist yet">
+            <span key={w} aria-disabled="true" aria-describedby={notYetId}>
               {label}
             </span>
           ),
         )}
       </div>
+      {/* Why some can't be chosen, on screen: a tooltip never shows on a touch screen. */}
+      {notYet.length > 0 && (
+        <p className="history-hint" id={notYetId}>
+          {notYet.join(" and ")}: the trip didn’t exist yet.
+        </p>
+      )}
       <p className="history-hint">Undoing adds a new change. The old one stays in this list, so nobody’s work disappears.</p>
       <p className="history-hint">Times come from the clock of the phone that made each change.</p>
     </motion.section>

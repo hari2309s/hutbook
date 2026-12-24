@@ -1,3 +1,4 @@
+import { APP_NAME } from "@hutbook/core"
 import { motion } from "motion/react"
 import { useEffect, useState } from "react"
 import { appear } from "../motion.js"
@@ -84,7 +85,7 @@ function Progress({ device, info, saved }: { device: Device; info: AreaInfo; sav
   const failed = d?.state === "failed"
   return (
     <motion.div className="download" {...appear}>
-      <h3 className="download-title" role="status" aria-label="Download progress">
+      <h3 className="download-title" role="status">
         {failed ? (
           <>
             Connection <span className="serif-half">lost</span>
@@ -146,7 +147,7 @@ const BIG = 100e6
 
 const BEFORE: [string, string?][] = [
   ["Plug in, or have plenty of battery"],
-  ["Keep Hutbook open until it’s done", `Downloads stop when your ${deviceWord()} locks.`],
+  [`Keep ${APP_NAME} open until it’s done`, `Downloads stop when your ${deviceWord()} locks.`],
   ["Do it at home, not at the trailhead"],
 ]
 

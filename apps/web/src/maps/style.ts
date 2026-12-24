@@ -154,7 +154,7 @@ export function mapStyle(source: VectorSourceSpecification): StyleSpecification 
         source: "area",
         "source-layer": "water",
         filter: ["all", ["has", "name"], ["==", ["geometry-type"], "LineString"]],
-        layout: { "text-field": ["get", "name"], "text-font": FONT_ITALIC, "text-size": 13, "symbol-placement": "line" },
+        layout: { "text-field": ["get", "name"], "text-font": FONT_ITALIC, "text-size": 14, "symbol-placement": "line" },
         paint: { "text-color": C.muted, "text-halo-color": C.halo, "text-halo-width": 1.5 },
       },
       {
@@ -163,7 +163,7 @@ export function mapStyle(source: VectorSourceSpecification): StyleSpecification 
         source: "area",
         "source-layer": "water",
         filter: ["all", ["has", "name"], ["!=", ["geometry-type"], "LineString"]],
-        layout: { "text-field": ["get", "name"], "text-font": FONT_ITALIC, "text-size": 13 },
+        layout: { "text-field": ["get", "name"], "text-font": FONT_ITALIC, "text-size": 14 },
         paint: { "text-color": C.muted, "text-halo-color": C.halo, "text-halo-width": 1.5 },
       },
       {
@@ -173,7 +173,7 @@ export function mapStyle(source: VectorSourceSpecification): StyleSpecification 
         "source-layer": "roads",
         minzoom: 13,
         filter: ["has", "name"],
-        layout: { "text-field": ["get", "name"], "text-font": FONT, "text-size": 12, "symbol-placement": "line" },
+        layout: { "text-field": ["get", "name"], "text-font": FONT, "text-size": 14, "symbol-placement": "line" },
         paint: { "text-color": C.muted, "text-halo-color": C.halo, "text-halo-width": 1.5 },
       },
       {
@@ -185,7 +185,7 @@ export function mapStyle(source: VectorSourceSpecification): StyleSpecification 
         layout: {
           "text-field": ["get", "name"],
           "text-font": FONT_BOLD,
-          "text-size": ["match", ["get", "kind"], "locality", 14, "region", 13, 15],
+          "text-size": ["match", ["get", "kind"], "locality", 14, "region", 14, 15],
         },
         paint: { "text-color": C.text, "text-halo-color": C.halo, "text-halo-width": 2 },
       },

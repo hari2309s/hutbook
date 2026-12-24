@@ -246,6 +246,12 @@ code {
   overflow-wrap: break-word;
 }
 
+/* Focus moves to the headline on a new screen, for screen readers: no ring. */
+h1[tabindex="-1"]:focus,
+h1[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
 /* Longer headlines are set smaller, as in the designs. */
 .headline[data-size="s"] {
   font-size: 54px;
@@ -270,6 +276,20 @@ code {
   font-size: 1.12em;
   letter-spacing: -0.035em;
   color: var(--serif);
+}
+
+/* Emergency screens: bold Overpass all through, never the thin serif. */
+.headline.emergency-headline {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.headline.emergency-headline .serif {
+  font-family: inherit;
+  font-size: 1em;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  color: inherit;
 }
 
 /* Dates, times and prices. */
@@ -297,15 +317,20 @@ code {
   justify-content: space-between;
   background: var(--menu);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  /* The bottom menu is the one box with 6 px corners. */
+  border-radius: 6px;
 }
 
 .nav-item {
   position: relative;
+  /* Shrinks on a narrow phone instead of running out of the menu. */
+  flex: 0 1 auto;
+  min-width: var(--touch);
   height: 46px;
   padding: var(--nudge) 13px 0;
   display: flex;
   align-items: center;
+  justify-content: center;
   border-radius: var(--radius);
   color: var(--ink);
   font-size: 15px;
@@ -336,6 +361,7 @@ code {
 }
 
 .nav-add {
+  flex: none;
   width: 48px;
   height: 48px;
   display: flex;
@@ -346,6 +372,18 @@ code {
   background: var(--action);
   color: var(--on-action);
   cursor: pointer;
+}
+
+/* A phone 320 px wide: less room around each word, so all five fit. */
+@media (max-width: 359px) {
+  .bottom-nav {
+    padding: 0 4px;
+  }
+
+  .nav-item,
+  .nav-item:last-child {
+    padding: var(--nudge) 6px 0;
+  }
 }
 
 /* ---------------------------------------------------------------- type */
@@ -798,7 +836,7 @@ code {
 .toggle-row input:focus-visible ~ .switch {
   outline: 3px solid var(--muted);
   outline-offset: 2px;
-  border-radius: 16px;
+  border-radius: var(--radius);
 }
 
 /* ---------------------------------------------------------------- sync */
@@ -974,7 +1012,7 @@ code {
 
 .bone {
   display: block;
-  border-radius: 3px;
+  border-radius: var(--radius);
   background: var(--bone);
 }
 
@@ -1523,7 +1561,7 @@ code {
   min-height: var(--touch);
   padding: var(--nudge) 14px 0;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--light);
   color: var(--ink);
   font: inherit;
@@ -1582,6 +1620,11 @@ code {
 
 .suggestion:active {
   background: var(--light);
+}
+
+/* The suggestion the arrow keys are on. */
+.suggestion[aria-selected="true"] {
+  background: var(--highlight);
 }
 
 .suggestion-name {
@@ -1664,10 +1707,13 @@ code {
 }
 
 .ticket-link {
-  display: inline-block;
-  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch);
+  min-height: var(--touch);
   margin-top: 2px;
-  padding-top: 6px;
+  padding-top: var(--nudge);
   color: var(--muted);
   font-size: 15px;
   font-weight: 400;
@@ -1756,7 +1802,7 @@ code {
 .map-caption {
   margin-top: 6px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .map-here {
@@ -1962,6 +2008,8 @@ code {
   padding: 10px 12px;
   border: 1.5px dashed var(--red);
   border-radius: var(--radius);
+  /* On the page colour, not the top fade, so the red reads clearly. */
+  background: var(--page);
   color: var(--red);
   font-size: 15px;
   font-weight: 400;
@@ -2333,7 +2381,7 @@ code {
   position: absolute;
   bottom: 8px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   text-shadow: 0 0 3px var(--map-halo), 0 0 3px var(--map-halo);
   pointer-events: none;
 }
@@ -2410,7 +2458,7 @@ code {
   top: calc(74px + env(safe-area-inset-top));
   right: 20px;
   left: 96px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.35;
   text-align: right;
 }
@@ -2454,7 +2502,7 @@ code {
   position: absolute;
   inset: -1px;
   z-index: -1;
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--action);
 }
 
@@ -2550,7 +2598,7 @@ code {
   display: inline-block;
   padding: calc(3px + var(--nudge) / 2) 8px calc(3px - var(--nudge) / 2);
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius);
   color: var(--muted);
   font-size: 14px;
   line-height: 1.2;
@@ -3588,9 +3636,10 @@ code {
   text-decoration: none;
 }
 
+/* Can't be chosen: a dashed edge and quieter text, still easy to read. */
 .history-when span[aria-disabled="true"] {
+  border-style: dashed;
   color: var(--muted);
-  opacity: 0.6;
 }
 
 .history-hint {
@@ -4320,6 +4369,7 @@ code {
 }
 
 .choice {
+  position: relative;
   display: grid;
   grid-template-columns: 38px minmax(0, 1fr);
   align-items: center;
@@ -4338,8 +4388,25 @@ code {
 }
 
 .choice[aria-pressed="true"],
-.choice[aria-checked="true"] {
+.choice[aria-checked="true"],
+.choice:has(> .choice-input:checked) {
   border-color: var(--ink);
+}
+
+/* The real radio button: there for keyboards and screen readers, drawn by the ring. */
+.choice-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.choice:has(> .choice-input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 .choice-ring {
@@ -4348,7 +4415,8 @@ code {
   stroke-width: 1.5;
 }
 
-.choice:disabled {
+.choice:disabled,
+.choice:has(> .choice-input:disabled) {
   cursor: default;
   opacity: 0.55;
 }
@@ -4360,7 +4428,8 @@ code {
 .choice[aria-checked="true"] .choice-dot,
 
 .choice[aria-checked="true"] .choice-dot,
-.choice[aria-pressed="true"] .choice-dot {
+.choice[aria-pressed="true"] .choice-dot,
+.choice:has(> .choice-input:checked) .choice-dot {
   fill: var(--action);
 }
 
@@ -4798,7 +4867,7 @@ code {
 
 .place-tag {
   padding: 3px 8px 1px;
-  border-radius: 2px;
+  border-radius: var(--radius);
   background: var(--highlight);
   color: var(--ink);
   font-size: 14px;
@@ -5220,8 +5289,8 @@ code {
 
 .history-settle,
 .history-undo {
-  min-width: 46px;
-  height: 36px;
+  min-width: var(--touch);
+  height: var(--touch);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--page);
@@ -5285,8 +5354,39 @@ button.link-row {
   opacity: 0.6;
 }
 
-.settings .switch-block + .link-rows li:first-child .link-row {
+.settings .switch-block + .link-rows li:first-child .link-row,
+.settings-column .settings-more li:first-child .link-row {
   border-top: 0;
+}
+
+/* Settings on a phone (and a tablet standing up): the tablet's two columns
+   fall away, and the groups take the phone's order. Settings.tsx keeps one
+   tree for both, so turning a tablet loses nothing. */
+.settings-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-column > .settings-list,
+.settings-column > .settings-detail {
+  display: contents;
+}
+
+.settings-column > .settings-list > .link-rows:first-child {
+  order: -2;
+}
+
+.settings-column > .settings-detail > .switch-block {
+  order: -1;
+}
+
+.settings-column :is(.settings-detail-title, .settings-detail-sub, .settings-why, .settings-why-text) {
+  display: none;
+}
+
+/* Margins don't fold together in a column like this: keep the 24 px gap. */
+.settings-column .delete-all {
+  margin-bottom: 4px;
 }
 
 .delete-all {
@@ -5388,7 +5488,7 @@ section[aria-label="Sync"] .button-pair {
 .square {
   aspect-ratio: 1;
   border: 1px solid var(--ink);
-  border-radius: 1px;
+  border-radius: var(--radius);
   background: var(--page);
 }
 
@@ -5680,6 +5780,25 @@ section[aria-label="Sync"] .button-pair {
   mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 28px), transparent);
 }
 
+/* The long name is a button that plays the glide again: it looks like the headline. */
+.headline-replay {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.headline-replay:focus-visible {
+  outline-offset: -2px;
+}
+
 .scrolling-track {
   display: inline-block;
   padding: 0 28px 0 2px;
@@ -5689,7 +5808,7 @@ section[aria-label="Sync"] .button-pair {
 @media (prefers-reduced-motion: no-preference) {
   /* Rest, glide to the end, rest, glide back: one there-and-back each time. */
   .headline.scrolling.long .scrolling-track {
-    animation: name-glide calc(var(--glide) * 2 + 3.2s) cubic-bezier(0.45, 0, 0.25, 1) 0.6s 1 both;
+    animation: name-glide var(--glide) cubic-bezier(0.45, 0, 0.25, 1) 0.5s 1 both;
   }
 }
 
@@ -6867,7 +6986,8 @@ a.change-link {
     white-space: normal;
   }
 
-  .app[data-screen="trip"] .headline.scrolling.long {
+  .app[data-screen="trip"] .headline.scrolling.long,
+  .app[data-screen="trip"] .headline-replay {
     cursor: auto;
     -webkit-mask-image: none;
     mask-image: none;

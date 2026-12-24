@@ -143,7 +143,7 @@ export function Screens({ device, route, setupDone }: { device: Device; route: R
           {route.tripId && TRIP_TITLED.has(screen) ? (
             <TripTitle device={device} tripId={route.tripId} day={route.day} ideas={screen === "ideas"} hut={screen === "hut" ? route.itemId : undefined} climb={screen === "climb"} />
           ) : (
-            <Headline text={screen === "sync" && syncing ? `Syncing|with ${peerName ?? "the other phone"}` : screen === "history" && route.when ? "The trip as it was" : screen === "cost" && route.itemId ? "Correct a cost" : TITLES[screen]} />
+            <Headline text={screen === "sync" && syncing ? `Syncing|with ${peerName ?? "the other phone"}` : screen === "history" && route.when ? "The trip as it was" : screen === "cost" && route.itemId ? "Correct a cost" : TITLES[screen]} className={screen === "emergency" || screen === "card" ? "emergency-headline" : undefined} />
           )}
         </motion.div>
       )}

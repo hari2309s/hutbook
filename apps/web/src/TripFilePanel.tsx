@@ -62,13 +62,16 @@ export function TripFilePanel() {
         </label>
       </div>
       <p className="hint">Opening a trip file adds its changes and never removes yours. Opening the same file twice changes nothing.</p>
-      <AnimatePresence mode="wait">
-        {message && (
-          <motion.p key={message} role="status" aria-label="Trip file status" className="notice" {...appear}>
-            {message}
-          </motion.p>
-        )}
-      </AnimatePresence>
+      {/* Always here, so a screen reader hears each message. */}
+      <div role="status" aria-label="Trip file status">
+        <AnimatePresence mode="wait">
+          {message && (
+            <motion.p key={message} className="notice" {...appear}>
+              {message}
+            </motion.p>
+          )}
+        </AnimatePresence>
+      </div>
       <AnimatePresence>
         {error && (
           <motion.p role="alert" className="alert" {...appear}>

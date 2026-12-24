@@ -86,6 +86,11 @@ function makeMap(theme: string): Live {
     pitchWithRotate: false,
   })
   m.touchZoomRotate.disableRotation()
+  // A picture here, named by the box around it: no tab stop or name of its own.
+  const canvas = m.getCanvas()
+  canvas.tabIndex = -1
+  canvas.removeAttribute("role")
+  canvas.removeAttribute("aria-label")
   const live: Live = { map: m, el, theme, ready: false, labels: [], taken: false, gone: false }
   m.on("load", () => {
     void loadWorld()
@@ -259,8 +264,10 @@ export default function OverviewMap({ places, stops = [], label, locate: canLoca
           </svg>
         </button>
       )}
-      {me.state === "looking" && <span className="overview-status" role="status">Looking for satellites…</span>}
-      {me.state === "failed" && <span className="overview-status" role="status">{me.message}</span>}
+      {/* Always here, so a screen reader hears it change. */}
+      <span className="overview-status" role="status">
+        {me.state === "looking" ? "Looking for satellites…" : me.state === "failed" ? me.message : ""}
+      </span>
     </figure>
   )
 }

@@ -1,3 +1,4 @@
+import { APP_NAME } from "@hutbook/core"
 import { words } from "./errorWords.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useState } from "react"
@@ -94,7 +95,7 @@ function SignInForm({ startMode }: { startMode: AccountMode }) {
     <motion.section aria-label={mode === "signup" ? "Sign up" : "Log in"} className="account" {...appear}>
       <h2 className="title large">{mode === "signup" ? "Keep a copy online" : "Log in"}</h2>
       <p className="lead">
-        Optional. Hutbook works without an account. With one, a copy of your trips is kept online, so a new phone can get them back.
+        Optional. {APP_NAME} works without an account. With one, a copy of your trips is kept online, so a new phone can get them back.
       </p>
 
       <div className="segmented" role="group" aria-label="Sign up or log in">
@@ -159,7 +160,7 @@ function SignInForm({ startMode }: { startMode: AccountMode }) {
         )}
       </AnimatePresence>
 
-      <p className="hint">The copy is kept on Hutbook’s server, for your account only. Anyone who gets into your account can open your trips.</p>
+      <p className="hint">The copy is kept on {APP_NAME}’s server, for your account only. Anyone who gets into your account can open your trips.</p>
       {!setup.done && (
         <button type="button" className="text-button wide underline" onClick={() => goTo("name")}>
           Not now, just start
@@ -237,7 +238,7 @@ function SignedIn({ device, email, via }: { device: Device; email?: string; via:
       </p>
 
       <p className="group-label spaced-top">Online copy</p>
-      <p className="account-copy" role="status" aria-label="Online copy">
+      <p className="account-copy" role="status">
         {offline
           ? "Can’t check without internet."
           : info === undefined

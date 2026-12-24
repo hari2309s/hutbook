@@ -16,6 +16,7 @@ import { useSetup } from "./platform/setup.js"
 import { useLock } from "./platform/lock.js"
 import { deviceSlot } from "./platform/slot.js"
 import { deviceWord } from "./deviceWord.js"
+import { useScreenFocus, useScreenTitle } from "./screenFocus.js"
 
 /** Each screen keeps its own place when you come back to it. */
 function useScrollPerScreen(screen: Screen) {
@@ -34,6 +35,8 @@ export function App() {
   const route = useRoute()
   const { screen } = route
   useScrollPerScreen(screen)
+  useScreenFocus(route)
+  useScreenTitle()
   const setup = useSetup()
   const lock = useLock(deviceSlot())
   const back = backFor(route, setup.done)
