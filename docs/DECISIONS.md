@@ -123,6 +123,7 @@ Trips export as one plain web page: no script, no network, system fonts, readabl
 - **Drawing:** our own style, in the app's colours only. Water is a pale grey-green with a darker edge, never blue. Rivers have their own grey line and italic labels. Paths are dashed. The saved area's edge is a dashed outline. The source and build date show under every map.
 - **Labels** use Noto Sans glyphs (OFL) bundled from Protomaps' assets: Latin, Greek and Cyrillic. This departs from "Overpass for everything": MapLibre needs glyphs in its own format, and building them from Overpass needs a separate tool. Labels in other scripts don't draw.
 - **Where am I:** one GPS reading per tap (`Location` interface), never a watch. It shows the source, time and accuracy, and warns when the position is outside the saved map. No distances: the architecture asks for distance along the trail, which needs trails we don't route yet.
+- **Note, 24 December 2026 (D37):** downloads still stop when the app goes to the background. Once D37 is wired in, a stopped area file carries on by itself when you open the app again, instead of "Open this screen again to carry on".
 
 ## D14. Save the map around any trip
 
@@ -135,6 +136,7 @@ A trip with places offers "Save the map for this trip". The app takes a box arou
 - **On the phone:** each tile is stored with the area's progress in one step, so "N of M parts" never runs ahead of what's stored. Before calling the map complete, the app checks every tile is really stored. Saving carries on from what's stored, and starts again if the box or the build changed, so one map never mixes two dates.
 - **Limits:** at most 6,000 tiles (about 150 km² at street level). Larger trips are refused, not trimmed. Saving stops when the app goes to the background.
 - **Drawing:** a missing tile draws as empty, never invented. Places outside the saved box are counted under the map.
+- **Note, 24 December 2026 (D37):** saving still stops when the app goes to the background. Once D37 is wired in, it carries on by itself when you open the app again, instead of "Open this screen again to carry on". The check (design 50) then runs even if you have left the save-map screen.
 
 ## D15. Offline check on each trip, and the emergency page as a draft
 
@@ -392,3 +394,38 @@ Recommended, 24 December 2026. Fixes a sharing hole found in review.
   - The phone that receives an offer lists the trip without asking. Only a phone you linked to side by side can send one.
   - Two of your own phones don't share a trip list yet. "Add a second phone" and "My other phone" (D10) are still not built. When they are, pairing them should record the other phone's key as yours, and the trip list rule will let it in.
 - **Not checked:** on two real phones. The browser test (`e2e/twoDevices.spec.ts`) gives a trip and watches it arrive, but it only runs on Linux.
+
+## D37. Map downloads carry on across screens, and tell you when they end
+
+*24 December 2026. Agreed by the owner: every recommendation in `docs/plans/background-map-downloads.md`, plus "use nice and smooth animations". Being built: so far the pieces, not wired in.*
+
+- **What:**
+  - Saving a trip map or an area file no longer depends on the screen that started it. One download manager outside the screens runs them, one at a time. The others wait their turn, first asked, first served.
+  - It runs the check (design 50) itself, so a map finishes properly even if you've gone elsewhere.
+  - It carries on by itself when the app opens, comes back to the front, or the internet returns.
+  - A line above the bottom menu shows how it's going. On a tablet lying down, the line sits in the side menu above what is stored where.
+  - A notice says how it ended: ready, stopped, full or damaged. The notice stays, after a reload too, until you tap OK or open that map.
+- **What it holds back:**
+  - Nothing carries on by itself in Stretch mode (D23). A tap still works.
+  - On known mobile data (Chromium only, `navigator.connection`), a download with more than 100 MB left, or an unknown amount, waits for a tap.
+  - A failure while the phone says it's online (a Wi-Fi login page, say) needs a tap. It also gets one more try each time the app comes back, never a loop.
+- **What stays:** downloads still stop when the app goes to the background (D13, D14). Phones freeze or suspend hidden pages, and iPhones fail the fetches on return, so carrying on while hidden would be a promise we couldn't keep. When the page comes back, the state comes from what really happened, never "Saving…" for a download the browser had stopped (rule 2).
+- **How:**
+  - Jobs are kept in their own small database, `hutbook-map-jobs` (one per device slot). It records what was asked and how it ended. Progress stays in the saved area, written with each part, as before.
+  - A Web Lock lets one window download; another window says so and takes over when the first one closes or goes to the background.
+  - No timers or polling (rule 6). It moves only on events: open, visible, `online`, Stretch mode changing, a lock coming free, or a tap.
+  - The line and the notices live in the first script, with nothing from the maps code (no pmtiles). The frame redraws only on a change of state or a whole percent, about 100 times a download, not 6,000.
+- **Not now:**
+  - No system notifications: no permission prompts, and no Notification API.
+  - No switch to keep the screen on.
+  - No Background Fetch.
+  - Each needs asking again.
+- **Motion:**
+  - The line and the notices come in and go out smoothly, and the stack closes up when one goes.
+  - The bar glides between whole percents (a transform, so nothing is laid out again).
+  - Counts use tabular figures.
+  - All of it follows reduce motion, and none of it runs on a timer.
+- **Costs:**
+  - A download still needs the app open and in front.
+  - A trip map whose list of parts was never stored can't carry on after a reload. It has to be chosen again.
+- **Not checked:** on real phones (see the plan's checklist). Web Locks between an installed app and a browser tab, and freezing without a hide event.
