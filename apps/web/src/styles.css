@@ -3634,9 +3634,10 @@ h1[tabindex="-1"]:focus-visible {
   text-decoration: none;
 }
 
+/* Can't be chosen: a dashed edge and quieter text, still easy to read. */
 .history-when span[aria-disabled="true"] {
+  border-style: dashed;
   color: var(--muted);
-  opacity: 0.6;
 }
 
 .history-hint {

@@ -133,9 +133,15 @@ export function GettingView({ device, tripId }: { device: Device; tripId: string
         </a>
       )}
       <div className="getting-end">
-        <a className={here ? "button" : "button disabled"} href={here ? tripHref(tripId) : undefined} aria-disabled={!here}>
-          Open the trip now
-        </a>
+        {here ? (
+          <a className="button" href={tripHref(tripId)}>
+            Open the trip now
+          </a>
+        ) : (
+          <button type="button" className="button" disabled>
+            Open the trip now
+          </button>
+        )}
         {connected && (
           <button type="button" className="button secondary" disabled={stopping} onClick={() => void stop()}>
             Stop for now
