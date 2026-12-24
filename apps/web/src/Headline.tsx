@@ -57,15 +57,16 @@ export function Headline({
 
 /**
  * A name too long for one line glides to its end, rests, and glides back:
- * once when it appears and again on each tap, never on a loop (rule 6).
- * It measures itself when its size changes, not on a timer. With reduced
- * motion it wraps instead (styles.css).
+ * once when it appears and again on each tap or key press, never on a loop
+ * (rule 6), and all in under 5 seconds. It measures itself when its size
+ * changes, not on a timer. With reduced motion it wraps instead (styles.css).
  */
 function ScrollingHeadline({ H, a, b, size, className }: { H: "h1" | "h2"; a: string; b: string; size: string; className?: string }) {
   const box = useRef<HTMLHeadingElement>(null)
   const track = useRef<HTMLSpanElement>(null)
   const [shift, setShift] = useState(0)
   const [run, setRun] = useState(0)
+  const long = shift > 2
   useLayoutEffect(() => {
     const measure = () => {
       if (!box.current || !track.current) return
@@ -76,22 +77,36 @@ function ScrollingHeadline({ H, a, b, size, className }: { H: "h1" | "h2"; a: st
     if (box.current) ro.observe(box.current)
     if (track.current) ro.observe(track.current)
     return () => ro.disconnect()
-  }, [a, b])
-  const long = shift > 2
+  }, [a, b, long, run])
+  const words = (
+    <>
+      {a}
+      {a && b ? " " : ""}
+      {b && <span className="serif">{b}</span>}
+    </>
+  )
   return (
     <H
       ref={box}
       className={`headline scrolling${long ? " long" : ""}${className ? ` ${className}` : ""}`}
       data-size={size}
-      aria-label={`${a}${a && b ? " " : ""}${b}`}
-      onClick={long ? () => setRun((r) => r + 1) : undefined}
-      style={long ? ({ "--shift": `-${shift}px`, "--glide": `${Math.min(7, Math.max(2.2, shift / 70)).toFixed(2)}s` } as React.CSSProperties) : undefined}
+      aria-label={long ? undefined : `${a}${a && b ? " " : ""}${b}`}
+      // The whole glide, there and back with its rests, takes 3 to 4.4 seconds.
+      style={long ? ({ "--shift": `-${shift}px`, "--glide": `${Math.min(4.4, Math.max(3, 2.4 + shift / 200)).toFixed(2)}s` } as React.CSSProperties) : undefined}
     >
-      <span ref={track} key={run} className="scrolling-track" aria-hidden="true">
-        {a}
-        {a && b ? " " : ""}
-        {b && <span className="serif">{b}</span>}
-      </span>
+      {long ? (
+        // A button inside the headline, so a keyboard can play the glide again
+        // and the headline stays a headline. Its words are the name.
+        <button type="button" className="headline-replay" onClick={() => setRun((r) => r + 1)}>
+          <span ref={track} key={run} className="scrolling-track">
+            {words}
+          </span>
+        </button>
+      ) : (
+        <span ref={track} key={run} className="scrolling-track" aria-hidden="true">
+          {words}
+        </span>
+      )}
     </H>
   )
 }
