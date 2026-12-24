@@ -19,15 +19,6 @@ const KIND_DETAILS: Record<TripKind, string> = {
   celebration: "Guest page and replies",
 }
 
-/** Short words for a kind, on the labels in Your trips. */
-export const KIND_TAGS: Record<TripKind, string> = {
-  remote: "Far from roads",
-  train: "Train",
-  car: "Car",
-  family: "Family",
-  celebration: "Celebration",
-}
-
 export const KIND_LABELS: Record<TripKind, string> = {
   remote: "Far from roads",
   train: "By train",

@@ -290,13 +290,6 @@ export function setItemText(id: string, text: string): PlanChange {
   }
 }
 
-export function setItemKind(id: string, kind: ItemKind): PlanChange {
-  return (d) => {
-    const item = d.items[id]
-    if (item && item.kind !== kind) item.kind = kind
-  }
-}
-
 /** Sets or clears the planned time, as one value. */
 export function setItemTime(id: string, time: PlannedTime | null): PlanChange {
   return (d) => {
