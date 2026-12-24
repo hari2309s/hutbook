@@ -19,7 +19,7 @@ import {
 import type { DocHandle } from "@automerge/automerge-repo"
 import { useMemo, useState } from "react"
 import { Headline } from "../Headline.js"
-import { tripHref } from "../nav.js"
+import { tripHref, navigate } from "../nav.js"
 import { PlaceInput } from "../places/PlaceInput.js"
 import type { Device } from "../sync/device.js"
 import { planAt, planSteps } from "../sync/history.js"
@@ -89,7 +89,7 @@ function StopForm({
   const last = useLastChange(handle, plan, item.id, me)
 
   const leave = () => {
-    location.hash = backHref
+    navigate(backHref)
   }
   const save = async () => {
     setError("")
@@ -102,7 +102,7 @@ function StopForm({
         setItemPlace(item.id, place)(d)
         setItemNote(item.id, note.trim() ? note : "")(d)
       })
-      location.hash = day === null ? tripHref(tripId, "none") : tripHref(tripId, day)
+      navigate(day === null ? tripHref(tripId, "none") : tripHref(tripId, day))
     } catch {
       setError(`This ${deviceWord()} couldn’t store that. Nothing was changed.`)
     }

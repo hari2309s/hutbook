@@ -2,7 +2,7 @@ import { TripFileError } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useRef, useState } from "react"
 import { appear } from "../motion.js"
-import { goTo } from "../nav.js"
+import { goTo, navigate } from "../nav.js"
 import { accountsOn } from "../platform/account.js"
 import { canLock, LockError, turnOffLock, turnOnLock, useLock } from "../platform/lock.js"
 import { Switch } from "../PairPanel.js"
@@ -321,7 +321,7 @@ export function Restore({ device }: { device: Device }) {
     try {
       await restoreFromFile(device, file)
       // Reopen as the phone that saved the file.
-      location.hash = ""
+      navigate("/")
       location.reload()
     } catch (e) {
       setBusy(false)

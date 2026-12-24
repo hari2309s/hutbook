@@ -2,7 +2,7 @@ import { APP_NAME, TAGLINE } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useState } from "react"
 import { appear, quick } from "./motion.js"
-import { batteryHref, hrefFor } from "./nav.js"
+import { batteryHref, hrefFor, navigate } from "./nav.js"
 import { cardEmpty, useCard } from "./platform/card.js"
 import { accountsOn, useAccount } from "./platform/account.js"
 import { isInstalled, worksOffline } from "./platform/environment.js"
@@ -284,7 +284,7 @@ function DeleteEverything({ device }: { device: Device }) {
     setError(undefined)
     try {
       await deleteEverything(device.slot)
-      location.hash = ""
+      navigate("/")
       location.reload()
     } catch (e) {
       setError(`Not everything was deleted: ${e instanceof Error ? e.message : String(e)}`)

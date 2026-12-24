@@ -114,7 +114,7 @@ test("a trip new to this phone can be watched as it arrives (design 06)", async 
   await a.getByLabel("First day").fill("2027-05-02")
   await a.getByLabel("Last day").fill("2027-05-09")
   await a.getByRole("button", { name: "Start planning" }).click()
-  await expect(a).toHaveURL(/#trip\//)
+  await expect(a).toHaveURL(/\/trip\//)
 
   await pair(a, b)
 

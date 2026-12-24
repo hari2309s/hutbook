@@ -17,7 +17,7 @@ import type { DocHandle } from "@automerge/automerge-repo"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useState } from "react"
 import { appear, stagger } from "../motion.js"
-import { costHref, moneyHref } from "../nav.js"
+import { costHref, moneyHref, navigate } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
 import { amount, listWords, money, nameIn, nameOf, parseAmount, tripPeople, ways } from "./money.js"
@@ -389,7 +389,7 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
       await changePlan(handle, fn)
       // Only once this phone has stored it (rule 2).
       justSaved = `${words} Others see it after you next sync.`
-      location.hash = moneyHref(tripId)
+      navigate(moneyHref(tripId))
     } catch (err) {
       setBusy(false)
       setError(`Not added: ${err instanceof Error ? err.message : String(err)}`)

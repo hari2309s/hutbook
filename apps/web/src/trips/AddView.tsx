@@ -3,7 +3,7 @@ import type { DocHandle } from "@automerge/automerge-repo"
 import { useEffect, useState } from "react"
 import { Headline } from "../Headline.js"
 import { Tick } from "../ListView.js"
-import { tripHref } from "../nav.js"
+import { tripHref, navigate } from "../nav.js"
 import { searchTowns, type PlaceHit } from "../places/search.js"
 import type { Device } from "../sync/device.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
@@ -98,7 +98,7 @@ function AddBody({ device, tripId, from, handle }: { device: Device; tripId: str
           ...(read.time && on("time") ? { time: { local: read.time, tz: Intl.DateTimeFormat().resolvedOptions().timeZone } } : {}),
         }),
       )
-      location.hash = goesTo ? tripHref(tripId, goesTo) : tripHref(tripId)
+      navigate(goesTo ? tripHref(tripId, goesTo) : tripHref(tripId))
     } catch {
       setError(`This ${deviceWord()} couldn’t store that. It wasn’t added.`)
     }

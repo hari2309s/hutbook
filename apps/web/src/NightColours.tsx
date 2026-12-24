@@ -1,3 +1,4 @@
+import { onAddressChange } from "./nav.js"
 import { nightNow, placedStops, tripDays, type PlanDoc } from "@hutbook/core"
 import { useEffect, useState } from "react"
 import { lastPosition, useMyPosition } from "./maps/myPosition.js"
@@ -41,12 +42,11 @@ function Watch({ device }: { device: Device }) {
 
   useEffect(() => {
     const again = () => document.visibilityState === "visible" && setTick((t) => t + 1)
-    const onHash = () => setTick((t) => t + 1)
     document.addEventListener("visibilitychange", again)
-    addEventListener("hashchange", onHash)
+    const stop = onAddressChange(() => setTick((t) => t + 1))
     return () => {
       document.removeEventListener("visibilitychange", again)
-      removeEventListener("hashchange", onHash)
+      stop()
     }
   }, [])
 

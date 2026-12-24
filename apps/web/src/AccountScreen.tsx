@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useState } from "react"
 import { appear, quick } from "./motion.js"
-import { goTo } from "./nav.js"
+import { goTo, navigate } from "./nav.js"
 import {
   backupInfo,
   downloadBackup,
@@ -212,7 +212,7 @@ function SignedIn({ device, email, via }: { device: Device; email?: string; via:
       await restoreFromFile(device, await downloadBackup())
       await finishSetup()
       // Reopen as the phone that saved the copy, as a recovery file does.
-      location.hash = ""
+      navigate("/")
       location.reload()
     } catch (e) {
       setBusy(undefined)
