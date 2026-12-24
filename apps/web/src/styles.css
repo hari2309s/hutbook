@@ -836,7 +836,7 @@ h1[tabindex="-1"]:focus-visible {
 .toggle-row input:focus-visible ~ .switch {
   outline: 3px solid var(--muted);
   outline-offset: 2px;
-  border-radius: 16px;
+  border-radius: var(--radius);
 }
 
 /* ---------------------------------------------------------------- sync */
@@ -1012,7 +1012,7 @@ h1[tabindex="-1"]:focus-visible {
 
 .bone {
   display: block;
-  border-radius: 3px;
+  border-radius: var(--radius);
   background: var(--bone);
 }
 
@@ -1561,7 +1561,7 @@ h1[tabindex="-1"]:focus-visible {
   min-height: var(--touch);
   padding: var(--nudge) 14px 0;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--light);
   color: var(--ink);
   font: inherit;
@@ -1802,7 +1802,7 @@ h1[tabindex="-1"]:focus-visible {
 .map-caption {
   margin-top: 6px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .map-here {
@@ -2008,6 +2008,8 @@ h1[tabindex="-1"]:focus-visible {
   padding: 10px 12px;
   border: 1.5px dashed var(--red);
   border-radius: var(--radius);
+  /* On the page colour, not the top fade, so the red reads clearly. */
+  background: var(--page);
   color: var(--red);
   font-size: 15px;
   font-weight: 400;
@@ -2379,7 +2381,7 @@ h1[tabindex="-1"]:focus-visible {
   position: absolute;
   bottom: 8px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   text-shadow: 0 0 3px var(--map-halo), 0 0 3px var(--map-halo);
   pointer-events: none;
 }
@@ -2456,7 +2458,7 @@ h1[tabindex="-1"]:focus-visible {
   top: calc(74px + env(safe-area-inset-top));
   right: 20px;
   left: 96px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.35;
   text-align: right;
 }
@@ -2500,7 +2502,7 @@ h1[tabindex="-1"]:focus-visible {
   position: absolute;
   inset: -1px;
   z-index: -1;
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--action);
 }
 
@@ -2596,7 +2598,7 @@ h1[tabindex="-1"]:focus-visible {
   display: inline-block;
   padding: calc(3px + var(--nudge) / 2) 8px calc(3px - var(--nudge) / 2);
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius);
   color: var(--muted);
   font-size: 14px;
   line-height: 1.2;
@@ -4865,7 +4867,7 @@ h1[tabindex="-1"]:focus-visible {
 
 .place-tag {
   padding: 3px 8px 1px;
-  border-radius: 2px;
+  border-radius: var(--radius);
   background: var(--highlight);
   color: var(--ink);
   font-size: 14px;
@@ -5486,7 +5488,7 @@ section[aria-label="Sync"] .button-pair {
 .square {
   aspect-ratio: 1;
   border: 1px solid var(--ink);
-  border-radius: 1px;
+  border-radius: var(--radius);
   background: var(--page);
 }
 
