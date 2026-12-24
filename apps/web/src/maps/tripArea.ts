@@ -1,8 +1,7 @@
 import { FetchSource, PMTiles } from "pmtiles"
 import type { MapStore, SavedArea } from "../platform/mapStore.js"
 import type { Device } from "../sync/device.js"
-import { words } from "../errorWords.js"
-import { mapStore, markChanged, setDownload, clearDownload, downloadOf, tileLat, tileLon, tileX, tileY } from "./areas.js"
+import { downloadOf, mapStore, markChanged, runDownload, tileLat, tileLon, tileX, tileY, type Progress } from "./areas.js"
 import type { MapPoint } from "./MapView.js"
 
 // Saving the map around a trip, anywhere (decision D14). Tiles come from
@@ -153,7 +152,7 @@ const listOf = (tiles: Tile[]) => tiles.map((t) => t.join("/")).join(",")
 const tilesOf = (list: string): Tile[] => (list ? list.split(",").map((k) => k.split("/").map(Number) as Tile) : [])
 
 /** The area's list of tiles, wherever it is kept, or undefined for older saves without one. */
-async function tileListOf(store: MapStore, area: SavedArea): Promise<string | undefined> {
+async function tileListOf(store: Pick<MapStore, "tileList">, area: SavedArea): Promise<string | undefined> {
   if (area.tiles?.list !== undefined) return area.tiles.list
   return area.tiles?.listed ? store.tileList(area.id) : undefined
 }
@@ -169,6 +168,16 @@ export async function saveTripArea(device: Device, id: string, name: string, pla
   if (!navigator.onLine) throw new Error("No internet. Saving a map needs internet.")
   // Already saving: carry on with that, rather than change it under its feet.
   if (downloadOf(id)?.state === "running") return
+  await downloadTiles(device, await prepareTripArea(device, id, name, plan))
+}
+
+/**
+ * Gets a planned area ready to save: finds the latest map build, and stores
+ * the area with its list of tiles. Starts from scratch if the build changed;
+ * with a different choice, keeps the parts already here. Fetches no tiles.
+ */
+export async function prepareTripArea(device: Device, id: string, name: string, plan: AreaPlan): Promise<SavedArea> {
+  if (plan.tiles.length > MAX_TILES) throw new AreaTooBig()
   const store = mapStore(device)
   const build = await latestBuild()
   const list = listOf(plan.tiles)
@@ -200,7 +209,7 @@ export async function saveTripArea(device: Device, id: string, name: string, pla
   }
   await store.putTileList(withList(area), list)
   markChanged()
-  await fetchTiles(device, withList(area))
+  return withList(area)
 }
 
 /** Carries on saving an area already started, with the tiles it chose then. */
@@ -208,27 +217,36 @@ export async function resumeTripArea(device: Device, id: string): Promise<void> 
   const area = await mapStore(device).area(id)
   if (!area?.tiles?.list && !area?.tiles?.listed) throw new Error("This map was saved by an older version. Choose an area again.")
   if (!navigator.onLine) throw new Error("No internet. Saving a map needs internet.")
-  await fetchTiles(device, { ...area, complete: false })
+  await downloadTiles(device, { ...area, complete: false })
 }
 
+/** Runs `fetchTiles` with the progress the save-map screen shows. */
+function downloadTiles(device: Device, start: SavedArea): Promise<void> {
+  const first = { stored: start.stored, bytes: 0, done: start.tiles!.done, total: start.tiles!.total }
+  return runDownload(start.id, first, (signal, onProgress) => fetchTiles(device, start, signal, onProgress))
+}
+
+/** What saving tiles needs from the phone's map storage. */
+export type TileStore = Pick<MapStore, "tileList" | "putTileList" | "putTile" | "putArea" | "hasTile">
+/** One tile from the map service, or undefined where the map has nothing. */
+export type TileSource = (z: number, x: number, y: number, signal: AbortSignal) => Promise<ArrayBuffer | undefined>
+
 /**
- * Fetches every tile not yet stored. Carries on from what's there. Progress
- * counts only tiles written to the phone. Stops when the app goes to the
- * background.
+ * Fetches every tile not yet stored, and stores it. Carries on from what's
+ * there. Progress counts only tiles written to the phone. Ends when `signal`
+ * stops it, or when a tile can't be fetched or stored, by throwing; once it
+ * has ended, nothing more is written.
  */
-async function fetchTiles(device: Device, start: SavedArea): Promise<void> {
+export async function fetchTiles(
+  device: Device,
+  start: SavedArea,
+  signal: AbortSignal,
+  onProgress: (p: Progress) => void,
+  via: { store?: TileStore; source?: TileSource } = {},
+): Promise<void> {
   const id = start.id
-  if (downloadOf(id)?.state === "running") return
-  const store = mapStore(device)
-  const abort = new AbortController()
-  // Claimed at once, so a second tap can't start a second download.
-  setDownload(id, { state: "running", stored: start.stored, bytes: 0, done: start.tiles!.done, total: start.tiles!.total }, abort)
-  const onHide = () => document.visibilityState === "hidden" && abort.abort()
-  document.addEventListener("visibilitychange", onHide)
+  const store = via.store ?? mapStore(device)
   let current = start
-  let total = start.tiles!.total
-  // Writes are serialised so progress and tiles always agree.
-  let writing = Promise.resolve()
   try {
     const kept = await tileListOf(store, start)
     if (kept === undefined) throw new Error("This map was saved by an older version. Choose an area again.")
@@ -239,57 +257,57 @@ async function fetchTiles(device: Device, start: SavedArea): Promise<void> {
       await store.putTileList(current, kept)
     }
     const list = tilesOf(kept)
-    total = list.length
-    setDownload(id, { state: "running", stored: current.stored, bytes: 0, done: current.tiles!.done, total }, abort)
-    const remote = new PMTiles(new FetchSource(`/tiles/basemap/${current.tiles!.build}`))
+    const total = list.length
+    onProgress({ stored: current.stored, bytes: 0, done: current.tiles!.done, total })
+    let source = via.source
+    if (!source) {
+      const remote = new PMTiles(new FetchSource(`/tiles/basemap/${current.tiles!.build}`))
+      source = async (z, x, y, s) => (await remote.getZxy(z, x, y, s))?.data
+    }
+    const fetchTile = source
     const order = fetchOrder(list, current.tiles!.maxzoom)
     let next = 0
+    // The first part that fails stops the others.
+    let failed = false
+    // Writes are serialised so progress and tiles always agree.
+    let writing = Promise.resolve()
     const work = async () => {
-      while (next < list.length && !abort.signal.aborted) {
-        const [z, x, y] = order[next++]!
-        if (await store.hasTile(id, z, x, y)) continue
-        const tile = await remote.getZxy(z, x, y, abort.signal)
-        const bytes = tile?.data ?? new ArrayBuffer(0)
-        const hash = await fingerprint(bytes)
-        writing = writing.then(async () => {
-          current = {
-            ...current,
-            stored: current.stored + bytes.byteLength,
-            tiles: { ...current.tiles!, done: Math.min(list.length, current.tiles!.done + 1) },
-          }
-          // The area written with each part is small: its list is kept apart.
-          await store.putTile(current, z, x, y, bytes, hash)
-          setDownload(id, { state: "running", stored: current.stored, bytes: 0, done: current.tiles!.done, total }, abort)
-        })
-        await writing
+      try {
+        while (next < list.length && !signal.aborted && !failed) {
+          const [z, x, y] = order[next++]!
+          if (await store.hasTile(id, z, x, y)) continue
+          const bytes = (await fetchTile(z, x, y, signal)) ?? new ArrayBuffer(0)
+          const hash = await fingerprint(bytes)
+          if (signal.aborted || failed) break
+          writing = writing.then(async () => {
+            current = {
+              ...current,
+              stored: current.stored + bytes.byteLength,
+              tiles: { ...current.tiles!, done: Math.min(list.length, current.tiles!.done + 1) },
+            }
+            // The area written with each part is small: its list is kept apart.
+            await store.putTile(current, z, x, y, bytes, hash)
+            onProgress({ stored: current.stored, bytes: 0, done: current.tiles!.done, total })
+          })
+          await writing
+        }
+      } catch (e) {
+        failed = true
+        throw e
       }
     }
-    await Promise.all(Array.from({ length: 6 }, work))
-    await writing
-    if (abort.signal.aborted) throw new Error("stopped")
+    // Every loop, and its last write, has ended before this one does.
+    const ends = await Promise.allSettled(Array.from({ length: 6 }, work))
+    signal.throwIfAborted()
+    const broke = ends.find((r) => r.status === "rejected")
+    if (broke) throw broke.reason
     // Count what is really stored before calling it complete.
     let missing = 0
     for (const [z, x, y] of list) if (!(await store.hasTile(id, z, x, y))) missing++
     if (missing) throw new Error(`${missing} parts didn’t arrive. Try again to finish.`)
     current = { ...current, complete: true, bytes: current.stored, tiles: { ...current.tiles!, done: list.length, checkedAt: undefined, bad: undefined } }
     await store.putArea(current)
-    clearDownload(id)
-  } catch (e) {
-    const stopped = abort.signal.aborted
-    setDownload(
-      id,
-      {
-        state: stopped ? "stopped" : "failed",
-        stored: current.stored,
-        bytes: 0,
-        done: current.tiles!.done,
-        total,
-        error: stopped ? undefined : words(e),
-      },
-      abort,
-    )
   } finally {
-    document.removeEventListener("visibilitychange", onHide)
     markChanged()
   }
 }
@@ -345,8 +363,9 @@ export type CheckResult = { total: number; missing: Tile[]; damaged: Tile[] }
 /**
  * Design 50: reads every tile back from this phone and compares it with the
  * fingerprint taken as it arrived. Nothing comes from the network here.
+ * Stops, by throwing, when `signal` is aborted; then nothing is written.
  */
-export async function checkTripArea(device: Device, id: string, onProgress?: (done: number, total: number) => void): Promise<CheckResult> {
+export async function checkTripArea(device: Device, id: string, onProgress?: (done: number, total: number) => void, signal?: AbortSignal): Promise<CheckResult> {
   const store = mapStore(device)
   const area = await store.area(id)
   const kept = area && (await tileListOf(store, area))
@@ -355,6 +374,7 @@ export async function checkTripArea(device: Device, id: string, onProgress?: (do
   const missing: Tile[] = []
   const damaged: Tile[] = []
   for (let i = 0; i < list.length; i++) {
+    signal?.throwIfAborted()
     const [z, x, y] = list[i]!
     const bytes = await store.tile(id, z, x, y)
     const hash = await store.tileHash(id, z, x, y)
@@ -365,6 +385,7 @@ export async function checkTripArea(device: Device, id: string, onProgress?: (do
   // Kept, so every screen can say the map isn't ready, not only this one.
   // Read again first: the area may have changed while its parts were read.
   const bad = missing.length + damaged.length
+  signal?.throwIfAborted()
   const now = await store.area(id)
   if (now?.complete && now.tiles) {
     await store.putArea({ ...now, tiles: { ...now.tiles, checkedAt: bad ? undefined : new Date().toISOString(), bad: bad || undefined } })
@@ -382,7 +403,7 @@ export async function repairTripArea(device: Device, id: string, tiles: Tile[]):
   const back: SavedArea = { ...area, complete: false, tiles: { ...area.tiles!, done: Math.max(0, area.tiles!.done - tiles.length), checkedAt: undefined, bad: undefined } }
   await store.putArea(back)
   markChanged()
-  await fetchTiles(device, back)
+  await downloadTiles(device, back)
 }
 
 /** Design 51: offer to remove the map once the trip is over. */

@@ -148,14 +148,77 @@ export function useDownloads(): void {
   useSyncExternalStore(subscribeDownloads, () => downloadVersion)
 }
 
+/** How far a download has got: only what is already written to the phone. */
+export type Progress = Omit<DownloadState, "state" | "error">
+
+/** Downloads saving now, each ending when its loop has stopped writing. */
+const running = new Map<string, Promise<void>>()
+
 /**
- * Downloads an area, carrying on from what is already stored. Each 4 MB piece
- * is written before the next is counted, so progress never runs ahead of
- * what is on the phone. Stops when the phone locks or the network drops.
+ * Runs one download with the progress the screens show, until a runner
+ * takes this over: one at a time per area, stopped when the app goes to the
+ * background, and "stopped" or "failed" kept when it ends early. `first`,
+ * if given, claims the area at once, so a second tap can't start another.
+ * Until there is progress to show, a failure is passed on, not shown.
  */
+export async function runDownload(
+  id: string,
+  first: Progress | undefined,
+  work: (signal: AbortSignal, onProgress: (p: Progress) => void) => Promise<void>,
+): Promise<void> {
+  if (downloads.get(id)?.state === "running") return
+  const abort = new AbortController()
+  let last = first
+  if (first) setDownload(id, { state: "running", ...first }, abort)
+  // Downloads stop when the app goes to the background: say so, don't pretend.
+  const onHide = () => document.visibilityState === "hidden" && abort.abort()
+  document.addEventListener("visibilitychange", onHide)
+  const job = (async () => {
+    try {
+      await work(abort.signal, (p) => {
+        last = p
+        setDownload(id, { state: "running", ...p }, abort)
+      })
+      clearDownload(id)
+    } catch (e) {
+      if (!last) throw e
+      const stopped = abort.signal.aborted
+      setDownload(id, { state: stopped ? "stopped" : "failed", ...last, error: stopped ? undefined : words(e) }, abort)
+    } finally {
+      document.removeEventListener("visibilitychange", onHide)
+      running.delete(id)
+    }
+  })()
+  running.set(id, job)
+  return job
+}
+
+/** Downloads an area file for the offline maps screen. See `fetchAreaFile`. */
 export async function downloadArea(device: Device, info: AreaInfo): Promise<void> {
-  if (downloads.get(info.id)?.state === "running") return
-  const store = mapStore(device)
+  try {
+    await runDownload(info.id, undefined, (signal, onProgress) => fetchAreaFile(device, info, signal, onProgress))
+  } finally {
+    changed()
+  }
+}
+
+/** What saving an area file needs from the phone's map storage. */
+export type AreaFileStore = Pick<MapStore, "area" | "remove" | "putArea" | "writeChunk" | "hasChunks">
+
+/**
+ * Fetches an area file and stores it, carrying on from what is already
+ * stored. Each 4 MB piece is written before it is counted, so progress never
+ * runs ahead of what is on the phone. Ends when `signal` stops it, or when
+ * the network drops, by throwing; nothing is written after it has ended.
+ */
+export async function fetchAreaFile(
+  device: Device,
+  info: AreaInfo,
+  signal: AbortSignal,
+  onProgress: (p: Progress) => void,
+  via: { store?: AreaFileStore; fetch?: typeof fetch } = {},
+): Promise<void> {
+  const store = via.store ?? mapStore(device)
   let area: SavedArea = (await store.area(info.id)) ?? {
     id: info.id,
     name: info.name,
@@ -177,75 +240,56 @@ export async function downloadArea(device: Device, info: AreaInfo): Promise<void
   // Carry on from the last whole piece. Only whole pieces are kept, but an
   // older version could keep a short one: that piece is fetched again.
   if (area.stored % CHUNK !== 0) area = { ...area, stored: Math.floor(area.stored / CHUNK) * CHUNK }
-  const abort = new AbortController()
-  const set = (s: Partial<DownloadState>) => {
-    downloads.set(info.id, { ...(downloads.get(info.id) ?? { state: "running", stored: area.stored, bytes: info.bytes, abort }), ...s, abort })
-    downloadChanged()
-  }
-  set({ state: "running", stored: area.stored, bytes: info.bytes, error: undefined })
+  onProgress({ stored: area.stored, bytes: info.bytes })
 
-  // Downloads stop when the app goes to the background: say so, don't pretend.
-  const onHide = () => document.visibilityState === "hidden" && abort.abort()
-  document.addEventListener("visibilitychange", onHide)
-
-  try {
-    await store.putArea(area)
-    changed()
-    const start = area.stored
-    const r = await fetch(`/maps/${info.file}`, {
-      headers: start > 0 ? { Range: `bytes=${start}-` } : {},
-      signal: abort.signal,
-    })
-    if (!r.ok || !r.body) throw new Error("The map file can’t be reached")
-    if (start > 0 && r.status !== 206) throw new Error("The server can’t carry on a download. Remove the area and start again.")
-    const reader = r.body.getReader()
-    let buffer = new Uint8Array(CHUNK)
-    let filled = 0
-    let index = start / CHUNK
-    for (;;) {
-      const { done, value } = await reader.read()
-      if (value) {
-        let at = 0
-        while (at < value.length) {
-          const take = Math.min(CHUNK - filled, value.length - at)
-          buffer.set(value.subarray(at, at + take), filled)
-          filled += take
-          at += take
-          if (filled === CHUNK) {
-            area = { ...area, stored: area.stored + CHUNK }
-            await store.writeChunk(area, index++, buffer.buffer)
-            buffer = new Uint8Array(CHUNK)
-            filled = 0
-            set({ stored: area.stored })
-          }
+  await store.putArea(area)
+  changed()
+  const start = area.stored
+  const r = await (via.fetch ?? fetch)(`/maps/${info.file}`, {
+    headers: start > 0 ? { Range: `bytes=${start}-` } : {},
+    signal,
+  })
+  if (!r.ok || !r.body) throw new Error("The map file can’t be reached")
+  if (start > 0 && r.status !== 206) throw new Error("The server can’t carry on a download. Remove the area and start again.")
+  const reader = r.body.getReader()
+  let buffer = new Uint8Array(CHUNK)
+  let filled = 0
+  let index = start / CHUNK
+  for (;;) {
+    signal.throwIfAborted()
+    const { done, value } = await reader.read()
+    if (value) {
+      let at = 0
+      while (at < value.length) {
+        const take = Math.min(CHUNK - filled, value.length - at)
+        buffer.set(value.subarray(at, at + take), filled)
+        filled += take
+        at += take
+        if (filled === CHUNK) {
+          signal.throwIfAborted()
+          area = { ...area, stored: area.stored + CHUNK }
+          await store.writeChunk(area, index++, buffer.buffer)
+          buffer = new Uint8Array(CHUNK)
+          filled = 0
+          onProgress({ stored: area.stored, bytes: info.bytes })
         }
       }
-      if (done) break
     }
-    // A short last piece is kept only if it really is the end of the file.
-    // If the download ended early it is dropped, so the next try starts on a
-    // whole piece and every piece keeps its place.
-    if (filled > 0 && area.stored + filled === info.bytes) {
-      area = { ...area, stored: area.stored + filled }
-      await store.writeChunk(area, index, buffer.slice(0, filled).buffer)
-    }
-    if (area.stored !== info.bytes) throw new Error("The map file was shorter than expected. Try again.")
-    // Count what is really stored before calling it complete.
-    if (!(await store.hasChunks(info.id, Math.ceil(info.bytes / CHUNK)))) throw new Error("Parts of the map file are missing. Remove the area and start again.")
-    area = { ...area, complete: true }
-    await store.putArea(area)
-    clearDownload(info.id)
-  } catch (e) {
-    const stopped = abort.signal.aborted
-    set({
-      state: stopped ? "stopped" : "failed",
-      stored: area.stored,
-      error: stopped ? undefined : words(e),
-    })
-  } finally {
-    document.removeEventListener("visibilitychange", onHide)
-    changed()
+    if (done) break
   }
+  signal.throwIfAborted()
+  // A short last piece is kept only if it really is the end of the file.
+  // If the download ended early it is dropped, so the next try starts on a
+  // whole piece and every piece keeps its place.
+  if (filled > 0 && area.stored + filled === info.bytes) {
+    area = { ...area, stored: area.stored + filled }
+    await store.writeChunk(area, index, buffer.slice(0, filled).buffer)
+  }
+  if (area.stored !== info.bytes) throw new Error("The map file was shorter than expected. Try again.")
+  // Count what is really stored before calling it complete.
+  if (!(await store.hasChunks(info.id, Math.ceil(info.bytes / CHUNK)))) throw new Error("Parts of the map file are missing. Remove the area and start again.")
+  area = { ...area, complete: true }
+  await store.putArea(area)
 }
 
 export function stopDownload(id: string) {
