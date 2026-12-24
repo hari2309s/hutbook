@@ -22,7 +22,7 @@ import { Headline } from "../Headline.js"
 import { tripHref, navigate } from "../nav.js"
 import { PlaceInput } from "../places/PlaceInput.js"
 import type { Device } from "../sync/device.js"
-import { planAt, planSteps } from "../sync/history.js"
+import { lastItemChange } from "../sync/history.js"
 import { addTicket, FileTooBig } from "../sync/tickets.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
 import { keep } from "../sync/saving.js"
@@ -304,20 +304,18 @@ function StopForm({
 /** "Clara: Moved Swim from 17:00 to 16:00, today 14:10", from the trip's history. */
 function useLastChange(handle: DocHandle<PlanDoc, any>, plan: PlanDoc, itemId: string, me: string): string | undefined {
   return useMemo(() => {
-    const steps = planSteps(handle).sort((a, b) => b.time - a.time)
-    for (const s of steps.slice(0, 200)) {
-      const before = planAt(handle, s.deps)
-      const after = planAt(handle, [s.hash])
-      if (JSON.stringify(before.items?.[itemId] ?? null) === JSON.stringify(after.items?.[itemId] ?? null)) continue
-      // Only this stop, so words about the rest of the trip don't show here.
-      const only = { schemaVersion: after.schemaVersion, items: after.items?.[itemId] ? { [itemId]: after.items[itemId]! } : {} }
-      const was = { schemaVersion: before.schemaVersion ?? after.schemaVersion, items: before.items?.[itemId] ? { [itemId]: before.items[itemId]! } : {} }
-      const words = describe(was, only, (id) => nameOf(plan, id, me))
-      if (!words[0]) return undefined
-      const who = s.by ? nameOf(plan, s.by, me) : "Someone"
-      return `${who} ${words[0].charAt(0).toLowerCase()}${words[0].slice(1)}, ${when(s.time)}.`
-    }
-    return undefined
+    // Looks only at changes that touched this stop, newest first (sync/history.ts).
+    const last = lastItemChange(handle, itemId, 200)
+    if (!last) return undefined
+    const { step: s, diff } = last
+    const { before, after } = diff
+    // Only this stop, so words about the rest of the trip don't show here.
+    const only = { schemaVersion: after.schemaVersion, items: after.items?.[itemId] ? { [itemId]: after.items[itemId]! } : {} }
+    const was = { schemaVersion: before.schemaVersion ?? after.schemaVersion, items: before.items?.[itemId] ? { [itemId]: before.items[itemId]! } : {} }
+    const words = describe(was, only, (id) => nameOf(plan, id, me))
+    if (!words[0]) return undefined
+    const who = s.by ? nameOf(plan, s.by, me) : "Someone"
+    return `${who} ${words[0].charAt(0).toLowerCase()}${words[0].slice(1)}, ${when(s.time)}.`
   }, [handle, plan, itemId, me])
 }
 

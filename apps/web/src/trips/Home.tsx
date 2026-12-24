@@ -4,7 +4,7 @@ import { useState } from "react"
 import { appear, stagger } from "../motion.js"
 import { goTo, tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
-import { keep, saveLine, trackSave, useSaveState } from "../sync/saving.js"
+import { keep, trackSave } from "../sync/saving.js"
 import { useSetup } from "../platform/setup.js"
 import { hrefFor } from "../nav.js"
 import { useDoc, useMyTrips } from "../sync/trips.js"
@@ -14,6 +14,7 @@ import { Overview } from "../maps/Overview.js"
 import type { OverviewPlace } from "../maps/OverviewMap.js"
 import { tripPoints } from "./points.js"
 import { Headline } from "../Headline.js"
+import { StoredLine } from "./StoredLine.js"
 import { deviceWord } from "../deviceWord.js"
 
 // Your trips: design 09, or 08 when there are none (D31). The world map at
@@ -157,36 +158,6 @@ function NextCard({ id, plan, me, now }: { id: string; plan: PlanDoc; me: string
       </a>
     </motion.aside>
   )
-}
-
-/**
- * What is stored where, under the trips and in the tablet's side menu: how
- * saving on this device really stands, then the last recovery file. The app
- * only knows that file was passed on, not where it ended up.
- */
-export function StoredLine({ className }: { className: string }) {
-  const saving = useSaveState()
-  const setup = useSetup()
-  return (
-    <p className={saving.failedAt ? `${className} error-text` : className} role="status">
-      {saveLine(saving)}{" "}
-      {setup.recoverySavedAt ? (
-        `Last recovery file passed on ${backupWhen(setup.recoverySavedAt)}.`
-      ) : (
-        <>
-          No backup yet. <a href={hrefFor("recovery")}>Save a recovery file</a>
-        </>
-      )}
-    </p>
-  )
-}
-
-/** "today, 08:10", or "Mon 9 Aug, 08:10". */
-export function backupWhen(iso: string): string {
-  const d = new Date(iso)
-  const time = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-  const day = todayString(d)
-  return `${day === todayString() ? "today" : formatDay(day)}, ${time}`
 }
 
 /** "Clara and Jonas", "Clara, Jonas and Mia". */

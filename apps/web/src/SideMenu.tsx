@@ -1,9 +1,10 @@
-import { APP_NAME } from "@hutbook/core"
+// The name only: the rest of core brings Automerge, which waits for its WASM.
+import { APP_NAME } from "@hutbook/core/brand"
 import { motion } from "motion/react"
 import { addHere, addLabel, places, tabFor } from "./BottomNav.js"
 import { settle } from "./motion.js"
 import { hrefFor, type Screen } from "./nav.js"
-import { StoredLine } from "./trips/Home.js"
+import { StoredLine } from "./trips/StoredLine.js"
 
 // The tablet's menu, lying down (tablet designs): the bottom menu becomes a
 // 204 px column on the left with the name, the four places, Add, and what is

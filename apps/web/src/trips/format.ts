@@ -100,3 +100,11 @@ export function tripWhen(dates: PlanDoc["dates"], today: string): { when: TripWh
   const label = away === 1 ? "Tomorrow" : away < 14 ? `In ${away} days` : away < 60 ? `In ${Math.round(away / 7)} weeks` : away < 365 ? `In ${Math.round(away / 30)} months` : "In over a year"
   return { when: "coming", label }
 }
+
+/** "today, 08:10", or "Mon 9 Aug, 08:10". */
+export function backupWhen(iso: string): string {
+  const d = new Date(iso)
+  const time = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+  const day = todayString(d)
+  return `${day === todayString() ? "today" : formatDay(day)}, ${time}`
+}

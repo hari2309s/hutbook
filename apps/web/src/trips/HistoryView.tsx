@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react"
 import { appear, stagger } from "../motion.js"
 import { clashHref, historyHref, tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
-import { headsAt, planAt, planSteps, type Step } from "../sync/history.js"
+import { headsAt, planAt, planSteps, stepDiffs, type Step } from "../sync/history.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
 import { bookedStays } from "./ClashView.js"
 import { formatDay, formatRange } from "./format.js"
@@ -55,19 +55,25 @@ function History({ device, tripId, plan, handle }: { device: Device; tripId: str
       memo.set(hash, u ?? null)
       return u
     }
+    // Each change is worked out once and kept (sync/history.ts), and only as
+    // far back as the rows shown: a long trip has a thousand changes or more.
+    const diffOf = stepDiffs(handle)
     const run = (s: Step, note: string) => () => {
-      const result = undoStep(planAt(handle, s.deps), planAt(handle, [s.hash]), plan, { person: me, at: new Date().toISOString(), newId: () => crypto.randomUUID() })
+      const { before, after } = diffOf(s)
+      const result = undoStep(before, after, plan, { person: me, at: new Date().toISOString(), newId: () => crypto.randomUUID() })
       if (!result.ok) return setError(result.why === "changed-since" ? "Not undone: it has been changed again since." : "That can’t be undone.")
       setError(undefined)
       changePlan(handle, result.change, { undo: s.hash }).catch((e) => setError(`${note}: ${words(e)}`))
     }
 
     const out: Row[] = []
+    // One more than shown, to know whether there are older ones.
+    const enough = more ? Infinity : SHOWN + 1
     // Newest first. Changes in the same second keep the order they were made in.
     const order = new Map(steps.map((x, n) => [x.hash, n]))
     for (const s of steps.filter((x) => !x.undo).sort((a, b) => b.time - a.time || order.get(b.hash)! - order.get(a.hash)!)) {
-      const before = planAt(handle, s.deps)
-      const after = planAt(handle, [s.hash])
+      if (out.length >= enough) break
+      const { before, after } = diffOf(s)
       const words = describe(before, after, person)
       if (words.length === 0) continue
       const who = s.by ? nameOf(plan, s.by, me) : s.hash === first ? nameOf(plan, Object.keys(after.members ?? {})[0] ?? "", me) : "Someone"
@@ -75,7 +81,8 @@ function History({ device, tripId, plan, handle }: { device: Device; tripId: str
       const u = undoneBy(s.hash)
       if (u) {
         row.undoneBy = u.by ? nameOf(plan, u.by, me).replace(/^You$/, "you") : "someone"
-        if (undoStep(planAt(handle, u.deps), planAt(handle, [u.hash]), plan, { person: me, at: "", newId: () => "" }).ok) row.redo = run(u, "Not redone")
+        const undo = diffOf(u)
+        if (undoStep(undo.before, undo.after, plan, { person: me, at: "", newId: () => "" }).ok) row.redo = run(u, "Not redone")
       } else if (s.hash !== first && undoStep(before, after, plan, { person: me, at: "", newId: () => "" }).ok) {
         row.undo = run(s, "Not undone")
       }
@@ -89,7 +96,7 @@ function History({ device, tripId, plan, handle }: { device: Device; tripId: str
       out.push(row)
     }
     return out
-  }, [steps, plan, handle, me, first, tripId])
+  }, [steps, plan, handle, me, first, tripId, more])
 
   const shown = more ? rows : rows.slice(0, SHOWN)
   const groups: { label: string; rows: Row[] }[] = []
@@ -144,7 +151,7 @@ function History({ device, tripId, plan, handle }: { device: Device; tripId: str
       ))}
       {!more && rows.length > SHOWN && (
         <button type="button" className="text-button wide underline" onClick={() => setMore(true)}>
-          Show {rows.length - SHOWN} older changes
+          Show older changes
         </button>
       )}
 
