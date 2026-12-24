@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import type { SavedArea } from "../platform/mapStore.js"
 import { useLatestRecorded, useOnlyWhenTapped } from "../platform/track.js"
 import type { Device } from "../sync/device.js"
-import { areaTiles, covers } from "./areas.js"
+import { areaTiles, covers, stripShape } from "./areas.js"
 import { readTile } from "./tripArea.js"
 import { addLines, type MapLine } from "./lines.js"
 import { drawHoles, type TileId } from "./holes.js"
@@ -168,7 +168,7 @@ export default function MapView({
   // the map is made again only when they really change. The same goes for
   // the area: while it saves, it is read again as parts arrive, and making
   // the map again each time meant it never finished drawing (design 53).
-  const areaKey = `${given.id}|${given.bounds.join(",")}|${given.tiles?.build ?? ""}|${given.tiles?.maxzoom ?? ""}`
+  const areaKey = `${given.id}|${given.bounds.join(",")}|${given.tiles?.build ?? ""}|${given.tiles?.maxzoom ?? ""}|${given.tiles?.kind ?? ""}|${given.tiles?.total ?? ""}`
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const area = useMemo(() => given, [areaKey])
   const pointsKey = JSON.stringify(points)
@@ -259,16 +259,25 @@ export default function MapView({
     m.once("idle", () => setDrawn(true))
     m.on("load", () => {
       const places = placesNow.current
+      // The dashed line runs where the saved map really ends: round the box,
+      // or for a strip along the route, round the tiles it saved.
+      const box = { type: "Polygon" as const, coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] }
+      const strip = stripShape(area)
       m.addSource("outline", {
         type: "geojson",
-        data: { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] } },
+        data: { type: "Feature", properties: {}, geometry: strip ? { type: "MultiLineString", coordinates: strip.edge } : box },
+      })
+      m.addSource("ground", {
+        type: "geojson",
+        data: { type: "Feature", properties: {}, geometry: strip ? { type: "MultiPolygon", coordinates: strip.ground } : box },
       })
       // Past the saved area: the bundled Natural Earth world map, so the map
       // runs edge to edge as in design 12, with real land, sea, lakes, rivers
       // and borders, only less detailed. Inside the dashed line it is covered,
       // so its rougher coast never shows as land over the sea there.
       m.setPaintProperty("background", "background-color", C.water)
-      m.addLayer({ id: "saved-ground", type: "fill", source: "outline", paint: { "fill-color": C.water } }, "earth")
+      // Without smoothing, so the strip's rectangles meet with no seam.
+      m.addLayer({ id: "saved-ground", type: "fill", source: "ground", paint: { "fill-color": C.water, "fill-antialias": false } }, "earth")
       // By address, so MapLibre's worker reads it off the main thread.
       for (const k of ["land", "lakes", "rivers", "borders"] as const) m.addSource(`world-${k}`, { type: "geojson", data: worldUrl(k) })
       const before = "saved-ground"

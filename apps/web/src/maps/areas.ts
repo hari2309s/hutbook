@@ -72,9 +72,13 @@ export function useSavedAreas(device: Device): SavedArea[] | undefined {
   const [areas, setAreas] = useState<SavedArea[] | undefined>(() => (lastRead.get(slot)?.version === v ? lastRead.get(slot)?.areas : undefined))
   useEffect(() => {
     let stale = false
-    mapStore(device)
+    const store = mapStore(device)
+    store
       .areas()
-      .then((a) => {
+      .then(async (a) => {
+        // A strip's own tiles are read with it, so the first frame that has
+        // the area can already say truly where its map reaches.
+        await Promise.all(a.map((area) => readStrip(store, area)))
         const sorted = a.sort((x, y) => x.name.localeCompare(y.name))
         lastRead.set(slot, { version: v, areas: sorted })
         if (!stale) setAreas(sorted)
@@ -268,10 +272,113 @@ export function areaTiles(device: Device, id: string): PMTiles {
   return new PMTiles(new StoredSource(mapStore(device), id))
 }
 
-/** True if the point is inside the area's outline. */
+// ---------------------------------------------------------------- where a map reaches
+
+/** The map tile column and row a position falls in, at zoom `z`. */
+export const tileX = (lon: number, z: number) => Math.floor(((lon + 180) / 360) * 2 ** z)
+export const tileY = (lat: number, z: number) => {
+  const r = (lat * Math.PI) / 180
+  return Math.floor(((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * 2 ** z)
+}
+/** The west edge of tile column `x`, and the north edge of tile row `y`, at zoom `z`. */
+export const tileLon = (x: number, z: number) => (x / 2 ** z) * 360 - 180
+export const tileLat = (y: number, z: number) => (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / 2 ** z))) * 180) / Math.PI
+
+/**
+ * A map saved as a strip along the route covers much less than the box
+ * around it: only its street-level tiles, as "x/y", read with the list of
+ * areas. Kept by the area as read, so each reading has its own.
+ */
+const strips = new WeakMap<SavedArea, { z: number; cells: Set<string> }>()
+
+/** True for a map saved as a strip that knows its tiles. */
+function isStrip(area: SavedArea): boolean {
+  return area.tiles?.kind === "strip" && hasTileList(area)
+}
+
+/** Learns a strip's street-level tiles from its list of tiles ("z/x/y", comma separated). */
+export function learnStrip(area: SavedArea, list: string): void {
+  const z = area.tiles!.maxzoom
+  const cells = new Set<string>()
+  for (const k of list ? list.split(",") : []) {
+    const [tz, x, y] = k.split("/")
+    if (Number(tz) === z) cells.add(`${x}/${y}`)
+  }
+  strips.set(area, { z, cells })
+}
+
+async function readStrip(store: MapStore, area: SavedArea): Promise<void> {
+  if (!isStrip(area)) return
+  try {
+    const list = area.tiles!.list ?? (await store.tileList(area.id))
+    if (list !== undefined) learnStrip(area, list)
+  } catch {
+    // Unread, the strip covers nothing: never called covered on a guess (rule 2).
+  }
+}
+
+/**
+ * True if the area has map under the point: inside its outline box, and for
+ * a strip, inside one of the tiles it saved. A strip whose tiles couldn't be
+ * read covers nothing.
+ */
 export function covers(area: SavedArea, lat: number, lon: number): boolean {
   const [w, s, e, n] = area.bounds
-  return lon >= w && lon <= e && lat >= s && lat <= n
+  if (!(lon >= w && lon <= e && lat >= s && lat <= n)) return false
+  if (!isStrip(area)) return true
+  const strip = strips.get(area)
+  return !!strip?.cells.has(`${tileX(lon, strip.z)}/${tileY(lat, strip.z)}`)
+}
+
+/** Sorted whole numbers as runs of neighbours, first and last. */
+function runs(sorted: number[]): [number, number][] {
+  const out: [number, number][] = []
+  for (const v of sorted) {
+    const last = out.at(-1)
+    if (last && v === last[1] + 1) last[1] = v
+    else out.push([v, v])
+  }
+  return out
+}
+
+type Ring = [number, number][]
+
+/**
+ * For a strip: the ground its street-level tiles cover, as rectangles, and
+ * the line round it, along the tiles' own edges. Nothing is smoothed or
+ * guessed: past the line there is no saved map. Undefined for a map that
+ * covers its whole box.
+ */
+export function stripShape(area: SavedArea): { ground: Ring[][]; edge: Ring[] } | undefined {
+  const strip = isStrip(area) ? strips.get(area) : undefined
+  if (!strip) return undefined
+  const { z, cells } = strip
+  const at = (x: number, y: number): [number, number] => [tileLon(x, z), tileLat(y, z)]
+  const has = (x: number, y: number) => cells.has(`${x}/${y}`)
+  const push = (m: Map<number, number[]>, k: number, v: number) => (m.get(k) ?? m.set(k, []).get(k)!).push(v)
+  const rows = new Map<number, number[]>()
+  for (const c of cells) {
+    const [x, y] = c.split("/").map(Number) as [number, number]
+    push(rows, y, x)
+  }
+  const ground: Ring[][] = []
+  // Edges with no tile on the other side: along row lines, and along column lines.
+  const across = new Map<number, number[]>()
+  const down = new Map<number, number[]>()
+  for (const [y, xs] of rows) {
+    xs.sort((a, b) => a - b)
+    for (const [a, b] of runs(xs)) ground.push([[at(a, y), at(b + 1, y), at(b + 1, y + 1), at(a, y + 1), at(a, y)]])
+    for (const x of xs) {
+      if (!has(x, y - 1)) push(across, y, x)
+      if (!has(x, y + 1)) push(across, y + 1, x)
+      if (!has(x - 1, y)) push(down, x, y)
+      if (!has(x + 1, y)) push(down, x + 1, y)
+    }
+  }
+  const edge: Ring[] = []
+  for (const [y, xs] of across) for (const [a, b] of runs(xs.sort((p, q) => p - q))) edge.push([at(a, y), at(b + 1, y)])
+  for (const [x, ys] of down) for (const [a, b] of runs(ys.sort((p, q) => p - q))) edge.push([at(x, a), at(x, b + 1)])
+  return { ground, edge }
 }
 
 /**
