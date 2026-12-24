@@ -2,6 +2,7 @@ import { APP_NAME } from "@hutbook/core"
 import { motion } from "motion/react"
 import { useEffect, useState } from "react"
 import { appear } from "../motion.js"
+import { storageEstimate } from "../platform/environment.js"
 import type { SavedArea } from "../platform/mapStore.js"
 import type { Device } from "../sync/device.js"
 import { SaveFacts } from "./SaveFacts.js"
@@ -132,10 +133,7 @@ function useFreeSpace(): number | undefined {
   const [free, setFree] = useState<number>()
   useEffect(() => {
     let live = true
-    navigator.storage?.estimate?.().then(
-      (e) => live && e.quota !== undefined && e.usage !== undefined && setFree(Math.max(0, e.quota - e.usage)),
-      () => undefined,
-    )
+    void storageEstimate().then((e) => live && e?.quota !== undefined && e.usage !== undefined && setFree(Math.max(0, e.quota - e.usage)))
     return () => {
       live = false
     }
