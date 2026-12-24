@@ -197,9 +197,16 @@ function SignedIn({ device, email, via }: { device: Device; email?: string; via:
       await uploadBackup(await makeRecoveryFile(device))
       // Said only once the server has it (rule 2).
       setDone(`Copy saved online at ${clock(new Date())}.`)
-      setInfo(await backupInfo())
     } catch (e) {
       setError(`Not saved online: ${e instanceof Error ? e.message : String(e)}`)
+      return setBusy(undefined)
+    }
+    // The copy is saved. Reading its details back is a separate step: if
+    // that fails, the copy is still there, so don't say it wasn't saved.
+    try {
+      setInfo(await backupInfo())
+    } catch {
+      // The line above still says when it was saved.
     } finally {
       setBusy(undefined)
     }
