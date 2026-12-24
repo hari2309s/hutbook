@@ -161,3 +161,11 @@ export function savedWhen(iso: string): string {
   if (Number.isNaN(d.getTime())) return "earlier"
   return `${dayWords(d, "long")} at ${clockTime(d)}`
 }
+
+/** "140 km", "8.5 km", "under 1 km". Rounded, because a straight line is only a guide. */
+export function kmWords(km: number): string {
+  if (km < 1) return "under 1 km"
+  if (km < 10) return `${km.toFixed(1).replace(/\.0$/, "")} km`
+  if (km < 100) return `${Math.round(km)} km`
+  return `${Math.round(km / 10) * 10} km`
+}

@@ -1,5 +1,5 @@
 import { words } from "../errorWords.js"
-import { itemsOn, setItemArchived, type PlanDoc, type PlanItem } from "@hutbook/core"
+import { bookedStays, setItemArchived, type PlanDoc, type PlanItem } from "@hutbook/core"
 import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useState } from "react"
@@ -13,11 +13,6 @@ import { listWords } from "./money.js"
 // Design 10: two stays booked for the same day, often by people planning
 // apart. Pick one to keep: the other is archived, never deleted, and whoever
 // booked it still cancels it with the place. The app cancels nothing itself.
-
-/** Stays on a day that someone has marked as booked. */
-export function bookedStays(plan: PlanDoc, day: string | null): PlanItem[] {
-  return itemsOn(plan, day).filter((i) => i.kind === "stay" && Object.values(i.claims).includes("booked"))
-}
 
 export function ClashView({ device, tripId, day }: { device: Device; tripId: string; day: string }) {
   const opening = usePlan(device, tripId)

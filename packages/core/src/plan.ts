@@ -224,6 +224,16 @@ export function itemsOn(doc: PlanDoc, day: DateString | null): PlanItem[] {
     .sort(bySlot)
 }
 
+/** Stays on a day that someone has marked as booked. */
+export function bookedStays(plan: PlanDoc, day: DateString | null): PlanItem[] {
+  return itemsOn(plan, day).filter((i) => i.kind === "stay" && Object.values(i.claims).includes("booked"))
+}
+
+/** The day number in the trip: "Day 4". */
+export function dayNumber(plan: PlanDoc, day: DateString): number {
+  return tripDays(plan).indexOf(day) + 1
+}
+
 /**
  * Items on a day that is no longer part of the trip, because its dates
  * changed. They are kept, and shown so someone can move them.
