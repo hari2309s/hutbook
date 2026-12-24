@@ -405,7 +405,7 @@ export function NameField({ device }: { device: Device }) {
         </button>
       </form>
       <p className="hint">This is all others see. You can change it later.</p>
-      <p role="status" aria-label="Name status" className="saving">
+      <p role="status" className="saving">
         {status === "saving" ? "Saving…" : status === "saved" ? `Saved on this ${deviceWord()}` : ""}
       </p>
       <AnimatePresence>

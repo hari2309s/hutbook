@@ -458,7 +458,7 @@ export default function MapView({
           </button>
         )}
         {showFindMe && (
-          <p className="saved-map-status" role="status" aria-label="Position">
+          <p className="saved-map-status" role="status">
             {status}
           </p>
         )}
@@ -480,7 +480,7 @@ export default function MapView({
         <button type="button" className="outline-button" disabled={looking} onClick={findMe}>
           {looking ? "Looking for satellites…" : "Where am I"}
         </button>
-        <p className="hint" role="status" aria-label="Position">
+        <p className="hint" role="status">
           {status}
         </p>
       </div>}

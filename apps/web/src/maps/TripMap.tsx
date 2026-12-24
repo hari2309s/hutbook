@@ -139,7 +139,7 @@ export function TripMap({
     {between}
     <div className="no-map map-offer">
       <div className="map-offer-part">
-        <p className="map-offer-lead" role="status" aria-label="Map download">
+        <p className="map-offer-lead" role="status">
           {d?.state === "running"
             ? `Saving the map: ${done} of ${total} parts`
             : started && !started.complete

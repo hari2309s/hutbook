@@ -291,12 +291,17 @@ export function Recovery({ device }: { device: Device }) {
       {setup.recoverySavedAt && !message && (
         <p className="setup-text quiet">Last recovery file: {new Date(setup.recoverySavedAt).toLocaleString()}. Save a new one after adding trips.</p>
       )}
+      {/* Always here, so a screen reader hears the message arrive. */}
+      <div role="status">
+        <AnimatePresence>
+          {message && (
+            <motion.p className="notice" {...appear}>
+              {message}
+            </motion.p>
+          )}
+        </AnimatePresence>
+      </div>
       <AnimatePresence>
-        {message && (
-          <motion.p role="status" aria-label="Recovery status" className="notice" {...appear}>
-            {message}
-          </motion.p>
-        )}
         {error && (
           <motion.p role="alert" className="alert" {...appear}>
             {error}

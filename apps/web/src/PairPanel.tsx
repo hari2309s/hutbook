@@ -1,3 +1,4 @@
+import { APP_NAME } from "@hutbook/core"
 import { joinPairing, startPairing, type PeerLink } from "@hutbook/webrtc"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useRef, useState } from "react"
@@ -296,8 +297,8 @@ function SyncingView({ arrivals, peer }: { arrivals: Syncing; peer: string }) {
   const oneTrip = new Set(recent.map((a) => a.trip)).size <= 1
   return (
     <div className="syncing">
-      <p className="sync-lead">Keep both phones close, with Hutbook open.</p>
-      <div className="syncing-count" role="status" aria-label="Changes arrived">
+      <p className="sync-lead">Keep both phones close, with {APP_NAME} open.</p>
+      <div className="syncing-count" role="status">
         <span>From {peer}</span>
         <span className="serif-half">{arrivals.count === 0 ? "nothing yet" : `${arrivals.count} ${arrivals.count === 1 ? "change" : "changes"}`}</span>
       </div>
@@ -435,7 +436,7 @@ function CopyFallback({ label, code }: { label: string; code: string }) {
         >
           Copy
         </button>
-        <span className="muted" role="status" aria-label="Copy status">
+        <span className="muted" role="status">
           {copied ?? ""}
         </span>
       </div>

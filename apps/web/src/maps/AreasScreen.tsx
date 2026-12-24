@@ -84,7 +84,7 @@ function Progress({ device, info, saved }: { device: Device; info: AreaInfo; sav
   const failed = d?.state === "failed"
   return (
     <motion.div className="download" {...appear}>
-      <h3 className="download-title" role="status" aria-label="Download progress">
+      <h3 className="download-title" role="status">
         {failed ? (
           <>
             Connection <span className="serif-half">lost</span>

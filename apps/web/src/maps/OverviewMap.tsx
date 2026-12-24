@@ -259,8 +259,10 @@ export default function OverviewMap({ places, stops = [], label, locate: canLoca
           </svg>
         </button>
       )}
-      {me.state === "looking" && <span className="overview-status" role="status">Looking for satellites…</span>}
-      {me.state === "failed" && <span className="overview-status" role="status">{me.message}</span>}
+      {/* Always here, so a screen reader hears it change. */}
+      <span className="overview-status" role="status">
+        {me.state === "looking" ? "Looking for satellites…" : me.state === "failed" ? me.message : ""}
+      </span>
     </figure>
   )
 }

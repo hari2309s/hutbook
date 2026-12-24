@@ -237,7 +237,7 @@ function SignedIn({ device, email, via }: { device: Device; email?: string; via:
       </p>
 
       <p className="group-label spaced-top">Online copy</p>
-      <p className="account-copy" role="status" aria-label="Online copy">
+      <p className="account-copy" role="status">
         {offline
           ? "Can’t check without internet."
           : info === undefined
