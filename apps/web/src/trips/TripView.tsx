@@ -1,5 +1,6 @@
 import {
   activeKinds,
+  replies,
   dayLegs,
   itemsOn,
   itemsOutsideDates,
@@ -18,7 +19,7 @@ import type { DocHandle } from "@automerge/automerge-repo"
 import { motion } from "motion/react"
 import { useEffect, useRef, useState } from "react"
 import { appear, expand } from "../motion.js"
-import { batteryHref, checkInHref, climbHref, clashHref, goTo, historyHref, ideasHref, inviteHref, storyHref, driveHref, moneyHref, packingHref, peopleHref, tripHref } from "../nav.js"
+import { batteryHref, checkInHref, climbHref, clashHref, goTo, historyHref, ideasHref, inviteHref, storyHref, driveHref, moneyHref, packingHref, peopleHref, guestsHref, tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
 import { trackSave } from "../sync/saving.js"
@@ -67,6 +68,7 @@ function TripContent({ device, tripId, handle, plan }: { device: Device; tripId:
     ...(plan.kinds.family || packed.length > 0 ? [[packingHref(tripId), "Packing", packed.length === 0 ? "Nothing yet" : `${packed.filter((i) => i.packed).length} of ${packed.length} packed`] as [string, string, string]] : []),
     ...(plan.kinds.remote && days.length > 0 ? [[climbHref(tripId, picked), "The climb", formatDay(picked)] as [string, string, string]] : []),
     ...(plan.kinds.car && legs.length > 0 ? [[driveHref(tripId, picked), "The drive", `About ${kmWords(legs.reduce((s, l) => s + l.km, 0))}`] as [string, string, string]] : []),
+    ...(plan.kinds.celebration ? [[guestsHref(tripId), "Wedding replies", guestLine(plan)] as [string, string, string]] : []),
     ...(plan.kinds.remote ? [[checkInHref(tripId), "Check in", "Tell someone you’re OK"] as [string, string, string]] : []),
     ...(plan.kinds.remote ? [[batteryHref(tripId), "Battery plan", "Will this phone last?"] as [string, string, string]] : []),
     [historyHref(tripId), "What changed", "And who changed it"],
@@ -299,3 +301,10 @@ function fromPlan(plan: PlanDoc): TripFields {
 }
 
 /** The trip's place and every item's place, exactly as picked. */
+
+/** "12 of 48 replied", or how to start. */
+function guestLine(plan: PlanDoc): string {
+  const r = replies(plan)
+  if (r.invited === 0) return "Add guests and send their pages"
+  return `${r.invited - r.noReply.length} of ${r.invited} replied`
+}
