@@ -278,6 +278,20 @@ h1[tabindex="-1"]:focus-visible {
   color: var(--serif);
 }
 
+/* Emergency screens: bold Overpass all through, never the thin serif. */
+.headline.emergency-headline {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.headline.emergency-headline .serif {
+  font-family: inherit;
+  font-size: 1em;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
 /* Dates, times and prices. */
 .figure {
   font-family: var(--serif-font);

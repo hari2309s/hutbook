@@ -33,7 +33,7 @@ export function LockScreen({ slot, device }: { slot: string | undefined; device?
   if (showing === "card" && device && card) {
     return (
       <motion.section aria-label="Emergency card" className="card lock-card" {...appear}>
-        <Headline text="Emergency|card" />
+        <Headline text="Emergency|card" className="emergency-headline" />
         <Card device={device} card={card} />
         <div className="stack">
           <button type="button" className="button secondary" onClick={() => setShowing("lock")}>
