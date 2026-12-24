@@ -5331,8 +5331,39 @@ button.link-row {
   opacity: 0.6;
 }
 
-.settings .switch-block + .link-rows li:first-child .link-row {
+.settings .switch-block + .link-rows li:first-child .link-row,
+.settings-column .settings-more li:first-child .link-row {
   border-top: 0;
+}
+
+/* Settings on a phone (and a tablet standing up): the tablet's two columns
+   fall away, and the groups take the phone's order. Settings.tsx keeps one
+   tree for both, so turning a tablet loses nothing. */
+.settings-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-column > .settings-list,
+.settings-column > .settings-detail {
+  display: contents;
+}
+
+.settings-column > .settings-list > .link-rows:first-child {
+  order: -2;
+}
+
+.settings-column > .settings-detail > .switch-block {
+  order: -1;
+}
+
+.settings-column :is(.settings-detail-title, .settings-detail-sub, .settings-why, .settings-why-text) {
+  display: none;
+}
+
+/* Margins don't fold together in a column like this: keep the 24 px gap. */
+.settings-column .delete-all {
+  margin-bottom: 4px;
 }
 
 .delete-all {

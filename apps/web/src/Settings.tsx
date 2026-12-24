@@ -125,7 +125,7 @@ export function Settings({ device, visible }: { device: Device; visible: boolean
   )
   const moreRows = (
     <>
-      <ul className="link-rows plain">
+      <ul className="link-rows plain settings-more">
         <li>
           <a className="link-row" href={hrefFor("maps")}>
             <span className="link-row-name">Offline maps</span>
@@ -195,43 +195,30 @@ export function Settings({ device, visible }: { device: Device; visible: boolean
     </>
   )
 
-  // Tablet design 31: the list on the left; on the right, what this device
-  // keeps for itself. Every group stays on screen, so nothing hides behind a tap.
-  if (wide) {
-    return (
-      <section aria-label="Settings" className="settings settings-split">
-        <div className="settings-list">
-          {topRows}
-          {moreRows}
-          <DeleteEverything device={device} />
-        </div>
-        <div className="settings-detail">
-          <h2 className="settings-detail-title">Battery and location</h2>
-          <p className="settings-detail-sub">These settings are for this {deviceWord()}. Other devices keep their own.</p>
-          {switchBlock}
-          <h3 className="settings-why">Why it’s set up this way</h3>
-          <p className="settings-why-text">Finding your position and looking for other devices use the most battery. {APP_NAME} does neither until you ask, unless you turn off Location only when I tap.</p>
-          <ColourChoice />
-          {accountRow}
-          {facts}
-          {testing}
-          {footer}
-        </div>
-      </section>
-    )
-  }
-
+  // One tree for both shapes, so turning a tablet keeps an open question or
+  // message. Tablet design 31: the list on the left; on the right, what this
+  // device keeps for itself, so nothing hides behind a tap. On a phone the two
+  // columns fall away and CSS puts the groups in one column: the top rows,
+  // the switches, the other rows, then the rest.
   return (
-    <section aria-label="Settings" className="settings">
-      {topRows}
-      {switchBlock}
-      {moreRows}
-      <DeleteEverything device={device} />
-      <ColourChoice />
-      {accountRow}
-      {facts}
-      {testing}
-      {footer}
+    <section aria-label="Settings" className={`settings${wide ? " settings-split" : " settings-column"}`}>
+      <div className="settings-list">
+        {topRows}
+        {moreRows}
+        <DeleteEverything device={device} />
+      </div>
+      <div className="settings-detail">
+        <h2 className="settings-detail-title">Battery and location</h2>
+        <p className="settings-detail-sub">These settings are for this {deviceWord()}. Other devices keep their own.</p>
+        {switchBlock}
+        <h3 className="settings-why">Why it’s set up this way</h3>
+        <p className="settings-why-text">Finding your position and looking for other devices use the most battery. {APP_NAME} does neither until you ask, unless you turn off Location only when I tap.</p>
+        <ColourChoice />
+        {accountRow}
+        {facts}
+        {testing}
+        {footer}
+      </div>
     </section>
   )
 }
