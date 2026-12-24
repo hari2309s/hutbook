@@ -73,7 +73,7 @@ export function Settings({ device, visible }: { device: Device; visible: boolean
 
   const top: [string, string, string][] = [
     [name || "Your name", lock.on ? "Name, app locked" : "Name and app lock", hrefFor("name")],
-    ["Way back in", setup.recoverySavedAt ? `File saved ${ago(setup.recoverySavedAt)}` : "Not saved yet", hrefFor("recovery")],
+    ["Way back in", setup.recoverySavedAt ? `File passed on ${ago(setup.recoverySavedAt)}` : "No file yet", hrefFor("recovery")],
     ["Trusted contact", card?.callName || "Not set", hrefFor("card")],
     ["Emergency card", cardEmpty(card) ? "Fill it in" : "Open", hrefFor("card")],
   ]
