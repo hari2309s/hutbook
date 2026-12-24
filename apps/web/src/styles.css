@@ -246,6 +246,12 @@ code {
   overflow-wrap: break-word;
 }
 
+/* Focus moves to the headline on a new screen, for screen readers: no ring. */
+h1[tabindex="-1"]:focus,
+h1[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
 /* Longer headlines are set smaller, as in the designs. */
 .headline[data-size="s"] {
   font-size: 54px;
