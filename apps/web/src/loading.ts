@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import type { Device, Opening } from "./sync/device.js"
+import { words } from "./errorWords.js"
 
 // The screens and this phone's storage, loaded after the first frame. They
 // bring Automerge, and its WASM (about 7 MB) takes a while to compile on a
@@ -32,7 +33,7 @@ export function useLoaded(): Opening<Loaded> {
     let cancelled = false
     load().then(
       (value) => !cancelled && setResult({ state: "open", value }),
-      (e: unknown) => !cancelled && setResult({ state: "failed", error: e instanceof Error ? e.message : String(e) }),
+      (e: unknown) => !cancelled && setResult({ state: "failed", error: words(e) }),
     )
     return () => {
       cancelled = true

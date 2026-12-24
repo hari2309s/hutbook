@@ -62,10 +62,10 @@ export function PairPanel() {
             void getDevice().then(startArrivals)
           }
           if (s === "closed") stopArrivals()
-          if (s === "closed") updateAttempt(attempt.id, { status: "closed", ...(adapter.error && { error: adapter.error.message }) })
+          if (s === "closed") updateAttempt(attempt.id, { status: "closed", ...(adapter.error && { error: words(adapter.error) }) })
         })
       },
-      (e: Error) => updateAttempt(attempt.id, { status: "failed", error: e.message }),
+      (e: unknown) => updateAttempt(attempt.id, { status: "failed", error: words(e) }),
     )
   }
 
