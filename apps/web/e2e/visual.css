@@ -1,0 +1,6 @@
+/* Applied only while a whole-page screenshot is taken (e2e/visual.spec.ts).
+   The bottom menu is fixed, so on a long page it would sit over the middle.
+   It has a picture of its own. */
+.bottom-nav {
+  visibility: hidden !important;
+}
