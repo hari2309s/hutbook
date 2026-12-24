@@ -7,7 +7,7 @@ import type { Device } from "../sync/device.js"
 import { keep } from "../sync/saving.js"
 import { useSetup } from "../platform/setup.js"
 import { hrefFor } from "../nav.js"
-import { archiveTrip, useDoc, useMyTrips } from "../sync/trips.js"
+import { archiveTrip, useDoc, useTripLists } from "../sync/trips.js"
 import { formatDay, formatDayNumber, formatMonthShort, formatRange, formatWeekday, todayString, tripWhen, type TripWhen } from "./format.js"
 import { OpenTripFile, SaveAllTrips } from "./TripFiles.js"
 import { Overview } from "../maps/Overview.js"
@@ -21,14 +21,15 @@ import { deviceWord } from "../deviceWord.js"
 // the top shows every trip's places.
 
 export function Home({ device }: { device: Device }) {
-  const trips = useMyTrips(device)
+  const lists = useTripLists(device)
   const setup = useSetup()
   const personal = useDoc<PersonalDoc>(device.personal)
 
-  if (trips.state === "opening") return null
-  if (trips.state === "failed") return <p className="alert">{trips.error}</p>
+  if (lists.state === "opening") return null
+  if (lists.state === "failed") return <p className="alert">{lists.error}</p>
 
-  const active = trips.value.filter((t) => !t.archived)
+  const active = lists.value.trips.filter((t) => !t.archived)
+  const unreadable = lists.value.unreadable.length > 0 && <UnreadableTrips count={lists.value.unreadable.length} />
   const archivedCount = personal ? archivedTrips(personal).length : 0
   // Under way and coming up first, the soonest on top; then trips with no
   // dates; past trips last, the latest on top.
@@ -58,6 +59,7 @@ export function Home({ device }: { device: Device }) {
           </button>
           <OpenTripFile device={device} label="I have an invite" />
         </div>
+        {unreadable}
         {archivedList}
       </motion.section>
     )
@@ -81,6 +83,7 @@ export function Home({ device }: { device: Device }) {
           <TripRow key={id} id={id} plan={plan} label={timing.label} when={timing.when} me={device.identity.deviceId} n={n} next={id === nextId} />
         ))}
       </ul>
+      {unreadable}
       <StoredLine className="home-saved" />
       <div className="stack">
         <button className="button" onClick={() => goTo("new")}>
@@ -92,6 +95,34 @@ export function Home({ device }: { device: Device }) {
       {archivedList}
       {next && <NextCard id={next.id} plan={next.plan} me={device.identity.deviceId} now={next.timing.when === "now"} />}
     </section>
+  )
+}
+
+/**
+ * Trips on this phone that fail the load check (sync/trips.ts), said in one
+ * quiet line rather than left out without a word. Tapping it says what can
+ * be done. The trips themselves are kept as they are: never changed or deleted.
+ */
+function UnreadableTrips({ count }: { count: number }) {
+  const device = deviceWord()
+  const words =
+    count === 1
+      ? {
+          line: `1 trip on this ${device} can’t be read.`,
+          kept: `Something in it is broken, so it’s left out rather than shown wrong. It stays on this ${device} as it is. Nothing is changed or deleted, and a new recovery file keeps it too.`,
+          help: "If someone shared it with you, ask whether it opens for them, and check you both have the latest app. Once it’s put right, it comes back here by itself the next time you sync.",
+        }
+      : {
+          line: `${count} trips on this ${device} can’t be read.`,
+          kept: `Something in them is broken, so they’re left out rather than shown wrong. They stay on this ${device} as they are. Nothing is changed or deleted, and a new recovery file keeps them too.`,
+          help: "If someone shared them with you, ask whether those trips open for them, and check you both have the latest app. Once they’re put right, they come back here by themselves the next time you sync.",
+        }
+  return (
+    <details className="home-unreadable">
+      <summary>{words.line}</summary>
+      <p>{words.kept}</p>
+      <p>{words.help}</p>
+    </details>
   )
 }
 
@@ -108,10 +139,11 @@ function ArchivedTrips({ device, count }: { device: Device; count: number }) {
 
 function ArchivedList({ device }: { device: Device }) {
   const [error, setError] = useState("")
-  const trips = useMyTrips(device, { archived: true })
+  const lists = useTripLists(device, { archived: true })
   const personal = useDoc<PersonalDoc>(device.personal)
-  if (trips.state !== "open" || !personal) return null
-  const plans = new Map(trips.value.map((t) => [t.id, t.plan]))
+  if (lists.state !== "open" || !personal) return null
+  const plans = new Map(lists.value.trips.map((t) => [t.id, t.plan]))
+  const unreadable = new Set(lists.value.unreadable)
   const restore = (id: string) => {
     setError("")
     void keep(archiveTrip(device, id, false), setError)
@@ -126,7 +158,7 @@ function ArchivedList({ device }: { device: Device }) {
       <ul className="plain-list">
         {archivedTrips(personal).map(({ id }) => (
           <li key={id} className="archived-row">
-            <span>{plans.get(id)?.name ?? `A trip not on this ${deviceWord()}`}</span>
+            <span>{plans.get(id)?.name ?? (unreadable.has(id) ? `A trip this ${deviceWord()} can’t read` : `A trip not on this ${deviceWord()}`)}</span>
             <button type="button" className="outline-button" onClick={() => restore(id)}>
               Bring back
             </button>
