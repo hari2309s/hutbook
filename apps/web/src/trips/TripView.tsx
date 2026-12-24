@@ -22,7 +22,7 @@ import { appear, expand } from "../motion.js"
 import { batteryHref, checkInHref, climbHref, clashHref, goTo, historyHref, ideasHref, inviteHref, storyHref, driveHref, moneyHref, packingHref, peopleHref, guestsHref, tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
-import { trackSave } from "../sync/saving.js"
+import { couldntStore, keep, trackSave } from "../sync/saving.js"
 import { countLabel, formatDay, formatDayNumber, formatLongDay, formatMidDay, formatWeekday, todayString, whoAdded } from "./format.js"
 import { ShareTrip } from "./TripFiles.js"
 import { TripMap } from "../maps/TripMap.js"
@@ -259,9 +259,15 @@ function TripDetails({ device, tripId, handle, plan }: { device: Device; tripId:
   const [open, setOpen] = useState(false)
   const [f, set] = useState<TripFields>(() => fromPlan(plan))
   const [error, setError] = useState("")
+  // The details as they were when the form opened. Saving writes only what
+  // changed since, so someone else's change made meanwhile isn't put back.
+  const opened = useRef<TripFields>(f)
 
   useEffect(() => {
-    if (open) set(fromPlan(plan))
+    if (!open) return
+    const now = fromPlan(plan)
+    opened.current = now
+    set(now)
     // Fill the form when it opens, not on every remote change while typing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
@@ -271,13 +277,18 @@ function TripDetails({ device, tripId, handle, plan }: { device: Device; tripId:
     const checked = checkFields(f)
     if ("error" in checked) return setError(checked.error)
     setError("")
-    void changePlan(handle, (d) => {
-      setPlanName(tripName(f))(d)
-      setPlanDates(checked.dates)(d)
-      setPlanWhere(f.where)(d)
-      for (const k of TRIP_KINDS) setTripKind(k, f.kinds.includes(k))(d)
-    })
-    setOpen(false)
+    const was = opened.current
+    // Close only once it is stored: the error shows only while it is open.
+    void keep(
+      changePlan(handle, (d) => {
+        if (tripName(f) !== tripName(was)) setPlanName(tripName(f))(d)
+        if (f.start !== was.start || f.end !== was.end) setPlanDates(checked.dates)(d)
+        if (JSON.stringify(f.where) !== JSON.stringify(was.where)) setPlanWhere(f.where)(d)
+        for (const k of TRIP_KINDS) if (f.kinds.includes(k) !== was.kinds.includes(k)) setTripKind(k, f.kinds.includes(k))(d)
+      }),
+      setError,
+      `${couldntStore()} Nothing was changed.`,
+    ).then((ok) => ok && setOpen(false))
   }
 
   return (
@@ -301,8 +312,8 @@ function TripDetails({ device, tripId, handle, plan }: { device: Device; tripId:
             type="button"
             className="text-button wide underline"
             onClick={async () => {
-              await trackSave(device.personal.change(setTripArchived(tripId, true)))
-              goTo("trips")
+              setError("")
+              if (await keep(trackSave(device.personal.change(setTripArchived(tripId, true))), setError, `${couldntStore()} The trip is still in your list.`)) goTo("trips")
             }}
           >
             Archive this trip

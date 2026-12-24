@@ -21,7 +21,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useState } from "react"
 import { appear, expand, press, settle } from "../motion.js"
 import type { Device } from "../sync/device.js"
-import { useSavesPending } from "../sync/saving.js"
+import { keep, saveLine, useSaveState } from "../sync/saving.js"
 import { changePlan, noteMyName, useDoc, usePlan } from "../sync/trips.js"
 import { formatDay, formatMidDay, KIND_WORDS, whoAdded } from "./format.js"
 import { PlaceInput } from "../places/PlaceInput.js"
@@ -46,14 +46,18 @@ export function DayView({ device, tripId, day }: { device: Device; tripId: strin
 function DayBody({ device, tripId, handle, day }: { device: Device; tripId: string; handle: DocHandle<PlanDoc, any>; day: string | null }) {
   const plan = useDoc<PlanDoc>(handle)
   useEffect(() => noteMyName(device, handle), [device, handle])
-  const saving = useSavesPending()
+  const saving = useSaveState()
+  const [error, setError] = useState("")
   if (!plan) return null
 
   const items = itemsOn(plan, day)
   const stops = day ? placedStops(plan, day) : []
   const archived = archivedPlanItems(plan).filter((i) => i.slot.day === day)
   const me = device.identity.deviceId
-  const change = (fn: (d: PlanDoc) => void) => void changePlan(handle, fn)
+  const change = (fn: (d: PlanDoc) => void) => {
+    setError("")
+    void keep(changePlan(handle, fn), setError)
+  }
   const outside = day !== null && !tripDays(plan).includes(day)
 
   return (
@@ -130,8 +134,13 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
       <a className="text-button wide underline" href={addHref(tripId, day)}>
         Or write it any way you like
       </a>
-      <p className="saving" aria-live="polite">
-        {saving ? `Saving on this ${deviceWord()}…` : ""}
+      {error && (
+        <p className="error-text" role="alert">
+          {error}
+        </p>
+      )}
+      <p className={saving.failedAt ? "saving error-text" : "saving"} aria-live="polite">
+        {saving.failedAt || saving.pending > 0 ? saveLine(saving) : ""}
       </p>
       <p className="day-note">Times are your plan, not a live timetable.</p>
 

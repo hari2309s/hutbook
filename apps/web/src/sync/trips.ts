@@ -193,6 +193,7 @@ export function useMyTrips(device: Device, { archived = false }: { archived?: bo
 export function noteMyName(device: Device, handle: DocHandle<PlanDoc, any>) {
   const name = device.identity.displayName
   if (name && handle.doc().members[device.identity.deviceId]?.name !== name) {
-    void changePlan(handle, setPlanMemberName(device.identity.deviceId, name))
+    // Nobody asked for this: a failure shows in the save line, not here.
+    void changePlan(handle, setPlanMemberName(device.identity.deviceId, name)).catch(() => undefined)
   }
 }

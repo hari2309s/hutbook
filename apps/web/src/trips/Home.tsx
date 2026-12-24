@@ -4,7 +4,7 @@ import { useState } from "react"
 import { appear, stagger } from "../motion.js"
 import { goTo, tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
-import { trackSave } from "../sync/saving.js"
+import { keep, saveLine, trackSave, useSaveState } from "../sync/saving.js"
 import { useSetup } from "../platform/setup.js"
 import { hrefFor } from "../nav.js"
 import { useDoc, useMyTrips } from "../sync/trips.js"
@@ -80,16 +80,7 @@ export function Home({ device }: { device: Device }) {
           <TripRow key={id} id={id} plan={plan} label={timing.label} when={timing.when} me={device.identity.deviceId} n={n} next={id === nextId} />
         ))}
       </ul>
-      <p className="home-saved">
-        Saved on this {deviceWord()}.{" "}
-        {setup.recoverySavedAt ? (
-          `Last backup ${backupWhen(setup.recoverySavedAt)}.`
-        ) : (
-          <>
-            No backup yet. <a href={hrefFor("recovery")}>Save a recovery file</a>
-          </>
-        )}
-      </p>
+      <StoredLine className="home-saved" />
       <div className="stack">
         <button className="button" onClick={() => goTo("new")}>
           Plan a trip
@@ -115,22 +106,33 @@ function ArchivedTrips({ device, count }: { device: Device; count: number }) {
 }
 
 function ArchivedList({ device }: { device: Device }) {
+  const [error, setError] = useState("")
   const trips = useMyTrips(device, { archived: true })
   const personal = useDoc<PersonalDoc>(device.personal)
   if (trips.state !== "open" || !personal) return null
   const plans = new Map(trips.value.map((t) => [t.id, t.plan]))
-  const restore = (id: string) => void trackSave(device.personal.change(setTripArchived(id, false)))
+  const restore = (id: string) => {
+    setError("")
+    void keep(trackSave(device.personal.change(setTripArchived(id, false))), setError)
+  }
   return (
-    <ul className="plain-list">
-      {archivedTrips(personal).map(({ id }) => (
-        <li key={id} className="archived-row">
-          <span>{plans.get(id)?.name ?? `A trip not on this ${deviceWord()}`}</span>
-          <button type="button" className="outline-button" onClick={() => restore(id)}>
-            Bring back
-          </button>
-        </li>
-      ))}
-    </ul>
+    <>
+      {error && (
+        <p className="error-text" role="alert">
+          {error}
+        </p>
+      )}
+      <ul className="plain-list">
+        {archivedTrips(personal).map(({ id }) => (
+          <li key={id} className="archived-row">
+            <span>{plans.get(id)?.name ?? `A trip not on this ${deviceWord()}`}</span>
+            <button type="button" className="outline-button" onClick={() => restore(id)}>
+              Bring back
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
   )
 }
 
@@ -154,6 +156,28 @@ function NextCard({ id, plan, me, now }: { id: string; plan: PlanDoc; me: string
         Open
       </a>
     </motion.aside>
+  )
+}
+
+/**
+ * What is stored where, under the trips and in the tablet's side menu: how
+ * saving on this device really stands, then the last recovery file. The app
+ * only knows that file was passed on, not where it ended up.
+ */
+export function StoredLine({ className }: { className: string }) {
+  const saving = useSaveState()
+  const setup = useSetup()
+  return (
+    <p className={saving.failedAt ? `${className} error-text` : className} role="status">
+      {saveLine(saving)}{" "}
+      {setup.recoverySavedAt ? (
+        `Last recovery file passed on ${backupWhen(setup.recoverySavedAt)}.`
+      ) : (
+        <>
+          No backup yet. <a href={hrefFor("recovery")}>Save a recovery file</a>
+        </>
+      )}
+    </p>
   )
 }
 

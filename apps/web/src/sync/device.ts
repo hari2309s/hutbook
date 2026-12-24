@@ -47,7 +47,8 @@ async function openDevice() {
   const setup = await loadSetup(slot)
   // When the app goes to the background (or the page is closing), push any
   // pending writes to storage now. Best effort: the browser may not wait.
-  const flush = () => void repo.flush().catch(() => undefined)
+  // A failure is tracked, so the screen stops saying "Saved".
+  const flush = () => void trackSave(repo.flush()).catch(() => undefined)
   document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && flush())
   addEventListener("pagehide", flush)
   const device = { slot, identity, backend, repo, list, personal, persistence, firstSetup: setup }

@@ -25,6 +25,7 @@ import type { Device } from "../sync/device.js"
 import { planAt, planSteps } from "../sync/history.js"
 import { addTicket, FileTooBig } from "../sync/tickets.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
+import { keep } from "../sync/saving.js"
 import { describe } from "./historyWords.js"
 import { nameOf } from "./money.js"
 import { formatDayNumber, formatWeekday } from "./format.js"
@@ -72,13 +73,22 @@ function StopForm({
   item: PlanItem
 }) {
   const me = device.identity.deviceId
-  const [text, setText] = useState(item.text)
-  const [day, setDay] = useState<string | null>(item.slot.day)
-  const [from, setFrom] = useState(item.time?.local.slice(-5) ?? "")
-  const [to, setTo] = useState(item.until?.local.slice(-5) ?? "")
+  // The stop as it was when this screen opened. Saving compares against it.
+  const [opened] = useState(() => ({
+    text: item.text,
+    day: item.slot.day,
+    from: item.time?.local.slice(-5) ?? "",
+    to: item.until?.local.slice(-5) ?? "",
+    place: item.place ?? null,
+    note: item.note ?? "",
+  }))
+  const [text, setText] = useState(opened.text)
+  const [day, setDay] = useState<string | null>(opened.day)
+  const [from, setFrom] = useState(opened.from)
+  const [to, setTo] = useState(opened.to)
   const [where, setWhere] = useState(item.place?.name ?? "")
-  const [place, setPlace] = useState<Place | null>(item.place ?? null)
-  const [note, setNote] = useState(item.note ?? "")
+  const [place, setPlace] = useState<Place | null>(opened.place)
+  const [note, setNote] = useState(opened.note)
   const [idea, setIdea] = useState("")
   const [error, setError] = useState("")
   const [file, setFile] = useState<"idle" | "saving" | "saved" | "too big" | "failed">("idle")
@@ -93,19 +103,29 @@ function StopForm({
   }
   const save = async () => {
     setError("")
+    // Write only what was changed here, against the stop as it was when this
+    // screen opened. Else someone else's change made meanwhile (say the time,
+    // when only the note was changed here) would be quietly put back.
+    const was = opened
     try {
       await changePlan(handle, (d) => {
-        setItemText(item.id, text)(d)
-        if (day !== item.slot.day) moveToSlot(item.id, day, Number.MAX_SAFE_INTEGER)(d)
-        setItemTime(item.id, from ? { local: from, tz } : null)(d)
-        setItemUntil(item.id, to ? { local: to, tz } : null)(d)
-        setItemPlace(item.id, place)(d)
-        setItemNote(item.id, note.trim() ? note : "")(d)
+        if (text !== was.text) setItemText(item.id, text)(d)
+        if (day !== was.day && day !== d.items[item.id]?.slot.day) moveToSlot(item.id, day, Number.MAX_SAFE_INTEGER)(d)
+        if (from !== was.from) setItemTime(item.id, from ? { local: from, tz } : null)(d)
+        if (to !== was.to) setItemUntil(item.id, to ? { local: to, tz } : null)(d)
+        if (JSON.stringify(place) !== JSON.stringify(was.place)) setItemPlace(item.id, place)(d)
+        if (note !== was.note) setItemNote(item.id, note.trim() ? note : "")(d)
       })
       navigate(day === null ? tripHref(tripId, "none") : tripHref(tripId, day))
     } catch {
       setError(`This ${deviceWord()} couldn’t store that. Nothing was changed.`)
     }
+  }
+
+  // One-tap changes outside "Save changes": stored at once, or said why not.
+  const tap = (fn: (d: PlanDoc) => void) => {
+    setError("")
+    void keep(changePlan(handle, fn), setError)
   }
 
   const index = itemsOn(plan, item.slot.day).findIndex((i) => i.id === item.id)
@@ -188,7 +208,7 @@ function StopForm({
             <span>
               {o.text} <span className="row-sub">{nameOf(plan, o.by, me)}</span>
             </span>
-            <button type="button" className="outline-button" onClick={() => void changePlan(handle, setOptionArchived(item.id, o.id, true))}>
+            <button type="button" className="outline-button" onClick={() => tap(setOptionArchived(item.id, o.id, true))}>
               Take off
             </button>
           </div>
@@ -245,10 +265,10 @@ function StopForm({
 
       {count > 1 && (
         <div className="button-row stop-order">
-          <button type="button" className="outline-button" disabled={index <= 0} onClick={() => void changePlan(handle, moveToSlot(item.id, item.slot.day, index - 1))}>
+          <button type="button" className="outline-button" disabled={index <= 0} onClick={() => tap(moveToSlot(item.id, item.slot.day, index - 1))}>
             Earlier in the day
           </button>
-          <button type="button" className="outline-button" disabled={index >= count - 1} onClick={() => void changePlan(handle, moveToSlot(item.id, item.slot.day, index + 1))}>
+          <button type="button" className="outline-button" disabled={index >= count - 1} onClick={() => tap(moveToSlot(item.id, item.slot.day, index + 1))}>
             Later in the day
           </button>
         </div>
