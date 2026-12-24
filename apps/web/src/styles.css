@@ -1604,6 +1604,11 @@ h1[tabindex="-1"]:focus-visible {
   background: var(--light);
 }
 
+/* The suggestion the arrow keys are on. */
+.suggestion[aria-selected="true"] {
+  background: var(--highlight);
+}
+
 .suggestion-name {
   display: block;
   font-size: 17px;
