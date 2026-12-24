@@ -281,7 +281,7 @@ function Row(props: {
 }
 
 /** The checkbox from the packing design: slate fill and a tick that draws in. */
-function Tick({ on }: { on: boolean }) {
+export function Tick({ on }: { on: boolean }) {
   const c = usePalette()
   return (
     <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">

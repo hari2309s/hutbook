@@ -19,7 +19,7 @@ const TOP = ["name", "dates", "where", "kinds"] as const
 /** Collections of things that are archived, never removed. */
 const ARCHIVED = new Set(["items", "packing", "companions"])
 /** Fields that are one entry per person or per file: undone key by key. */
-const PER_KEY = new Set(["votes", "claims", "files"])
+const PER_KEY = new Set(["votes", "claims", "files", "options", "picks"])
 
 const json = (v: Json) => JSON.stringify(v ?? null)
 const eq = (a: Json, b: Json) => json(a) === json(b)
