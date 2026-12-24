@@ -30,6 +30,8 @@ On the `map-jobs` branch. None of it is wired in yet:
 - `apps/web/src/DownloadNotice.tsx`: the notice and the side-menu line, with their CSS at the end of `styles.css`.
 - `apps/web/scripts/pmtiles-fixture.ts`: the PMTiles test-file generator.
 
+**24 December 2026, later:** wired in on the `map-runner` branch: the download manager (`maps/jobs/runner.ts`), Web Locks and BroadcastChannel, the frame notices, the side-menu line, the screens' wording, and the browser tests (steps 5 to 9, and 11). Step 10 is not approved, so the mobile-data hold reads no connection type yet. Differences from this plan are listed under D37 in `docs/DECISIONS.md`.
+
 The plan below was written before any of that was built, and is kept as it was. It is based on main at eab4393, and on the `fix-maps-2` branch at a22a845 (that worktree has no uncommitted changes).
 
 ## 0. What the code does today

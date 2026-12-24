@@ -123,7 +123,7 @@ Trips export as one plain web page: no script, no network, system fonts, readabl
 - **Drawing:** our own style, in the app's colours only. Water is a pale grey-green with a darker edge, never blue. Rivers have their own grey line and italic labels. Paths are dashed. The saved area's edge is a dashed outline. The source and build date show under every map.
 - **Labels** use Noto Sans glyphs (OFL) bundled from Protomaps' assets: Latin, Greek and Cyrillic. This departs from "Overpass for everything": MapLibre needs glyphs in its own format, and building them from Overpass needs a separate tool. Labels in other scripts don't draw.
 - **Where am I:** one GPS reading per tap (`Location` interface), never a watch. It shows the source, time and accuracy, and warns when the position is outside the saved map. No distances: the architecture asks for distance along the trail, which needs trails we don't route yet.
-- **Note, 24 December 2026 (D37):** downloads still stop when the app goes to the background. Once D37 is wired in, a stopped area file carries on by itself when you open the app again, instead of "Open this screen again to carry on".
+- **Note, 24 December 2026 (D37):** downloads still stop when the app goes to the background. A stopped area file now carries on by itself when the app is back in front, opens again, or the internet returns. Offline maps rows have a Carry on button.
 
 ## D14. Save the map around any trip
 
@@ -136,7 +136,7 @@ A trip with places offers "Save the map for this trip". The app takes a box arou
 - **On the phone:** each tile is stored with the area's progress in one step, so "N of M parts" never runs ahead of what's stored. Before calling the map complete, the app checks every tile is really stored. Saving carries on from what's stored, and starts again if the box or the build changed, so one map never mixes two dates.
 - **Limits:** at most 6,000 tiles (about 150 km² at street level). Larger trips are refused, not trimmed. Saving stops when the app goes to the background.
 - **Drawing:** a missing tile draws as empty, never invented. Places outside the saved box are counted under the map.
-- **Note, 24 December 2026 (D37):** saving still stops when the app goes to the background. Once D37 is wired in, it carries on by itself when you open the app again, instead of "Open this screen again to carry on". The check (design 50) then runs even if you have left the save-map screen.
+- **Note, 24 December 2026 (D37):** saving still stops when the app goes to the background. It now carries on by itself when the app is back in front, opens again, or the internet returns. The check (design 50) runs even if you have left the save-map screen, and a map saved in full but never checked is checked when the app opens.
 
 ## D15. Offline check on each trip, and the emergency page as a draft
 
@@ -404,7 +404,7 @@ Recommended, 24 December 2026. Fixes a sharing hole found in review. Four follow
 
 ## D37. Map downloads carry on across screens, and tell you when they end
 
-*24 December 2026. Agreed by the owner: every recommendation in `docs/plans/background-map-downloads.md`, plus "use nice and smooth animations". Being built: so far the pieces, not wired in.*
+*24 December 2026. Agreed by the owner: every recommendation in `docs/plans/background-map-downloads.md`, plus "use nice and smooth animations". Built and wired in on 24 December 2026, except the mobile-data hold (see below).*
 
 - **What:**
   - Saving a trip map or an area file no longer depends on the screen that started it. One download manager outside the screens runs them, one at a time. The others wait their turn, first asked, first served.
@@ -414,7 +414,7 @@ Recommended, 24 December 2026. Fixes a sharing hole found in review. Four follow
   - A notice says how it ended: ready, stopped, full or damaged. The notice stays, after a reload too, until you tap OK or open that map.
 - **What it holds back:**
   - Nothing carries on by itself in Stretch mode (D23). A tap still works.
-  - On known mobile data (Chromium only, `navigator.connection`), a download with more than 100 MB left, or an unknown amount, waits for a tap.
+  - On known mobile data (Chromium only, `navigator.connection`), a download with more than 100 MB left, or an unknown amount, waits for a tap. **Not switched on yet:** the download manager supports it and its tests cover it, but it reads no connection type until plan step 10 is approved. Until then the Wi-Fi question before a big first download (design 48) is the only guard.
   - A failure while the phone says it's online (a Wi-Fi login page, say) needs a tap. It also gets one more try each time the app comes back, never a loop.
 - **What stays:** downloads still stop when the app goes to the background (D13, D14). Phones freeze or suspend hidden pages, and iPhones fail the fetches on return, so carrying on while hidden would be a promise we couldn't keep. When the page comes back, the state comes from what really happened, never "Saving…" for a download the browser had stopped (rule 2).
 - **How:**
@@ -436,6 +436,12 @@ Recommended, 24 December 2026. Fixes a sharing hole found in review. Four follow
   - A download still needs the app open and in front.
   - A trip map whose list of parts was never stored can't carry on after a reload. It has to be chosen again.
 - **Not checked:** on real phones (see the plan's checklist). Web Locks between an installed app and a browser tab, and freezing without a hide event.
+- **Found while building:**
+  - A window that isn't downloading passes its taps (Pause, Carry on, Remove, OK) to the one that is, through the BroadcastChannel. In the moment one window lets the lock go, a tap in another can be lost; tapping again works.
+  - An ending seen on the map's own screen counts as seen, so it is forgotten the next time the app opens. A failed area file then needs its list fetched again to carry on (Carry on in Offline maps does that).
+  - pmtiles reads a trip map's header without the stop signal, so each tile fetch now ends as soon as the download is stopped, or Pause and Remove waited for a hung request.
+  - The room left below each screen for the notices is measured as they come and go, not guessed.
+  - The first script grew from about 223 kB to about 229 kB (71 kB gzipped) with the notices in the frame. A browser test fails above 230 KiB, or if it ever mentions maplibre, pmtiles or automerge; a unit test fails on any value import of those, or of core's main entry, from the modules it loads.
 
 ## D38. Map colours as drawn, unreadable trips said, and "Not saved" until reopened
 
