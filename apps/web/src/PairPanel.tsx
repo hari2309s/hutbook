@@ -2,7 +2,7 @@ import { joinPairing, startPairing, type PeerLink } from "@hutbook/webrtc"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useRef, useState } from "react"
 import { appear, expand, quick, settle } from "./motion.js"
-import { hrefFor } from "./nav.js"
+import { gettingHref, hrefFor } from "./nav.js"
 import { withCameraOn } from "./platform/camera.js"
 import { QrCode } from "./qr/QrCode.js"
 import { Scanner } from "./qr/Scanner.js"
@@ -316,6 +316,15 @@ function SyncingView({ arrivals, peer }: { arrivals: Syncing; peer: string }) {
       ) : (
         <p className="hint">{From}’s changes show here as they arrive. If both phones already had the same, nothing comes.</p>
       )}
+      {arrivals.fresh.map((id) => {
+        const name = arrivals.recent.find((a) => a.tripId === id)?.trip
+        return (
+          <a key={id} className="check-link syncing-new" href={gettingHref(id)}>
+            <span className="row-name">{name ? `${name} is new to this phone` : "A trip new to this phone is arriving"}</span>
+            <span className="row-sub">See it arrive, step by step</span>
+          </a>
+        )
+      })}
       {arrivals.count > 0 && <p className="hint">What has arrived is on this phone now. Stop here saves it before closing.</p>}
     </div>
   )

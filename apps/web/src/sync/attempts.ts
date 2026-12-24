@@ -41,6 +41,11 @@ export function updateAttempt(id: number, patch: Partial<Attempt>) {
   emit()
 }
 
+/** Closes every link to another phone. Save what arrived first (repo.flush). */
+export function closeLinks() {
+  for (const a of attempts) a.link.close()
+}
+
 export const DROPPED_IN_BACKGROUND = "The link dropped while the app was in the background. Start again to sync."
 
 /**
