@@ -11,6 +11,7 @@ import {
   tripDays,
   type PlanChange,
   type PlanDoc,
+  tripPeople,
 } from "@hutbook/core"
 import type { DocHandle } from "@automerge/automerge-repo"
 import { AnimatePresence, motion } from "motion/react"
@@ -21,7 +22,7 @@ import type { Device } from "../sync/device.js"
 import { openTripPage } from "../sync/exportPage.js"
 import { changePlan, createTrip, openPlan, useDoc, usePlan } from "../sync/trips.js"
 import { formatDay, formatDayNumber, formatRange, formatWeekday } from "./format.js"
-import { listWords, nameOf, tripPeople, ways } from "./money.js"
+import { listWords, nameOf, ways } from "./money.js"
 import { Headline } from "../Headline.js"
 import { useLyingDown } from "../lyingDown.js"
 import { Overview } from "../maps/Overview.js"

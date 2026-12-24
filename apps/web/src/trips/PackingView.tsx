@@ -1,4 +1,4 @@
-import { addCompanion, addPackItem, companions, packItems, setPackArchived, setPacked, type PackItem, type PlanChange, type PlanDoc } from "@hutbook/core"
+import { addCompanion, addPackItem, tripPeople, companions, packItems, setPackArchived, setPacked, type PackItem, type PlanChange, type PlanDoc } from "@hutbook/core"
 import type { DocHandle } from "@automerge/automerge-repo"
 import { AnimatePresence, motion } from "motion/react"
 import { useState } from "react"
@@ -7,7 +7,7 @@ import { usePalette } from "../platform/theme.js"
 import type { Device } from "../sync/device.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
 import { formatDay } from "./format.js"
-import { listWords, nameOf, tripPeople } from "./money.js"
+import { listWords, nameOf } from "./money.js"
 import { Headline } from "../Headline.js"
 
 // Design 12: what to pack, grouped by who brings it. Someone without a phone
