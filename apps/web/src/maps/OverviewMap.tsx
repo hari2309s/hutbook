@@ -6,6 +6,7 @@ import { useLayoutEffect, useRef } from "react"
 import { goToTrip } from "../nav.js"
 import { mapColours } from "./style.js"
 import { addLabels } from "./labels.js"
+import { moveTo, park, takeAway } from "./parking.js"
 import { useTheme } from "../platform/theme.js"
 import { clock, lastPosition, locate, useMyPosition } from "./myPosition.js"
 
@@ -66,8 +67,6 @@ type Live = {
 
 /** The kept map, if one was made. A second one is made only if two screens show a map at once. */
 let kept: Live | undefined
-/** Where the kept map waits between screens: off screen, at the size it was shown. */
-let parking: HTMLDivElement | undefined
 
 const START = { center: [10, 35] as [number, number], zoom: 0.6 }
 
@@ -130,7 +129,7 @@ function makeMap(theme: string): Live {
 
 function drop(live: Live) {
   live.map.remove()
-  live.el.remove()
+  takeAway(live.el)
 }
 
 /** The kept map for this screen if it's free and in this theme; else a new one. */
@@ -145,7 +144,7 @@ function take(box: HTMLDivElement, theme: string): Live {
     }
   }
   live.taken = true
-  box.appendChild(live.el)
+  moveTo(live.el, box)
   // Same size as before, nothing to do; else fit the new box.
   live.map.resize()
   return live
@@ -159,16 +158,7 @@ function release(live: Live) {
   for (const l of live.labels) l.remove()
   live.labels = []
   if (live.ready) for (const k of ["places", "stops", "me"]) (live.map.getSource(k) as GeoJSONSource | undefined)?.setData(empty as never)
-  if (!parking) {
-    parking = document.createElement("div")
-    parking.setAttribute("aria-hidden", "true")
-    Object.assign(parking.style, { position: "fixed", top: "0", left: "-10000px", visibility: "hidden", pointerEvents: "none" })
-    document.body.appendChild(parking)
-  }
-  // Keep its size, so the map isn't resized (and wiped) while it waits.
-  const { width, height } = live.el.getBoundingClientRect()
-  if (width && height) Object.assign(parking.style, { width: `${width}px`, height: `${height}px` })
-  parking.appendChild(live.el)
+  park(live.el)
 }
 
 export default function OverviewMap({ places, stops = [], label, locate: canLocate = true }: { places: OverviewPlace[]; stops?: [number, number][]; label: string; locate?: boolean }) {

@@ -7,7 +7,7 @@ import type { Map as MapLibre } from "maplibre-gl"
 
 export type MapLine = { kind: "route" | "recorded"; coords: [number, number][] }
 
-/** Draws the lines, or redraws them if the map has them already. */
+/** Draws the lines, or redraws them if the map has them already. With none, it makes room for some. */
 export function addLines(m: MapLibre, lines: MapLine[], C: { text: string; muted: string }) {
   const data = {
     type: "FeatureCollection" as const,
@@ -15,7 +15,6 @@ export function addLines(m: MapLibre, lines: MapLine[], C: { text: string; muted
   }
   const src = m.getSource("lines") as { setData?: (d: typeof data) => void } | undefined
   if (src?.setData) return src.setData(data)
-  if (lines.length === 0) return
   m.addSource("lines", { type: "geojson", data })
   m.addLayer({ id: "route", type: "line", source: "lines", filter: ["==", ["get", "kind"], "route"], paint: { "line-color": C.text, "line-width": 2.5 } })
   m.addLayer({
