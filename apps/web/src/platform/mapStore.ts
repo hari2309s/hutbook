@@ -36,6 +36,8 @@ export type SavedArea = {
     list?: string
     /** When every tile was read back and matched what arrived (design 50). */
     checkedAt?: string
+    /** How many parts the last check found damaged or missing, until they are fetched again. */
+    bad?: number
   }
   /** Show "remove it" once this day has passed (design 51), as YYYY-MM-DD. */
   removeAfter?: string

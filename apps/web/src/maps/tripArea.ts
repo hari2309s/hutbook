@@ -134,7 +134,9 @@ export function planArea(kind: "strip" | "area", points: MapPoint[], tracks: { l
     const tiles = tilesFor(bounds)
     return { kind, bounds, tiles, about: "The whole area around the trip’s places", estimate: tiles.length * TYPICAL_TILE }
   }
-  const lines = tracks.length > 0 ? tracks : [points]
+  // Every place gets the strip round it too, so a hut off the day's track is
+  // never inside the outline (which says "covered") with no map there.
+  const lines = tracks.length > 0 ? [...tracks, ...points.map((p) => [p])] : [points]
   // Widen the box so the strip fits at its ends.
   const bounds = widen(boundsAround(all), STRIP_KM)
   const tiles: Tile[] = []
@@ -145,7 +147,7 @@ export function planArea(kind: "strip" | "area", points: MapPoint[], tracks: { l
     if (lines.some((l) => kmToLine(lat, lon, l) <= STRIP_KM + half)) tiles.push([z, x, y])
   }
   const about =
-    tracks.length > 0 ? `A strip about ${STRIP_KM} km each side of your day tracks` : `A strip about ${STRIP_KM} km each side of the straight lines between stops`
+    tracks.length > 0 ? `A strip about ${STRIP_KM} km each side of your day tracks, and round each place` : `A strip about ${STRIP_KM} km each side of the straight lines between stops`
   return { kind, bounds, tiles, about, estimate: tiles.length * TYPICAL_TILE }
 }
 
@@ -175,7 +177,7 @@ export async function saveTripArea(device: Device, id: string, name: string, pla
   if (area && area.tiles?.list !== list) {
     let have = 0
     for (const [z, x, y] of plan.tiles) if (await store.hasTile(id, z, x, y)) have++
-    area = { ...area, about: plan.about, bounds: plan.bounds, complete: false, tiles: { ...area.tiles!, total: plan.tiles.length, done: have, kind: plan.kind, list, checkedAt: undefined } }
+    area = { ...area, about: plan.about, bounds: plan.bounds, complete: false, tiles: { ...area.tiles!, total: plan.tiles.length, done: have, kind: plan.kind, list, checkedAt: undefined, bad: undefined } }
   }
   area ??= {
     id,
@@ -251,7 +253,7 @@ async function fetchTiles(device: Device, start: SavedArea): Promise<void> {
     let missing = 0
     for (const [z, x, y] of list) if (!(await store.hasTile(id, z, x, y))) missing++
     if (missing) throw new Error(`${missing} parts didn’t arrive. Try again to finish.`)
-    current = { ...current, complete: true, bytes: current.stored, tiles: { ...current.tiles!, done: list.length, checkedAt: undefined } }
+    current = { ...current, complete: true, bytes: current.stored, tiles: { ...current.tiles!, done: list.length, checkedAt: undefined, bad: undefined } }
     await store.putArea(current)
     clearDownload(id)
   } catch (e) {
@@ -340,8 +342,12 @@ export async function checkTripArea(device: Device, id: string, onProgress?: (do
     else if (hash !== undefined && hash !== (await fingerprint(bytes))) damaged.push([z, x, y])
     if (i % 50 === 0 || i === list.length - 1) onProgress?.(i + 1, list.length)
   }
-  if (missing.length === 0 && damaged.length === 0) {
-    await store.putArea({ ...area, tiles: { ...area.tiles, checkedAt: new Date().toISOString() } })
+  // Kept, so every screen can say the map isn't ready, not only this one.
+  // Read again first: the area may have changed while its parts were read.
+  const bad = missing.length + damaged.length
+  const now = await store.area(id)
+  if (now?.complete && now.tiles) {
+    await store.putArea({ ...now, tiles: { ...now.tiles, checkedAt: bad ? undefined : new Date().toISOString(), bad: bad || undefined } })
     markChanged()
   }
   return { total: list.length, missing, damaged }
@@ -353,7 +359,7 @@ export async function repairTripArea(device: Device, id: string, tiles: Tile[]):
   const area = await store.area(id)
   if (!area) return
   await store.dropTiles(id, tiles)
-  const back: SavedArea = { ...area, complete: false, tiles: { ...area.tiles!, done: Math.max(0, area.tiles!.done - tiles.length), checkedAt: undefined } }
+  const back: SavedArea = { ...area, complete: false, tiles: { ...area.tiles!, done: Math.max(0, area.tiles!.done - tiles.length), checkedAt: undefined, bad: undefined } }
   await store.putArea(back)
   markChanged()
   await fetchTiles(device, back)

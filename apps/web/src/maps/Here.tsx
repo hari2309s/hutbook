@@ -12,7 +12,7 @@ import { useNetwork } from "../platform/network.js"
 import type { Device } from "../sync/device.js"
 import { useMyTrips } from "../sync/trips.js"
 import { todayString } from "../trips/format.js"
-import { covers, useSavedAreas } from "./areas.js"
+import { usableAt, useSavedAreas } from "./areas.js"
 import { MapVeil } from "./MapVeil.js"
 import { ageWords, clock, lastPosition, locate, useMyPosition } from "./myPosition.js"
 import { TabletMap, TripTabletMap } from "./TabletMap.js"
@@ -33,7 +33,7 @@ export function Here({ device }: { device: Device }) {
   const net = useNetwork()
   const me = useMyPosition()
   const p = lastPosition(me)
-  const area = p ? areas?.find((a) => a.complete && covers(a, p.lat, p.lon)) : undefined
+  const area = p ? usableAt(areas, p.lat, p.lon) : undefined
   // While the map's code loads: its squares already, so the box is never empty.
   const loading = (
     <figure className="map">

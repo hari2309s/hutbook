@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react"
 import { hrefFor, saveMapHref } from "../nav.js"
 import { useNetwork } from "../platform/network.js"
 import type { Device } from "../sync/device.js"
-import { covers, useDownload, useSavedAreas } from "./areas.js"
+import { coverage, covers, isUsable, useDownload, useSavedAreas } from "./areas.js"
 import { savedSquares } from "./tripArea.js"
 import type { MapPoint } from "./MapView.js"
 import { Overview } from "./Overview.js"
@@ -43,8 +43,8 @@ export function TripMap({
   const squares = useSquares(device, partial ? id : undefined, d?.done)
   if (!areas) return <>{between}</>
 
-  const ready = areas.filter((a) => a.complete)
-  const area = ready.find((a) => points.some((p) => covers(a, p.lat, p.lon)))
+  // Only a map that is whole and checked is drawn as the trip's map (rule 2).
+  const { area } = coverage(areas, points)
   // The saved map sits at the top like the world map: full width, under the
   // back button, fading into the page (designs 12, 26). Shorter when a
   // message follows it (designs 53, 54).
@@ -144,14 +144,20 @@ export function TripMap({
             ? `Saving the map: ${done} of ${total} parts`
             : started && !started.complete
               ? `Map not finished: ${done} of ${total} parts saved`
-              : started?.complete
-                ? "The map is saved but not checked yet"
-                : "No offline map for this trip yet"}
+              : started && isUsable(started)
+                ? "The saved map doesn’t reach these places"
+                : started?.tiles?.bad
+                  ? `The map has ${started.tiles.bad === 1 ? "a damaged part" : `${started.tiles.bad} damaged parts`}`
+                  : started?.complete
+                    ? "The map is saved but not checked yet"
+                    : "No offline map for this trip yet"}
         </p>
         {total > 0 && <Squares done={done} total={total} label="Map saved so far" running={d?.state === "running"} />}
         <p>
           {started && !started.complete
             ? "It can’t be used offline yet."
+            : started?.complete && !isUsable(started)
+              ? "It can’t be used offline until every part is checked."
             : "Roads, paths, water and places around this trip, from OpenStreetMap. Needs internet once."}
         </p>
         <a className="button" href={saveMapHref(tripId)}>

@@ -254,3 +254,37 @@ export function covers(area: SavedArea, lat: number, lon: number): boolean {
   const [w, s, e, n] = area.bounds
   return lon >= w && lon <= e && lat >= s && lat <= n
 }
+
+/**
+ * Whether an area can be used with no signal (rule 2). Every part must have
+ * arrived, and a map saved around a trip must also have been read back and
+ * matched what arrived (design 50): until its check passes, or after it
+ * finds damaged or missing parts, it isn't ready. Maps saved by an older
+ * version, before parts could be checked, count once complete, as then.
+ */
+export function isUsable(area: SavedArea): boolean {
+  if (!area.complete) return false
+  if (!hasTileList(area)) return true
+  return !!area.tiles?.checkedAt
+}
+
+/** True for a map saved around a trip that knows its own tiles, so it can be checked and carried on. */
+export function hasTileList(area: SavedArea): boolean {
+  return area.tiles?.list !== undefined
+}
+
+/** The first usable area that covers the point. */
+export function usableAt(areas: SavedArea[] | undefined, lat: number, lon: number): SavedArea | undefined {
+  return areas?.find((a) => isUsable(a) && covers(a, lat, lon))
+}
+
+/**
+ * How far the usable areas cover some places: how many are inside one, and
+ * the first area that covers any of them, to draw.
+ */
+export function coverage(areas: SavedArea[] | undefined, places: { lat: number; lon: number }[]): { covered: number; area: SavedArea | undefined } {
+  const ready = (areas ?? []).filter(isUsable)
+  const covered = places.filter((p) => ready.some((a) => covers(a, p.lat, p.lon))).length
+  const area = ready.find((a) => places.some((p) => covers(a, p.lat, p.lon)))
+  return { covered, area }
+}
