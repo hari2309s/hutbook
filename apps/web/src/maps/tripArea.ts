@@ -1,5 +1,5 @@
 import { FetchSource, PMTiles } from "pmtiles"
-import type { SavedArea } from "../platform/mapStore.js"
+import type { MapStore, SavedArea } from "../platform/mapStore.js"
 import type { Device } from "../sync/device.js"
 import { mapStore, markChanged, setDownload, clearDownload, downloadOf } from "./areas.js"
 import type { MapPoint } from "./MapView.js"
@@ -159,10 +159,23 @@ async function fingerprint(bytes: ArrayBuffer): Promise<string> {
 const listOf = (tiles: Tile[]) => tiles.map((t) => t.join("/")).join(",")
 const tilesOf = (list: string): Tile[] => (list ? list.split(",").map((k) => k.split("/").map(Number) as Tile) : [])
 
+/** The area's list of tiles, wherever it is kept, or undefined for older saves without one. */
+async function tileListOf(store: MapStore, area: SavedArea): Promise<string | undefined> {
+  if (area.tiles?.list !== undefined) return area.tiles.list
+  return area.tiles?.listed ? store.tileList(area.id) : undefined
+}
+
+/** The area with its list of tiles kept on its own, so it stays small. */
+function withList(area: SavedArea): SavedArea {
+  return { ...area, tiles: { ...area.tiles!, list: undefined, listed: true } }
+}
+
 /** Starts saving a planned area, from scratch if anything about it changed. */
 export async function saveTripArea(device: Device, id: string, name: string, plan: AreaPlan): Promise<void> {
   if (plan.tiles.length > MAX_TILES) throw new AreaTooBig()
   if (!navigator.onLine) throw new Error("No internet. Saving a map needs internet.")
+  // Already saving: carry on with that, rather than change it under its feet.
+  if (downloadOf(id)?.state === "running") return
   const store = mapStore(device)
   const build = await latestBuild()
   const list = listOf(plan.tiles)
@@ -174,7 +187,7 @@ export async function saveTripArea(device: Device, id: string, name: string, pla
   }
   // The same build with a different choice (more places, the whole area):
   // keep the parts already here and fetch only the rest (design 54).
-  if (area && area.tiles?.list !== list) {
+  if (area && (await tileListOf(store, area)) !== list) {
     let have = 0
     for (const [z, x, y] of plan.tiles) if (await store.hasTile(id, z, x, y)) have++
     area = { ...area, about: plan.about, bounds: plan.bounds, complete: false, tiles: { ...area.tiles!, total: plan.tiles.length, done: have, kind: plan.kind, list, checkedAt: undefined, bad: undefined } }
@@ -192,15 +205,15 @@ export async function saveTripArea(device: Device, id: string, name: string, pla
     savedAt: new Date().toISOString(),
     tiles: { total: plan.tiles.length, done: 0, build, maxzoom: MAX_ZOOM, kind: plan.kind, list },
   }
-  await store.putArea(area)
+  await store.putTileList(withList(area), list)
   markChanged()
-  await fetchTiles(device, area)
+  await fetchTiles(device, withList(area))
 }
 
 /** Carries on saving an area already started, with the tiles it chose then. */
 export async function resumeTripArea(device: Device, id: string): Promise<void> {
   const area = await mapStore(device).area(id)
-  if (!area?.tiles?.list) throw new Error("This map was saved by an older version. Choose an area again.")
+  if (!area?.tiles?.list && !area?.tiles?.listed) throw new Error("This map was saved by an older version. Choose an area again.")
   if (!navigator.onLine) throw new Error("No internet. Saving a map needs internet.")
   await fetchTiles(device, { ...area, complete: false })
 }
@@ -214,38 +227,50 @@ async function fetchTiles(device: Device, start: SavedArea): Promise<void> {
   const id = start.id
   if (downloadOf(id)?.state === "running") return
   const store = mapStore(device)
-  const list = tilesOf(start.tiles!.list!)
   const abort = new AbortController()
+  // Claimed at once, so a second tap can't start a second download.
+  setDownload(id, { state: "running", stored: start.stored, bytes: 0, done: start.tiles!.done, total: start.tiles!.total }, abort)
   const onHide = () => document.visibilityState === "hidden" && abort.abort()
   document.addEventListener("visibilitychange", onHide)
-  setDownload(id, { state: "running", stored: start.stored, bytes: 0, done: start.tiles!.done, total: list.length }, abort)
-
-  const remote = new PMTiles(new FetchSource(`/tiles/basemap/${start.tiles!.build}`))
-  const order = fetchOrder(list, start.tiles!.maxzoom)
-  let next = 0
   let current = start
+  let total = start.tiles!.total
   // Writes are serialised so progress and tiles always agree.
   let writing = Promise.resolve()
-  const work = async () => {
-    while (next < list.length && !abort.signal.aborted) {
-      const [z, x, y] = order[next++]!
-      if (await store.hasTile(id, z, x, y)) continue
-      const tile = await remote.getZxy(z, x, y, abort.signal)
-      const bytes = tile?.data ?? new ArrayBuffer(0)
-      const hash = await fingerprint(bytes)
-      writing = writing.then(async () => {
-        current = {
-          ...current,
-          stored: current.stored + bytes.byteLength,
-          tiles: { ...current.tiles!, done: Math.min(list.length, current.tiles!.done + 1) },
-        }
-        await store.putTile(current, z, x, y, bytes, hash)
-        setDownload(id, { state: "running", stored: current.stored, bytes: 0, done: current.tiles!.done, total: list.length }, abort)
-      })
-      await writing
-    }
-  }
   try {
+    const kept = await tileListOf(store, start)
+    if (kept === undefined) throw new Error("This map was saved by an older version. Choose an area again.")
+    // An older save keeps its list in the area: move it out once, so writing
+    // the progress after each part doesn't write the whole list again.
+    if (start.tiles!.list !== undefined) {
+      current = withList(start)
+      await store.putTileList(current, kept)
+    }
+    const list = tilesOf(kept)
+    total = list.length
+    setDownload(id, { state: "running", stored: current.stored, bytes: 0, done: current.tiles!.done, total }, abort)
+    const remote = new PMTiles(new FetchSource(`/tiles/basemap/${current.tiles!.build}`))
+    const order = fetchOrder(list, current.tiles!.maxzoom)
+    let next = 0
+    const work = async () => {
+      while (next < list.length && !abort.signal.aborted) {
+        const [z, x, y] = order[next++]!
+        if (await store.hasTile(id, z, x, y)) continue
+        const tile = await remote.getZxy(z, x, y, abort.signal)
+        const bytes = tile?.data ?? new ArrayBuffer(0)
+        const hash = await fingerprint(bytes)
+        writing = writing.then(async () => {
+          current = {
+            ...current,
+            stored: current.stored + bytes.byteLength,
+            tiles: { ...current.tiles!, done: Math.min(list.length, current.tiles!.done + 1) },
+          }
+          // The area written with each part is small: its list is kept apart.
+          await store.putTile(current, z, x, y, bytes, hash)
+          setDownload(id, { state: "running", stored: current.stored, bytes: 0, done: current.tiles!.done, total }, abort)
+        })
+        await writing
+      }
+    }
     await Promise.all(Array.from({ length: 6 }, work))
     await writing
     if (abort.signal.aborted) throw new Error("stopped")
@@ -265,7 +290,7 @@ async function fetchTiles(device: Device, start: SavedArea): Promise<void> {
         stored: current.stored,
         bytes: 0,
         done: current.tiles!.done,
-        total: list.length,
+        total,
         error: stopped ? undefined : e instanceof Error ? e.message : String(e),
       },
       abort,
@@ -307,8 +332,9 @@ function fetchOrder(list: Tile[], maxzoom: number): Tile[] {
 export async function savedSquares(device: Device, id: string): Promise<{ holes: Tile[]; here: number; total: number } | undefined> {
   const store = mapStore(device)
   const area = await store.area(id)
-  if (!area?.tiles?.list) return undefined
-  const top = tilesOf(area.tiles.list).filter(([z]) => z === area.tiles!.maxzoom)
+  const kept = area && (await tileListOf(store, area))
+  if (!area?.tiles || !kept) return undefined
+  const top = tilesOf(kept).filter(([z]) => z === area.tiles!.maxzoom)
   if (top.length === 0) return undefined
   const g = squareZoom(top, area.tiles.maxzoom)
   const groups = new Map<string, boolean>()
@@ -330,8 +356,9 @@ export type CheckResult = { total: number; missing: Tile[]; damaged: Tile[] }
 export async function checkTripArea(device: Device, id: string, onProgress?: (done: number, total: number) => void): Promise<CheckResult> {
   const store = mapStore(device)
   const area = await store.area(id)
-  if (!area?.tiles?.list) throw new Error("This map was saved by an older version, so it can’t be checked.")
-  const list = tilesOf(area.tiles.list)
+  const kept = area && (await tileListOf(store, area))
+  if (!area?.tiles || !kept) throw new Error("This map was saved by an older version, so it can’t be checked.")
+  const list = tilesOf(kept)
   const missing: Tile[] = []
   const damaged: Tile[] = []
   for (let i = 0; i < list.length; i++) {

@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react"
 import { hrefFor, saveMapHref } from "../nav.js"
 import { useNetwork } from "../platform/network.js"
 import type { Device } from "../sync/device.js"
-import { coverage, covers, isUsable, useDownload, useSavedAreas } from "./areas.js"
+import { coverage, covers, hasTileList, isUsable, useDownload, useSavedAreas } from "./areas.js"
 import { savedSquares } from "./tripArea.js"
 import type { MapPoint } from "./MapView.js"
 import { Overview } from "./Overview.js"
@@ -39,7 +39,7 @@ export function TripMap({
   const net = useNetwork()
   const [plain, setPlain] = useState(false)
   const started = areas?.find((a) => a.id === id)
-  const partial = started && !started.complete && started.tiles?.list ? started : undefined
+  const partial = started && !started.complete && hasTileList(started) ? started : undefined
   const squares = useSquares(device, partial ? id : undefined, d?.done)
   if (!areas) return <>{between}</>
 

@@ -5,7 +5,7 @@ import type { SavedArea } from "../platform/mapStore.js"
 import type { Device } from "../sync/device.js"
 import { SaveFacts } from "./SaveFacts.js"
 import { Squares } from "./Squares.js"
-import { downloadArea, fetchCatalogue, isUsable, removeArea, stopDownload, useDownload, useSavedAreas, type AreaInfo } from "./areas.js"
+import { downloadArea, downloadOf, fetchCatalogue, isUsable, removeArea, stopDownload, useDownload, useDownloads, useSavedAreas, type AreaInfo } from "./areas.js"
 import { TabletMap } from "./TabletMap.js"
 import { deviceWord } from "../deviceWord.js"
 
@@ -152,6 +152,8 @@ const BEFORE: [string, string?][] = [
 
 export function Areas({ device }: { device: Device }) {
   const saved = useSavedAreas(device)
+  // Parts saved so far come from the download as they arrive, not from storage.
+  useDownloads()
   const [catalogue, setCatalogue] = useState<AreaInfo[] | "loading" | { error: string }>()
   const [picked, setPicked] = useState<string>()
 
@@ -188,8 +190,8 @@ export function Areas({ device }: { device: Device }) {
                       ? `${MB(a.tiles ? a.stored : a.bytes)}. Trip finished on ${builtOn(a.removeAfter)}, so it can go`
                       : `${MB(a.tiles ? a.stored : a.bytes)}, ${age(a.builtAt)}`
                     : a.tiles
-                      ? `Not finished, ${a.tiles.done} of ${a.tiles.total} parts. Open its trip to carry on.`
-                      : `Not finished, ${MB(a.stored)} of ${MB(a.bytes)}`}
+                      ? `Not finished, ${downloadOf(a.id)?.done ?? a.tiles.done} of ${a.tiles.total} parts. Open its trip to carry on.`
+                      : `Not finished, ${MB(downloadOf(a.id)?.stored ?? a.stored)} of ${MB(a.bytes)}`}
                 </span>
               </span>
               {a.complete || a.tiles ? (
