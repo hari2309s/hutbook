@@ -43,6 +43,8 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
   const [pasted, setPasted] = useState("")
   const [said, setSaid] = useState("")
   const [error, setError] = useState("")
+  /** Where the last message shows: beside what was tapped, so it's seen. */
+  const [at, setAt] = useState<"top" | "paste">("top")
   const [show, setShow] = useState<"none" | "names" | "parts">("none")
   if (!plan) return null
 
@@ -56,6 +58,7 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
   const sendPage = async (g: Guest) => {
     setSaid("")
     setError("")
+    setAt("top")
     const mine = partsFor(plan, g)
     const stops = mine.filter((i) => i.place).map((i) => ({ lat: i.place!.lat, lon: i.place!.lon, label: (i.text || i.place!.name).split(",")[0]! }))
     let map: string | undefined
@@ -85,6 +88,7 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
   const putReply = () => {
     setSaid("")
     setError("")
+    setAt("paste")
     const code = readReplyCode(pasted)
     if (!code) return setError("That isn’t a reply from a guest page. Paste the whole message they sent.")
     if (code.trip !== tripId) return setError("That reply is for another trip.")
@@ -97,6 +101,7 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
   }
 
   const remind = async () => {
+    setAt("top")
     const names = r.noReply.map((g) => g.name).join(", ")
     const text = `Hello! We’d love to know if you can come to ${plan.name || "our celebration"}. Open the page we sent you and tap Send my reply. Thank you!`
     const result = await sendText(text)
@@ -110,6 +115,7 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
   }
 
   const kitchen = async () => {
+    setAt("top")
     const text = [
       `${plan.name || "Celebration"}: for the kitchen`,
       ...Object.entries(FOOD).map(([k, label]) => `${label}: ${r.food[k as keyof typeof FOOD]}`),
@@ -120,6 +126,21 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
     const result = await sendText(text)
     setSaid(result === "shared" ? "Passed on." : result === "copied" ? "Copied the kitchen list." : "Not sent.")
   }
+
+  const messages = (
+    <>
+      {said && (
+        <p className="notice" role="status">
+          {said}
+        </p>
+      )}
+      {error && (
+        <p className="error-text" role="alert">
+          {error}
+        </p>
+      )}
+    </>
+  )
 
   return (
     <section className="guests" aria-label="Wedding replies">
@@ -173,16 +194,7 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
       )}
       <p className="hint">{r.lastArrived ? `Last reply put in ${when(r.lastArrived)}.` : "No replies put in yet."} Counts come from the replies pasted here.</p>
 
-      {said && (
-        <p className="notice" role="status">
-          {said}
-        </p>
-      )}
-      {error && (
-        <p className="error-text" role="alert">
-          {error}
-        </p>
-      )}
+      {at === "top" && messages}
 
       <div className="stop-end">
         {r.noReply.length > 0 && (
@@ -222,6 +234,7 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
       <button type="button" className="button secondary" disabled={!pasted.trim()} onClick={putReply}>
         Put the reply in
       </button>
+      {at === "paste" && messages}
 
       <h2 className="guests-heading">Add a guest</h2>
       <form
@@ -272,7 +285,7 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
 
 function answerWords(plan: PlanDoc, g: Guest): string {
   if (!g.reply) return "No reply yet"
-  const a = partsFor(plan, g).map((p) => `${p.text} ${g.reply!.answers[p.id] === "yes" ? "yes" : g.reply!.answers[p.id] === "no" ? "no" : "?"}`)
+  const a = partsFor(plan, g).map((p) => `${p.text} ${g.reply!.answers[p.id] === "yes" ? "yes" : g.reply!.answers[p.id] === "no" ? "no" : "not answered"}`)
   return [a.join(", "), g.reply.food && g.reply.food !== "all" ? FOOD[g.reply.food] : ""].filter(Boolean).join(". ")
 }
 

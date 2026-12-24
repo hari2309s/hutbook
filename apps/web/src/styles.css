@@ -6045,8 +6045,13 @@ a.change-link {
 .guests-list,
 .guests-names {
   list-style: none;
-  margin: 0;
+  margin: 12px 0 0;
   padding: 0;
+}
+
+.guests-names .outline-button {
+  flex: none;
+  white-space: nowrap;
 }
 
 .guests-list li,
@@ -6090,5 +6095,11 @@ a.change-link {
 .guests-paste {
   min-height: 72px;
   margin-bottom: 8px;
+  /* The reply is a code: its own font, so I and l can't be mixed up. */
   font: 14px/1.4 ui-monospace, Menlo, monospace;
+}
+
+.guests-paste::placeholder {
+  font-family: Overpass, system-ui, sans-serif;
+  font-size: 16px;
 }
