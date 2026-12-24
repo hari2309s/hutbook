@@ -1,4 +1,6 @@
-import { APP_NAME } from "@hutbook/core"
+// The brand entry only: this file is in the first script, and the main entry
+// brings Automerge (see loading.ts).
+import { APP_NAME } from "@hutbook/core/brand"
 import { useEffect, useRef } from "react"
 
 // Moving to another screen: the tab's title becomes the screen's headline,

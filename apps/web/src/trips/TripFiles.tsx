@@ -98,7 +98,7 @@ export function OpenTripFile({ device, label = "Open a trip file" }: { device: D
       if (result.isNew) goToTrip(result.tripId)
       else setMessage(describePlanImport(result))
     } catch (e) {
-      setError(e instanceof TripFileError ? `${e.message} Nothing was changed.` : `Not opened: ${String(e)}`)
+      setError(e instanceof TripFileError ? `${e.message} Nothing was changed.` : `Not opened: ${words(e)}`)
     } finally {
       if (input.current) input.current.value = ""
     }
