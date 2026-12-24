@@ -7,6 +7,10 @@ import { encodeTripFile, readTripFile, TripFileError } from "./tripFile.js"
 //
 // Payload: 4 bytes index length, the index as UTF-8 JSON, then each
 // document's bytes in index order.
+//
+// The format number goes up only for a change older apps can't read. Fields
+// are only ever added: an older app skips what it doesn't know, and a file
+// without a newer field still restores.
 
 export const RECOVERY_FORMAT = 1
 
@@ -16,9 +20,21 @@ export type RecoveryContents = {
   documents: { id: string; bytes: Uint8Array }[]
   /** Saved tickets and photos, which live beside the documents. */
   files?: { id: string; type: string; bytes: Uint8Array }[]
+  /**
+   * Who each trip was given to or came from side by side (D36), by trip,
+   * then phone keys, so a restored phone keeps syncing with the same people.
+   * Missing in files saved before 24 December 2026.
+   */
+  sharedWith?: Record<string, string[]>
 }
 
-type Index = { format: number; seed: string; docs: { id: string; length: number }[]; files?: { id: string; type: string; length: number }[] }
+type Index = {
+  format: number
+  seed: string
+  docs: { id: string; length: number }[]
+  files?: { id: string; type: string; length: number }[]
+  sharedWith?: Record<string, string[]>
+}
 
 const hex = (b: Uint8Array) => [...b].map((x) => x.toString(16).padStart(2, "0")).join("")
 
@@ -29,6 +45,7 @@ export function encodeRecoveryFile(c: RecoveryContents, meta: { exportedAt: stri
     seed: hex(c.seed),
     docs: c.documents.map((d) => ({ id: d.id, length: d.bytes.length })),
     files: (c.files ?? []).map((f) => ({ id: f.id, type: f.type, length: f.bytes.length })),
+    ...(c.sharedWith && Object.keys(c.sharedWith).length ? { sharedWith: c.sharedWith } : {}),
   }
   const parts = [...c.documents.map((d) => d.bytes), ...(c.files ?? []).map((f) => f.bytes)]
   const indexBytes = new TextEncoder().encode(JSON.stringify(index))
@@ -76,5 +93,17 @@ export function decodeRecoveryFile(file: Uint8Array): RecoveryContents & { expor
     return { id: f.id, type: f.type, bytes }
   })
   if (at !== payload.length) throw damaged()
-  return { seed, documents, files, exportedAt: header.exportedAt, from: header.from }
+  return { seed, documents, files, sharedWith: readSharedWith(index.sharedWith), exportedAt: header.exportedAt, from: header.from }
+}
+
+/** Only well-formed entries: a bad one is left out, never a reason to refuse the file. */
+function readSharedWith(v: unknown): Record<string, string[]> {
+  const out: Record<string, string[]> = {}
+  if (!v || typeof v !== "object" || Array.isArray(v)) return out
+  for (const [trip, peers] of Object.entries(v)) {
+    if (!Array.isArray(peers)) continue
+    const keys = peers.filter((p): p is string => typeof p === "string")
+    if (keys.length) out[trip] = keys
+  }
+  return out
 }
