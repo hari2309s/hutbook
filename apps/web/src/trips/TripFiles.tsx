@@ -8,6 +8,7 @@ import { describePlanImport, importPlanFile, makePlanFile } from "../sync/planFi
 import { sendFile } from "../sync/tripFile.js"
 import { makeAllTripsPage, openTripPage } from "../sync/exportPage.js"
 import type { PlanDoc } from "@hutbook/core"
+import { deviceWord } from "../deviceWord.js"
 
 // Save or share one trip as a file, and open one. Never claims the file
 // arrived: the share sheet can't tell us.
@@ -46,7 +47,7 @@ export function ShareTrip({ device, tripId, plan }: { device: Device; tripId: st
         result === "shared"
           ? "Trip file passed on. Check that it arrived."
           : result === "downloading"
-            ? `Saving ${file.name}. Keep it somewhere other than this phone, or send it on.`
+            ? `Saving ${file.name}. Keep it somewhere other than this ${deviceWord()}, or send it on.`
             : "Not sent.",
       )
     } catch (e) {

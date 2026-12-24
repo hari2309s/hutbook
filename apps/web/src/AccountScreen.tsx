@@ -18,6 +18,7 @@ import { useNetwork } from "./platform/network.js"
 import { finishSetup, useSetup } from "./platform/setup.js"
 import type { Device } from "./sync/device.js"
 import { makeRecoveryFile, restoreFromFile } from "./sync/recovery.js"
+import { deviceWord } from "./deviceWord.js"
 
 // The optional account (D21): sign up or log in with Google or an email,
 // then keep a copy of your trips online. Nothing here is needed to plan.
@@ -55,7 +56,7 @@ function SignInForm({ startMode }: { startMode: AccountMode }) {
       if (mode === "signup") {
         const r = await signUpWithEmail(email.trim(), password, "#account")
         // Not signed up until the address is confirmed (rule 2).
-        if (r === "confirm") setMessage(`We sent a link to ${email.trim()}. Open it on this phone to finish signing up.`)
+        if (r === "confirm") setMessage(`We sent a link to ${email.trim()}. Open it on this ${deviceWord()} to finish signing up.`)
       } else {
         await signInWithEmail(email.trim(), password)
       }
@@ -242,7 +243,7 @@ function SignedIn({ device, email, via }: { device: Device; email?: string; via:
       <div className="stack">
         {!setup.done && info ? (
           <button className="button" disabled={!!busy || offline} onClick={() => void bringBack()}>
-            {busy === "restore" ? "Bringing your trips back…" : "Bring my trips back to this phone"}
+            {busy === "restore" ? "Bringing your trips back…" : `Bring my trips back to this ${deviceWord()}`}
           </button>
         ) : (
           <button className="button" disabled={!!busy || offline} onClick={() => void backUp()}>
@@ -258,12 +259,12 @@ function SignedIn({ device, email, via }: { device: Device; email?: string; via:
               goTo("name")
             }}
           >
-            {info ? "Start fresh on this phone" : "Continue"}
+            {info ? `Start fresh on this ${deviceWord()}` : "Continue"}
           </button>
         )}
       </div>
       {setup.done && info && (
-        <p className="hint">Bringing a copy back replaces the trips on this phone. Use a recovery file or a new phone for that.</p>
+        <p className="hint">Bringing a copy back replaces the trips on this {deviceWord()}. Use a recovery file or a new phone for that.</p>
       )}
 
       <AnimatePresence>
@@ -280,9 +281,9 @@ function SignedIn({ device, email, via }: { device: Device; email?: string; via:
       </AnimatePresence>
 
       <button type="button" className="text-button wide underline" onClick={() => void signOut()}>
-        Sign out on this phone
+        Sign out on this {deviceWord()}
       </button>
-      <p className="hint">Signing out keeps your trips on this phone and the copy online.</p>
+      <p className="hint">Signing out keeps your trips on this {deviceWord()} and the copy online.</p>
     </motion.section>
   )
 }

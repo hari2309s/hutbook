@@ -4,6 +4,7 @@ import { goToTrip } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { createTrip } from "../sync/trips.js"
 import { PlaceInput } from "../places/PlaceInput.js"
+import { deviceWord } from "../deviceWord.js"
 
 // Design 11 (D31): where, when and what kind. "When" is two date boxes side
 // by side, so the phone's own date picker does the work and the days can be
@@ -157,7 +158,7 @@ export function NewTrip({ device }: { device: Device }) {
       const id = await createTrip(device, { name: tripName(f), dates: checked.dates, kinds: f.kinds, ...(f.where ? { where: f.where } : {}) })
       goToTrip(id)
     } catch {
-      setError("This phone couldn’t store the trip. Nothing was saved. Try again.")
+      setError(`This ${deviceWord()} couldn’t store the trip. Nothing was saved. Try again.`)
     } finally {
       setBusy(false)
     }

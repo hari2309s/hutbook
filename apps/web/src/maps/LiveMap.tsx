@@ -9,6 +9,7 @@ import { useTheme } from "../platform/theme.js"
 import { latestBuild } from "./tripArea.js"
 import { addLines, type MapLine } from "./lines.js"
 import { MapVeil } from "./MapVeil.js"
+import { deviceWord } from "../deviceWord.js"
 
 const NO_LINES: MapLine[] = []
 
@@ -115,7 +116,7 @@ export default function LiveMap({ p, lines = NO_LINES }: { p: Position; lines?: 
         <MapVeil drawn={drawn} />
       </div>
       <figcaption className="map-caption">
-        Online map from OpenStreetMap{build ? `, built ${buildDate(build)}` : ""}. Needs internet, not saved on this phone. © OpenStreetMap contributors.
+        Online map from OpenStreetMap{build ? `, built ${buildDate(build)}` : ""}. Needs internet, not saved on this {deviceWord()}. © OpenStreetMap contributors.
       </figcaption>
     </figure>
   )

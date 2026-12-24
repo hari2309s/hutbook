@@ -6,6 +6,7 @@ import { tripHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { useMyTrips } from "../sync/trips.js"
 import { formatDay, formatRange } from "./format.js"
+import { deviceWord } from "../deviceWord.js"
 
 // Design 10: search your trips. Only what's on this phone: trips, places,
 // bookings and notes. Nothing is sent anywhere, so it works offline.
@@ -47,8 +48,8 @@ export function SearchView({ device }: { device: Device }) {
           ))}
         </ul>
       )}
-      {words && hits.length === 0 && <p className="search-none">Nothing on this phone matches. Try a shorter word, or a place or person’s name.</p>}
-      <p className="search-foot">Searches your trips, bookings, notes and people on this phone. It works offline, and nobody sees what you look for.</p>
+      {words && hits.length === 0 && <p className="search-none">Nothing on this {deviceWord()} matches. Try a shorter word, or a place or person’s name.</p>}
+      <p className="search-foot">Searches your trips, bookings, notes and people on this {deviceWord()}. It works offline, and nobody sees what you look for.</p>
     </section>
   )
 }

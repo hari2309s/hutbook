@@ -1,4 +1,5 @@
 import { slotName } from "./slot.js"
+import { deviceWord } from "../deviceWord.js"
 
 // Offline map areas on this phone (decision D13). Each area file is kept as
 // 4 MB pieces in IndexedDB, so a download can stop and carry on, and the map
@@ -108,7 +109,7 @@ export class MapStore {
       const pos = offset + at
       const index = Math.floor(pos / CHUNK)
       const chunk = await request<ArrayBuffer | undefined>(store.get(`${id}:${index}`))
-      if (!chunk) throw new Error("Part of this map isn’t on this phone")
+      if (!chunk) throw new Error(`Part of this map isn’t on this ${deviceWord()}`)
       const start = pos - index * CHUNK
       const take = Math.min(length - at, chunk.byteLength - start)
       if (take <= 0) throw new Error("This map file is shorter than expected")

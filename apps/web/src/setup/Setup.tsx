@@ -11,6 +11,7 @@ import { setDisplayName, type Device } from "../sync/device.js"
 import { makeRecoveryFile, restoreFromFile } from "../sync/recovery.js"
 import { describePlanImport, importPlanFile } from "../sync/planFile.js"
 import { sendFile } from "../sync/tripFile.js"
+import { deviceWord } from "../deviceWord.js"
 
 // First run: designs 01 to 05 (D31). A second phone isn't ready yet, and
 // says so.
@@ -95,7 +96,7 @@ export function Welcome({ device }: { device: Device }) {
 }
 
 const FACTS: [string, string][] = [
-  ["Private", "Your trips live on your phone"],
+  ["Private", `Your trips live on your ${deviceWord()}`],
   ["Offline", "Works far from any network"],
   ["Together", "Phone to phone, no account"],
 ]
@@ -133,7 +134,7 @@ export function LockSwitch({ device, name }: { device: Device; name: string }) {
         <label className="toggle-row">
           <span>
             <span className="row-name">Lock the app</span>
-            <span className="row-sub">{able ? "Ask for your face, fingerprint or phone code" : "This phone can’t lock web apps"}</span>
+            <span className="row-sub">{able ? "Ask for your face, fingerprint or phone code" : `This ${deviceWord()} can’t lock web apps`}</span>
           </span>
           <input type="checkbox" role="switch" checked={lock.on} disabled={!able || busy} onChange={(e) => void flip(e.target.checked)} />
           <Switch on={lock.on} />
@@ -182,7 +183,7 @@ export function NameStep({ device }: { device: Device }) {
       </label>
       <p className="setup-text quiet">This is all others see. You can change it later.</p>
       <h2 className="setup-heading">How the app knows it’s you</h2>
-      <p className="setup-text">This phone makes a private key and keeps it here. It proves changes are yours, even with no signal. We never see it.</p>
+      <p className="setup-text">This {deviceWord()} makes a private key and keeps it here. It proves changes are yours, even with no signal. We never see it.</p>
       <LockSwitch device={device} name={draft.trim()} />
       {error && (
         <p className="alert" role="alert">
@@ -202,7 +203,7 @@ const WAYS: { way: Way; title: string; detail: string; warning: string; cta: str
   {
     way: "file",
     title: "Save a recovery file",
-    detail: "Keep it somewhere other than this phone, or print it.",
+    detail: `Keep it somewhere other than this ${deviceWord()}, or print it.`,
     warning: "Anyone who has this file can open your trips, so store it like a spare house key.",
     cta: "Save the file",
     ready: true,
@@ -219,7 +220,7 @@ const WAYS: { way: Way; title: string; detail: string; warning: string; cta: str
     way: "later",
     title: "Not now",
     detail: "We’ll remind you before your first offline trip.",
-    warning: "Until you do this, losing this phone means losing any trip you haven’t shared.",
+    warning: `Until you do this, losing this ${deviceWord()} means losing any trip you haven’t shared.`,
     cta: "Skip for now",
     ready: true,
   },
@@ -250,7 +251,7 @@ export function Recovery({ device }: { device: Device }) {
       setMessage(
         result === "shared"
           ? "Recovery file passed on. Check it arrived where you meant it to go."
-          : `Saving ${file.name}. Move it somewhere other than this phone.`,
+          : `Saving ${file.name}. Move it somewhere other than this ${deviceWord()}.`,
       )
     } catch (e) {
       setError(`No recovery file made: ${e instanceof Error ? e.message : String(e)}`)
@@ -258,7 +259,7 @@ export function Recovery({ device }: { device: Device }) {
   }
 
   return (
-    <motion.section aria-label="If you lose this phone" className="setup" {...appear}>
+    <motion.section aria-label={`If you lose this ${deviceWord()}`} className="setup" {...appear}>
       <p className="setup-text">Nobody can reset this for you, including us. Set up one way back in now. Two is better.</p>
       <div role="radiogroup" aria-label="Way back in">
         {WAYS.map((w) => (

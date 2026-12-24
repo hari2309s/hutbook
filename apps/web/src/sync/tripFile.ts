@@ -10,13 +10,14 @@ import {
   type ListItem,
 } from "@hutbook/core"
 import { SHARED_LIST_ID } from "./sharedList.js"
+import { deviceWord } from "../deviceWord.js"
 
 type Device = { repo: Repo<any>; list: DocHandle<ListDoc, any> }
 
 /** The whole shared list as a trip file, ready to share or save. */
 export async function makeTripFile(device: Device, from: string, now = new Date()): Promise<File> {
   const document = await device.repo.export(SHARED_LIST_ID)
-  if (!document) throw new Error("The list isn't on this phone yet")
+  if (!document) throw new Error(`The list isn't on this ${deviceWord()} yet`)
   const bytes = encodeTripFile({ documentId: SHARED_LIST_ID, exportedAt: now.toISOString(), from }, document)
   const stamp = now.toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "-")
   return new File([bytes as BlobPart], `${APP_NAME.toLowerCase()}-list-${stamp}${TRIP_FILE_EXTENSION}`, {

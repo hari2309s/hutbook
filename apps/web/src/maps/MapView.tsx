@@ -18,6 +18,7 @@ import { mapColours, mapStyle } from "./style.js"
 import { loadWorld } from "./world.js"
 import { MapVeil } from "./MapVeil.js"
 import { useTheme } from "../platform/theme.js"
+import { deviceWord } from "../deviceWord.js"
 
 const NO_LINES: MapLine[] = []
 const NO_STOPS: [number, number][] = []
@@ -386,7 +387,7 @@ export default function MapView({
           <br />
           Past the dashed line: Natural Earth
           <br />
-          Built {builtShort(area.builtAt)}, saved on this phone
+          Built {builtShort(area.builtAt)}, saved on this {deviceWord()}
           {line.length > 1 && (
             <>
               <br />
@@ -419,7 +420,7 @@ export default function MapView({
         {!holes?.length && <MapVeil drawn={drawn} />}
       </div>
       <figcaption className="map-caption">
-        Map from {area.source}, built {builtLabel(area.builtAt)}. Saved on this phone. © OpenStreetMap contributors.
+        Map from {area.source}, built {builtLabel(area.builtAt)}. Saved on this {deviceWord()}. © OpenStreetMap contributors.
         {line.length > 1 && " Lines between stops are straight, not the route."}
       </figcaption>
       {showFindMe && <div className="map-here">

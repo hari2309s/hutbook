@@ -1,4 +1,5 @@
 import type { TrackPoint } from "@hutbook/core"
+import { deviceWord } from "../deviceWord.js"
 
 // Heights along a track, from Terrain Tiles (Mapzen's elevation data on AWS,
 // in the Terrarium format). Asked only through our own address, `/heights/`,
@@ -26,7 +27,7 @@ async function readTile(x: number, y: number): Promise<ImageData> {
   const bitmap = await createImageBitmap(await r.blob())
   const canvas = new OffscreenCanvas(256, 256)
   const ctx = canvas.getContext("2d", { willReadFrequently: true })
-  if (!ctx) throw new Error("This phone can’t read the height data.")
+  if (!ctx) throw new Error(`This ${deviceWord()} can’t read the height data.`)
   ctx.drawImage(bitmap, 0, 0)
   return ctx.getImageData(0, 0, 256, 256)
 }

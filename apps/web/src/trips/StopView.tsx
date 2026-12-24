@@ -28,6 +28,8 @@ import { changePlan, useDoc, usePlan } from "../sync/trips.js"
 import { describe } from "./historyWords.js"
 import { nameOf } from "./money.js"
 import { formatDayNumber, formatWeekday } from "./format.js"
+import { TripTabletMap } from "../maps/TabletMap.js"
+import { deviceWord } from "../deviceWord.js"
 
 // Design 15: one stop, changed on its own screen. Everything is saved
 // together with "Save changes". Taking a stop off archives it: it can be
@@ -102,7 +104,7 @@ function StopForm({
       })
       location.hash = day === null ? tripHref(tripId, "none") : tripHref(tripId, day)
     } catch {
-      setError("This phone couldn’t store that. Nothing was changed.")
+      setError(`This ${deviceWord()} couldn’t store that. Nothing was changed.`)
     }
   }
 
@@ -117,6 +119,7 @@ function StopForm({
         void save()
       }}
     >
+      <TripTabletMap plan={plan} />
       <Headline text="Change|this stop" />
       <label className="field">
         <span className="field-label">What</span>
@@ -201,7 +204,7 @@ function StopForm({
               setIdea("")
               changePlan(handle, addItemOption(item.id, { id: crypto.randomUUID(), text: t, by: me, addedAt: new Date().toISOString() })).catch(() => {
                 setIdea(t)
-                setError("This phone couldn’t store that idea.")
+                setError(`This ${deviceWord()} couldn’t store that idea.`)
               })
             }}
           >
@@ -212,7 +215,7 @@ function StopForm({
       </div>
 
       <label className="file-pick outline">
-        {file === "saving" ? "Saving the file on this phone…" : itemFiles(item).length ? "Add another ticket or photo" : "Save a ticket or photo"}
+        {file === "saving" ? `Saving the file on this ${deviceWord()}…` : itemFiles(item).length ? "Add another ticket or photo" : "Save a ticket or photo"}
         <input
           type="file"
           disabled={file === "saving"}
@@ -232,12 +235,12 @@ function StopForm({
       </label>
       <p className={file === "too big" || file === "failed" ? "error-text" : "hint"} role="status">
         {file === "saved"
-          ? "Saved on this phone. It opens with no internet."
+          ? `Saved on this ${deviceWord()}. It opens with no internet.`
           : file === "too big"
             ? "That file is over 20 MB. Nothing was saved."
             : file === "failed"
-              ? "This phone couldn’t store the file. Nothing was saved."
-              : "Stays on this phone. Not passports or card details."}
+              ? `This ${deviceWord()} couldn’t store the file. Nothing was saved.`
+              : `Stays on this ${deviceWord()}. Not passports or card details.`}
       </p>
 
       {count > 1 && (
@@ -263,7 +266,7 @@ function StopForm({
             type="button"
             className="button secondary danger-outline"
             onClick={() => {
-              changePlan(handle, setItemArchived(item.id, true)).then(leave, () => setError("This phone couldn’t store that. The stop is still there."))
+              changePlan(handle, setItemArchived(item.id, true)).then(leave, () => setError(`This ${deviceWord()} couldn’t store that. The stop is still there.`))
             }}
           >
             Take off the plan

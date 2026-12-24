@@ -20,9 +20,12 @@ import { goToTrip } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { openTripPage } from "../sync/exportPage.js"
 import { changePlan, createTrip, openPlan, useDoc, usePlan } from "../sync/trips.js"
-import { formatDay, formatDayNumber, formatWeekday } from "./format.js"
+import { formatDay, formatDayNumber, formatRange, formatWeekday } from "./format.js"
 import { listWords, nameOf, tripPeople, ways } from "./money.js"
 import { Headline } from "../Headline.js"
+import { useLyingDown } from "../lyingDown.js"
+import { Overview } from "../maps/Overview.js"
+import { tripPoints, tripStops } from "./points.js"
 
 // Design 40: the finished trip as one page, a line to remember each day by,
 // and a book to print. Each person writes their own line for a day, so
@@ -45,6 +48,7 @@ function Story({ device, tripId, plan, handle }: { device: Device; tripId: strin
   const [editing, setEditing] = useState<string>()
   const [error, setError] = useState<string>()
   const [copying, setCopying] = useState(false)
+  const wide = useLyingDown()
 
   const run = (fn: PlanChange) => {
     setError(undefined)
@@ -89,8 +93,16 @@ function Story({ device, tripId, plan, handle }: { device: Device; tripId: strin
 
   return (
     <motion.section aria-label="The finished trip" className="story" {...appear}>
-      <Headline text={days.length ? `${NUMBERS[days.length] ?? days.length} ${days.length === 1 ? "day" : "days"}, one book` : "One|book"} />
-      {byLine && <p className="story-sub">{byLine}</p>}
+      {/* On a tablet lying down, an open book: the map and title on the left
+          page, the days on the right (tablet design 24). On a phone the two
+          pages are one column. */}
+      <div className="story-page story-left">
+        {wide && <Overview places={tripPoints(plan).map((p, i) => ({ ...p, label: i === 0 ? p.label : undefined }))} stops={tripStops(plan)} label={`Map of ${plan.name || "this trip"}`} locate={false} />}
+        <Headline text={days.length ? `${NUMBERS[days.length] ?? days.length} ${days.length === 1 ? "day" : "days"}, one book` : "One|book"} />
+        {byLine && <p className="story-sub">{byLine}</p>}
+        {plan.dates && <p className="story-dates">{formatRange(plan.dates)}</p>}
+      </div>
+      <div className="story-page story-right">
 
       {days.length === 0 ? (
         <p className="empty">This trip has no dates, so there are no days to remember yet.</p>
@@ -136,6 +148,7 @@ function Story({ device, tripId, plan, handle }: { device: Device; tripId: strin
         </button>
       </div>
       <p className="story-hint">The book opens as a page to print or save.</p>
+      </div>
     </motion.section>
   )
 }

@@ -2968,8 +2968,22 @@ code {
   color: var(--on-day-picked);
 }
 
-.day-square[aria-pressed="true"] span {
+.day-square[aria-pressed="true"] span:first-child {
   border-bottom: 1.5px solid currentColor;
+}
+
+/* The finished trip's two pages are one column on a phone. */
+.story-page {
+  display: contents;
+}
+
+/* Shown only on a tablet lying down (tablet designs 09, 12 and 24). */
+.story-dates,
+.home-next,
+.day-square-week,
+.day-square-title,
+.day-panel-items {
+  display: none;
 }
 
 .day-panel {
@@ -6384,7 +6398,8 @@ a.change-link {
   .app[data-screen="trip"],
   .app[data-screen="day"]:has(.day-view .overview),
   .app[data-screen="here"]:has(.here .map, .here .here-map),
-  .app:is([data-screen="savemap"], [data-screen="drive"], [data-screen="hut"], [data-screen="climb"]):has(.page .overview, .page .map)) .page {
+  .app:is([data-screen="savemap"], [data-screen="drive"], [data-screen="hut"], [data-screen="climb"]):has(.page .overview, .page .map),
+  .app:has(.page .tablet-map)) .page {
     max-width: calc(var(--column) + var(--gutter) * 2);
   }
 
@@ -6392,7 +6407,8 @@ a.change-link {
   .app[data-screen="trip"],
   .app[data-screen="day"]:has(.day-view .overview),
   .app[data-screen="here"]:has(.here .map, .here .here-map),
-  .app:is([data-screen="savemap"], [data-screen="drive"], [data-screen="hut"], [data-screen="climb"]):has(.page .overview, .page .map)) .top-fade {
+  .app:is([data-screen="savemap"], [data-screen="drive"], [data-screen="hut"], [data-screen="climb"]):has(.page .overview, .page .map),
+  .app:has(.page .tablet-map)) .top-fade {
     display: none;
   }
 
@@ -6401,7 +6417,8 @@ a.change-link {
   .trip-view #trip-map > .overview,
   .here .map,
   .here .here-map,
-  .app:is([data-screen="savemap"], [data-screen="drive"], [data-screen="hut"], [data-screen="climb"]) .page :is(.overview, .map) {
+  .app:is([data-screen="savemap"], [data-screen="drive"], [data-screen="hut"], [data-screen="climb"]) .page :is(.overview, .map),
+  .tablet-map > .overview {
     position: fixed;
     z-index: 0;
     top: 0;
@@ -6423,7 +6440,8 @@ a.change-link {
   .home > .overview::after,
   .day-view .overview::after,
   .app:is([data-screen="savemap"], [data-screen="drive"], [data-screen="hut"], [data-screen="climb"]) .page .overview::after,
-  .trip-view #trip-map .overview::after {
+  .trip-view #trip-map .overview::after,
+  .tablet-map > .overview::after {
     display: none;
   }
 
@@ -6499,12 +6517,9 @@ a.change-link {
   .app[data-screen="battery"],
   .app[data-screen="climb"],
   .app[data-screen="book"],
-  .app[data-screen="settings"],
   .app[data-screen="test"],
   .app[data-screen="list"],
-  .app[data-screen="maps"],
   .app[data-screen="clash"],
-  .app[data-screen="story"],
   .app[data-screen="account"],
   .app[data-screen="login"]) .page {
     max-width: calc(420px * 2 + 50px + var(--gutter) * 2);
@@ -6526,12 +6541,8 @@ a.change-link {
   .app[data-screen="battery"],
   .app[data-screen="climb"],
   .app[data-screen="book"],
-  .app[data-screen="settings"],
   .app[data-screen="test"],
   .app[data-screen="list"],
-  .app[data-screen="maps"],
-  .app[data-screen="clash"],
-  .app[data-screen="story"],
   .app[data-screen="account"],
   .app[data-screen="login"]) .page > div > :is(section, form):has(> :nth-child(5)),
   :is(.app[data-screen="search"],
@@ -6550,12 +6561,8 @@ a.change-link {
   .app[data-screen="battery"],
   .app[data-screen="climb"],
   .app[data-screen="book"],
-  .app[data-screen="settings"],
   .app[data-screen="test"],
   .app[data-screen="list"],
-  .app[data-screen="maps"],
-  .app[data-screen="clash"],
-  .app[data-screen="story"],
   .app[data-screen="account"],
   .app[data-screen="login"]) .page > div > section > form:only-child {
     columns: 2;
@@ -6578,12 +6585,8 @@ a.change-link {
   .app[data-screen="battery"],
   .app[data-screen="climb"],
   .app[data-screen="book"],
-  .app[data-screen="settings"],
   .app[data-screen="test"],
   .app[data-screen="list"],
-  .app[data-screen="maps"],
-  .app[data-screen="clash"],
-  .app[data-screen="story"],
   .app[data-screen="account"],
   .app[data-screen="login"]) .page > div > :is(section, form):not(:has(> :nth-child(5))):not(:has(> form:only-child)) {
     max-width: 520px;
@@ -6605,12 +6608,8 @@ a.change-link {
   .app[data-screen="battery"],
   .app[data-screen="climb"],
   .app[data-screen="book"],
-  .app[data-screen="settings"],
   .app[data-screen="test"],
   .app[data-screen="list"],
-  .app[data-screen="maps"],
-  .app[data-screen="clash"],
-  .app[data-screen="story"],
   .app[data-screen="account"],
   .app[data-screen="login"]) .page > div > :is(section, form) > *,
   :is(.app[data-screen="search"],
@@ -6629,12 +6628,8 @@ a.change-link {
   .app[data-screen="battery"],
   .app[data-screen="climb"],
   .app[data-screen="book"],
-  .app[data-screen="settings"],
   .app[data-screen="test"],
   .app[data-screen="list"],
-  .app[data-screen="maps"],
-  .app[data-screen="clash"],
-  .app[data-screen="story"],
   .app[data-screen="account"],
   .app[data-screen="login"]) .page > div > section > form:only-child > * {
     break-inside: avoid;
@@ -6656,12 +6651,8 @@ a.change-link {
   .app[data-screen="battery"],
   .app[data-screen="climb"],
   .app[data-screen="book"],
-  .app[data-screen="settings"],
   .app[data-screen="test"],
   .app[data-screen="list"],
-  .app[data-screen="maps"],
-  .app[data-screen="clash"],
-  .app[data-screen="story"],
   .app[data-screen="account"],
   .app[data-screen="login"]) .page > div > section > .headline {
     column-span: all;
@@ -6740,5 +6731,471 @@ a.change-link {
 
   .app[data-screen="emergency"] .top-bar {
     left: var(--gutter);
+  }
+
+  /* Design 46: the steps on the left; the position, its buttons and the
+     call on the right. Layout only: the words are the phone's. */
+  .app[data-screen="emergency"] .page {
+    max-width: calc(1180px - var(--gutter) * 2);
+    padding-left: calc(var(--gutter) + 8px);
+    padding-right: calc(var(--gutter) + 8px);
+  }
+
+  .emergency {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: repeat(7, auto) 1fr;
+    column-gap: 56px;
+  }
+
+  .emergency > :is(.draft-flag, .emergency-title, .emergency-lead) {
+    grid-column: 1 / -1;
+  }
+
+  .emergency .emergency-title {
+    font-size: 44px;
+  }
+
+  .emergency .emergency-lead {
+    margin-bottom: 30px;
+  }
+
+  .emergency > .numbered {
+    grid-column: 1;
+    grid-row: 4 / span 5;
+    margin-top: 0;
+    align-self: start;
+  }
+
+  .emergency > .position-box {
+    grid-column: 2;
+    grid-row: 4;
+    margin-top: 0;
+    padding: 22px 24px;
+  }
+
+  .emergency .position-big {
+    font-size: 38px;
+  }
+
+  .emergency > .emergency-pair {
+    grid-column: 2;
+    grid-row: 5;
+    margin-top: 14px;
+  }
+
+  .emergency > .emergency-signal {
+    grid-column: 2;
+    grid-row: 6;
+    margin-top: 32px;
+  }
+
+  .emergency > .stack {
+    grid-column: 2;
+    grid-row: 7;
+  }
+
+  .emergency > .stack .button.danger {
+    margin-top: 12px;
+  }
+
+  .emergency > .local-numbers {
+    grid-column: 2;
+    grid-row: 8;
+    align-self: start;
+  }
+
+  /* Design 18: the two bookings side by side, then the choice on the left
+     and its buttons on the right. */
+  .clash {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    column-gap: 50px;
+    align-items: start;
+  }
+
+  .clash > :is(.clash-title, .clash-sub, .clash-cards, .alert) {
+    grid-column: 1 / -1;
+  }
+
+  .clash-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+    margin: 24px 0 28px;
+  }
+
+  .clash-card {
+    min-height: 180px;
+    margin: 0;
+    padding: 22px 24px;
+  }
+
+  .clash-card-name {
+    font-size: 24px;
+    margin-bottom: 6px;
+  }
+
+  .clash > .clash-explain {
+    grid-column: 1;
+    grid-row: span 2;
+  }
+
+  .clash-next {
+    margin-top: 0;
+    font-size: 26px;
+  }
+
+  .clash > .clash-hint {
+    grid-column: 1;
+  }
+
+  .clash > .stack {
+    grid-column: 2;
+    grid-row: 4;
+    margin: 0;
+  }
+
+  .clash > .clash-later {
+    grid-column: 2;
+    grid-row: 5;
+  }
+
+  /* Tablet design 12: the days as a list down the column, the picked day's
+     plan under the map. The name wraps instead of gliding. */
+  .app[data-screen="trip"] .headline.scrolling {
+    white-space: normal;
+  }
+
+  .app[data-screen="trip"] .headline.scrolling.long {
+    cursor: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .app[data-screen="trip"] .headline.scrolling .scrolling-track {
+    padding: 0;
+    animation: none;
+  }
+
+  .app[data-screen="trip"] .day-strip-row {
+    flex-direction: column;
+    gap: 2px;
+    margin: 18px 0 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .app[data-screen="trip"] .day-strip-day {
+    width: auto;
+    display: block;
+  }
+
+  .app[data-screen="trip"] .day-strip-week {
+    display: none;
+  }
+
+  .app[data-screen="trip"] .day-square {
+    width: 100%;
+    height: 64px;
+    display: grid;
+    grid-template-columns: 52px 50px minmax(0, 1fr);
+    align-items: center;
+    padding: var(--nudge) 12px 0;
+    background: none;
+    color: var(--ink);
+    text-align: left;
+  }
+
+  .app[data-screen="trip"] .day-square:hover {
+    background: var(--soft-clay);
+  }
+
+  .app[data-screen="trip"] .day-square[aria-pressed="true"] {
+    background: var(--day-picked);
+    color: var(--on-day-picked);
+  }
+
+  .app[data-screen="trip"] .day-square > span:first-child {
+    font-family: var(--serif-font);
+    font-size: 36px;
+    font-weight: 300;
+    line-height: 1;
+    color: var(--figure);
+    border: 0;
+  }
+
+  .app[data-screen="trip"] .day-square[aria-pressed="true"] > span:first-child {
+    color: inherit;
+  }
+
+  .app[data-screen="trip"] .day-square-week {
+    display: block;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .app[data-screen="trip"] .day-square[aria-pressed="true"] .day-square-week {
+    color: inherit;
+  }
+
+  .app[data-screen="trip"] .day-square-title {
+    display: block;
+    overflow: hidden;
+    font-size: 17px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .app[data-screen="trip"] .trip-view #trip-map > .overview {
+    bottom: 48%;
+  }
+
+  .app[data-screen="trip"] .day-panel {
+    position: fixed;
+    z-index: 1;
+    top: 52%;
+    bottom: 0;
+    left: var(--map-left);
+    right: 0;
+    margin: 0;
+    padding: 28px 40px 24px;
+    overflow-y: auto;
+    border-top: 0;
+    background: var(--page);
+  }
+
+  .app[data-screen="trip"] .day-panel-title {
+    font-size: 32px;
+  }
+
+  .app[data-screen="trip"] .day-panel-items {
+    display: block;
+    max-width: 520px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .app[data-screen="trip"] .day-panel-items li {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    align-items: baseline;
+    padding: 12px 0;
+    border-top: 1px solid var(--line-soft);
+  }
+
+  .app[data-screen="trip"] .day-panel-time {
+    font-family: var(--serif-font);
+    font-size: 24px;
+    font-weight: 300;
+    color: var(--figure);
+  }
+
+  .app[data-screen="trip"] .day-panel-what {
+    font-size: 17px;
+  }
+
+  .app[data-screen="trip"] .day-buttons {
+    max-width: 520px;
+  }
+
+  /* Tablet design 09: the next trip on a card over the map. */
+  .home-next {
+    position: fixed;
+    z-index: 1;
+    left: calc(var(--map-left) + 24px);
+    right: 24px;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 22px 24px;
+    border-radius: var(--radius);
+    background: var(--page);
+  }
+
+  .home-next-words {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .home-next-name {
+    margin: 0;
+    overflow: hidden;
+    font-family: var(--serif-font);
+    font-size: 38px;
+    font-weight: 300;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--serif);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .home-next-line {
+    margin: 8px 0 0;
+    font-size: 16px;
+    line-height: 1.35;
+  }
+
+  .button.home-next-open {
+    flex: none;
+    width: 140px;
+    margin: 0;
+  }
+
+  /* Tablet design 24: an open book on clay, with no menu. The map and the
+     title on the left page, the days and the buttons on the right. */
+  .app[data-screen="story"] {
+    padding-left: 0;
+    background: var(--fade-start);
+  }
+
+  .app[data-screen="story"] :is(.side-menu, .top-fade) {
+    display: none;
+  }
+
+  .app[data-screen="story"] .top-bar {
+    left: 60px;
+    top: calc(44px + env(safe-area-inset-top));
+  }
+
+  .app[data-screen="story"] .page {
+    max-width: none;
+    padding: calc(24px + env(safe-area-inset-top)) 28px calc(24px + env(safe-area-inset-bottom));
+  }
+
+  .story {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    border-radius: 6px;
+    background: var(--page);
+    box-shadow: 4px 0 0 -1px var(--page), 6px 0 0 -1px var(--line-soft), -4px 0 0 -1px var(--page), -6px 0 0 -1px var(--line-soft);
+    overflow: hidden;
+  }
+
+  .story-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .story-left {
+    position: relative;
+    padding: 0 40px 36px;
+    background: linear-gradient(90deg, transparent 88%, var(--fade-mid));
+    box-shadow: 1px 0 0 var(--line);
+  }
+
+  .story-left > .overview {
+    flex: 1 1 auto;
+    min-height: 200px;
+    height: auto;
+    margin: 0 -40px;
+    -webkit-mask-image: linear-gradient(#000 82%, transparent);
+    mask-image: linear-gradient(#000 82%, transparent);
+  }
+
+  .story-left > .overview::after {
+    display: none;
+  }
+
+  .story-left > .headline {
+    flex: none;
+    margin-top: 8px;
+    font-size: 64px;
+  }
+
+  .story-left:not(:has(.overview)) > .headline {
+    margin-top: auto;
+  }
+
+  .story-sub {
+    font-size: 17px;
+  }
+
+  .story-dates {
+    display: block;
+    margin: 14px 0 0;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .story-right {
+    padding: 36px 44px 32px 52px;
+    background: linear-gradient(90deg, var(--fade-mid), transparent 10%);
+  }
+
+  .story-right > .story-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 24px;
+  }
+
+  .story-right > .story-buttons .button {
+    margin: 0;
+  }
+
+  /* Tablet design 31: the list on the left, a line, then what this device
+     keeps for itself on the right. */
+  .app[data-screen="settings"] .page {
+    max-width: none;
+    padding-right: 40px;
+  }
+
+  .settings-split {
+    display: grid;
+    grid-template-columns: minmax(0, 400px) minmax(0, 440px);
+    column-gap: 36px;
+    align-items: start;
+  }
+
+  .settings-detail {
+    padding-left: 36px;
+    border-left: 1px solid var(--line-soft);
+  }
+
+  .settings-detail-title {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 300;
+    line-height: 1.25;
+  }
+
+  .settings-detail-sub {
+    margin: 6px 0 14px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  .settings-detail .switch-block {
+    margin: 0;
+  }
+
+  .settings-why {
+    margin: 26px 0 0;
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1.3;
+  }
+
+  .settings-why-text {
+    margin: 8px 0 24px;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .settings-list .link-row {
+    min-height: 58px;
+  }
+
+  .settings-list .link-row-name {
+    font-size: 17px;
   }
 }

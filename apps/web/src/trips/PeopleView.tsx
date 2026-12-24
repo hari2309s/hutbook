@@ -7,6 +7,7 @@ import type { Device } from "../sync/device.js"
 import { planAt, planSteps } from "../sync/history.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
 import { money, nameOf } from "./money.js"
+import { deviceWord } from "../deviceWord.js"
 
 // Design 19: who is on the trip, and taking someone off. Taking someone off
 // stops phones that have the change from syncing the trip with them. It
@@ -46,7 +47,7 @@ function People({ device, tripId, handle }: { device: Device; tripId: string; ha
   const take = (person: string) =>
     changePlan(handle, removePerson(person, me, new Date().toISOString())).then(
       () => setAsking(undefined),
-      () => setError("This phone couldn’t store that. Nobody was taken off."),
+      () => setError(`This ${deviceWord()} couldn’t store that. Nobody was taken off.`),
     )
 
   return (
@@ -122,7 +123,7 @@ function People({ device, tripId, handle }: { device: Device; tripId: string; ha
                   <span className="row-name">{nameOf(plan, p, me)}</span>
                   <span className="row-sub">Taken off by {nameOf(plan, plan.removed![p]!.by, me)}, {when(Date.parse(plan.removed![p]!.at))}</span>
                 </span>
-                <button type="button" className="outline-button" onClick={() => void changePlan(handle, bringBackPerson(p, new Date().toISOString())).catch(() => setError("This phone couldn’t store that."))}>
+                <button type="button" className="outline-button" onClick={() => void changePlan(handle, bringBackPerson(p, new Date().toISOString())).catch(() => setError(`This ${deviceWord()} couldn’t store that.`))}>
                   Bring back
                 </button>
               </li>

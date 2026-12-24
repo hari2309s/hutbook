@@ -118,7 +118,7 @@ test("a trip new to this phone can be watched as it arrives (design 06)", async 
 
   await pair(a, b)
 
-  const arriving = b.getByRole("link", { name: /new to this phone/ })
+  const arriving = b.getByRole("link", { name: /new to this (phone|tablet|computer)/ })
   await expect(arriving).toBeVisible({ timeout: 30_000 })
   await arriving.click()
   await expect(b.getByRole("heading", { name: /Getting\s*your trip/ })).toBeVisible()

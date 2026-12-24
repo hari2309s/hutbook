@@ -16,6 +16,7 @@ import { useEffect, useState } from "react"
 import type { Device, Opening } from "./device.js"
 import { trackSave } from "./saving.js"
 import { changeOptions, type ChangeNote } from "./history.js"
+import { deviceWord } from "../deviceWord.js"
 
 // Your trip list (the personal document) and the trips in it. Each trip is
 // its own plan document; the list only says which plans are yours.
@@ -104,7 +105,7 @@ export function usePlan(device: Device, id: string | undefined): Opening<DocHand
     let cancelled = false
     openPlan(device, id).then(
       (value) => !cancelled && setSettled({ id, result: { state: "open", value } }),
-      () => !cancelled && setSettled({ id, result: { state: "failed", error: "This trip isn’t on this phone." } }),
+      () => !cancelled && setSettled({ id, result: { state: "failed", error: `This trip isn’t on this ${deviceWord()}.` } }),
     )
     return () => {
       cancelled = true

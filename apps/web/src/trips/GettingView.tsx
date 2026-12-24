@@ -13,6 +13,7 @@ import { usePeerName } from "../sync/peerStatus.js"
 import { openPlan, useDoc } from "../sync/trips.js"
 import { formatRange } from "./format.js"
 import { tripPoints } from "./points.js"
+import { deviceWord } from "../deviceWord.js"
 
 // Design 06: a trip arriving from another phone, step by step. Only what this
 // phone can see is shown (rule 2):
@@ -51,7 +52,7 @@ export function GettingView({ device, tripId }: { device: Device; tripId: string
     : points.length === 0
       ? { step: "done", sub: "No places yet, so no map to save" }
       : mapped
-        ? { step: "done", sub: "Saved on this phone" }
+        ? { step: "done", sub: `Saved on this ${deviceWord()}` }
         : saving
           ? { step: "part", sub: `${download.done} of ${download.total} parts, from the internet` }
           : { step: "waiting", sub: net.state === "online" ? `Not from ${theirs}: it comes from the internet` : "Needs internet once, not from the other phone" }
@@ -69,10 +70,10 @@ export function GettingView({ device, tripId }: { device: Device; tripId: string
       step: checked === "done" && map.step === "done" ? "done" : "waiting",
       sub:
         checked === "failed"
-          ? "This phone couldn’t store the trip. Keep both phones open and try again."
+          ? `This ${deviceWord()} couldn’t store the trip. Keep both phones open and try again.`
           : map.step === "done"
-            ? "Checked from this phone’s storage only"
-            : "After the map, from this phone’s storage only",
+            ? `Checked from this ${deviceWord()}’s storage only`
+            : `After the map, from this ${deviceWord()}’s storage only`,
     },
   ]
   const done = steps.filter((s) => s.step === "done").length + steps.filter((s) => s.step === "part").length * 0.5

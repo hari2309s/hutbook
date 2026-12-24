@@ -15,6 +15,8 @@ import { todayString } from "../trips/format.js"
 import { covers, useSavedAreas } from "./areas.js"
 import { MapVeil } from "./MapVeil.js"
 import { ageWords, clock, lastPosition, locate, useMyPosition } from "./myPosition.js"
+import { TabletMap, TripTabletMap } from "./TabletMap.js"
+import { deviceWord } from "../deviceWord.js"
 
 // Designs 38 to 40: where am I, from the GPS, asked once when tapped (rule 6).
 // The position comes with its source, time and accuracy (rule 2). It is
@@ -60,9 +62,11 @@ export function Here({ device }: { device: Device }) {
   if (me.state === "failed" && me.denied) return <LocationOff device={device} last={p} />
 
   const minutes = p ? Math.floor((Date.now() - new Date(p.at).getTime()) / 60_000) : 0
+  const drawn = p && (area || net.state === "online")
   return (
     <section aria-label="Here" className="here">
-      {p && (area || net.state === "online") && (
+      {!drawn && (trip ? <TripTabletMap plan={trip.plan} /> : <TabletMap places={[]} label="World map" />)}
+      {drawn && (
         <div className="here-map">
           {area ? (
             <Suspense fallback={loading}>
@@ -156,14 +160,14 @@ function LocationOff({ device, last }: { device: Device; last?: { at: string; ac
   return (
     <motion.section aria-label="Here" className="here" {...appear}>
       <Headline text="Location|is off" />
-      <p className="here-sub">Your phone isn’t letting Hutbook see where you are. The map still works, but without your position.</p>
+      <p className="here-sub">Your {deviceWord()} isn’t letting Hutbook see where you are. The map still works, but without your position.</p>
       {last && (
         <div className="notice here-last">
           <span className="here-last-when">Last known, {clock(last.at)}</span>
           Within {Math.round(last.accuracy)} m. You may have moved since.
         </div>
       )}
-      <div className="segmented" role="group" aria-label="Your phone">
+      <div className="segmented" role="group" aria-label={`Your ${deviceWord()}`}>
         {(["iphone", "android"] as const).map((k) => (
           <button key={k} type="button" aria-pressed={phone === k} onClick={() => setPhone(k)}>
             {phone === k && <motion.span className="segment-fill" layoutId="phone-choice" transition={quick} />}
@@ -185,7 +189,7 @@ function LocationOff({ device, last }: { device: Device; last?: { at: string; ac
           </li>
         ))}
       </ol>
-      <p className="here-note">Names can differ a little on your phone.</p>
+      <p className="here-note">Names can differ a little on your {deviceWord()}.</p>
       <div className="here-end">
         <button type="button" className="button" onClick={() => void locate()}>
           I’ve turned it on

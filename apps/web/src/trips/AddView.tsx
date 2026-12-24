@@ -9,6 +9,8 @@ import type { Device } from "../sync/device.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
 import { placeGuesses, readWords } from "./addWords.js"
 import { formatMidDay, todayString } from "./format.js"
+import { TripTabletMap } from "../maps/TabletMap.js"
+import { deviceWord } from "../deviceWord.js"
 
 // Design 14: add to the trip in your own words. The app shows what it
 // recognised, each with a tick to untick if it got it wrong. The words go in
@@ -65,7 +67,7 @@ function AddBody({ device, tripId, from, handle }: { device: Device; tripId: str
     rows.push({
       key: "place",
       name: place.name,
-      sub: [near !== undefined && near > 0 && plan.where ? `${near} km from ${plan.where.name.split(",")[0]}` : place.detail, "from the town list on this phone"].filter(Boolean).join(", "),
+      sub: [near !== undefined && near > 0 && plan.where ? `${near} km from ${plan.where.name.split(",")[0]}` : place.detail, `from the town list on this ${deviceWord()}`].filter(Boolean).join(", "),
     })
   if (day) {
     const others = itemsOn(plan, day).length
@@ -98,7 +100,7 @@ function AddBody({ device, tripId, from, handle }: { device: Device; tripId: str
       )
       location.hash = goesTo ? tripHref(tripId, goesTo) : tripHref(tripId)
     } catch {
-      setError("This phone couldn’t store that. It wasn’t added.")
+      setError(`This ${deviceWord()} couldn’t store that. It wasn’t added.`)
     }
   }
 
@@ -110,6 +112,7 @@ function AddBody({ device, tripId, from, handle }: { device: Device; tripId: str
         if (text.trim()) void add()
       }}
     >
+      <TripTabletMap plan={plan} />
       <Headline text="Add|to the trip" />
       <label className="field">
         <span className="field-label">Write it any way you like</span>

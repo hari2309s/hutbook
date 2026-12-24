@@ -32,6 +32,7 @@ import { tripPoints, tripStops } from "./points.js"
 import { useEmergencyLookup } from "../safety/numbers.js"
 import { checkFields, DateFields, KindChoices, NameField, tripName, WhereField, type TripFields } from "./NewTrip.js"
 import { Headline } from "../Headline.js"
+import { deviceWord } from "../deviceWord.js"
 
 // Design 12 (D31): the map, the trip's name, a strip of days and the picked
 // day, then Day, Money and People. The trip's other tools are listed below.
@@ -70,7 +71,7 @@ function TripContent({ device, tripId, handle, plan }: { device: Device; tripId:
     ...(plan.kinds.car && legs.length > 0 ? [[driveHref(tripId, picked), "The drive", `About ${kmWords(legs.reduce((s, l) => s + l.km, 0))}`] as [string, string, string]] : []),
     ...(plan.kinds.celebration ? [[guestsHref(tripId), "Wedding replies", guestLine(plan)] as [string, string, string]] : []),
     ...(plan.kinds.remote ? [[checkInHref(tripId), "Check in", "Tell someone you’re OK"] as [string, string, string]] : []),
-    ...(plan.kinds.remote ? [[batteryHref(tripId), "Battery plan", "Will this phone last?"] as [string, string, string]] : []),
+    ...(plan.kinds.remote ? [[batteryHref(tripId), "Battery plan", `Will this ${deviceWord()} last?`] as [string, string, string]] : []),
     [historyHref(tripId), "What changed", "And who changed it"],
     ...(plan.dates && plan.dates.end <= todayString() ? [[storyHref(tripId), "The finished trip", "A book to print"] as [string, string, string]] : []),
   ]
@@ -78,7 +79,7 @@ function TripContent({ device, tripId, handle, plan }: { device: Device; tripId:
   const between = (
     <>
       <Headline text={plan.name || "This trip"} scroll />
-      {days.length > 0 ? <DayStrip days={days} picked={picked} onPick={pick} /> : <p className="trip-nodates">No dates yet</p>}
+      {days.length > 0 ? <DayStrip days={days} picked={picked} onPick={pick} titles={plan.dayTitles} /> : <p className="trip-nodates">No dates yet</p>}
       <DayPanel tripId={tripId} plan={plan} me={me} day={days.length > 0 ? picked : null} />
       <ul className="link-rows trip-more" aria-label="More for this trip">
         {more.map(([href, name, value]) => (
@@ -156,7 +157,8 @@ export function Chevron() {
 }
 
 /** Every day of the trip as a square, its weekday above. Longer trips scroll sideways. */
-function DayStrip({ days, picked, onPick }: { days: string[]; picked: string; onPick: (d: string) => void }) {
+/** On a tablet lying down the squares become rows, with the weekday and the day's name inside (tablet design 12). */
+function DayStrip({ days, picked, onPick, titles }: { days: string[]; picked: string; onPick: (d: string) => void; titles: Record<string, string> }) {
   const strip = useRef<HTMLDivElement>(null)
   // Bring the picked day into view when the screen opens.
   useEffect(() => {
@@ -172,6 +174,12 @@ function DayStrip({ days, picked, onPick }: { days: string[]; picked: string; on
           </span>
           <button type="button" className="day-square" aria-pressed={d === picked} aria-label={formatLongDay(d)} onClick={() => onPick(d)}>
             <span>{formatDayNumber(d)}</span>
+            <span className="day-square-week" aria-hidden="true">
+              {formatWeekday(d)}
+            </span>
+            <span className="day-square-title" aria-hidden="true">
+              {titles[d] ?? ""}
+            </span>
           </button>
         </div>
       ))}
@@ -199,6 +207,17 @@ function DayPanel({ tripId, plan, me, day }: { tripId: string; plan: PlanDoc; me
           </p>
         ))}
         {stays.length > 0 && <p className="day-panel-stay">{stayWords(plan, stays, me, tripId, day)}</p>}
+        {/* The whole day, shown only on a tablet lying down (tablet design 12). */}
+        {items.length > 0 && (
+          <ul className="day-panel-items" aria-label="The whole day">
+            {items.map((i) => (
+              <li key={i.id}>
+                <span className="day-panel-time figure">{i.time?.local.slice(-5) ?? ""}</span>
+                <span className="day-panel-what">{i.text || i.place?.name || "(no words)"}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </motion.div>
       <nav className="day-buttons" aria-label="This day and trip">
         <a className="button secondary" href={tripHref(tripId, day ?? "none")}>

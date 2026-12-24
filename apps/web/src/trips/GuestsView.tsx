@@ -21,6 +21,7 @@ import type { Device } from "../sync/device.js"
 import { sendFile, sendText } from "../sync/tripFile.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
 import { formatDay, formatLongDay } from "./format.js"
+import { deviceWord } from "../deviceWord.js"
 
 // Design 28: wedding replies, for the hosts. With no server (D34): each guest
 // gets a page file, and pastes back the reply it makes. Counts are always
@@ -53,7 +54,7 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
   const list = guests(plan)
   const first = parts[0]?.slot.day
   const host = device.identity.displayName || "the hosts"
-  const fail = (what: string) => () => setError(`This phone couldn’t store that. ${what}`)
+  const fail = (what: string) => () => setError(`This ${deviceWord()} couldn’t store that. ${what}`)
 
   const sendPage = async (g: Guest) => {
     setSaid("")

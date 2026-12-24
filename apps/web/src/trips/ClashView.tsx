@@ -90,7 +90,7 @@ function Clash({ device, tripId, day, plan, handle }: { device: Device; tripId: 
       </div>
 
       <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={keep ?? "none"} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={quick}>
+        <motion.div key={keep ?? "none"} className="clash-explain" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={quick}>
           <h3 className="clash-next">{kept ? "What happens next" : "Which one do you keep?"}</h3>
           <p className="clash-what">
             {kept

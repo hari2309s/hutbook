@@ -23,6 +23,7 @@ import { changePlan, useDoc, usePlan } from "../sync/trips.js"
 import { amount, listWords, money, nameIn, nameOf, parseAmount, tripPeople, ways } from "./money.js"
 import { Headline } from "../Headline.js"
 import { TickBox } from "./NewTrip.js"
+import { deviceWord } from "../deviceWord.js"
 
 // Designs 11 (Money) and 28 (Add a cost). Entries are never overwritten: a
 // correction adds a line that undoes the old one. Who owes what is worked
@@ -374,7 +375,7 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
           add(d)
         }
       : add
-    await store(fn, old ? "Correction added on this phone." : `“${what.trim()}” added on this phone.`)
+    await store(fn, old ? `Correction added on this ${deviceWord()}.` : `“${what.trim()}” added on this ${deviceWord()}.`)
   }
 
   const takeOut = () => {
@@ -448,7 +449,7 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
               ? `${money(cents)}, all for ${nameIn(plan, split[0]!, me)}.`
               : `${money(cents)}, split ${ways(split.length)}.`}
       </p>
-      <p className="cost-hint">Kept on this phone first. Others see it after you next sync.</p>
+      <p className="cost-hint">Kept on this {deviceWord()} first. Others see it after you next sync.</p>
 
       <AnimatePresence>
         {error && (

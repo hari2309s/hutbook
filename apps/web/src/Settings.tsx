@@ -16,6 +16,8 @@ import { deleteEverything } from "./platform/wipe.js"
 import { useLock } from "./platform/lock.js"
 import { makeAllTripsPage } from "./sync/exportPage.js"
 import { sendFile } from "./sync/tripFile.js"
+import { deviceWord } from "./deviceWord.js"
+import { useLyingDown } from "./lyingDown.js"
 
 // Design 31 (D31): your name, the way back in and safety first, then three
 // switches, then maps, battery, export and units. Things the design doesn't
@@ -37,7 +39,7 @@ function ColourChoice() {
           </button>
         ))}
       </div>
-      <p className="hint">Automatic follows your phone’s setting. Dark uses less power on many phones.</p>
+      <p className="hint">Automatic follows your {deviceWord()}’s setting. Dark uses less power on many screens.</p>
     </>
   )
 }
@@ -67,6 +69,7 @@ export function Settings({ device, visible }: { device: Device; visible: boolean
   const bytes = saved.reduce((n, a) => n + a.bytes, 0)
   const name = device.identity.displayName
   const lock = useLock(device.slot)
+  const wide = useLyingDown()
 
   const top: [string, string, string][] = [
     [name || "Your name", lock.on ? "Name, app locked" : "Name and app lock", hrefFor("name")],
@@ -75,8 +78,8 @@ export function Settings({ device, visible }: { device: Device; visible: boolean
     ["Emergency card", cardEmpty(card) ? "Fill it in" : "Open", hrefFor("card")],
   ]
 
-  return (
-    <section aria-label="Settings" className="settings">
+  const topRows = (
+    <>
       <ul className="link-rows plain">
         {top.map(([label, value, href]) => (
           <li key={label}>
@@ -87,7 +90,10 @@ export function Settings({ device, visible }: { device: Device; visible: boolean
           </li>
         ))}
       </ul>
-
+    </>
+  )
+  const switchBlock = (
+    <>
       <div className="switch-block">
         <label className="toggle-row">
           <span>
@@ -114,7 +120,10 @@ export function Settings({ device, visible }: { device: Device; visible: boolean
           <Switch on={night.on} />
         </label>
       </div>
-
+    </>
+  )
+  const moreRows = (
+    <>
       <ul className="link-rows plain">
         <li>
           <a className="link-row" href={hrefFor("maps")}>
@@ -138,11 +147,10 @@ export function Settings({ device, visible }: { device: Device; visible: boolean
           </div>
         </li>
       </ul>
-
-      <DeleteEverything device={device} />
-
-      <ColourChoice />
-
+    </>
+  )
+  const accountRow = (
+    <>
       {accountsOn && (
         <ul className="link-rows plain spaced">
           <li>
@@ -150,11 +158,17 @@ export function Settings({ device, visible }: { device: Device; visible: boolean
           </li>
         </ul>
       )}
-
-      <p className="group-label later">On this phone</p>
+    </>
+  )
+  const facts = (
+    <>
+      <p className="group-label later">On this {deviceWord()}</p>
       {/* Read again each time the screen shows; nothing is polled. */}
       {visible && <PhoneFacts device={device} />}
-
+    </>
+  )
+  const testing = (
+    <>
       <p className="group-label later">For testing</p>
       <ul className="link-rows plain">
         <li>
@@ -170,10 +184,53 @@ export function Settings({ device, visible }: { device: Device; visible: boolean
           </a>
         </li>
       </ul>
-
+    </>
+  )
+  const footer = (
+    <>
       <p className="footer-note">
         {APP_NAME}. {TAGLINE}
       </p>
+    </>
+  )
+
+  // Tablet design 31: the list on the left; on the right, what this device
+  // keeps for itself. Every group stays on screen, so nothing hides behind a tap.
+  if (wide) {
+    return (
+      <section aria-label="Settings" className="settings settings-split">
+        <div className="settings-list">
+          {topRows}
+          {moreRows}
+          <DeleteEverything device={device} />
+        </div>
+        <div className="settings-detail">
+          <h2 className="settings-detail-title">Battery and location</h2>
+          <p className="settings-detail-sub">These settings are for this {deviceWord()}. Other devices keep their own.</p>
+          {switchBlock}
+          <h3 className="settings-why">Why it’s set up this way</h3>
+          <p className="settings-why-text">Finding your position and looking for other devices use the most battery. {APP_NAME} does neither until you ask, unless you turn off Location only when I tap.</p>
+          <ColourChoice />
+          {accountRow}
+          {facts}
+          {testing}
+          {footer}
+        </div>
+      </section>
+    )
+  }
+
+  return (
+    <section aria-label="Settings" className="settings">
+      {topRows}
+      {switchBlock}
+      {moreRows}
+      <DeleteEverything device={device} />
+      <ColourChoice />
+      {accountRow}
+      {facts}
+      {testing}
+      {footer}
     </section>
   )
 }
@@ -237,12 +294,12 @@ function DeleteEverything({ device }: { device: Device }) {
     <div className="delete-all">
       {!asking ? (
         <button type="button" className="delete-link" onClick={() => setAsking(true)}>
-          Delete everything on this phone
+          Delete everything on this {deviceWord()}
         </button>
       ) : (
         <motion.div className="notice" role="group" aria-label="Delete everything" {...appear}>
-          <p className="row-name">Delete everything on this phone?</p>
-          <p>Your trips, your key and your settings go from this phone. Trips you shared stay with the others. Without a recovery file, nobody can bring the rest back.</p>
+          <p className="row-name">Delete everything on this {deviceWord()}?</p>
+          <p>Your trips, your key and your settings go from this {deviceWord()}. Trips you shared stay with the others. Without a recovery file, nobody can bring the rest back.</p>
           {error && (
             <p className="alert" role="alert">
               {error}
@@ -348,7 +405,7 @@ export function NameField({ device }: { device: Device }) {
       </form>
       <p className="hint">This is all others see. You can change it later.</p>
       <p role="status" aria-label="Name status" className="saving">
-        {status === "saving" ? "Saving…" : status === "saved" ? "Saved on this phone" : ""}
+        {status === "saving" ? "Saving…" : status === "saved" ? `Saved on this ${deviceWord()}` : ""}
       </p>
       <AnimatePresence>
         {status === "failed" && (

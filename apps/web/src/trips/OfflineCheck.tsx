@@ -9,6 +9,7 @@ import { fileStore } from "../sync/tickets.js"
 import { tripPoints } from "./points.js"
 import { countryName } from "../places/search.js"
 import { useTripCountries } from "../safety/numbers.js"
+import { deviceWord } from "../deviceWord.js"
 
 // Design 06: is this trip ready to use with no signal? Every line is checked
 // on this phone just now, never assumed. Things Hutbook can't check yet are
@@ -41,7 +42,7 @@ export function OfflineCheck({ device, tripId, plan }: { device: Device; tripId:
 
   if (!areas || stored === undefined) return null
 
-  const lines: Line[] = [{ name: "The plan", ok: true, detail: "Stored on this phone" }]
+  const lines: Line[] = [{ name: "The plan", ok: true, detail: `Stored on this ${deviceWord()}` }]
 
   const points = tripPoints(plan)
   const ready = areas.filter((a) => a.complete)
@@ -65,7 +66,7 @@ export function OfflineCheck({ device, tripId, plan }: { device: Device; tripId:
     lines.push({
       name: "Tickets and photos",
       ok: stored === files.length,
-      detail: stored === files.length ? `${files.length === 1 ? "1 file" : `All ${files.length} files`} on this phone` : `${stored} of ${files.length} on this phone. Add the others again here.`,
+      detail: stored === files.length ? `${files.length === 1 ? "1 file" : `All ${files.length} files`} on this ${deviceWord()}` : `${stored} of ${files.length} on this ${deviceWord()}. Add the others again here.`,
     })
   }
 
@@ -88,7 +89,7 @@ export function OfflineCheck({ device, tripId, plan }: { device: Device; tripId:
       <h2 id="offline-check-title" className={allOk ? "offline-status" : "offline-status warn"}>
         {allOk ? "Ready to go offline" : "Not ready to go offline yet"}
       </h2>
-      <p className="offline-sub">Checked just now, from this phone’s storage only.</p>
+      <p className="offline-sub">Checked just now, from this {deviceWord()}’s storage only.</p>
       <ul className="check-lines">
         {lines.map((l, n) => (
           <motion.li key={l.name} {...stagger(n)}>
