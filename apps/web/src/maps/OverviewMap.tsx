@@ -1,5 +1,5 @@
 import { Map as MapLibre, setWorkerUrl, type GeoJSONSource, type StyleSpecification, type Marker } from "maplibre-gl"
-import { loadWorld, type GeoJSON } from "./world.js"
+import { worldUrl, type GeoJSON } from "./world.js"
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
 import "maplibre-gl/dist/maplibre-gl.css"
 import { useLayoutEffect, useRef } from "react"
@@ -30,10 +30,11 @@ function style(): StyleSpecification {
     version: 8,
     glyphs: "/fonts/{fontstack}/{range}.pbf",
     sources: {
-      land: { type: "geojson", data: empty },
-      borders: { type: "geojson", data: empty },
-      lakes: { type: "geojson", data: empty },
-      rivers: { type: "geojson", data: empty },
+      // By address, so MapLibre's worker reads the world map off the main thread.
+      land: { type: "geojson", data: worldUrl("land") },
+      borders: { type: "geojson", data: worldUrl("borders") },
+      lakes: { type: "geojson", data: worldUrl("lakes") },
+      rivers: { type: "geojson", data: worldUrl("rivers") },
     },
     layers: [
       { id: "sea", type: "background", paint: { "background-color": C.water } },
@@ -61,7 +62,6 @@ type Live = {
   whenReady?: () => void
   labels: Marker[]
   taken: boolean
-  gone: boolean
 }
 
 /** The kept map, if one was made. A second one is made only if two screens show a map at once. */
@@ -91,14 +91,8 @@ function makeMap(theme: string): Live {
   canvas.tabIndex = -1
   canvas.removeAttribute("role")
   canvas.removeAttribute("aria-label")
-  const live: Live = { map: m, el, theme, ready: false, labels: [], taken: false, gone: false }
+  const live: Live = { map: m, el, theme, ready: false, labels: [], taken: false }
   m.on("load", () => {
-    void loadWorld()
-      .then((w) => {
-        if (live.gone) return
-        for (const k of ["land", "borders", "lakes", "rivers"] as const) (m.getSource(k) as GeoJSONSource).setData(w.layers[k] as never)
-      })
-      .catch(() => undefined)
     m.addSource("stops", { type: "geojson", data: empty as never })
     m.addLayer({ id: "stops", type: "line", source: "stops", paint: { "line-color": C.text, "line-width": 2.4, "line-dasharray": [1, 1.5] } })
     m.addSource("places", { type: "geojson", data: empty as never })
@@ -135,7 +129,6 @@ function makeMap(theme: string): Live {
 }
 
 function drop(live: Live) {
-  live.gone = true
   live.map.remove()
   live.el.remove()
 }

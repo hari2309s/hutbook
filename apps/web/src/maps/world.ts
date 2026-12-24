@@ -1,16 +1,13 @@
-// The Natural Earth 1:50m world map, bundled with the app. Loaded once and
-// shared by the world map screens and by saved maps, which draw it past the
-// edge of what was saved.
+// The Natural Earth 1:50m world map, bundled with the app: one file per
+// layer, made by scripts/overview.py. Maps load them by address, so
+// MapLibre's worker reads them off the main thread, and the app keeps them
+// for airplane mode (vite.config.ts). Shared by the world map screens and by
+// saved maps, which draw it past the edge of what was saved.
 
 export type GeoJSON = { type: "FeatureCollection"; features: unknown[] }
-export type World = { source: string; layers: Record<"land" | "borders" | "lakes" | "rivers", GeoJSON> }
+export type WorldLayer = "land" | "borders" | "lakes" | "rivers"
 
-let world: Promise<World> | undefined
-export function loadWorld(): Promise<World> {
-  world ??= fetch("/overview/world.json").then((r) => {
-    if (!r.ok) throw new Error("No world map")
-    return r.json() as Promise<World>
-  })
-  world.catch(() => (world = undefined))
-  return world
+/** Where a layer of the world map is kept. */
+export function worldUrl(layer: WorldLayer): string {
+  return `/overview/${layer}.json`
 }

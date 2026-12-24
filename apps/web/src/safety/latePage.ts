@@ -1,5 +1,6 @@
 import { APP_NAME, latePage, placedStops, tripDays, type PlanDoc, type Position } from "@hutbook/core"
 import { countryName } from "../places/search.js"
+import { worldUrl } from "../maps/world.js"
 
 // Design 45: the page for the person's contact, for if they're late. Made
 // on this phone from the trip, the check-in time and the last position this
@@ -74,9 +75,9 @@ const mercY = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (Math.max(-85, Ma
 export async function drawMap(stops: Pt[], here?: Position, note = "Straight lines between stops, not the trail"): Promise<string | undefined> {
   const pts: Pt[] = [...stops, ...(here ? [{ lat: here.lat, lon: here.lon }] : [])]
   if (pts.length === 0) return undefined
-  const r = await fetch("/overview/world.json")
-  if (!r.ok) return undefined
-  const world = (await r.json()) as World
+  const [land, lakes] = await Promise.all([fetch(worldUrl("land")), fetch(worldUrl("lakes"))])
+  if (!land.ok || !lakes.ok) return undefined
+  const world: World = { layers: { land: await land.json(), lakes: await lakes.json() } }
 
   // The view: around every point, padded, and widened to the picture's shape.
   let w = Math.min(...pts.map((p) => p.lon))

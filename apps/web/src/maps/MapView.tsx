@@ -15,7 +15,7 @@ import { drawHoles, type TileId } from "./holes.js"
 import { addLabels, labelGoesLeft, labelMarker } from "./labels.js"
 import { clock, lastPosition, locate, useMyPosition } from "./myPosition.js"
 import { mapColours, mapStyle } from "./style.js"
-import { loadWorld } from "./world.js"
+import { worldUrl } from "./world.js"
 import { MapVeil } from "./MapVeil.js"
 import { useTheme } from "../platform/theme.js"
 import { deviceWord } from "../deviceWord.js"
@@ -269,18 +269,14 @@ export default function MapView({
       // so its rougher coast never shows as land over the sea there.
       m.setPaintProperty("background", "background-color", C.water)
       m.addLayer({ id: "saved-ground", type: "fill", source: "outline", paint: { "fill-color": C.water } }, "earth")
-      void loadWorld()
-        .then((w) => {
-          if (map.current !== m || !m.getLayer("saved-ground")) return
-          for (const k of ["land", "lakes", "rivers", "borders"] as const) m.addSource(`world-${k}`, { type: "geojson", data: w.layers[k] as never })
-          const before = "saved-ground"
-          m.addLayer({ id: "world-land", type: "fill", source: "world-land", paint: { "fill-color": C.land } }, before)
-          m.addLayer({ id: "world-coast", type: "line", source: "world-land", paint: { "line-color": C.waterEdge, "line-width": 0.8 } }, before)
-          m.addLayer({ id: "world-lakes", type: "fill", source: "world-lakes", paint: { "fill-color": C.water, "fill-outline-color": C.waterEdge } }, before)
-          m.addLayer({ id: "world-rivers", type: "line", source: "world-rivers", paint: { "line-color": C.waterEdge, "line-width": 1.1 } }, before)
-          m.addLayer({ id: "world-borders", type: "line", source: "world-borders", paint: { "line-color": C.border, "line-width": 1, "line-dasharray": [5, 3] } }, before)
-        })
-        .catch(() => undefined)
+      // By address, so MapLibre's worker reads it off the main thread.
+      for (const k of ["land", "lakes", "rivers", "borders"] as const) m.addSource(`world-${k}`, { type: "geojson", data: worldUrl(k) })
+      const before = "saved-ground"
+      m.addLayer({ id: "world-land", type: "fill", source: "world-land", paint: { "fill-color": C.land } }, before)
+      m.addLayer({ id: "world-coast", type: "line", source: "world-land", paint: { "line-color": C.waterEdge, "line-width": 0.8 } }, before)
+      m.addLayer({ id: "world-lakes", type: "fill", source: "world-lakes", paint: { "fill-color": C.water, "fill-outline-color": C.waterEdge } }, before)
+      m.addLayer({ id: "world-rivers", type: "line", source: "world-rivers", paint: { "line-color": C.waterEdge, "line-width": 1.1 } }, before)
+      m.addLayer({ id: "world-borders", type: "line", source: "world-borders", paint: { "line-color": C.border, "line-width": 1, "line-dasharray": [5, 3] } }, before)
       if (holesNow.current) drawHoles(m, holesNow.current, C)
       m.addLayer({ id: "outline", type: "line", source: "outline", paint: { "line-color": C.muted, "line-width": 1.5, "line-dasharray": [4, 3] } })
       addLines(m, linesNow.current, C)
