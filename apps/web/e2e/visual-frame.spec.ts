@@ -1,6 +1,7 @@
 import { expect, test, type BrowserContext, type Locator, type Page, type Route } from "@playwright/test"
 import { join } from "node:path"
 import { pmtilesFixture } from "../scripts/pmtiles-fixture.ts"
+import { openSettings } from "./helpers.js"
 
 // Screenshot checks for the app frame and the account and setup screens, the
 // ones e2e/visual.spec.ts doesn't show: first run, the lock screen, Install,
@@ -215,13 +216,13 @@ for (const theme of ["light", "dark"] as const) {
     test.setTimeout(60_000)
     const open = await routeArea(context)
     await start(page, theme)
-    const menu = page.getByRole("navigation", { name: "Main menu" }).filter({ visible: true })
-    await menu.getByRole("link", { name: "Settings", exact: true }).click()
+    await openSettings(page)
     await page.getByRole("link", { name: /Offline maps/ }).click()
     await page.getByRole("button", { name: "Save another area" }).click()
     await page.getByRole("button", { name: /Test Valley/ }).click()
     await page.getByRole("button", { name: "Download", exact: true }).click()
-    await menu.getByRole("link", { name: "Settings", exact: true }).click()
+    // Back to settings, as a person would from here.
+    await page.getByRole("link", { name: "Back to settings" }).click()
     await expect(page.getByRole("heading", { level: 1, name: "Your settings" })).toBeVisible()
 
     // On a tablet lying down, the line sits in the side menu.

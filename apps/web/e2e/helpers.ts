@@ -14,10 +14,26 @@ export async function go(page: Page, place: Place) {
     // Not in the menu: it opens from the Sync screen.
     await go(page, "Sync")
     await page.getByRole("link", { name: "Send a trip file instead" }).click()
+  } else if (place === "Settings") {
+    await openSettings(page)
   } else {
     await page.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name: place, exact: true }).click()
   }
   await expect(page.getByRole("heading", { level: 1, name: HEADLINES[place] })).toBeVisible()
+}
+
+/**
+ * Opens Settings as a person would (D45): the button at the top right on a
+ * phone, the side menu on a tablet lying down. A phone shows the button only
+ * on the places in the bottom menu, so from any other screen it goes by Sync.
+ */
+export async function openSettings(page: Page) {
+  const settings = page.getByRole("link", { name: "Settings", exact: true })
+  if (!(await settings.isVisible())) {
+    await page.getByRole("navigation", { name: "Main menu" }).filter({ visible: true }).getByRole("link", { name: "Sync", exact: true }).click()
+    await expect(page.getByRole("heading", { level: 1, name: "No internet needed" })).toBeVisible()
+  }
+  await settings.click()
 }
 
 /** Adds an item on the list screen and waits until it is written to storage. */

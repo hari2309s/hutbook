@@ -40,6 +40,9 @@ const TOP_BAR =
 /** The name. A tablet lying down hides it outside first run (styles.css). */
 const WORDMARK = "wordmark ml-1 pt-0.5 text-19 font-bold tracking-[-0.02em] text-ink no-underline"
 
+/** The places in the bottom menu, where Settings is the button at the top right on a phone (D45). */
+const MENU_PLACES: ReadonlySet<Screen> = new Set<Screen>(["trips", "calendar", "here", "sync"])
+
 /** Each screen keeps its own place when you come back to it. */
 function useScrollPerScreen(screen: Screen) {
   const positions = useRef(new Map<Screen, number>())
@@ -140,6 +143,16 @@ export function App() {
         ) : (
           <a className={WORDMARK} href={firstRun ? undefined : hrefFor("trips")}>
             {APP_NAME}
+          </a>
+        )}
+        {/* A tablet lying down has Settings in the side menu instead. */}
+        {!back && !firstRun && MENU_PLACES.has(screen) && (
+          <a className="icon-button top-settings mr-1 tablet:hidden" href={hrefFor("settings")} aria-label="Settings">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+              <path d="M3 7H11M17 7H19M3 15H5M11 15H19" />
+              <circle cx="14" cy="7" r="2.6" />
+              <circle cx="8" cy="15" r="2.6" />
+            </svg>
           </a>
         )}
       </div>

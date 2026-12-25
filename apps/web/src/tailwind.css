@@ -59,6 +59,7 @@
   --color-day-picked: var(--day-picked);
   --color-on-day-picked: var(--on-day-picked);
   --color-keys: var(--keys);
+  --color-trip-band: var(--trip-band);
 
   /* Fonts, as bundled: Overpass 300, 400 and 700 for everything, Newsreader
      for the second half of headlines, dates, times and prices, and the

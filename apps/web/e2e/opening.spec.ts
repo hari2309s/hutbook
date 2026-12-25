@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test"
+import { openSettings } from "./helpers.js"
 
 // "Opening your trips" (design 07) is for the first open of this phone's
 // storage only. Moving between screens afterwards must never show it again,
@@ -96,7 +97,7 @@ test("moving between screens never shows the opening screen again, or a blank pa
     await page.getByRole("link", { name: "Back to the trip" }).click()
     await expect(page.getByRole("heading", { level: 1, name: "A trip in July" })).toBeVisible()
     await to(page, `${trip.replace("#trip/", "#ideas/")}`, /Ideas for/)
-    await menu.getByRole("link", { name: "Settings", exact: true }).click()
+    await openSettings(page)
     await expect(page.getByRole("heading", { level: 1, name: "Your settings" })).toBeVisible()
     await menu.getByRole("link", { name: "Sync", exact: true }).click()
     await expect(page.getByRole("heading", { level: 1, name: "No internet needed" })).toBeVisible()
@@ -126,7 +127,7 @@ test("the world map is there at once when you come back to a screen", async ({ p
     await expect(page.getByRole("figure").getByRole("img", { name: /World map/ })).toBeVisible()
     await page.getByRole("link", { name: /A trip in July/ }).click()
     await expect(page.getByRole("figure").getByRole("img", { name: /World map/ })).toBeVisible()
-    await menu.getByRole("link", { name: "Settings", exact: true }).click()
+    await openSettings(page)
     await expect(page.getByRole("heading", { level: 1, name: "Your settings" })).toBeVisible()
   }
   // One map, drawn once and moved from screen to screen. A new one on each

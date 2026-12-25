@@ -8,7 +8,7 @@ import { hrefFor, type Screen } from "./nav.js"
 import { StoredLine } from "./trips/StoredLine.js"
 
 // The tablet's menu, lying down (tablet designs): the bottom menu becomes a
-// 204 px column on the left with the name, the four places, Add, and what is
+// 204 px column on the left with the name, the five places, Add, and what is
 // saved where, with a map download's progress line above it (D37).
 // Standing up, the bottom menu stays. CSS picks one of the two.
 

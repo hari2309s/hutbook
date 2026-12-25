@@ -2,18 +2,23 @@ import { useState } from "react"
 import { MenuMark } from "./menuMark.js"
 import { goTo, hrefFor, type Screen } from "./nav.js"
 
-// The main menu from the designs (D31): four words and an ink "+" in the
-// middle, in a box with rounded corners. The tab you're on is highlighted
-// and underlined.
+// The main menu from the designs (D31, D45): four words and an ink "+" in
+// the middle, in a box with rounded corners. The tab you're on is
+// highlighted and underlined. On a phone, Settings is the button at the top
+// right instead (App.tsx); the side menu on a tablet lists it with the rest.
 
-type Place = "trips" | "here" | "sync" | "settings"
+type Place = "trips" | "calendar" | "here" | "sync" | "settings"
 
 export const places: { screen: Place; label: string }[] = [
   { screen: "trips", label: "Trips" },
+  { screen: "calendar", label: "Calendar" },
   { screen: "here", label: "Here" },
   { screen: "sync", label: "Sync" },
   { screen: "settings", label: "Settings" },
 ]
+
+/** The bottom menu's places: Settings has its own button at the top. */
+const BOTTOM = places.filter((p) => p.screen !== "settings")
 
 /** Which tab a screen belongs to. */
 const UNDER: Partial<Record<Screen, Place>> = {
@@ -61,10 +66,14 @@ export function tabFor(current: Screen): Screen {
 /** Sent when "+" is pressed on a day: the day opens a new line. */
 export const ADD_LINE = "hutbook-add-line"
 
+/** Sent when "+" is pressed on the calendar: a new trip, with any days picked there. */
+export const PLAN_PICKED = "hutbook-plan-picked"
+
 /** What "+" (or Add) does here: add to the list or the day, or plan a new trip. */
 export function addHere(current: Screen) {
   // A day opens a new line where it goes (DayView, design 57).
   if (current === "day") return void dispatchEvent(new Event(ADD_LINE))
+  if (current === "calendar") return void dispatchEvent(new Event(PLAN_PICKED))
   const field = current === "list" ? "new-item" : null
   if (!field) return goTo("new")
   // Wait one frame for the screen to show, then put the cursor in the box.
@@ -111,7 +120,7 @@ export function BottomNav({ current }: { current: Screen }) {
     >
       {/* The highlight slides to the tab you're on (menuMark.tsx). */}
       <MenuMark menu={menu} place={tab} className="bg-highlight" />
-      {places.slice(0, 2).map(link)}
+      {BOTTOM.slice(0, 2).map(link)}
       {/* Positioned, so the highlight passes under "+" on its way between Here and Sync. */}
       <button
         type="button"
@@ -125,7 +134,7 @@ export function BottomNav({ current }: { current: Screen }) {
           <path d="M11 4V18M4 11H18" />
         </svg>
       </button>
-      {places.slice(2).map(link)}
+      {BOTTOM.slice(2).map(link)}
     </nav>
   )
 }

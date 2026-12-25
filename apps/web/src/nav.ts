@@ -22,6 +22,7 @@ import { useSyncExternalStore } from "react"
  */
 const ROUTES = {
   trips: "/",
+  calendar: "/calendar",
   welcome: "/start",
   name: "/name",
   recovery: "/recovery",
