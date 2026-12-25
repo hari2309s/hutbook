@@ -466,10 +466,6 @@ h1[tabindex="-1"]:focus-visible {
   min-height: 48px;
 }
 
-.add-form {
-  margin-top: 20px;
-}
-
 .add-button {
   min-height: 48px;
   min-width: 76px;
@@ -940,39 +936,10 @@ h1[tabindex="-1"]:focus-visible {
   font-weight: 400;
 }
 
-.date-pair {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-}
-
+/* The date boxes are .input, so this beats its padding and size. */
 .date-pair .input {
   padding: var(--nudge) 10px 0;
   font-size: 17px;
-}
-
-.date-to {
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.kinds {
-  margin: 24px 0 0;
-  padding: 0;
-  border: 0;
-}
-
-.kinds-title {
-  padding: 0;
-  font-size: 20px;
-  line-height: 1.35;
-}
-
-.kinds-sub {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.35;
 }
 
 .kinds-list {
@@ -980,11 +947,9 @@ h1[tabindex="-1"]:focus-visible {
   border-bottom: 1px solid var(--line-soft);
 }
 
+/* A paragraph's margin stays here: p { margin: 0 } is unlayered and beats a utility. */
 .kinds-sum {
   margin-top: 13px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.35;
 }
 
 .row.choice {
@@ -1113,78 +1078,10 @@ h1[tabindex="-1"]:focus-visible {
   font-weight: 400;
 }
 
-.trip-details {
-  margin-top: 24px;
-}
-
-/* A summary isn't a button: give it the same centred label as "Save or share this trip". */
-.trip-details > summary {
-  list-style: none;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  user-select: none;
-}
-
+/* Change trip details (TripView.tsx): open, its summary beats .outline-button. */
 .trip-details[open] > summary {
   border-color: var(--line);
   color: var(--muted);
-}
-
-.trip-details > summary::-webkit-details-marker {
-  display: none;
-}
-
-.trip-details form {
-  margin-top: 16px;
-}
-
-.day-title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.plan-items {
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.plan-item {
-  border-top: 1px solid var(--line-soft);
-}
-
-.plan-item:last-child {
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.plan-item-row {
-  min-height: 60px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 0;
-}
-
-.plan-item-main {
-  flex: 1;
-  min-width: 0;
-}
-
-.plan-item-text {
-  display: block;
-  font-size: 17px;
-  font-weight: 400;
-  overflow-wrap: anywhere;
-}
-
-.plan-item-meta {
-  display: block;
-  color: var(--muted);
-  font-size: 15px;
 }
 
 .item-tools {
@@ -1206,39 +1103,19 @@ h1[tabindex="-1"]:focus-visible {
   min-height: var(--touch);
 }
 
-.kind-pick {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 10px 0 12px;
-}
-
+/* The day's kind chips (DayView.tsx): button { font; color } is unlayered
+   and beats a utility. */
 .kind-chip {
-  min-height: var(--touch);
-  padding: var(--nudge) 14px 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--light);
-  color: var(--ink);
-  font: inherit;
   font-size: 15px;
-  cursor: pointer;
 }
 
 .kind-chip[aria-pressed="true"] {
-  border-color: var(--action);
-  background: var(--action);
   color: var(--on-action);
-  font-weight: 400;
 }
 
 .trip-row,
 .day-card {
   font-weight: 400;
-}
-
-.trip-share {
-  margin-top: 24px;
 }
 
 .outline-button.wide {
@@ -1247,64 +1124,9 @@ h1[tabindex="-1"]:focus-visible {
 
 /* ---------------------------------------------------------------- places */
 
-.suggestions {
-  margin-top: 6px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--light);
-}
-
-.suggestions ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.suggestion {
-  width: 100%;
-  min-height: 52px;
-  display: block;
-  padding: 8px 14px 6px;
-  border: 0;
-  border-bottom: 1px solid var(--line-soft);
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.suggestion:active {
-  background: var(--light);
-}
-
-/* The suggestion the arrow keys are on. */
-.suggestion[aria-selected="true"] {
-  background: var(--highlight);
-}
-
-.suggestion-name {
-  display: block;
-  font-size: 17px;
-  font-weight: 400;
-}
-
-.suggestion-detail {
-  display: block;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.suggestions-note {
-  margin: 0;
-  padding: 8px 14px;
-  color: var(--muted);
-  font-size: 14px;
-}
-
+/* Beats .hint's margin. The rest is in PlaceInput.tsx. */
 .place-picked {
   margin-top: 6px;
-  font-size: 14px;
 }
 
 /* ---------------------------------------------------------------- setup */
@@ -1360,57 +1182,6 @@ h1[tabindex="-1"]:focus-visible {
 .file-pick.outline {
   min-height: var(--touch);
   font-size: 16px;
-}
-
-.ticket-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: var(--touch);
-  min-height: var(--touch);
-  margin-top: 2px;
-  padding-top: var(--nudge);
-  color: var(--muted);
-  font-size: 15px;
-  font-weight: 400;
-}
-
-.ticket {
-  margin-top: 16px;
-}
-
-.ticket-image {
-  display: block;
-  width: 100%;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--light);
-  cursor: zoom-in;
-}
-
-.ticket-image img {
-  display: block;
-  width: 100%;
-  max-height: 260px;
-  object-fit: contain;
-}
-
-/* Bigger: as wide as the screen and as tall as it needs, on white, for a scanner. */
-.ticket-image.big {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: 0;
-  cursor: zoom-out;
-}
-
-.ticket-image.big img {
-  max-height: 100%;
 }
 
 .facts {
@@ -1510,26 +1281,9 @@ h1[tabindex="-1"]:focus-visible {
 
 /* ---------------------------------------------------------------- offline check (design 06) */
 
-.offline-check {
-  margin-top: 32px;
-}
-
-.offline-status {
-  margin: 0;
-  color: var(--ink);
-  font-size: 17px;
-  font-weight: 400;
-  line-height: 1.35;
-}
-
-.offline-status.warn {
-  color: var(--red);
-}
-
+/* The check itself is in OfflineCheck.tsx; this beats p { margin: 0 }. */
 .offline-sub {
   margin: 2px 0 0;
-  color: var(--muted);
-  font-size: 14px;
 }
 
 .check-lines {
@@ -1570,10 +1324,6 @@ h1[tabindex="-1"]:focus-visible {
 
 .check-link .row-name {
   color: var(--muted);
-}
-
-.offline-check .button {
-  margin-top: 16px;
 }
 
 /* ---------------------------------------------------------------- emergency (design 15, draft) */
@@ -1779,63 +1529,6 @@ h1[tabindex="-1"]:focus-visible {
   line-height: 1.25;
 }
 
-/* 03: planned time on the left, each item in its own box. */
-.plan-item,
-.plan-item:last-child {
-  border: 0;
-}
-
-.plan-item-row {
-  display: grid;
-  grid-template-columns: 50px minmax(0, 1fr) var(--touch);
-  gap: 6px;
-  min-height: 0;
-  padding: 4px 0;
-}
-
-.plan-item-time {
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.plan-item-box {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 48px;
-  padding: 6px 12px 4px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--light);
-}
-
-.plan-item-box.mine {
-  border-color: var(--line);
-}
-
-.plan-item-box.ticket {
-  background: var(--soft-clay);
-}
-
-.plan-item-box .plan-item-text {
-  font-size: 16px;
-}
-
-.plan-item-who {
-  flex: none;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.plan-item-box.mine .plan-item-who {
-  color: var(--muted);
-}
-
-.plan-item-box .ticket-link {
-  flex: none;
-}
-
 /* Here (designs 38 to 40) */
 .here .position-big {
   margin: 0;
@@ -1956,35 +1649,12 @@ h1[tabindex="-1"]:focus-visible {
   display: inline-block;
 }
 
-/* Kind chips: one slate pill slides to the chosen chip. */
-.kind-chip {
-  position: relative;
-  isolation: isolate;
-}
-
-.kind-chip[aria-pressed="true"] {
-  background: var(--light);
-}
-
-.kind-pill {
-  position: absolute;
-  inset: -1px;
-  z-index: -1;
-  border-radius: var(--radius);
-  background: var(--action);
-}
-
-.kind-chip-label {
-  position: relative;
-}
-
 /* Taps answer at once: a small press, and colours that ease. Off with "reduce motion". */
 @media (prefers-reduced-motion: no-preference) {
   .button,
   .outline-button,
   .icon-button,
   .text-button,
-  .suggestion,
   .day-chip,
   .day-card,
   .trip-row,
@@ -2005,8 +1675,7 @@ h1[tabindex="-1"]:focus-visible {
   }
 
   .trip-row:active,
-  .row.link:active,
-  .suggestion:active {
+  .row.link:active {
     background-color: var(--light);
   }
 
@@ -2400,64 +2069,20 @@ h1[tabindex="-1"]:focus-visible {
   font-size: 46px;
 }
 
+/* The trip's days and the picked day are in TripView.tsx. What stays here
+   beats an unlayered rule: p { margin: 0 }, a { color } and button { font;
+   color }. */
 .trip-nodates {
   margin-top: 12px;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-/* Design 12: the trip's days as squares, the weekday above each. */
-.day-strip-row {
-  display: flex;
-  gap: 4px;
-  margin: 14px calc(-1 * var(--gutter)) 0;
-  padding: 0 var(--gutter) 0 22px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.day-strip-row::-webkit-scrollbar {
-  display: none;
-}
-
-.day-strip-day {
-  flex: none;
-  width: 46px;
-  display: grid;
-  justify-items: center;
-}
-
-.day-strip-week {
-  height: 22px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.35;
 }
 
 .day-square {
-  width: 46px;
-  height: 46px;
-  padding: var(--nudge) 0 0;
-  border: 0;
-  border-radius: var(--radius);
-  background: var(--clay);
   color: var(--on-clay);
   font-size: 17px;
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s;
-}
-
-.day-square span {
-  line-height: 1.2;
 }
 
 .day-square[aria-pressed="true"] {
-  background: var(--day-picked);
   color: var(--on-day-picked);
-}
-
-.day-square[aria-pressed="true"] span:first-child {
-  border-bottom: 1.5px solid currentColor;
 }
 
 /* The finished trip's two pages are one column on a phone. */
@@ -2466,56 +2091,17 @@ h1[tabindex="-1"]:focus-visible {
 }
 
 /* Shown only on a tablet lying down (tablet designs 09, 12 and 24). */
-.story-dates,
-.home-next,
-.day-square-week,
-.day-square-title,
-.day-panel-items {
+.story-dates {
   display: none;
 }
 
-.day-panel {
-  margin-top: 20px;
-  padding-top: 15px;
-  border-top: 1px solid var(--line-soft);
-}
-
-.day-panel-title {
-  margin: 0;
-  font-size: 25px;
-  font-weight: 300;
-  line-height: 1.35;
-}
-
-.day-panel-sub {
-  margin-top: 3px;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.35;
-}
-
+.day-panel-sub,
 .day-panel-stay {
   margin-top: 3px;
-  font-size: 15px;
-  line-height: 1.35;
 }
 
 .day-clash {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--touch);
   color: var(--red);
-  font-size: 16px;
-  text-underline-offset: 3px;
-}
-
-.day-buttons {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 13px;
-  margin-top: 12px;
-  padding-top: 24px;
-  border-top: 1px solid var(--line-soft);
 }
 
 /* Rows that open another screen: name, a quiet value, a chevron. */
@@ -3791,31 +3377,13 @@ h1[tabindex="-1"]:focus-visible {
 
 /* ---------------------------------------------------------------- invite (design 09) */
 
-.invite-trip {
-  margin: 0;
-  color: var(--ink);
-  font-size: 24px;
-  font-weight: 400;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-
+/* The rest is in InviteView.tsx. These beat p { margin: 0 }. */
 .invite-ask {
   margin: 4px 0 14px;
-  font-size: 15px;
-  line-height: 1.35;
 }
 
-/* "Before you send it": a highlighted box (design 20). */
-.invite-before {
-  margin: 4px -8px 0;
-  padding: 12px 8px 10px;
-  border-radius: var(--radius);
-  background: var(--highlight);
-}
-
-.invite-before .invite-heading {
-  margin-top: 0;
+.invite-hint {
+  margin: 12px 0 0;
 }
 
 .choice {
@@ -3894,53 +3462,6 @@ h1[tabindex="-1"]:focus-visible {
   display: block;
   color: var(--muted);
   font-size: 15px;
-}
-
-.invite-heading {
-  margin: 18px 0 6px;
-  color: var(--ink);
-  font-size: 17px;
-  font-weight: 400;
-  line-height: 1.3;
-}
-
-.invite-warn {
-  margin: 0;
-  color: var(--ink);
-  font-size: 15px;
-  line-height: 1.35;
-}
-
-.invite-people {
-  margin: 4px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.invite-people li {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 0 10px;
-  border-top: 1px solid var(--line-soft);
-  color: var(--ink);
-  font-size: 17px;
-}
-
-.invite-person {
-  font-weight: 400;
-  overflow-wrap: anywhere;
-}
-
-.invite-role {
-  color: var(--muted);
-}
-
-.invite-hint {
-  margin: 12px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
 }
 
 /* ---------------------------------------------------------------- check in (design 32) */
@@ -4172,123 +3693,20 @@ h1[tabindex="-1"]:focus-visible {
   margin-top: -19px;
 }
 
-/* Search, top right on the map (design 09). */
-.home-search {
-  position: absolute;
-  z-index: 2;
-  top: calc(20px + env(safe-area-inset-top));
-  right: 20px;
-}
-
+/* Your trips is in Home.tsx. What stays here beats an unlayered rule:
+   p { margin: 0 }, a { color }, and .error-text's red, which the saved
+   line kept muted. */
 .home-lead {
   margin-top: 12px;
-  font-size: 17px;
-  line-height: 1.4;
 }
 
-.home-end {
-  display: grid;
-  gap: 12px;
-  margin-top: 32px;
-}
-
-.trip-list {
-  margin: 14px 0 0;
-  padding: 0;
-  list-style: none;
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.trip-line {
-  display: grid;
-  grid-template-columns: 48px 52px minmax(0, 1fr);
-  grid-template-rows: auto auto auto;
-  align-content: start;
-  min-height: 76px;
-  padding: 17px 0 8px;
-  border-top: 1px solid var(--line-soft);
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.trip-line-day {
-  grid-row: 1 / span 3;
-  padding-top: 3px;
-  font-size: 40px;
-  letter-spacing: -0.03em;
-}
-
-.trip-line-when {
-  grid-row: 1 / span 3;
-  display: flex;
-  flex-direction: column;
-  padding-top: 3px;
+.home-search-field {
   color: var(--muted);
-  font-size: 14px;
-  line-height: 1.3;
-}
-
-.trip-line-name {
-  grid-column: 3;
-  font-size: 20px;
-  line-height: 1.35;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.trip-line-sub {
-  grid-column: 3;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.35;
-}
-
-/* The places a trip goes to, now its name can be anything. */
-.trip-line-tags {
-  grid-column: 3;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 3px 0 5px;
-}
-
-.place-tag {
-  padding: 3px 8px 1px;
-  border-radius: var(--radius);
-  background: var(--highlight);
-  color: var(--ink);
-  font-size: 14px;
-  line-height: 1.35;
-  white-space: nowrap;
 }
 
 .home-saved {
   margin-top: 13px;
   color: var(--muted);
-  font-size: 14px;
-  line-height: 1.35;
-}
-
-.home-saved a {
-  color: var(--ink);
-}
-
-/* Trips this phone can't read: a quiet line under the list, not a warning.
-   Tapping it opens what can be done. */
-.home-unreadable {
-  margin-top: 8px;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.4;
-}
-
-.home-unreadable summary {
-  min-height: var(--touch);
-  display: flex;
-  align-items: center;
-  padding-top: var(--nudge);
-  cursor: pointer;
 }
 
 .home-unreadable p {
@@ -4301,69 +3719,22 @@ h1[tabindex="-1"]:focus-visible {
 
 /* ---------------------------------------------------------------- search (design 10) */
 
-.search .input {
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-.search .input::-webkit-search-cancel-button {
-  display: none;
-}
-
+/* Search is in SearchView.tsx. The headline isn't, and a paragraph's margin
+   beats a utility only from here. */
 .app:has(.search) .headline {
   font-size: 45px;
 }
 
 .search-count {
-  min-height: 20px;
   margin-top: 12px;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.search-list {
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.search-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 54px;
-  padding: 5px 0 4px;
-  border-top: 1px solid var(--line-soft);
-  color: var(--ink);
-  text-decoration: none;
-  line-height: 1.3;
-}
-
-.search-name {
-  display: block;
-  padding-top: var(--nudge);
-  font-size: 17px;
-}
-
-.search-sub {
-  display: block;
-  color: var(--muted);
-  font-size: 14px;
 }
 
 .search-none {
   margin-top: 16px;
-  font-size: 16px;
-  line-height: 1.4;
 }
 
 .search-foot {
   margin-top: 24px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.4;
 }
 
 .file-pick {
@@ -4375,10 +3746,6 @@ h1[tabindex="-1"]:focus-visible {
 
 .new-trip .field + .field {
   margin-top: 13px;
-}
-
-.new-trip .kinds {
-  margin-top: 21px;
 }
 
 /* A row you tick: words on the left, the box on the right (designs 11, 22). */
@@ -4438,10 +3805,6 @@ h1[tabindex="-1"]:focus-visible {
   stroke: var(--on-day-picked);
 }
 
-.new-trip .when-field {
-  margin-top: 13px;
-}
-
 /* ---------------------------------------------------------------- one day (design 13) */
 
 .day-view .overview {
@@ -4457,112 +3820,9 @@ h1[tabindex="-1"]:focus-visible {
   font-size: 43px;
 }
 
-.day-view .day-title-row {
-  margin-top: 8px;
-}
-
-.day-view .day-title-row .title {
-  color: var(--muted);
-  font-size: 17px;
-}
-
-.day-view .plan-items {
-  margin: 14px 0 0;
-  padding: 0;
-  list-style: none;
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.day-view .plan-item {
-  border-top: 1px solid var(--line-soft);
-}
-
-.day-view .plan-item-row {
-  display: grid;
-  grid-template-columns: 70px minmax(0, 1fr);
-  align-items: center;
-  gap: 0;
-  min-height: 68px;
-}
-
-.day-view .plan-item-time {
-  align-self: start;
-  padding-top: 21px;
-  font-family: var(--serif-font);
-  font-size: 26px;
-  font-weight: 300;
-  color: var(--figure);
-}
-
-.day-view .plan-item-box {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 68px;
-  margin-left: 16px;
-  padding: var(--nudge) 0 0;
-  border: 0;
-  border-radius: var(--radius);
-  background: none;
-}
-
-/* A ticket sits in a highlighted box, a little wider (design 13). */
-.day-view .plan-item-box.ticket {
-  min-height: 80px;
-  margin: 8px 0;
-  padding: var(--nudge) 16px 0;
-  background: var(--highlight);
-}
-
-.day-view .plan-item-main {
-  display: block;
-  min-width: 0;
-}
-
-.day-view .plan-item-text {
-  display: block;
-  font-size: 19px;
-  line-height: 1.3;
-}
-
-.day-view .plan-item-meta {
-  display: block;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.day-view .ticket-link {
-  margin: 0;
-  color: var(--ink);
-  font-size: 15px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.change-link {
-  flex: none;
-  min-height: var(--touch);
-  padding: var(--nudge) 0 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font-size: 15px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
+/* The day's plan is in DayView.tsx. */
 .day-note {
   margin-top: 18px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.35;
-}
-
-.kind-chip,
-.kind-pill {
-  border-radius: var(--radius);
 }
 
 /* ---------------------------------------------------------------- ticket (design 16) */
@@ -4576,10 +3836,9 @@ h1[tabindex="-1"]:focus-visible {
   font-size: 41px;
 }
 
+/* The rest of the ticket is in TicketView.tsx. */
 .ticket-sub {
   margin-top: 4px;
-  font-size: 15px;
-  line-height: 1.35;
 }
 
 /* Read by screen readers, not shown. */
@@ -5091,11 +4350,6 @@ section[aria-label="Sync"] .button-pair {
   }
 }
 
-.new-trip .field-hint {
-  display: block;
-  margin-bottom: 10px;
-}
-
 /* ---------------------------------------------------------------- a map loading (design 53's squares) */
 
 .map-veil {
@@ -5152,55 +4406,20 @@ section[aria-label="Sync"] .button-pair {
 
 /* ---------------------------------------------------------------- change a stop, add to the trip, pick one (designs 13 to 15) */
 
-a.change-link {
-  display: inline-flex;
-  align-items: center;
-}
-
-.stop-form,
-.add-view {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding-bottom: 24px;
-}
-
+/* Changing a stop and adding to the trip are in StopView.tsx and AddView.tsx.
+   What stays here beats an unlayered rule: .field, .hint, .input, and
+   button { font; color }. */
 .stop-form .field,
 .add-view .field {
   margin: 0;
 }
 
-.stop-days {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 2px;
-}
-
 .stop-day {
-  flex: 1 0 auto;
-  min-width: 88px;
-  min-height: var(--touch);
-  padding: var(--nudge) 12px 0;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--page);
-  color: var(--ink);
-  font: inherit;
   font-size: 15px;
-  cursor: pointer;
 }
 
 .stop-day[aria-pressed="true"] {
-  border-color: var(--action);
-  background: var(--action);
   color: var(--on-action);
-}
-
-.stop-times {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
 }
 
 .stop-last {
@@ -5212,22 +4431,11 @@ a.change-link {
   gap: 8px;
 }
 
-.stop-idea,
 .stop-idea-add {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-}
-
-.stop-idea {
-  min-height: var(--touch);
-  border-bottom: 1px solid var(--line-soft);
-  font-size: 16px;
-}
-
-.stop-idea .row-sub {
-  margin-left: 6px;
 }
 
 .stop-idea-add .input {
@@ -5258,114 +4466,19 @@ a.change-link {
   line-height: 1.35;
 }
 
-.add-read {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.add-read li {
-  border-top: 1px solid var(--line-soft);
-}
-
-.add-read li:last-child {
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.add-read label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 62px;
-  cursor: pointer;
-}
-
-.add-read .row-name,
-.add-read .row-sub {
-  display: block;
-}
-
-.pick-one {
-  margin: 0 0 12px 86px;
-}
-
+/* Pick one (DayView.tsx): these beat p { margin: 0 } and button { color }. */
 .pick-one-lead {
   margin: 0 0 8px;
-  font-size: 16px;
-}
-
-.pick-one-options {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 10px;
-}
-
-.pick-one-option {
-  display: grid;
-  gap: 2px;
-  justify-items: center;
-  min-height: 56px;
-  padding: calc(8px + var(--nudge)) 10px 8px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--page);
-  color: var(--ink);
-  font: inherit;
-  cursor: pointer;
 }
 
 .pick-one-option[aria-pressed="true"] {
-  border-color: var(--action);
-  background: var(--action);
   color: var(--on-action);
-}
-
-.pick-one-text {
-  font-size: 16px;
-}
-
-.pick-one-who {
-  font-size: 14px;
-  opacity: 0.85;
 }
 
 /* ---------------------------------------------------------------- your people (design 19) */
 
-.people-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.people-list li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 64px;
-  padding: 8px 0;
-  border-top: 1px solid var(--line-soft);
-}
-
-.people-list .row-name,
-.people-list .row-sub {
-  display: block;
-}
-
-.people-ask {
-  margin-top: 16px;
-  padding: 16px 14px 14px;
-  border-radius: 4px;
-  background: var(--highlight);
-}
-
-.people-ask-title {
-  margin: 0 0 10px;
-  font-size: 20px;
-  font-weight: 400;
-}
-
+/* The rest is in PeopleView.tsx. These beat p { margin: 0 }, .button-pair
+   and .sync-heading. */
 .people-ask p {
   margin: 0 0 8px;
   font-size: 15px;
@@ -5377,10 +4490,6 @@ a.change-link {
   grid-template-columns: 1fr 1fr;
   gap: 10px;
   margin-top: 14px;
-}
-
-.people-invite {
-  margin-top: 24px;
 }
 
 .people-off {
@@ -5494,88 +4603,9 @@ a.change-link {
 
 /* ---------------------------------------------------------------- getting your trip (design 06) */
 
-.getting {
-  display: flex;
-  flex-direction: column;
-  padding-bottom: 24px;
-}
-
+/* The rest is in GettingView.tsx; this beats p { margin: 0 }. */
 .getting-lead {
   margin: 0 0 22px;
-  font-size: 17px;
-  line-height: 1.4;
-}
-
-.getting-bar {
-  height: 14px;
-  margin-bottom: 18px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  overflow: hidden;
-  background: var(--page);
-}
-
-.getting-bar span {
-  display: block;
-  height: 100%;
-  background: var(--action);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .getting-bar span {
-    transition: width 0.6s cubic-bezier(0.3, 0.7, 0.2, 1);
-  }
-}
-
-.getting-steps {
-  list-style: none;
-  margin: 0 0 16px;
-  padding: 0;
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.getting-steps li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 26px;
-  gap: 12px;
-  align-items: center;
-  min-height: 68px;
-  padding: calc(10px + var(--nudge)) 0 10px;
-  border-top: 1px solid var(--line-soft);
-}
-
-.getting-steps .row-name {
-  display: block;
-  font-size: 19px;
-}
-
-.getting-steps .row-sub {
-  display: block;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.step-icon .step-fill {
-  fill: var(--action);
-}
-
-.step-icon .step-tick {
-  stroke: var(--on-action);
-}
-
-.step-icon .step-edge {
-  stroke: var(--line);
-}
-
-.getting > .text-button {
-  align-self: flex-start;
-  margin-bottom: 8px;
-}
-
-.getting-end {
-  display: grid;
-  gap: 12px;
-  margin-top: 24px;
 }
 
 .button[aria-disabled="true"] {
@@ -5584,11 +4614,6 @@ a.change-link {
 }
 
 /* ---------------------------------------------------------------- tablets (the tablet designs) */
-/* The search field only shows on a tablet lying down (below), like the side
-   menu (SideMenu.tsx). */
-.home-search-field {
-  display: none;
-}
 
 /* Standing up (design 57): the bottom menu stays, the page gets wider. */
 @media (min-width: 700px) and (orientation: portrait) {
@@ -5616,15 +4641,8 @@ a.change-link {
     height: calc(540px + env(safe-area-inset-top));
   }
 
-  /* Design 57: the days spread across the width, as big squares. */
-  .day-strip-day {
-    flex: 1 0 72px;
-    width: auto;
-  }
-
+  /* Design 57: the days spread across the width, as big squares (TripView.tsx). */
   .day-square {
-    width: 100%;
-    height: 86px;
     font-size: 26px;
   }
 }
@@ -5745,35 +4763,14 @@ a.change-link {
     margin: 0 0 0 24px;
   }
 
-  /* Design 09: a search field under the headline, instead of the button. */
+  /* Design 09: a search field under the headline, instead of the button.
+     Beats .icon-button's display. */
   .home-search {
     display: none;
   }
 
-  .home-search-field {
-    display: flex;
-    align-items: center;
-    height: 48px;
-    margin: 16px 0 12px;
-    padding: var(--nudge) 14px 0;
-    border: 1px solid var(--field-edge);
-    border-radius: var(--radius);
-    color: var(--muted);
-    font-size: 16px;
-    text-decoration: none;
-  }
-
-  .home-search-field:hover {
-    border-color: var(--ink);
-  }
-
   .home > .headline {
     margin-top: 0;
-  }
-
-  /* The side menu says what is saved where. */
-  .home-saved {
-    display: none;
   }
 
   /* Screens about lists, forms or codes: two columns under one headline.
@@ -6148,43 +5145,10 @@ a.change-link {
     max-width: 520px;
   }
 
-  /* Tablet design 09: the next trip on a card over the map. */
-  .home-next {
-    position: fixed;
-    z-index: 1;
-    left: calc(var(--map-left) + 24px);
-    right: 24px;
-    bottom: calc(24px + env(safe-area-inset-bottom));
-    display: flex;
-    align-items: center;
-    gap: 24px;
-    padding: 22px 24px;
-    border-radius: var(--radius);
-    background: var(--page);
-  }
-
-  .home-next-words {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .home-next-name {
-    margin: 0;
-    overflow: hidden;
-    font-family: var(--serif-font);
-    font-size: 38px;
-    font-weight: 300;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    color: var(--serif);
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
+  /* Tablet design 09: the next trip on a card over the map (Home.tsx). These
+     beat p { margin: 0 } and .button. */
   .home-next-line {
     margin: 8px 0 0;
-    font-size: 16px;
-    line-height: 1.35;
   }
 
   .button.home-next-open {
@@ -6366,11 +5330,4 @@ a.change-link {
   .side-menu .download-line + .side-saved {
     margin-top: 0;
   }
-}
-
-/* AM or PM under a planned time in a narrow time column, where this phone uses them. */
-.time-period {
-  display: block;
-  font-size: 14px;
-  line-height: 1.2;
 }

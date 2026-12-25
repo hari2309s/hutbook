@@ -109,8 +109,8 @@ export function GettingView({ device, tripId }: { device: Device; tripId: string
   }
 
   return (
-    <motion.section aria-label="Getting your trip" className="getting" {...appear}>
-      <p className="getting-lead">
+    <motion.section aria-label="Getting your trip" className="flex flex-col pb-6" {...appear}>
+      <p className="getting-lead text-17 leading-[1.4]">
         {notKept
           ? `${name}. The link to ${theirs} is closed.`
           : connected
@@ -122,14 +122,14 @@ export function GettingView({ device, tripId }: { device: Device; tripId: string
           This {deviceWord()} couldn’t store all of what arrived. Close the app, open it again and sync once more.
         </p>
       )}
-      <div className="getting-bar" role="progressbar" aria-label="Steps done" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done}>
-        <span style={{ width: `${(done / steps.length) * 100}%` }} />
+      <div className="h-[14px] mb-[18px] border border-line rounded overflow-hidden bg-page" role="progressbar" aria-label="Steps done" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done}>
+        <span className="block h-full bg-action motion-safe:[transition:width_0.6s_cubic-bezier(0.3,0.7,0.2,1)]" style={{ width: `${(done / steps.length) * 100}%` }} />
       </div>
-      <ul className="getting-steps">
+      <ul className="list-none mt-0 mb-4 p-0 border-b border-line-soft">
         {steps.map((s) => (
-          <li key={s.name}>
+          <li key={s.name} className="grid grid-cols-[minmax(0,1fr)_26px] gap-3 items-center min-h-[68px] pt-[calc(10px+var(--nudge))] pb-[10px] border-t border-line-soft">
             <span>
-              <span className="row-name">{s.name}</span>
+              <span className="row-name text-19">{s.name}</span>
               <span className="row-sub">{s.sub}</span>
             </span>
             <StepIcon step={s.step} />
@@ -138,11 +138,11 @@ export function GettingView({ device, tripId }: { device: Device; tripId: string
       </ul>
       {!notKept && <p className="hint">You can stop at any point. What has arrived is kept, and the rest continues next time.</p>}
       {here && !mapped && points.length > 0 && !saving && net.state === "online" && (
-        <a className="text-button underline" href={saveMapHref(tripId)}>
+        <a className="text-button underline self-start mb-2" href={saveMapHref(tripId)}>
           Save the map for this trip
         </a>
       )}
-      <div className="getting-end">
+      <div className="grid gap-3 mt-6">
         {here ? (
           <a className="button" href={tripHref(tripId)}>
             Open the trip now
@@ -203,20 +203,20 @@ function useFinalCheck(device: Device, here: boolean): "waiting" | "done" | "fai
 function StepIcon({ step }: { step: Step }) {
   const label = step === "done" ? "Done" : step === "part" ? "Under way" : "Not yet"
   return (
-    <svg className={`step-icon ${step}`} role="img" aria-label={label} width="26" height="26" viewBox="0 0 26 26">
+    <svg role="img" aria-label={label} width="26" height="26" viewBox="0 0 26 26">
       {step === "done" && (
         <>
-          <rect x="1" y="1" width="24" height="24" rx="3" className="step-fill" />
-          <path d="M7.5 13.5l3.5 3.5 7-8" fill="none" className="step-tick" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="1" y="1" width="24" height="24" rx="3" className="fill-action" />
+          <path d="M7.5 13.5l3.5 3.5 7-8" fill="none" className="stroke-on-action" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
         </>
       )}
       {step === "part" && (
         <>
-          <rect x="1.75" y="1.75" width="22.5" height="22.5" rx="3" fill="none" className="step-edge" strokeWidth="1.5" />
-          <path d="M1.75 13H24.25V21.25A3 3 0 0 1 21.25 24.25H4.75A3 3 0 0 1 1.75 21.25Z" className="step-fill" />
+          <rect x="1.75" y="1.75" width="22.5" height="22.5" rx="3" fill="none" className="stroke-line" strokeWidth="1.5" />
+          <path d="M1.75 13H24.25V21.25A3 3 0 0 1 21.25 24.25H4.75A3 3 0 0 1 1.75 21.25Z" className="fill-action" />
         </>
       )}
-      {step === "waiting" && <rect x="1.75" y="1.75" width="22.5" height="22.5" rx="3" fill="none" className="step-edge" strokeWidth="1.5" strokeDasharray="3 3" />}
+      {step === "waiting" && <rect x="1.75" y="1.75" width="22.5" height="22.5" rx="3" fill="none" className="stroke-line" strokeWidth="1.5" strokeDasharray="3 3" />}
     </svg>
   )
 }
