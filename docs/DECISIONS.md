@@ -550,7 +550,7 @@ Recommended, 24 December 2026. Fixes a sharing hole found in review. Four follow
 *25 December 2026. Asked for by the owner, who chose a demo on the phone over a shared account, and real OpenStreetMap trails for the hikes.*
 
 - **Who:** John, from Berlin. His trips:
-  - Copenhagen by train, the 12th to the 15th of last month, finished, with a line to remember each day.
+  - Copenhagen by train, the 12th to the 15th of last month, finished, with a line to remember each day. *Changed by D49: now "Amsterdam, tulips and windmills".*
   - Sam and Rosie's wedding in Zell am See, from two days ago to two days ahead, so it is always going on.
   - Egypt along the Nile, ten days starting in six weeks.
 - **Where it lives:** "See a demo" on the welcome page opens `/?device=demo`. That is a storage slot of its own (`hutbook-*-demo`), the one slot every build has. Other slots stay test-only, because in the released app a slot would be a second, unlocked device beside the real one (D32). The demo holds only John's trips. The visitor's own trips stay in the real device's storage and behind its lock, and are never opened beside it.
@@ -611,3 +611,21 @@ Recommended, 24 December 2026. Fixes a sharing hole found in review. Four follow
   - The fonts and the icon come from Hutbook's own address.
   - Their links go through `/sb`, so following one doesn't reach Supabase's address directly (rule 5). This still needs one live test; if it fails, the templates go back to Supabase's own link, and this line changes.
 - **Not checked:** against the real Supabase project (the flows were tried with Supabase's answers faked); the emails in Gmail, Outlook and on phones; a real phone.
+
+## D49. Trips going on now, coming up, finished and archived look different
+
+*25 December 2026. Asked for by the owner, with the demo's past trip changed to the Netherlands. The look follows the brief sent to Claude Design for screen 79; the designs may refine it.*
+
+- **Your trips is grouped,** each group under a small heading in the quieter colour: "Now", "Coming up", "No dates yet", then "Finished". Each group keeps its order: soonest first, and for finished trips the latest first.
+- **Going on now:** the whole row is highlighted. Its place tags are page-coloured inside the highlight, and its line is in ink: "Day 3 of 5, with Carol".
+- **Coming up:** as before, and the line now says how far off it is: "In 6 weeks, with Lena".
+- **Finished:** quieter. The date and name are in the quieter colour, the place tags are outlined instead of filled, and the line says "Ended 6 weeks ago, with Anastasiia".
+- **Archived:** still behind "Archived trips (n)". Opened, each row shows its name and dates in the quieter colour, with "Bring back".
+- **"Next" and "Under way" are gone from the rows:** the headings say it now. On a tablet lying down, the card over the map still shows the trip going on now, or the next one.
+- **The demo:**
+  - John's past trip is now "Amsterdam, tulips and windmills", with Anastasiia: the 12th to the 16th of last month, a day in Amsterdam, Keukenhof and the bulb fields around Lisse, and the windmills at Zaanse Schans. No museums, at the owner's request.
+  - Costs: €1,074.80. John paid €446.80 and Anastasiia €628, so John owes her €90.60.
+  - "Alps in August", last summer, is archived, so the list shows every state.
+  - Every place is OpenStreetMap's (`scripts/demo-places.mjs`).
+  - A demo opened before gets the new trips: the old ones are archived, never deleted, and the demo is made again (it has a version number now).
+- **Not checked:** a real phone.

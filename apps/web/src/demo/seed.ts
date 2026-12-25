@@ -28,9 +28,11 @@ import { archiveTrip, createTrip, hasTrips } from "../sync/trips.js"
 import placesFile from "./places.json"
 import trailsFile from "./trails.json"
 
-// The demo (D46): John from Berlin, with a trip to Copenhagen last month,
+// The demo (D46, D49): John from Berlin, with Amsterdam, the tulip fields and
+// the windmills last month,
 // Sam and Rosie's wedding in Zell am See going on now, with a hike each day,
-// and Egypt coming up. Made on this phone the first time the demo opens,
+// Egypt coming up, and the Alps last summer, archived, so the list shows a
+// trip in every state. Made on this phone the first time the demo opens,
 // dated around today, so one trip is always going on. The people and
 // bookings are made up; every place and every trail is real OpenStreetMap
 // data (scripts/demo-places.mjs, scripts/demo-trails.mjs), never invented.
@@ -51,17 +53,21 @@ const CAROL: Friend = { id: "demo-carol", name: "Carol" }
 const LENA: Friend = { id: "demo-lena", name: "Lena" }
 
 const SEEDED = "demoSeededOn"
+const VERSION_KEY = "demoVersion"
+/** Raised when the demo's trips change, so a demo opened before gets the new ones. 2: the Netherlands and the Alps (D49). */
+const VERSION = 2
 
 /**
  * Fills the demo device, the first time it opens. Again when it was filled
- * long enough ago that the wedding is over: the old trips are archived
- * (never deleted) and new ones made around today.
+ * long enough ago that the wedding is over, or with an older set of trips:
+ * the old trips are archived (never deleted) and new ones made around today.
  */
 export async function seedDemo(device: Device): Promise<void> {
   const store = new KeyStore(slotName("hutbook-device", device.slot))
   const today = todayString()
   const seededOn = await store.get<string>(SEEDED)
-  if (seededOn && hasTrips(device) && addDays(seededOn, 2) >= today) return
+  const version = (await store.get<number>(VERSION_KEY)) ?? 1
+  if (seededOn && version === VERSION && hasTrips(device) && addDays(seededOn, 2) >= today) return
   // The made-up trips of an earlier visit, and anything added to them, stay in the archive.
   for (const t of myTrips(device.personal.doc())) await archiveTrip(device, t.id, true)
 
@@ -70,11 +76,13 @@ export async function seedDemo(device: Device): Promise<void> {
   const john = device.identity.deviceId
   const at = new Date().toISOString()
 
-  await copenhagen(device, john, at, today)
+  await alps(device, john, at, today)
+  await netherlands(device, john, at, today)
   await wedding(device, john, at, today)
   await egypt(device, john, at, today)
 
   await store.set(SEEDED, today)
+  await store.set(VERSION_KEY, VERSION)
   await finishSetup()
 }
 
@@ -124,57 +132,90 @@ function idea(text: string, votes: PersonId[], by: PersonId, at: string, placeId
   }
 }
 
-async function make(device: Device, name: string, dates: { start: DateString; end: DateString }, kinds: TripKind[], where: string, friend: Friend, fill: PlanChange): Promise<string> {
+async function make(device: Device, name: string, dates: { start: DateString; end: DateString }, kinds: TripKind[], where: string, fill: PlanChange, friend?: Friend): Promise<string> {
   return createTrip(device, { name, dates, kinds, where: place(where) }, (d: PlanDoc) => {
-    d.members[friend.id] = { name: friend.name }
+    if (friend) d.members[friend.id] = { name: friend.name }
     fill(d)
   })
 }
 
-// ---------------------------------------------------------------- Copenhagen, last month
+// ---------------------------------------------------------------- Amsterdam, the tulips and the windmills, last month
 
-async function copenhagen(device: Device, john: PersonId, at: string, today: DateString) {
-  // The 12th to the 15th of last month.
+async function netherlands(device: Device, john: PersonId, at: string, today: DateString) {
+  // The 12th to the 16th of last month.
   const [y, m] = today.split("-").map(Number) as [number, number]
   const last = new Date(Date.UTC(y, m - 2, 12)).toISOString().slice(0, 10)
   const d = (n: number) => addDays(last, n)
-  const tz = "Europe/Copenhagen"
+  const tz = "Europe/Amsterdam"
   const ana = ANASTASIIA.id
   await make(
     device,
-    "Copenhagen by train",
-    { start: d(0), end: d(3) },
+    "Amsterdam, tulips and windmills",
+    { start: d(0), end: d(4) },
     ["train"],
-    "copenhagenH",
-    ANASTASIIA,
+    "amsterdam",
     (p) => {
-      day(d(0), "Berlin to Copenhagen", tz, [
-        { kind: "transit", text: "Train Berlin Hbf to København H", time: "07:37", until: "14:41", place: "copenhagenH", note: "Seats 54 and 55, coach 7." },
-        { kind: "stay", text: "Flat in Vesterbro, 3 nights", place: "vesterbro", booked: ana },
-        { kind: "place", text: "Dinner at Torvehallerne", time: "19:00", place: "torvehallerne" },
+      day(d(0), "Berlin to Amsterdam", tz, [
+        { kind: "transit", text: "Train Berlin Hbf to Amsterdam Centraal", time: "07:52", until: "14:10", place: "amsterdamCentraal", note: "Seats 41 and 42, coach 9." },
+        { kind: "stay", text: "Flat in the Jordaan, 4 nights", place: "jordaan", booked: ana },
+        { kind: "place", text: "Dinner at the Foodhallen", time: "19:30", place: "foodhallen" },
       ], john, at)(p)
-      day(d(1), "The harbour", tz, [
-        { kind: "place", text: "Walk along Nyhavn", time: "10:00", place: "nyhavn" },
-        { kind: "place", text: "Christiania", time: "14:00", place: "christiania" },
-        { text: "Harbour bus back when the rain came" },
+      day(d(1), "Amsterdam", tz, [
+        { kind: "place", text: "Walk through the Vondelpark", time: "10:30", place: "vondelpark" },
+        { text: "Along the canals, no plan", time: "14:00" },
+        { kind: "transit", text: "Canal boat from Centraal", time: "18:00", place: "amsterdamCentraal" },
       ], john, at)(p)
-      day(d(2), "Louisiana", tz, [
-        { kind: "place", text: "Louisiana Museum of Modern Art", time: "11:00", place: "louisiana", note: "Train from København H to Humlebæk, then a 10 minute walk." },
-        { kind: "place", text: "Tivoli Gardens", time: "19:30", place: "tivoli" },
+      day(d(2), "The tulip fields", tz, [
+        { kind: "transit", text: "Train and bus to Keukenhof", time: "08:40" },
+        { kind: "place", text: "Keukenhof", time: "10:00", place: "keukenhof" },
+        { kind: "place", text: "Bikes through the bulb fields around Lisse", time: "14:00", place: "lisse", note: "Bikes from the stand by the entrance, back by six." },
       ], john, at)(p)
-      day(d(3), "Home", tz, [{ kind: "transit", text: "Train København H to Berlin Hbf", time: "10:20", until: "17:22", place: "berlinHbf" }], john, at)(p)
-      setMemory(d(0), john, "Seven hours of fields and water, and the long bridge over the Great Belt.", at)(p)
-      setMemory(d(0), ana, "Smørrebrød at the market, eaten standing up.", at)(p)
-      setMemory(d(1), john, "Soaked by four, warm again by five with a cinnamon bun.", at)(p)
-      setMemory(d(2), john, "Sat by the Giacometti room until they closed.", at)(p)
-      setMemory(d(2), ana, "The view from the sculpture park across to Sweden.", at)(p)
-      setMemory(d(3), john, "Already planning the next one.", at)(p)
-      cost("Train tickets for two, both ways", 159.6, john, [john, ana], john, at)(p)
-      cost("Flat in Vesterbro, 3 nights", 384, ana, [john, ana], john, at)(p)
-      cost("Louisiana for two", 42, ana, [john, ana], john, at)(p)
-      cost("Dinners", 192, john, [john, ana], john, at)(p)
+      day(d(3), "The windmills", tz, [
+        { kind: "transit", text: "Train to Zaandijk Zaanse Schans", time: "09:15", place: "zaandijk" },
+        { kind: "place", text: "The windmills at Zaanse Schans", time: "10:00", place: "zaanseSchans", note: "One of the mills lets you climb inside while it works." },
+      ], john, at)(p)
+      day(d(4), "Home", tz, [{ kind: "transit", text: "Train Amsterdam Centraal to Berlin Hbf", time: "10:30", until: "16:50", place: "berlinHbf" }], john, at)(p)
+      setMemory(d(0), ana, "Bitterballen at the Foodhallen, too hot to eat and gone in a minute.", at)(p)
+      setMemory(d(2), ana, "We cycled past fields that looked painted.", at)(p)
+      setMemory(d(2), john, "Rows of red and yellow as far as we could see.", at)(p)
+      setMemory(d(3), john, "Climbed inside a windmill while its sails were turning.", at)(p)
+      setMemory(d(4), john, "Already planning the next one.", at)(p)
+      // €1,074.80 in all: John paid €446.80 and Anastasiia €628, so John owes her €90.60.
+      cost("Train tickets for two, both ways", 179.8, john, [john, ana], john, at)(p)
+      cost("Flat in the Jordaan, 4 nights", 560, ana, [john, ana], john, at)(p)
+      cost("Keukenhof for two", 42, john, [john, ana], john, at)(p)
+      cost("Bikes for the day", 30, ana, [john, ana], john, at)(p)
+      cost("The windmill visit", 15, john, [john, ana], john, at)(p)
+      cost("Canal boat", 38, ana, [john, ana], john, at)(p)
+      cost("Dinners", 210, john, [john, ana], john, at)(p)
+    },
+    ANASTASIIA,
+  )
+}
+
+// ---------------------------------------------------------------- The Alps, last summer, archived
+
+async function alps(device: Device, john: PersonId, at: string, today: DateString) {
+  // The 10th to the 12th of August last year, and long since archived.
+  const start = `${Number(today.slice(0, 4)) - 1}-08-10`
+  const d = (n: number) => addDays(start, n)
+  const tz = "Europe/Vienna"
+  const id = await make(
+    device,
+    "Alps in August",
+    { start: d(0), end: d(2) },
+    ["train", "remote"],
+    "innsbruck",
+    (p) => {
+      day(d(0), "Berlin to Innsbruck", tz, [
+        { kind: "transit", text: "Night train Berlin Hbf to Innsbruck", time: "20:00", place: "innsbruck" },
+      ], john, at)(p)
+      day(d(1), "Up the Stubai valley", tz, [{ kind: "stay", text: "Guesthouse in Neustift", place: "neustift", booked: john }], john, at)(p)
+      day(d(2), "Home", tz, [{ kind: "transit", text: "Train Innsbruck to Berlin Hbf", time: "09:30", place: "berlinHbf" }], john, at)(p)
+      setMemory(d(1), john, "Rain all day, and the best soup of the summer.", at)(p)
     },
   )
+  await archiveTrip(device, id, true)
 }
 
 // ---------------------------------------------------------------- Zell am See, now
@@ -189,7 +230,6 @@ async function wedding(device: Device, john: PersonId, at: string, today: DateSt
     { start: d(-2), end: d(2) },
     ["train", "remote"],
     "zell",
-    CAROL,
     (p) => {
       day(d(-2), "Berlin to Zell am See", tz, [
         { kind: "transit", text: "Train Berlin Hbf to München Hbf", time: "06:29", until: "10:31", place: "munichHbf" },
@@ -232,6 +272,7 @@ async function wedding(device: Device, john: PersonId, at: string, today: DateSt
       cost("Wedding gift", 200, john, [john, carol], john, at)(p)
       cost("Cable car, two days", 96, carol, [john, carol], john, at)(p)
     },
+    CAROL,
   )
   // One real trail for each walking day. Tracks stay on this phone, never in the trip.
   const byDay: Record<string, DateString> = { "pinzgauer-spaziergang": d(-1), schmittenweg: d(0), seepromenade: d(2) }
@@ -264,7 +305,6 @@ async function egypt(device: Device, john: PersonId, at: string, today: DateStri
     { start: d(0), end: d(9) },
     ["train"],
     "zamalek",
-    LENA,
     (p) => {
       day(d(0), "Berlin to Cairo", tz, [
         { kind: "transit", text: "Flight BER to Cairo", time: "10:05", until: "15:20", place: "cairoAirport" },
@@ -306,5 +346,6 @@ async function egypt(device: Device, john: PersonId, at: string, today: DateStri
       cost("Flights for two", 980, john, [john, lena], john, at)(p)
       cost("Hotel in Zamalek, 3 nights", 312, lena, [john, lena], john, at)(p)
     },
+    LENA,
   )
 }
