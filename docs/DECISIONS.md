@@ -567,3 +567,22 @@ Recommended, 24 December 2026. Fixes a sharing hole found in review. Four follow
 - **The scripts are run by hand** while building the demo, never by the app. Their files, `src/demo/places.json` and `src/demo/trails.json`, are what the app reads.
 - **No account in the demo (agreed by the owner):** signing in there would back up John's made-up trips under the visitor's account. So the demo shows no account parts: no "Online copy" in Settings, and nothing signs in when it opens. Opened by its address, the account screen says "The demo has no account: its trips are made up. Leave the demo to plan your own."
 - **Not checked:** a real phone.
+
+## D47. A trip's map is of where it goes, not the way there
+
+*25 December 2026. Asked for by the owner: save the destination's map, not the starting point's, when the trip goes by plane or train, and let people pick the places.*
+
+- **Why:** a trip map covered every place in the trip, so a flight from Berlin Brandenburg made Egypt's map run from Berlin to Cairo. It was too big to save, and most of it was the way there. A train from Berlin Hbf made Copenhagen's map 211 MB.
+- **Travel is left out unless ticked:**
+  - A line's kind tells a journey apart: "Travel" lines (trains, flights, boats, buses, cable cars). A line holds one place with no from and to, so the app can't tell a start from a destination. It can tell a journey from the places the trip is about.
+  - A journey's place is a station or an airport on the way, often at home, so it isn't on the map unless someone ticks it.
+  - Everything else is on the map: the trip's Where, stays, places, and lines with a place.
+- **The strip breaks at each journey:** the strip along the route joins the stops in day order, and starts again after a train or a flight, since nobody walks it. A ticked journey gets the strip round its own place, never along the ride. Day tracks loaded from GPX files are always included, as before.
+- **People pick:** "Places on the map" on "Choose an area" says how many places are ticked ("11 of 16 places. Trains, flights and other travel are left out."). "Change" opens every place in day order, each with its day and its place's name; travel says "Travel".
+  - Ticking and unticking change the map and both sizes at once, "Too big" included.
+  - With nothing ticked, the button says "Tick a place to save its map".
+  - Only the places someone changed are remembered, and only while the screen is open. A place added to the trip in the meantime takes the usual choice.
+- **The offline check** counts the same places: all but travel. A place someone unticked shows as not covered, which is true.
+- **For the demo:** along the route, Egypt is now about 14 MB (it was too big) and Copenhagen 25 MB (it was 211 MB). The whole area for the wedding is now 124 MB (it was too big).
+- **Not changed:** the trip map on the trip screen still shows every place, and its straight lines between stops. Emergency numbers still look at every country the trip passes through.
+- **Not checked:** a real phone.
