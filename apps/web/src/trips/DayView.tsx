@@ -83,28 +83,29 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
       {items.length === 0 ? (
         <p className="empty">Nothing planned for this day yet.</p>
       ) : (
-        <motion.ul className="plan-items" layout aria-label="Planned">
+        <motion.ul className="mt-[14px] mb-0 p-0 list-none border-b border-line-soft" layout aria-label="Planned">
           <AnimatePresence initial={false}>
             {items.map((item, i) => (
-              <motion.li key={item.id} layout {...appear} className="plan-item">
+              <motion.li key={item.id} layout {...appear} className="border-t border-line-soft">
                 {/* Design 03: planned time on the left, each item in a box, who on the right. */}
-                <div className="plan-item-row">
-                  <span className="plan-item-time figure">{item.time && <PlanTime local={item.time.local} />}</span>
-                  <span className={`plan-item-box${itemFiles(item).length > 0 ? " ticket" : ""}`}>
-                    <span className="plan-item-main">
-                      <span className="plan-item-text">{item.text || "(no words)"}</span>
-                      <span className="plan-item-meta">{[item.kind !== "note" ? KIND_WORDS[item.kind] : "", whoAdded(plan, item, me)].filter(Boolean).join(", ")}</span>
+                <div className="grid grid-cols-[70px_minmax(0,1fr)] items-center gap-0 min-h-[68px] py-1">
+                  <span className="figure self-start pt-[21px] text-26">{item.time && <PlanTime local={item.time.local} />}</span>
+                  {/* A ticket sits in a highlighted box, a little wider (design 13). */}
+                  <span className={`flex items-center justify-between gap-3 pt-nudge rounded ${itemFiles(item).length > 0 ? "min-h-[80px] my-2 px-4 bg-highlight" : "min-h-[68px] ml-4"}`}>
+                    <span className="block flex-1 min-w-0">
+                      <span className="block text-19 font-normal leading-page wrap-anywhere">{item.text || "(no words)"}</span>
+                      <span className="block text-muted text-15">{[item.kind !== "note" ? KIND_WORDS[item.kind] : "", whoAdded(plan, item, me)].filter(Boolean).join(", ")}</span>
                     </span>
                     {itemFiles(item).length > 0 ? (
-                      <a className="ticket-link" href={ticketHref(tripId, item.id)}>
+                      <a className="inline-flex items-center justify-center flex-none min-w-touch min-h-touch pt-nudge text-15 font-normal underline-offset-[3px]" href={ticketHref(tripId, item.id)}>
                         Ticket
                       </a>
                     ) : item.kind === "stay" && (plan.kinds.remote || plan.huts?.[item.id]) ? (
-                      <a className="ticket-link" href={hutHref(tripId, item.id)}>
+                      <a className="inline-flex items-center justify-center flex-none min-w-touch min-h-touch pt-nudge text-15 font-normal underline-offset-[3px]" href={hutHref(tripId, item.id)}>
                         Hut
                       </a>
                     ) : null}
-                    <a className="change-link" aria-label={`Change ${item.text || "this item"}`} href={stopHref(tripId, day, item.id)}>
+                    <a className="inline-flex items-center flex-none min-h-touch pt-nudge text-15 underline-offset-[3px] cursor-pointer" aria-label={`Change ${item.text || "this item"}`} href={stopHref(tripId, day, item.id)}>
                       Change
                     </a>
                   </span>
@@ -143,7 +144,7 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
       <p className={saving.failedAt ? "saving error-text" : "saving"} aria-live="polite">
         {saving.failedAt || saving.pending > 0 ? saveLine(saving) : ""}
       </p>
-      <p className="day-note">Times are your plan, not a live timetable.</p>
+      <p className="mt-[18px] text-muted text-14 leading-[1.35]">Times are your plan, not a live timetable.</p>
 
       {archived.length > 0 && (
         <details className="archived">
@@ -169,8 +170,8 @@ function DayTitle({ title, onSave }: { title: string; onSave: (t: string) => voi
   const [draft, setDraft] = useState(title)
   if (!editing) {
     return (
-      <div className="day-title-row">
-        <h2 className="title">{title || "No title yet"}</h2>
+      <div className="flex items-center justify-between gap-3 mt-2">
+        <h2 className="m-0 text-muted text-17 font-normal leading-page">{title || "No title yet"}</h2>
         <button
           type="button"
           className="outline-button"
@@ -214,7 +215,7 @@ function AddPlanItem({ onAdd }: { onAdd: (text: string, kind: ItemKind, place: P
   const [error, setError] = useState("")
   return (
     <form
-      className="add-form"
+      className="mt-5"
       onSubmit={async (e) => {
         e.preventDefault()
         if (!text.trim()) return
@@ -253,11 +254,18 @@ function AddPlanItem({ onAdd }: { onAdd: (text: string, kind: ItemKind, place: P
           <input id="new-plan-item" className="input" value={text} onChange={(e) => setText(e.target.value)} enterKeyHint="done" />
         </label>
       )}
-      <div className="kind-pick" role="group" aria-label="What is it?">
+      <div className="flex flex-wrap gap-2 mt-[10px] mb-3" role="group" aria-label="What is it?">
         {ITEM_KINDS.map((k) => (
-          <motion.button key={k} type="button" className="kind-chip" aria-pressed={kind === k} onClick={() => setKind(k)} {...press}>
-            {kind === k && <motion.span className="kind-pill" layoutId="kind-pill" transition={settle} />}
-            <span className="kind-chip-label">{KIND_WORDS[k]}</span>
+          <motion.button
+            key={k}
+            type="button"
+            className="kind-chip relative isolate min-h-touch pt-nudge px-[14px] pb-0 border border-line rounded bg-light cursor-pointer aria-pressed:border-action"
+            aria-pressed={kind === k}
+            onClick={() => setKind(k)}
+            {...press}
+          >
+            {kind === k && <motion.span className="absolute -inset-px -z-1 rounded bg-action" layoutId="kind-pill" transition={settle} />}
+            <span className="relative">{KIND_WORDS[k]}</span>
           </motion.button>
         ))}
       </div>
@@ -279,18 +287,24 @@ function Choice({ plan, item, me, pick }: { plan: PlanDoc; item: PlanItem; me: s
   const ideas = itemOptions(item)
   const mine = item.picks?.[me]
   return (
-    <div className="pick-one" role="group" aria-label={`Pick one for ${item.text}`}>
-      <p className="pick-one-lead">{ideas.length === 1 ? "One idea so far." : `${ideas.length === 2 ? "Two" : ideas.length} ideas. Pick one.`}</p>
-      <div className="pick-one-options">
+    <div className="mb-3 ml-[86px]" role="group" aria-label={`Pick one for ${item.text}`}>
+      <p className="mb-2 text-16">{ideas.length === 1 ? "One idea so far." : `${ideas.length === 2 ? "Two" : ideas.length} ideas. Pick one.`}</p>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(120px,1fr))] gap-[10px]">
         {ideas.map((o) => {
           const who = Object.entries(item.picks ?? {})
             .filter(([, id]) => id === o.id)
             .map(([p]) => nameOf(plan, p, me))
           return (
-            <button key={o.id} type="button" className="pick-one-option" aria-pressed={mine === o.id} onClick={() => pick(mine === o.id ? null : o.id)}>
-              <span className="pick-one-text">{o.text}</span>
-              <span className="pick-one-who">{nameOf(plan, o.by, me)}</span>
-              {who.length > 0 && <span className="pick-one-who">Picked: {who.join(", ")}</span>}
+            <button
+              key={o.id}
+              type="button"
+              className="pick-one-option grid gap-0.5 justify-items-center min-h-[56px] pt-[calc(8px+var(--nudge))] px-[10px] pb-2 border border-line rounded bg-page cursor-pointer aria-pressed:border-action aria-pressed:bg-action"
+              aria-pressed={mine === o.id}
+              onClick={() => pick(mine === o.id ? null : o.id)}
+            >
+              <span className="text-16">{o.text}</span>
+              <span className="text-14 opacity-85">{nameOf(plan, o.by, me)}</span>
+              {who.length > 0 && <span className="text-14 opacity-85">Picked: {who.join(", ")}</span>}
             </button>
           )
         })}

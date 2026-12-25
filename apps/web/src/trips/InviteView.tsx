@@ -67,7 +67,7 @@ function Invite({ device, tripId, plan }: { device: Device; tripId: string; plan
 
   return (
     <motion.section aria-label="Invite someone" className="invite" {...appear}>
-      <p className="invite-ask" id="invite-ask">
+      <p className="mt-1 mb-3.5 text-15 leading-[1.35]" id="invite-ask">
         {plan.name || "This trip"}. What can they do?
       </p>
       <div role="group" aria-labelledby="invite-ask">
@@ -95,29 +95,30 @@ function Invite({ device, tripId, plan }: { device: Device; tripId: string; plan
         ))}
       </div>
 
-      <div className="invite-before">
-        <h3 className="invite-heading">Before you send it</h3>
+      {/* "Before you send it": a highlighted box (design 20). */}
+      <div className="mt-1 -mx-2 mb-0 pt-3 px-2 pb-[10px] rounded bg-highlight">
+        <h3 className="mt-0 mb-[6px] text-ink text-17 font-normal leading-page">Before you send it</h3>
         <AnimatePresence mode="wait" initial={false}>
-          <motion.p key={mode} className="invite-warn" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
+          <motion.p key={mode} className="text-ink text-15 leading-[1.35]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
             {WARN[mode]}
           </motion.p>
         </AnimatePresence>
       </div>
 
-      <h3 className="invite-heading">In the trip now</h3>
-      <ul className="invite-people">
-        <motion.li {...stagger(0)}>
-          <span className="invite-person">You</span>
-          <span className="invite-role">Plans</span>
+      <h3 className="mt-[18px] mb-[6px] text-ink text-17 font-normal leading-page">In the trip now</h3>
+      <ul className="mt-1 mb-0 p-0 list-none">
+        <motion.li className="flex justify-between gap-3 pt-3 pb-[10px] border-t border-line-soft text-ink text-17" {...stagger(0)}>
+          <span className="font-normal wrap-anywhere">You</span>
+          <span className="text-muted">Plans</span>
         </motion.li>
         {others.map((name, n) => (
-          <motion.li key={`${name}-${n}`} {...stagger(n + 1)}>
-            <span className="invite-person">{name}</span>
-            <span className="invite-role">Plans with you</span>
+          <motion.li key={`${name}-${n}`} className="flex justify-between gap-3 pt-3 pb-[10px] border-t border-line-soft text-ink text-17" {...stagger(n + 1)}>
+            <span className="font-normal wrap-anywhere">{name}</span>
+            <span className="text-muted">Plans with you</span>
           </motion.li>
         ))}
       </ul>
-      {others.length === 0 && <p className="invite-hint">Nobody else has opened this trip yet.</p>}
+      {others.length === 0 && <p className="mt-3 text-muted text-15 leading-page">Nobody else has opened this trip yet.</p>}
 
       {message && (
         <p className="notice" role="status">
@@ -134,7 +135,7 @@ function Invite({ device, tripId, plan }: { device: Device; tripId: string; plan
           {mode === "plan" ? "Send the trip file" : "Send a page to look at"}
         </button>
       </div>
-      <p className="invite-hint">
+      <p className="mt-3 text-muted text-15 leading-page">
         {mode === "plan"
           ? "Next to each other? Share it with AirDrop or Nearby Share. They open it in the app, and the trip is theirs to plan too."
           : "It opens in any browser, with no app. Changes you make later aren’t in it."}

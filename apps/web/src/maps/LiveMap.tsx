@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react"
 import { mapColours, mapStyle, useMapTheme } from "./style.js"
 import { latestBuild } from "./tripArea.js"
 import { addLines, type MapLine } from "./lines.js"
-import { MapVeil } from "./MapVeil.js"
+import { MAP, MAP_CANVAS, MAP_CAPTION, MapVeil } from "./MapVeil.js"
 import { deviceWord } from "../deviceWord.js"
 
 const NO_LINES: MapLine[] = []
@@ -109,12 +109,12 @@ export default function LiveMap({ p, lines = NO_LINES }: { p: Position; lines?: 
 
   if (error) return <p className="no-map">{error}</p>
   return (
-    <figure className="map">
-      <div className="map-box">
-        <div ref={box} className="map-canvas" role="group" aria-label="Online map around your position" />
+    <figure className={MAP}>
+      <div className="map-box relative">
+        <div ref={box} className={MAP_CANVAS} role="group" aria-label="Online map around your position" />
         <MapVeil drawn={drawn} />
       </div>
-      <figcaption className="map-caption">
+      <figcaption className={MAP_CAPTION}>
         Online map from OpenStreetMap{build ? `, built ${buildDate(build)}` : ""}. Needs internet, not saved on this {deviceWord()}. © OpenStreetMap contributors.
       </figcaption>
     </figure>

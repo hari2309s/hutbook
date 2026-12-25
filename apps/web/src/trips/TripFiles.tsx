@@ -72,7 +72,7 @@ export function ShareTrip({ device, tripId, plan }: { device: Device; tripId: st
     }
   }
   return (
-    <div className="trip-share">
+    <div className="mt-6">
       <button type="button" className="outline-button wide" onClick={() => void send()}>
         Save or share this trip
       </button>

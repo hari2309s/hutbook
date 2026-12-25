@@ -78,7 +78,7 @@ function TripContent({ device, tripId, handle, plan }: { device: Device; tripId:
   const between = (
     <>
       <Headline text={plan.name || "This trip"} scroll />
-      {days.length > 0 ? <DayStrip days={days} picked={picked} onPick={pick} titles={plan.dayTitles} /> : <p className="trip-nodates">No dates yet</p>}
+      {days.length > 0 ? <DayStrip days={days} picked={picked} onPick={pick} titles={plan.dayTitles} /> : <p className="mt-3 text-muted text-15">No dates yet</p>}
       <DayPanel tripId={tripId} plan={plan} me={me} day={days.length > 0 ? picked : null} />
       <ul className="link-rows trip-more" aria-label="More for this trip">
         {more.map(([href, name, value]) => (
@@ -165,18 +165,29 @@ function DayStrip({ days, picked, onPick, titles }: { days: string[]; picked: st
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   return (
-    <div className="day-strip-row" ref={strip} role="group" aria-label="Days of the trip">
+    <div
+      className="day-strip-row flex gap-1 mt-[14px] -mx-gutter pr-gutter pl-[22px] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      ref={strip}
+      role="group"
+      aria-label="Days of the trip"
+    >
       {days.map((d) => (
-        <div key={d} className="day-strip-day">
-          <span className="day-strip-week" aria-hidden="true">
+        <div key={d} className="day-strip-day flex-none w-[46px] grid justify-items-center tablet-portrait:flex-[1_0_72px] tablet-portrait:w-auto">
+          <span className="day-strip-week h-[22px] text-muted text-14 leading-[1.35]" aria-hidden="true">
             {formatWeekday(d)}
           </span>
-          <button type="button" className="day-square" aria-pressed={d === picked} aria-label={formatLongDay(d)} onClick={() => onPick(d)}>
-            <span>{formatDayNumber(d)}</span>
-            <span className="day-square-week" aria-hidden="true">
+          <button
+            type="button"
+            className="day-square group w-[46px] h-[46px] pt-nudge px-0 pb-0 border-0 rounded bg-clay cursor-pointer [transition:background_0.15s,color_0.15s] aria-pressed:bg-day-picked tablet-portrait:w-full tablet-portrait:h-[86px]"
+            aria-pressed={d === picked}
+            aria-label={formatLongDay(d)}
+            onClick={() => onPick(d)}
+          >
+            <span className="leading-[1.2] group-aria-pressed:border-b-[1.5px] group-aria-pressed:border-current">{formatDayNumber(d)}</span>
+            <span className="day-square-week hidden leading-[1.2]" aria-hidden="true">
               {formatWeekday(d)}
             </span>
-            <span className="day-square-title" aria-hidden="true">
+            <span className="day-square-title hidden leading-[1.2]" aria-hidden="true">
               {titles[d] ?? ""}
             </span>
           </button>
@@ -196,19 +207,19 @@ function DayPanel({ tripId, plan, me, day }: { tripId: string; plan: PlanDoc; me
   const sub = day && plan.dayTitles[day] ? `${formatMidDay(day)}. ${countLabel(items.length)}` : countLabel(items.length)
 
   return (
-    <div className="day-panel">
+    <div className="day-panel mt-5 pt-[15px] border-t border-line-soft">
       <motion.div key={day ?? "none"} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }}>
-        <h2 className="day-panel-title">{title}</h2>
-        <p className="day-panel-sub">{sub}</p>
+        <h2 className="day-panel-title m-0 text-[25px] font-light leading-[1.35]">{title}</h2>
+        <p className="mt-[3px] text-muted text-15 leading-[1.35]">{sub}</p>
         {notes.map((i) => (
-          <p key={i.id} className="day-panel-sub">
+          <p key={i.id} className="mt-[3px] text-muted text-15 leading-[1.35]">
             {whoAdded(plan, i, me)}: {i.text || i.place?.name || "(no words)"}
           </p>
         ))}
-        {stays.length > 0 && <p className="day-panel-stay">{stayWords(plan, stays, me, tripId, day)}</p>}
+        {stays.length > 0 && <p className="mt-[3px] text-15 leading-[1.35]">{stayWords(plan, stays, me, tripId, day)}</p>}
         {/* The whole day, shown only on a tablet lying down (tablet design 12). */}
         {items.length > 0 && (
-          <ul className="day-panel-items" aria-label="The whole day">
+          <ul className="day-panel-items hidden" aria-label="The whole day">
             {items.map((i) => (
               <li key={i.id}>
                 <span className="day-panel-time figure">{i.time && <PlanTime local={i.time.local} />}</span>
@@ -218,7 +229,7 @@ function DayPanel({ tripId, plan, me, day }: { tripId: string; plan: PlanDoc; me
           </ul>
         )}
       </motion.div>
-      <nav className="day-buttons" aria-label="This day and trip">
+      <nav className="day-buttons grid grid-cols-3 gap-[13px] mt-3 pt-6 border-t border-line-soft" aria-label="This day and trip">
         <a className="button secondary" href={tripHref(tripId, day ?? "none")}>
           Day
         </a>
@@ -239,7 +250,7 @@ function stayWords(plan: PlanDoc, stays: PlanItem[], me: string, tripId: string,
   const booked = stays.filter((s) => Object.values(s.claims).includes("booked"))
   if (booked.length >= 2) {
     return (
-      <a className="day-clash" href={clashHref(tripId, day ?? "none")}>
+      <a className="day-clash inline-flex items-center min-h-touch text-16 underline-offset-[3px]" href={clashHref(tripId, day ?? "none")}>
         Two bookings, pick one
       </a>
     )
@@ -291,10 +302,10 @@ function TripDetails({ device, tripId, handle, plan }: { device: Device; tripId:
   }
 
   return (
-    <details className="trip-details" open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
-      <summary className="outline-button">Change trip details</summary>
+    <details className="trip-details mt-6" open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
+      <summary className="outline-button list-none w-full flex items-center justify-center select-none [&::-webkit-details-marker]:hidden">Change trip details</summary>
       {open && (
-        <motion.form onSubmit={save} noValidate {...expand} style={{ overflow: "hidden" }}>
+        <motion.form className="mt-4" onSubmit={save} noValidate {...expand} style={{ overflow: "hidden" }}>
           <NameField f={f} set={set} />
           <WhereField f={f} set={set} />
           <DateFields f={f} set={set} />

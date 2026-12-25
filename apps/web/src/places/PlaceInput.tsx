@@ -156,15 +156,15 @@ export function PlaceInput({
       </label>
       {/* After picking, only which place it is (its country or area). The
           source was shown with each suggestion while choosing. */}
-      {picked && !show && picked.detail && <p className="hint place-picked">{picked.detail}</p>}
+      {picked && !show && picked.detail && <p className="hint place-picked text-14">{picked.detail}</p>}
       {/* Always here, so a screen reader hears when the search changes. */}
       <p className="sr-only" role="status">
         {show && (hits.length === 0 || state !== "idle") ? note : ""}
       </p>
       <AnimatePresence>
       {show && (
-        <motion.div className="suggestions" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={quick}>
-          <ul id={listId} role="listbox" aria-label="Suggestions" hidden={hits.length === 0}>
+        <motion.div className="suggestions mt-[6px] border border-line rounded bg-light" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={quick}>
+          <ul id={listId} role="listbox" aria-label="Suggestions" hidden={hits.length === 0} className="m-0 p-0 list-none">
             {hits.map((h, i) => (
               <motion.li
                 key={`${h.source}-${h.name}-${h.lat}-${h.lon}`}
@@ -172,20 +172,20 @@ export function PlaceInput({
                 role="option"
                 aria-selected={i === current}
                 tabIndex={-1}
-                className="suggestion"
+                className="block w-full min-h-[52px] pt-2 px-[14px] pb-[6px] border-0 border-b border-line-soft text-ink text-left cursor-pointer active:bg-light aria-selected:bg-highlight motion-safe:[transition:transform_0.12s_cubic-bezier(0.2,0,0,1),background-color_0.18s_ease,border-color_0.18s_ease,color_0.18s_ease]"
                 layout="position"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => pick(h)}
               >
-                <span className="suggestion-name">{h.name}</span>
-                <span className="suggestion-detail">
+                <span className="block text-17 font-normal">{h.name}</span>
+                <span className="block text-muted text-14">
                   {h.detail ? `${h.detail} · ` : ""}
                   {h.source}
                 </span>
               </motion.li>
             ))}
           </ul>
-          <p className="suggestions-note">{note}</p>
+          <p className="py-2 px-[14px] text-muted text-14">{note}</p>
         </motion.div>
       )}
       </AnimatePresence>

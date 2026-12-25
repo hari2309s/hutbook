@@ -131,37 +131,37 @@ export function TestPage({ device }: { device: Device }) {
       {input.attempts.length === 0 && <p className="muted">None yet. Use Start or Join on the list page.</p>}
       <AnimatePresence initial={false}>
         {[...input.attempts].reverse().map((a) => (
-          <motion.article key={a.number} aria-label={`Attempt ${a.number}`} className="attempt" layout="position" {...appear}>
-            <h4>
+          <motion.article key={a.number} aria-label={`Attempt ${a.number}`} className="mt-3 rounded border border-line px-3.5 py-3" layout="position" {...appear}>
+            <h4 className="mx-0 mt-0 mb-2 text-17">
               #{a.number} {a.role === "start" ? "Started here" : "Joined"}: {a.status}
             </h4>
-            <ol>
+            <ol className="m-0 pl-5">
               {a.steps.map((s, i) => (
                 <li key={i}>
-                  {STEP_WORDS[s.step]} <span className="step-time">+{(s.afterMs / 1000).toFixed(2)} s</span>
+                  {STEP_WORDS[s.step]} <span className="step-time text-14 text-muted">+{(s.afterMs / 1000).toFixed(2)} s</span>
                 </li>
               ))}
             </ol>
-            <dl>
-              <dt>Camera on while finding addresses</dt>
-              <dd>{a.cameraFirst ? "Yes" : "No"}</dd>
-              <dt>Addresses found here</dt>
-              <dd aria-label="Addresses found here">{formatCounts(a.local)}</dd>
-              <dt>Addresses from the other phone</dt>
-              <dd>{formatCounts(a.remote)}</dd>
-              <dt>Time to connect</dt>
-              <dd>
+            <dl className="mx-0 mt-3 mb-0 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-3 gap-y-1 text-15">
+              <dt className="text-muted">Camera on while finding addresses</dt>
+              <dd className="m-0">{a.cameraFirst ? "Yes" : "No"}</dd>
+              <dt className="text-muted">Addresses found here</dt>
+              <dd className="m-0" aria-label="Addresses found here">{formatCounts(a.local)}</dd>
+              <dt className="text-muted">Addresses from the other phone</dt>
+              <dd className="m-0">{formatCounts(a.remote)}</dd>
+              <dt className="text-muted">Time to connect</dt>
+              <dd className="m-0">
                 {a.linkMs !== undefined ? `${(a.linkMs / 1000).toFixed(1)} s to a direct link` : "Not linked"}
                 {a.syncMs !== undefined ? `, ${(a.syncMs / 1000).toFixed(1)} s until syncing` : ""}
               </dd>
-              <dt>Bytes</dt>
-              <dd>
+              <dt className="text-muted">Bytes</dt>
+              <dd className="m-0">
                 {a.bytesSent} sent, {a.bytesReceived} received
               </dd>
               {a.error && (
                 <>
-                  <dt>Last error</dt>
-                  <dd role="alert" className="error-text">
+                  <dt className="text-muted">Last error</dt>
+                  <dd role="alert" className="error-text m-0">
                     {redact(a.error)}
                   </dd>
                 </>
@@ -174,7 +174,7 @@ export function TestPage({ device }: { device: Device }) {
       <h3 className="heading">
         Report
       </h3>
-      <pre aria-label="Report" className="report">
+      <pre aria-label="Report" className="mx-0 mt-3 mb-0 rounded border border-line bg-light p-3 font-mono text-14 whitespace-pre-wrap wrap-anywhere select-all">
         {report}
       </pre>
     </section>

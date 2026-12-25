@@ -92,11 +92,11 @@ export function OfflineCheck({ device, tripId, plan }: { device: Device; tripId:
   const action = lines.find((l) => l.action)?.action
 
   return (
-    <section className="offline-check" aria-labelledby="offline-check-title">
-      <h2 id="offline-check-title" className={allOk ? "offline-status" : "offline-status warn"}>
+    <section className="mt-8" aria-labelledby="offline-check-title">
+      <h2 id="offline-check-title" className={`m-0 text-17 font-normal leading-[1.35] ${allOk ? "text-ink" : "text-red"}`}>
         {allOk ? "Ready to go offline" : "Not ready to go offline yet"}
       </h2>
-      <p className="offline-sub">Checked just now, from this {deviceWord()}’s storage only.</p>
+      <p className="mt-0.5 text-muted text-14">Checked just now, from this {deviceWord()}’s storage only.</p>
       <ul className="check-lines">
         {lines.map((l, n) => (
           <motion.li key={l.name} {...stagger(n)}>
@@ -130,7 +130,7 @@ export function OfflineCheck({ device, tripId, plan }: { device: Device; tripId:
         {APP_NAME} can’t check these yet: satellite beacon, {__SHOW_DRAFTS__ ? "" : "emergency numbers, "}someone who expects you back, weather.
       </p>
       {action && (
-        <button type="button" className="button" onClick={action.run}>
+        <button type="button" className="button mt-4" onClick={action.run}>
           {action.label}
         </button>
       )}

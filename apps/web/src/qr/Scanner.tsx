@@ -155,20 +155,20 @@ export function Scanner({ onCode, onCancel }: { onCode: (code: string) => void; 
   }, [])
 
   return (
-    <motion.div aria-label="Scanner" className="scanner" {...appear}>
+    <motion.div aria-label="Scanner" className="mt-3" {...appear}>
       {error ? (
         <p role="alert" className="alert">
           {error}
         </p>
       ) : (
         <>
-          <video ref={video} muted playsInline width={280} height={280} />
-          <p className="scanner-hint">
+          <video ref={video} muted playsInline width={280} height={280} className="mx-auto mt-0 mb-2 block size-[216px] rounded border border-field-edge bg-ink object-cover" />
+          <p className="text-center text-muted">
             {hint}
           </p>
         </>
       )}
-      <button className="button secondary after-step" onClick={onCancel}>
+      <button className="button secondary mt-3" onClick={onCancel}>
         Stop scanning
       </button>
     </motion.div>

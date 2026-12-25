@@ -50,7 +50,7 @@ export function Headline({
     <H className={`headline${className ? ` ${className}` : ""}`} data-size={size}>
       {a}
       {a && b ? " " : ""}
-      {b && <span className={ownLine ? "serif own-line" : "serif"}>{b}</span>}
+      {b && <span className={ownLine ? "serif block" : "serif"}>{b}</span>}
     </H>
   )
 }

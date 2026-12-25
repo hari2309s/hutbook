@@ -91,7 +91,7 @@ function Climb({ device, tripId, day, plan, track }: { device: Device; tripId: s
     return (
       <motion.section aria-label="The climb" className="climb" {...appear}>
         <Headline text={`Day ${dayNumber(plan, day)},|the climb`} />
-        <h2 className="climb-title">No track for {formatDay(day)} yet</h2>
+        <h2 className="m-0 text-ink text-24 font-normal leading-page">No track for {formatDay(day)} yet</h2>
         <p className="climb-sub">Load the day’s route as a GPX file. Most hiking sites and watches can save one. It stays on this {deviceWord()}.</p>
         <p className="climb-sub">The heights along it need internet once, so load it while you plan.</p>
         {messages}
@@ -109,7 +109,7 @@ function Climb({ device, tripId, day, plan, track }: { device: Device; tripId: s
     return (
       <motion.section aria-label="The climb" className="climb" {...appear}>
         <Headline text={`Day ${dayNumber(plan, day)},|the climb`} />
-        <h2 className="climb-title">Heights need internet once</h2>
+        <h2 className="m-0 text-ink text-24 font-normal leading-page">Heights need internet once</h2>
         <p className="climb-sub">
           The track “{track.file}” is on this {deviceWord()}, {kmWords(along(track.points, track.breaks).at(-1) ?? 0)} long. Get the heights while you have internet, and the climb works offline.
         </p>

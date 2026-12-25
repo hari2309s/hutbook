@@ -122,12 +122,17 @@ function Money({ device, tripId, plan, handle }: { device: Device; tripId: strin
     <motion.section aria-label="Money" className="money" {...appear}>
       <MoneyHeadline plan={plan} me={me} people={people} debts={debts} total={total} />
 
-      <table className="money-table">
+      {/* Design 21: what, who paid, and the amount in the serif. */}
+      <table className="w-full mt-5 border-collapse text-17">
         <thead className="sr-only">
           <tr>
-            <th scope="col">What</th>
-            <th scope="col">Paid by</th>
-            <th scope="col" className="num">
+            <th scope="col" className={HEAD}>
+              What
+            </th>
+            <th scope="col" className={HEAD}>
+              Paid by
+            </th>
+            <th scope="col" className={HEAD}>
               Euros
             </th>
           </tr>
@@ -137,12 +142,13 @@ function Money({ device, tripId, plan, handle }: { device: Device; tripId: strin
             <CostRow key={c.id} n={n} c={c} plan={plan} me={me} tripId={tripId} counted={counted.has(c.id)} />
           ))}
         </tbody>
+        {/* The total sits in a highlighted band, a little wider than the rows. */}
         <tfoot>
-          <tr>
-            <th scope="row" colSpan={2}>
+          <tr className="relative">
+            <th scope="row" colSpan={2} className="pt-[17px] pb-3 pl-2 pr-0 text-left align-top leading-[1.35] font-normal bg-highlight rounded-l">
               Total
             </th>
-            <td className="num">{amount(total)}</td>
+            <td className={`pl-0 pr-2 bg-highlight rounded-r ${AMOUNT} text-figure`}>{amount(total)}</td>
           </tr>
         </tfoot>
       </table>
@@ -190,7 +196,7 @@ function Money({ device, tripId, plan, handle }: { device: Device; tripId: strin
         )}
       </AnimatePresence>
 
-      <p className="hint money-rule">Entries are never overwritten. A correction is added as a new line, so everyone can see what changed.</p>
+      <p className="hint pt-3 border-t border-line-soft text-14">Entries are never overwritten. A correction is added as a new line, so everyone can see what changed.</p>
 
       <div className="stack">
         <a className="button" href={costHref(tripId)}>
@@ -231,7 +237,7 @@ function MoneyHeadline({ plan, me, people, debts, total }: { plan: PlanDoc; me: 
         {split ? ` ${split}` : ""}
       </p>
       {groups.slice(1).map((g) => (
-        <p key={g.from} className="lead money-also">
+        <p key={g.from} className="lead">
           {g.from === me ? "You owe" : `${nameOf(plan, g.from, me)} owes`} {listWords(g.to.map((d) => `${nameIn(plan, d.to, me)} ${money(d.cents)}`))}.
         </p>
       ))}
@@ -263,10 +269,10 @@ function CostRow({ c, n, plan, me, tripId, counted }: { c: Cost; n: number; plan
   const what = c.reverses ? `Correction: ${plan.costs?.[c.reverses]?.what || "a cost"}` : c.what || "(no words)"
   const canCorrect = counted && !c.reverses && !undone
   return (
-    <motion.tr {...stagger(n)} className={!counted ? "not-counted" : undone ? "undone" : undefined}>
-      <th scope="row">
+    <motion.tr {...stagger(n)}>
+      <th scope="row" className={`w-[52%] pt-[17px] pb-3 pl-0 pr-3 border-t border-line-soft text-left align-top leading-[1.35] font-normal${undone ? " text-muted" : ""}`}>
         {canCorrect ? (
-          <a href={costHref(tripId, c.id)} aria-label={`${what}, correct it`}>
+          <a className="text-inherit no-underline" href={costHref(tripId, c.id)} aria-label={`${what}, correct it`}>
             {what}
           </a>
         ) : (
@@ -275,11 +281,18 @@ function CostRow({ c, n, plan, me, tripId, counted }: { c: Cost; n: number; plan
         {!counted && <span className="row-sub">Not counted: already corrected on another phone.</span>}
         {undone && <span className="row-sub">Corrected below</span>}
       </th>
-      <td>{nameOf(plan, c.paidBy, me)}</td>
-      <td className="num">{amount(c.cents)}</td>
+      <td className="pt-[18px] pb-3 px-0 border-t border-line-soft text-left align-top leading-[1.35] text-muted text-15">{nameOf(plan, c.paidBy, me)}</td>
+      {/* Taken out on another phone: struck through. Corrected: quieter. */}
+      <td className={`px-0 border-t border-line-soft ${AMOUNT} ${!counted ? "text-muted line-through" : undone ? "text-muted" : "text-figure"}`}>{amount(c.cents)}</td>
     </motion.tr>
   )
 }
+
+/** A heading cell, read by screen readers only. */
+const HEAD = "pt-0 px-0 pb-2.5 border-t border-line-soft border-b-[1.5px] border-b-ink text-left align-top leading-[1.35] text-muted text-14 font-normal"
+
+/** An amount in the serif, on the right. */
+const AMOUNT = "pt-3.5 pb-3 align-top text-right font-serif text-28 font-light tracking-[-0.02em] leading-none"
 
 function PaidUp({ plan, me, debts, onMark }: { plan: PlanDoc; me: PersonId; debts: Debt[]; onMark: (fn: PlanChange) => void }) {
   const [asking, setAsking] = useState(false)
@@ -421,7 +434,7 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
   const toggle = (p: PersonId) => setSplit((s) => (s.includes(p) ? s.filter((x) => x !== p) : [...s, p]))
 
   return (
-    <motion.form className="cost-form" aria-label={old ? "Correct a cost" : "Add a cost"} onSubmit={save} noValidate {...appear}>
+    <motion.form aria-label={old ? "Correct a cost" : "Add a cost"} onSubmit={save} noValidate {...appear}>
       {old && (
         <p className="lead">
           The old line stays. Saving adds a correction that undoes it, then this as a new line.
@@ -455,9 +468,9 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
         />
       </label>
 
-      <fieldset className="cost-people">
-        <legend className="field-label">Who paid?</legend>
-        <div className="pick-row">
+      <fieldset className="mt-3 mb-0 mx-0 p-0 border-0">
+        <legend className="field-label p-0">Who paid?</legend>
+        <div className="pick-row grid grid-cols-[repeat(auto-fit,minmax(96px,1fr))] gap-2 mt-px">
           {people.map((p) => (
             <button key={p} type="button" aria-pressed={paidBy === p} onClick={() => setPaidBy(p)}>
               <span className="segment-label">{nameOf(plan, p, me)}</span>
@@ -466,8 +479,8 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
         </div>
       </fieldset>
 
-      <fieldset ref={splitRef} className="cost-people" aria-describedby={wrongHere("split") ? errorId : undefined}>
-        <legend className="field-label">Split between</legend>
+      <fieldset ref={splitRef} className="mt-4.5 mb-0 mx-0 p-0 border-0" aria-describedby={wrongHere("split") ? errorId : undefined}>
+        <legend className="field-label p-0">Split between</legend>
         <div className="kinds-list">
           {people.map((p) => (
             <button key={p} type="button" role="checkbox" aria-checked={split.includes(p)} aria-invalid={wrongHere("split") || undefined} className="tick-row short" onClick={() => toggle(p)}>
@@ -481,7 +494,7 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
         </div>
       </fieldset>
 
-      <p className="cost-sum" aria-live="polite">
+      <p className="mt-3.5 text-16" aria-live="polite">
         {cents === null
           ? "Type how much it was."
           : split.length === 0
@@ -490,7 +503,7 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
               ? `${money(cents)}, all for ${nameIn(plan, split[0]!, me)}.`
               : `${money(cents)}, split ${ways(split.length)}.`}
       </p>
-      <p className="cost-hint">Kept on this {deviceWord()} first. Others see it after you next sync.</p>
+      <p className="mt-1 text-muted text-14">Kept on this {deviceWord()} first. Others see it after you next sync.</p>
 
       <AnimatePresence>
         {error && (

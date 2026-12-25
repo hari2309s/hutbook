@@ -17,6 +17,12 @@ import { money, nameOf } from "./money.js"
 // whole trip as it was, without changing anything.
 
 const SHOWN = 40
+
+/** Settle, Undo and Redo: small outlined buttons beside a change. */
+const SMALL = "flex items-center justify-center min-w-touch h-touch pt-nudge px-2.5 pb-0 border border-line rounded bg-page text-ink text-15 font-normal no-underline"
+
+/** A quiet line under the list. */
+const HINT = "mt-3.5 text-muted text-15 leading-page"
 export type LookBack = "yesterday" | "week" | "start"
 
 export function HistoryView({ device, tripId, when }: { device: Device; tripId: string; when?: LookBack }) {
@@ -122,33 +128,33 @@ function History({ device, tripId, plan, handle }: { device: Device; tripId: str
   return (
     <motion.section aria-label="What changed" className="history" {...appear}>
       {groups.length === 0 && <p className="empty">Nothing has changed yet.</p>}
-      {groups.map((g) => (
-        <div key={g.label} className="history-group">
-          <h2 className="history-day">{g.label}</h2>
-          <ul className="history-list">
+      {groups.map((g, gn) => (
+        <div key={g.label}>
+          <h2 className={`${gn > 0 ? "mt-6" : "mt-0"} mb-0 text-ink text-20 font-normal leading-page`}>{g.label}</h2>
+          <ul className="mt-[7px] mb-0 p-0 list-none">
             {g.rows.map((r, n) => (
-              <motion.li key={r.step.hash} className="history-row" {...stagger(n)}>
-                <span className="history-time">{clockTime(new Date(r.step.time))}</span>
+              <motion.li key={r.step.hash} className="grid grid-cols-[minmax(70px,max-content)_minmax(0,1fr)_auto] gap-x-3 items-center min-h-[70px] border-t border-line-soft text-ink leading-page" {...stagger(n)}>
+                <span className="self-start pt-4.5 whitespace-nowrap font-serif text-26 font-light tracking-[-0.02em] leading-none text-figure">{clockTime(new Date(r.step.time))}</span>
                 <span>
-                  <span className="history-who">
+                  <span className="block text-muted text-15">
                     {r.who}
-                    {r.undoneBy && <strong>, undone by {r.undoneBy}</strong>}
+                    {r.undoneBy && <strong className="font-normal">, undone by {r.undoneBy}</strong>}
                   </span>
-                  <span className="history-what">
+                  <span className="block text-17 font-normal">
                     {r.words[0]}
                     {r.words.length > 1 ? `, and ${r.words.length - 1} more` : ""}
                   </span>
                 </span>
                 {r.settle ? (
-                  <a className="history-settle" href={r.settle}>
+                  <a className={SMALL} href={r.settle}>
                     Settle
                   </a>
                 ) : r.redo ? (
-                  <button type="button" className="history-undo" onClick={r.redo}>
+                  <button type="button" className={`${SMALL} cursor-pointer`} onClick={r.redo}>
                     Redo
                   </button>
                 ) : r.undo ? (
-                  <button type="button" className="history-undo" onClick={r.undo}>
+                  <button type="button" className={`${SMALL} cursor-pointer`} onClick={r.undo}>
                     Undo
                   </button>
                 ) : (
@@ -173,9 +179,9 @@ function History({ device, tripId, plan, handle }: { device: Device; tripId: str
         )}
       </AnimatePresence>
 
-      <h2 className="history-back">Look back further</h2>
-      <p className="history-back-sub">See the whole trip as it was, without changing anything.</p>
-      <div className="history-when">
+      <h2 className="mt-6 mb-0 text-ink text-18 font-normal leading-page">Look back further</h2>
+      <p className="mt-[7px] text-ink text-16 leading-page">See the whole trip as it was, without changing anything.</p>
+      <div className="grid grid-cols-3 gap-2 mt-4">
         {(
           [
             ["yesterday", "Yesterday"],
@@ -184,11 +190,12 @@ function History({ device, tripId, plan, handle }: { device: Device; tripId: str
           ] as const
         ).map(([w, label]) =>
           can[w] ? (
-            <a key={w} href={historyHref(tripId, w)}>
+            <a key={w} className="flex items-center justify-center h-12 pt-nudge border border-unpicked rounded bg-light text-ink text-16 font-normal no-underline" href={historyHref(tripId, w)}>
               {label}
             </a>
           ) : (
-            <span key={w} aria-disabled="true" aria-describedby={notYetId}>
+            // Can't be chosen: a dashed edge and quieter text, still easy to read.
+            <span key={w} className="flex items-center justify-center h-12 pt-nudge border border-dashed border-unpicked rounded bg-light text-muted text-16 font-normal" aria-disabled="true" aria-describedby={notYetId}>
               {label}
             </span>
           ),
@@ -196,12 +203,12 @@ function History({ device, tripId, plan, handle }: { device: Device; tripId: str
       </div>
       {/* Why some can't be chosen, on screen: a tooltip never shows on a touch screen. */}
       {notYet.length > 0 && (
-        <p className="history-hint" id={notYetId}>
+        <p className={HINT} id={notYetId}>
           {notYet.join(" and ")}: the trip didn’t exist yet.
         </p>
       )}
-      <p className="history-hint">Undoing adds a new change. The old one stays in this list, so nobody’s work disappears.</p>
-      <p className="history-hint">Times come from the clock of the phone that made each change.</p>
+      <p className={HINT}>Undoing adds a new change. The old one stays in this list, so nobody’s work disappears.</p>
+      <p className={HINT}>Times come from the clock of the phone that made each change.</p>
     </motion.section>
   )
 }
@@ -244,7 +251,7 @@ function AsItWas({ device, tripId, plan, handle, when }: { device: Device; tripI
       {days.map((d) => {
         const items = itemsOn(old, d)
         return (
-          <div key={d} className="as-it-was-day">
+          <div key={d} className="mt-2">
             <h3 className="heading">
               {formatDay(d)}
               {old.dayTitles[d] ? `: ${old.dayTitles[d]}` : ""}
@@ -265,7 +272,7 @@ function AsItWas({ device, tripId, plan, handle, when }: { device: Device; tripI
         )
       })}
       {ideas.length > 0 && (
-        <div className="as-it-was-day">
+        <div className="mt-2">
           <h3 className="heading">Ideas</h3>
           <ul className="plain-list">
             {ideas.map((i) => (

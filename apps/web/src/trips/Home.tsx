@@ -52,8 +52,8 @@ export function Home({ device }: { device: Device }) {
       <motion.section aria-label="Your trips" className="home empty-trips" {...appear}>
         <Overview places={[]} label="World map, no trips yet" locate={false} />
         <Headline plain="No" serif="trips yet" />
-        <p className="home-lead">Start with a place, or just a month and an idea. You can fill in the rest later.</p>
-        <div className="home-end">
+        <p className="mt-3 text-17 leading-[1.4]">Start with a place, or just a month and an idea. You can fill in the rest later.</p>
+        <div className="grid gap-3 mt-8">
           <button className="button" onClick={() => goTo("new")}>
             Plan a trip
           </button>
@@ -68,23 +68,23 @@ export function Home({ device }: { device: Device }) {
   return (
     <section aria-label="Your trips" className="home">
       <Overview places={overviewPlaces(active)} label="World map with your trips" locate={false} />
-      <a className="icon-button home-search" href={hrefFor("search")} aria-label="Search">
+      <a className="icon-button home-search absolute z-2 top-[calc(20px+env(safe-area-inset-top))] right-5" href={hrefFor("search")} aria-label="Search">
         <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
           <circle cx="10" cy="10" r="6.5" />
           <path d="M15 15L19 19" />
         </svg>
       </a>
       <Headline plain="Your" serif="trips" />
-      <a className="home-search-field" href={hrefFor("search")}>
+      <a className="home-search-field hidden tablet:flex items-center h-12 mt-4 mb-3 pt-nudge px-[14px] border border-field-edge rounded text-16 no-underline hover:border-ink" href={hrefFor("search")}>
         Search trips, places, bookings
       </a>
-      <ul className="trip-list">
+      <ul className="mt-[14px] mb-0 p-0 list-none border-b border-line-soft">
         {sorted.map(({ id, plan, timing }, n) => (
           <TripRow key={id} id={id} plan={plan} label={timing.label} when={timing.when} me={device.identity.deviceId} n={n} next={id === nextId} />
         ))}
       </ul>
       {unreadable}
-      <StoredLine className="home-saved" />
+      <StoredLine className="home-saved text-14 leading-[1.35] tablet:hidden" />
       <div className="stack">
         <button className="button" onClick={() => goTo("new")}>
           Plan a trip
@@ -118,8 +118,8 @@ function UnreadableTrips({ count }: { count: number }) {
           help: "If someone shared them with you, ask whether those trips open for them, and check you both have the latest app. Once they’re put right, they come back here by themselves the next time you sync.",
         }
   return (
-    <details className="home-unreadable">
-      <summary>{words.line}</summary>
+    <details className="home-unreadable mt-2 text-muted text-15 leading-[1.4]">
+      <summary className="min-h-touch flex items-center pt-nudge cursor-pointer">{words.line}</summary>
       <p>{words.kept}</p>
       <p>{words.help}</p>
     </details>
@@ -177,10 +177,14 @@ function NextCard({ id, plan, me, now }: { id: string; plan: PlanDoc; me: string
     .filter(Boolean)
   const range = formatRange(plan.dates)
   return (
-    <motion.aside className="home-next" aria-label={now ? "Under way" : "Next trip"} {...appear}>
-      <div className="home-next-words">
-        <h2 className="home-next-name">{plan.name || "This trip"}</h2>
-        <p className="home-next-line">
+    <motion.aside
+      className="hidden tablet:flex fixed z-1 left-[calc(var(--map-left)+24px)] right-6 bottom-[calc(24px+env(safe-area-inset-bottom))] items-center gap-6 py-[22px] px-6 rounded bg-page"
+      aria-label={now ? "Under way" : "Next trip"}
+      {...appear}
+    >
+      <div className="flex-1 min-w-0">
+        <h2 className="m-0 overflow-hidden font-serif text-[38px] font-light leading-[1.1] tracking-[-0.02em] text-serif whitespace-nowrap text-ellipsis">{plan.name || "This trip"}</h2>
+        <p className="home-next-line text-16 leading-[1.35]">
           {range}
           {others.length > 0 ? `, with ${peopleWords(others)}` : ""}
         </p>
@@ -209,11 +213,15 @@ function TripRow({ id, plan, label, when, me, n, next }: { id: string; plan: Pla
   const places = placeTags(plan)
   return (
     <motion.li layout {...stagger(n)}>
-      <a className="trip-line" href={tripHref(id)} aria-label={`${plan.name}, ${formatRange(plan.dates)}.${places.length ? ` ${places.join(", ")}.` : ""} ${sub}`}>
-        <span className="trip-line-day figure" aria-hidden="true">
+      <a
+        className="grid grid-cols-[48px_52px_minmax(0,1fr)] grid-rows-[auto_auto_auto] content-start min-h-[76px] pt-[17px] pb-2 border-t border-line-soft no-underline"
+        href={tripHref(id)}
+        aria-label={`${plan.name}, ${formatRange(plan.dates)}.${places.length ? ` ${places.join(", ")}.` : ""} ${sub}`}
+      >
+        <span className="row-[1/span_3] pt-[3px] font-serif font-light text-40 leading-none tracking-[-0.03em] text-figure" aria-hidden="true">
           {plan.dates ? formatDayNumber(plan.dates.start) : "–"}
         </span>
-        <span className="trip-line-when" aria-hidden="true">
+        <span className="row-[1/span_3] flex flex-col pt-[3px] text-muted text-14 leading-page" aria-hidden="true">
           {plan.dates ? (
             <>
               <span>{formatWeekday(plan.dates.start)}</span>
@@ -223,17 +231,17 @@ function TripRow({ id, plan, label, when, me, n, next }: { id: string; plan: Pla
             <span>No dates</span>
           )}
         </span>
-        <span className="trip-line-name">{plan.name}</span>
+        <span className="col-[3] text-20 leading-[1.35] overflow-hidden text-ellipsis whitespace-nowrap">{plan.name}</span>
         {places.length > 0 && (
-          <span className="trip-line-tags" aria-hidden="true">
+          <span className="col-[3] flex flex-wrap gap-[6px] mt-[3px] mb-[5px]" aria-hidden="true">
             {places.map((p) => (
-              <span key={p} className="place-tag">
+              <span key={p} className="pt-[3px] px-2 pb-px rounded bg-highlight text-ink text-14 leading-[1.35] whitespace-nowrap">
                 {p}
               </span>
             ))}
           </span>
         )}
-        <span className="trip-line-sub">{sub}</span>
+        <span className="col-[3] text-muted text-14 leading-[1.35]">{sub}</span>
       </a>
     </motion.li>
   )

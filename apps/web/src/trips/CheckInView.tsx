@@ -81,7 +81,7 @@ function Setup({ device, tripId, plan, setup, onDone, onCancel }: { device: Devi
   }
   return (
     <motion.form
-      className="checkin"
+      className="checkin grid"
       {...appear}
       onSubmit={(e) => {
         e.preventDefault()
@@ -89,8 +89,8 @@ function Setup({ device, tripId, plan, setup, onDone, onCancel }: { device: Devi
       }}
     >
       <Headline text="Tell someone|you’re OK" />
-      <h2 className="checkin-title">Who should hear from you?</h2>
-      <p className="checkin-sub">Your check-ins go to them from your own message app.</p>
+      <h2 className="m-0 text-ink text-24 font-normal leading-page wrap-anywhere">Who should hear from you?</h2>
+      <p className="text-muted text-16 leading-[1.4]">Your check-ins go to them from your own message app.</p>
       <label className="field">
         <span className="field-label">Their name</span>
         <input className="input" value={name} maxLength={60} aria-invalid={error && errorFor === "name" ? true : undefined} aria-describedby={error && errorFor === "name" ? errorId : undefined} onChange={(e) => setName(e.target.value)} />
@@ -103,7 +103,7 @@ function Setup({ device, tripId, plan, setup, onDone, onCancel }: { device: Devi
         <span className="field-label">When you plan to be back</span>
         <input className="input" type="datetime-local" value={back} aria-invalid={error && errorFor === "back" ? true : undefined} aria-describedby={error && errorFor === "back" ? errorId : undefined} onChange={(e) => setBack(e.target.value)} />
       </label>
-      <p className="checkin-note">Kept on this {deviceWord()} only. The app doesn’t tell them this time, and doesn’t alert anyone if you’re late.</p>
+      <p className="mt-3.5 text-muted text-15 leading-page">Kept on this {deviceWord()} only. The app doesn’t tell them this time, and doesn’t alert anyone if you’re late.</p>
       {error && (
         <p className="alert" role="alert" id={errorId}>
           {error}
@@ -191,9 +191,9 @@ function CheckIn({ device, tripId, plan, setup, onEdit }: { device: Device; trip
 
   if (handed) {
     return (
-      <motion.section aria-label="Check in" className="checkin" {...appear}>
+      <motion.section aria-label="Check in" className="checkin grid" {...appear}>
         <Headline text="Check that|it went" />
-        <p className="checkin-sub">
+        <p className="text-ink text-16 leading-[1.4]">
           {setup.number
             ? "Your message app opened with the message. Send it there. It goes out when the phone has signal, and this app can’t see whether it did."
             : "The message was passed on. This app can’t see whether it was sent or arrived."}
@@ -212,7 +212,7 @@ function CheckIn({ device, tripId, plan, setup, onEdit }: { device: Device; trip
             <dd>{setup.number ? `${setup.name}, ${setup.number}` : setup.name}</dd>
           </div>
         </dl>
-        <h3 className="checkin-heading">{setup.name} isn’t alerted automatically</h3>
+        <h3 className="mt-6 mb-3 text-ink text-19 font-normal leading-page">{setup.name} isn’t alerted automatically</h3>
         <p className="checkin-text">The app watches nothing and tells nobody. Only the messages you send reach {setup.name}.</p>
         {error && (
           <p className="alert" role="alert">
@@ -238,14 +238,14 @@ function CheckIn({ device, tripId, plan, setup, onEdit }: { device: Device; trip
   ]
 
   return (
-    <motion.section aria-label="Check in" className="checkin" {...appear}>
+    <motion.section aria-label="Check in" className="checkin grid" {...appear}>
       <Headline text={`Tell ${setup.name}|you’re OK`} />
-      <p className="checkin-sub">
+      <p className="text-ink text-16 leading-[1.4]">
         You planned to be back by {when(setup.backBy)}.
         {setup.lastHandedOver ? ` Last check-in passed to your messages ${when(setup.lastHandedOver.at)}.` : ""}
       </p>
 
-      <h3 className="checkin-heading" id="checkin-back">
+      <h3 className="mt-6 mb-3 text-ink text-19 font-normal leading-page" id="checkin-back">
         When will you be back?
       </h3>
       <div role="group" aria-labelledby="checkin-back">
