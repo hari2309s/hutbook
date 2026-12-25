@@ -3,6 +3,8 @@ dist/
 .vercel/
 test-results/
 playwright-report/
+# Screenshot test pictures: made for a check, then deleted; never in the repo.
+apps/web/e2e/*-snapshots/
 *.local
 .DS_Store
 

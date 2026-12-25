@@ -122,7 +122,7 @@ pnpm dev          # web app at http://localhost:5173
 | `pnpm --filter web test:visual` | Screenshot checks of the main screens, light and dark, phone and tablet |
 | `pnpm --filter web test:visual:update` | New screenshots, after a change that is meant to look different |
 
-The screenshot checks (`apps/web/e2e/visual.spec.ts`) compare against pictures made on macOS. Fonts draw a little differently on Linux, so CI doesn't run them: run them on a Mac before and after a change to the look.
+The screenshot checks (`apps/web/e2e/visual.spec.ts`) compare against pictures made on your own Mac. The pictures are never kept: not in the repo (`.gitignore`), and deleted from the Mac once the checks have run. To check a change, run `test:visual:update` on main to make them, then `test:visual` on the change, then delete `apps/web/e2e/*-snapshots/` and `apps/web/test-results/`. Fonts draw a little differently on Linux, so CI doesn't run them.
 
 All tabs of one browser profile are the same device, as on a phone. To try two devices in one browser, open the second with `?device=b` (any short name works): it gets its own storage and its own key.
 
