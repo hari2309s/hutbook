@@ -1,0 +1,137 @@
+/* Tailwind (D39), brought in gradually: see docs/plans/tailwind.md.
+
+   Only the theme and the utilities, each in its cascade layer. No preflight
+   (Tailwind's reset), so nothing on screen moves. styles.css is not in a
+   layer, and unlayered CSS beats every layer, so while a screen still has
+   old rules they win over utilities on the same element.
+
+   Every value comes from the CSS variables in styles.css (:root, the dark
+   theme, and the true-black trail and stretch block). "inline" makes each
+   utility use the variable itself, so the dark and trail themes keep
+   working with no dark: classes. */
+
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+/* Classes are looked for in the app's own code only, not in public/ (map
+   data) or the tests. */
+@source "./**/*.{ts,tsx}";
+
+/* Old class names in styles.css that are also Tailwind utilities. Without
+   this, "file-pick outline" would gain a 1 px outline, and "underline" and
+   "sr-only" would pick up Tailwind's rules too. Take a name off this list
+   in the PR that deletes its old rule. */
+@source not inline("outline underline sr-only");
+
+@theme inline {
+  /* Colours: only the app's own, named as in styles.css. No blue, purple,
+     orange or yellow can exist. transparent, current and inherit still work. */
+  --color-*: initial;
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-serif: var(--serif);
+  --color-figure: var(--figure);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-field-edge: var(--field-edge);
+  --color-action: var(--action);
+  --color-on-action: var(--on-action);
+  --color-highlight: var(--highlight);
+  --color-clay: var(--clay);
+  --color-on-clay: var(--on-clay);
+  --color-menu: var(--menu);
+  --color-date: var(--date);
+  --color-page: var(--page);
+  --color-light: var(--light);
+  --color-soft-clay: var(--soft-clay);
+  --color-unpicked: var(--unpicked);
+  --color-land: var(--land);
+  --color-water: var(--water);
+  --color-bone: var(--bone);
+  --color-red: var(--red);
+  --color-red-strong: var(--red-strong);
+  --color-on-red: var(--on-red);
+  --color-map-halo: var(--map-halo);
+  --color-fade-start: var(--fade-start);
+  --color-fade-mid: var(--fade-mid);
+  --color-edge: var(--edge-colour);
+  --color-day-picked: var(--day-picked);
+  --color-on-day-picked: var(--on-day-picked);
+
+  /* Fonts, as bundled: Overpass 300, 400 and 700 for everything, Newsreader
+     for the second half of headlines, dates, times and prices, and the
+     phone's monospace for codes typed by hand. */
+  --font-*: initial;
+  --font-sans: "Overpass", system-ui, sans-serif;
+  --font-serif: var(--serif-font);
+  --font-mono: var(--mono);
+  --font-weight-*: initial;
+  --font-weight-light: 300;
+  --font-weight-normal: 400;
+  --font-weight-bold: 700;
+
+  /* Text sizes in pixels, as styles.css writes them: text-15 is 15 px.
+     None below 14 px. They set the size only, never the line height: use
+     leading-* for that (the page's own is 1.3). A rare headline size can
+     be written text-[62px]. */
+  --text-*: initial;
+  --text-14: 14px;
+  --text-15: 15px;
+  --text-16: 16px;
+  --text-17: 17px;
+  --text-18: 18px;
+  --text-19: 19px;
+  --text-20: 20px;
+  --text-22: 22px;
+  --text-24: 24px;
+  --text-26: 26px;
+  --text-28: 28px;
+  --text-30: 30px;
+  --text-36: 36px;
+  --text-40: 40px;
+  --text-46: 46px;
+  --leading-page: 1.3;
+
+  /* Corners: 4 px everywhere (rounded), 6 px on the bottom menu
+     (rounded-menu). rounded-none and rounded-full still work. */
+  --radius-*: initial;
+  --radius: 4px;
+  --radius-menu: 6px;
+
+  /* Sizes from styles.css that change with the screen: h-touch is a 44 px
+     touch target, px-gutter the page's side space (wider on a tablet),
+     pt-nudge moves an Overpass label down to the middle of its button. */
+  --spacing-touch: var(--touch);
+  --spacing-gutter: var(--gutter);
+  --spacing-nudge: var(--nudge);
+
+  /* No sm:, md:, lg: widths: they don't match the app's layouts. Use the
+     tablet variants below. */
+  --breakpoint-*: initial;
+}
+
+/* A tablet standing up (design 57): the bottom menu stays, the page is wider. */
+@custom-variant tablet-portrait (@media (min-width: 700px) and (orientation: portrait));
+
+/* A tablet lying down: the side menu, and screens beside a map. */
+@custom-variant tablet (@media (min-width: 1000px) and (orientation: landscape));
+
+/* Inside a screen that gets two columns on a tablet lying down (App.tsx,
+   TWO_COLUMNS). Like styles.css, only when the tablet is lying down. */
+@custom-variant two-columns {
+  @media (min-width: 1000px) and (orientation: landscape) {
+    &:where(.app.two-columns *) {
+      @slot;
+    }
+  }
+}
+
+/* The dark theme, the trail screens and stretch mode included. Colours need
+   none of these: the variables already change. They are for anything else
+   that differs, such as a border shown only in the dark. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* True black: the trail screens in the dark theme (designs 41 to 43), and
+   stretch mode (design 36) in either theme. */
+@custom-variant trail (&:where([data-stretch="on"], [data-stretch="on"] *, [data-theme="dark"][data-trail="on"], [data-theme="dark"][data-trail="on"] *));
