@@ -122,21 +122,21 @@ function Story({ device, tripId, plan, handle }: { device: Device; tripId: strin
       {days.length === 0 ? (
         <p className="empty">This trip has no dates, so there are no days to remember yet.</p>
       ) : (
-        <ul className="story-table">
+        <ul className="mt-[13px] mb-0 p-0 list-none border-b border-line-soft">
           {days.map((d, n) => {
             const lines = memoriesOn(plan, d)
             const latest = lines.at(-1)
             const first = itemsOn(plan, d)[0]
             return (
-              <motion.li key={d} {...stagger(n)}>
+              <motion.li key={d} className="border-t border-line-soft" {...stagger(n)}>
                 <button type="button" className="story-row" aria-expanded={editing === d} onClick={() => setEditing(editing === d ? undefined : d)}>
-                  <span className="story-date" aria-hidden="true">
-                    <span className="story-num">{formatDayNumber(d)}</span>
-                    <span className="story-week">{formatWeekday(d)}</span>
+                  <span className="flex items-baseline justify-start gap-2.5 pt-2.5 text-muted" aria-hidden="true">
+                    <span className="min-w-6 font-serif text-30 font-light tracking-[-0.02em] leading-none text-figure">{formatDayNumber(d)}</span>
+                    <span className="text-14 leading-none">{formatWeekday(d)}</span>
                   </span>
-                  <span className="story-text">
-                    <span className="story-day">{plan.dayTitles[d] || first?.text || formatDay(d)}</span>
-                    <span className={latest ? "story-line" : "story-line empty-line"}>{latest ? latest.text : "Add a line to remember"}</span>
+                  <span className="flex flex-col justify-center gap-[3px] min-w-0 pt-nudge pr-2">
+                    <span className="truncate text-17 font-normal">{plan.dayTitles[d] || first?.text || formatDay(d)}</span>
+                    <span className={`truncate text-muted text-14${latest ? "" : " italic"}`}>{latest ? latest.text : "Add a line to remember"}</span>
                   </span>
                 </button>
                 <AnimatePresence initial={false}>
@@ -179,7 +179,7 @@ function LineEditor({ day, plan, me, onSave }: { day: string; plan: PlanDoc; me:
   const [text, setText] = useState(mine?.text ?? "")
   return (
     <motion.form
-      className="story-edit"
+      className="grid gap-3 p-3 border-t border-line-soft"
       {...expand}
       style={{ overflow: "hidden" }}
       onSubmit={(e) => {
@@ -188,7 +188,7 @@ function LineEditor({ day, plan, me, onSave }: { day: string; plan: PlanDoc; me:
       }}
     >
       {lines.filter((l) => l.person !== me).map((l) => (
-        <p key={l.person} className="story-other">
+        <p key={l.person} className="text-muted text-15">
           “{l.text}”, {nameOf(plan, l.person, me)}
         </p>
       ))}
