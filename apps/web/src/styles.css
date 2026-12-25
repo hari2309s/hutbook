@@ -466,6 +466,11 @@ h1[tabindex="-1"]:focus-visible {
   min-height: 48px;
 }
 
+/* Shared: the Sync test list's add form still uses it (ListView.tsx). */
+.add-form {
+  margin-top: 20px;
+}
+
 .add-button {
   min-height: 48px;
   min-width: 76px;
