@@ -20,6 +20,10 @@ import { deviceWord } from "../deviceWord.js"
 
 const MapView = lazy(() => import("./MapView.js"))
 
+/** Under a map that is loading or doesn't reach every place (designs 53, 54). "map-state" spaces its parts in styles.css. */
+const STATE = "map-state mx-0 mt-6 mb-8 grid gap-3 border-b border-line-soft pb-6"
+const TITLE = "m-0 text-40 leading-[1.08] font-light tracking-[-0.03em] text-ink"
+
 /** `between` sits under the map, above the map's notes and offers (design 02). */
 export function TripMap({
   device,
@@ -65,8 +69,8 @@ export function TripMap({
           <MapView device={device} area={area} points={points} stops={stops} top short={outside > 0} />
         </Suspense>
         {outside > 0 && (
-          <div className="map-state">
-            <h2 className="download-title">
+          <div className={STATE}>
+            <h2 className={TITLE}>
               No map <span className="serif-half">here</span>
             </h2>
             <p className="download-text">
@@ -96,8 +100,8 @@ export function TripMap({
         <Suspense fallback={loading(true)}>
           <MapView device={device} area={partial} points={points} stops={stops} holes={squares.holes} top short />
         </Suspense>
-        <div className="map-state">
-          <h2 className="download-title">
+        <div className={STATE}>
+          <h2 className={TITLE}>
             Map <span className="serif-half">{running ? "is loading" : "isn’t finished"}</span>
           </h2>
           <p className="download-text">
@@ -144,9 +148,9 @@ export function TripMap({
     <>
     {overview}
     {between}
-    <div className="no-map map-offer">
-      <div className="map-offer-part">
-        <p className="map-offer-lead" role="status">
+    <div className="no-map map-offer grid gap-2 leading-[1.4]">
+      <div className="grid gap-2">
+        <p className="font-normal text-ink" role="status">
           {saving
             ? `Saving the map: ${done} of ${total} parts`
             : started && !started.complete

@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test"
 
-// Screenshot checks (e2e/visual.spec.ts), kept out of the normal e2e run.
+// Screenshot checks (e2e/visual*.spec.ts), kept out of the normal e2e run.
 // `pnpm --filter @hutbook/web test:visual` compares; `test:visual:update`
 // makes new pictures after a change that is meant to look different.
 //
