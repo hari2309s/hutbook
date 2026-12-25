@@ -102,7 +102,7 @@ function Items(props: { list: ListState; save: Save; open: string | undefined; s
   }
 
   return (
-    <Reorder.Group as="ul" axis="y" values={order} onReorder={setOrder} className="items" aria-label="Items">
+    <Reorder.Group as="ul" axis="y" values={order} onReorder={setOrder} className="mx-0 mt-5 mb-0 list-none p-0" aria-label="Items">
       <AnimatePresence initial={false}>
         {order.map((item, index) => (
           <Row
@@ -179,23 +179,23 @@ function Row(props: {
       dragControls={controls}
       onDragStart={props.onDragStart}
       onDragEnd={props.onDragEnd}
-      className="item"
+      className="border-t border-line-soft bg-light"
       initial={{ opacity: 0, height: 0 }}
       animate={{ opacity: 1, height: "auto" }}
       exit={{ opacity: 0, height: 0 }}
       transition={settle}
       style={{ position: "relative" }}
     >
-      <div className="item-row">
-        <label className="check">
+      <div className="grid min-h-[54px] grid-cols-[38px_minmax(0,1fr)_var(--touch)_var(--touch)] items-center">
+        <label className="contents cursor-pointer">
           <span className="tick">
             <input type="checkbox" checked={done} onChange={(e) => tick(e.target.checked)} />
             <Tick on={done} />
           </span>
-          <span className="item-text">{item.text}</span>
+          <span className="px-0 pt-2.5 pb-1.5 text-17 leading-[1.25] font-normal wrap-anywhere">{item.text}</span>
         </label>
         <span
-          className="handle"
+          className="flex size-touch cursor-grab touch-none items-center justify-center text-muted"
           aria-hidden="true"
           onPointerDown={(e) => {
             e.preventDefault()
@@ -219,10 +219,10 @@ function Row(props: {
 
       <AnimatePresence initial={false}>
         {open && (
-          <motion.div className="item-actions" {...expand}>
+          <motion.div className="overflow-hidden" {...expand}>
             {editing ? (
               <form
-                className="inline-form item-actions-inner"
+                className="inline-form flex flex-wrap gap-2 pt-0.5 pr-0 pb-3.5 pl-[38px]"
                 onSubmit={(e) => {
                   e.preventDefault()
                   const value = draft.trim()
@@ -242,7 +242,7 @@ function Row(props: {
                 </button>
               </form>
             ) : (
-              <div className="item-actions-inner">
+              <div className="flex flex-wrap gap-2 pt-0.5 pr-0 pb-3.5 pl-[38px]">
                 <button
                   className="outline-button"
                   aria-label={`Rename ${item.text}`}

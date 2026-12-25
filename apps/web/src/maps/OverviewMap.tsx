@@ -22,6 +22,9 @@ export type OverviewPlace = { lat: number; lon: number; label?: string; tripId?:
 /** Beyond this the 1:50m map has nothing more to show. */
 const MAX_ZOOM = 7
 
+/** Words over the map, at its right edge, with a soft halo so they read over land and sea. */
+const HALO = "pointer-events-none absolute right-5 z-1 text-14 text-ink [text-shadow:0_0_3px_var(--map-halo),0_0_3px_var(--map-halo)] tablet:bottom-auto tablet:right-6"
+
 const empty: GeoJSON = { type: "FeatureCollection", features: [] }
 
 function style(): StyleSpecification {
@@ -227,13 +230,14 @@ export default function OverviewMap({ places, stops = [], label, locate: canLoca
 
   return (
     <figure className="overview">
-      <div ref={box} className="overview-canvas" role="img" aria-label={label} />
-      <figcaption className="overview-source">Map: Natural Earth</figcaption>
-      {stops.length > 1 && <span className="overview-note">Straight lines, not the route</span>}
+      <div ref={box} className="h-full w-full" role="img" aria-label={label} />
+      {/* Bottom right over the fade; top right beside the column on a tablet lying down. */}
+      <figcaption className={`${HALO} bottom-[60px] m-0 tablet:top-[calc(20px+env(safe-area-inset-top))]`}>Map: Natural Earth</figcaption>
+      {stops.length > 1 && <span className={`${HALO} bottom-20 tablet:top-[calc(44px+env(safe-area-inset-top))]`}>Straight lines, not the route</span>}
       {canLocate && (
         <button
           type="button"
-          className="icon-button overview-locate"
+          className="icon-button overview-locate absolute top-[calc(20px+env(safe-area-inset-top))] right-5 z-2"
           aria-label={me.state === "looking" ? "Looking for your position" : here ? `You, found at ${clock(here.at)}. Tap to find again.` : "Where am I"}
           title={me.state === "failed" ? me.message : undefined}
           disabled={me.state === "looking"}
@@ -247,7 +251,7 @@ export default function OverviewMap({ places, stops = [], label, locate: canLoca
         </button>
       )}
       {/* Always here, so a screen reader hears it change. */}
-      <span className="overview-status" role="status">
+      <span className="absolute top-[calc(30px+env(safe-area-inset-top))] right-[72px] left-4 text-right text-14 text-ink [text-shadow:0_0_3px_var(--map-halo),0_0_3px_var(--map-halo),0_0_3px_var(--map-halo)]" role="status">
         {me.state === "looking" ? "Looking for satellites…" : me.state === "failed" ? me.message : ""}
       </span>
     </figure>

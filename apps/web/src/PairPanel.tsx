@@ -132,9 +132,9 @@ export function PairPanel() {
       <section aria-label="Sync">
         <SyncingView arrivals={arrivals} peer={peer ?? "the other phone"} />
         <ShareTrips peer={current.adapter?.peerId} />
-        <div className="status-row">
+        <div className="mt-6 grid min-h-16 grid-cols-[38px_minmax(0,1fr)] items-center border-y border-line-soft">
           <StatusIcon status={current.status} />
-          <p role="status" aria-label="Sync status">
+          <p role="status" aria-label="Sync status" className="pt-nudge text-17 font-normal">
             {statusText(current)}
           </p>
         </div>
@@ -220,7 +220,7 @@ export function PairPanel() {
             {phase.scanning ? (
               <Scanner onCode={acceptReply} onCancel={() => setPhase({ ...phase, scanning: false })} />
             ) : (
-              <button className="button after-step" onClick={() => setPhase({ ...phase, scanning: true })}>
+              <button className="button mt-3" onClick={() => setPhase({ ...phase, scanning: true })}>
                 Scan their code
               </button>
             )}
@@ -234,7 +234,7 @@ export function PairPanel() {
             {phase.scanning ? (
               <Scanner onCode={join} onCancel={() => setPhase({ kind: "joining", scanning: false })} />
             ) : (
-              <button className="button after-step" onClick={() => setPhase({ kind: "joining", scanning: true })}>
+              <button className="button mt-3" onClick={() => setPhase({ kind: "joining", scanning: true })}>
                 Scan their code
               </button>
             )}
@@ -251,9 +251,9 @@ export function PairPanel() {
         )}
       </AnimatePresence>
 
-      <div className="status-row">
+      <div className="mt-6 grid min-h-16 grid-cols-[38px_minmax(0,1fr)] items-center border-y border-line-soft">
         <StatusIcon status={current?.status} />
-        <p role="status" aria-label="Sync status">
+        <p role="status" aria-label="Sync status" className="pt-nudge text-17 font-normal">
           {statusText(current)}
         </p>
       </div>
@@ -299,7 +299,7 @@ function SyncingView({ arrivals, peer }: { arrivals: Syncing; peer: string }) {
   return (
     <div className="syncing">
       <p className="sync-lead">Keep both phones close, with {APP_NAME} open.</p>
-      <div className="syncing-count" role="status">
+      <div className="syncing-count flex items-baseline justify-between gap-3 border-y border-line-soft py-5 text-17" role="status">
         <span>From {peer}</span>
         <span className="serif-half">{arrivals.count === 0 ? "nothing yet" : `${arrivals.count} ${arrivals.count === 1 ? "change" : "changes"}`}</span>
       </div>
@@ -316,7 +316,7 @@ function SyncingView({ arrivals, peer }: { arrivals: Syncing; peer: string }) {
                     {!oneTrip && a.trip ? `, ${a.trip}` : ""}
                   </span>
                 </span>
-                <span className="syncing-tick" aria-label="Arrived">
+                <span className="grid size-[26px] flex-none place-items-center rounded bg-action text-on-action" aria-label="Arrived">
                   <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                     <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
@@ -331,7 +331,7 @@ function SyncingView({ arrivals, peer }: { arrivals: Syncing; peer: string }) {
       {arrivals.fresh.map((id) => {
         const name = arrivals.recent.find((a) => a.tripId === id)?.trip
         return (
-          <a key={id} className="check-link syncing-new" href={gettingHref(id)}>
+          <a key={id} className="check-link mt-4" href={gettingHref(id)}>
             <span className="row-name">{name ? `${name} is new to this ${deviceWord()}` : `A trip new to this ${deviceWord()} is arriving`}</span>
             <span className="row-sub">See it arrive, step by step</span>
           </a>
@@ -385,12 +385,16 @@ function StatusIcon({ status }: { status: Attempt["status"] | undefined }) {
 
 function Fallback({ summary, children }: { summary: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(false)
+  // The code and its button stay together (break-inside-avoid). On a wide
+  // screen Sync flows into two columns, and WebKit split an opening fallback
+  // between them: the button went to the top of the other column, and each
+  // new layout moved it back and forth, so a tap could land on the empty box.
   return (
-    <details className="fallback" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary>{summary}</summary>
+    <details className="mt-2 break-inside-avoid" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary className="flex min-h-touch cursor-pointer items-center pt-nudge font-normal text-muted">{summary}</summary>
       <AnimatePresence initial={false}>
         {open && (
-          <motion.div {...expand} className="clip">
+          <motion.div {...expand} className="overflow-hidden">
             {children}
           </motion.div>
         )}
@@ -403,11 +407,11 @@ function CopyFallback({ label, code }: { label: string; code: string }) {
   const [copied, setCopied] = useState<string>()
   return (
     <Fallback summary="Can't scan? Copy the code">
-      <label className="field">
+      <label className="field mt-1">
         <span className="field-label">{label}</span>
         <textarea className="textarea" rows={3} readOnly value={code} onFocus={(e) => e.currentTarget.select()} />
       </label>
-      <div className="copy-row">
+      <div className="mt-2 flex items-center gap-3 text-15">
         <button
           className="outline-button"
           onClick={() =>
@@ -431,11 +435,11 @@ function PasteFallback(props: { label: string; button: string; onCode: (code: st
   const [text, setText] = useState("")
   return (
     <Fallback summary="Can't scan? Paste the code">
-      <label className="field">
+      <label className="field mt-1">
         <span className="field-label">{props.label}</span>
         <textarea className="textarea" rows={3} value={text} onChange={(e) => setText(e.target.value)} />
       </label>
-      <button className="outline-button after-field" onClick={() => props.onCode(text)}>
+      <button className="outline-button mt-2" onClick={() => props.onCode(text)}>
         {props.button}
       </button>
     </Fallback>
