@@ -156,9 +156,9 @@ for (const theme of ["light", "dark"] as const) {
     await to(page, `/history/${hike}/start`, /Nothing here can be changed/)
     await shot(page, `${theme}-history-start`)
 
-    await to(page, `/story/${hike}`, "Each phone it’s shared with keeps its own copy.")
+    await to(page, `/story/${hike}`, "Room for 16 more photos")
     await shot(page, `${theme}-story`)
-    await page.getByRole("button", { name: /Leave early for the glacier/ }).click()
+    await page.getByRole("button", { name: /2 July: add a line/ }).click()
     await page.getByRole("textbox", { name: /Your line for/ }).fill("Ice before sunrise")
     await shot(page, `${theme}-story-editing`)
     await page.getByRole("button", { name: "Keep this line" }).click()

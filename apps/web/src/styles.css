@@ -244,6 +244,12 @@
   font-size: 36px;
 }
 
+/* The finished trip's headline fits one line on a phone (design 80). The
+   tablet sizes below still win: they come later. */
+.story-headline[data-size] {
+  font-size: 38px;
+}
+
 .headline .serif,
 .serif-half {
   font-family: var(--serif-font);
@@ -1915,16 +1921,6 @@
   color: var(--on-day-picked);
 }
 
-/* The finished trip's two pages are one column on a phone. */
-.story-page {
-  display: contents;
-}
-
-/* Shown only on a tablet lying down (tablet designs 09, 12 and 24). */
-.story-dates {
-  display: none;
-}
-
 .day-clash {
   color: var(--red);
 }
@@ -2087,15 +2083,6 @@
   color: var(--ink);
   font-weight: 400;
   text-decoration: underline;
-}
-
-/* ---------------------------------------------------------------- the finished trip (design 40) */
-
-/* The buttons' stack keeps its margin and gap: the shared stack rule would
-   beat a utility. */
-.story-buttons {
-  margin-top: 14px;
-  gap: 8px;
 }
 
 /* ---------------------------------------------------------------- what changed (design 29) */
@@ -3887,96 +3874,30 @@ section[aria-label="Sync"] .button-pair {
     margin: 0;
   }
 
-  /* Tablet design 24: an open book on clay, with no menu. The map and the
-     title on the left page, the days and the buttons on the right. */
-  .app[data-screen="story"] {
-    padding-left: 0;
-    background: var(--fade-start);
-  }
-
-  .app[data-screen="story"] :is(.side-menu, .top-fade) {
-    display: none;
-  }
-
-  .app[data-screen="story"] .top-bar {
-    left: 60px;
-    top: calc(44px + env(safe-area-inset-top));
-  }
-
+  /* Tablet design 80: the side menu stays. The headline, the map and the
+     buttons on the left; the days on the right, from the top of the screen. */
   .app[data-screen="story"] .page {
     max-width: none;
-    padding: calc(24px + env(safe-area-inset-top)) 28px calc(24px + env(safe-area-inset-bottom));
-  }
-
-  .story {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    height: calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-    border-radius: 6px;
-    background: var(--page);
-    box-shadow: 4px 0 0 -1px var(--page), 6px 0 0 -1px var(--line-soft), -4px 0 0 -1px var(--page), -6px 0 0 -1px var(--line-soft);
-    overflow: hidden;
-  }
-
-  .story-page {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    overflow-y: auto;
-  }
-
-  .story-left {
-    position: relative;
-    padding: 0 40px 36px;
-    background: linear-gradient(90deg, transparent 88%, var(--fade-mid));
-    box-shadow: 1px 0 0 var(--line);
-  }
-
-  .story-left > .overview {
-    flex: 1 1 auto;
-    min-height: 200px;
-    height: auto;
-    margin: 0 -40px;
-    -webkit-mask-image: linear-gradient(#000 82%, transparent);
-    mask-image: linear-gradient(#000 82%, transparent);
-  }
-
-  .story-left > .overview::after {
-    display: none;
-  }
-
-  .story-left > .headline {
-    flex: none;
-    margin-top: 8px;
-    font-size: 64px;
-  }
-
-  .story-left:not(:has(.overview)) > .headline {
-    margin-top: auto;
-  }
-
-  .story-dates {
-    display: block;
-    margin: 14px 0 0;
-    color: var(--muted);
-    font-size: 15px;
+    padding-right: 40px;
   }
 
   .story-right {
-    padding: 36px 44px 32px 52px;
-    background: linear-gradient(90deg, var(--fade-mid), transparent 10%);
+    margin-top: calc(-56px);
   }
 
-  .story-right > .story-buttons {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-top: auto;
-    padding-top: 24px;
+  /* One line in the left column, as in tablet designs 80 and 81. */
+  .story-headline[data-size] {
+    font-size: 44px;
   }
 
-  .story-right > .story-buttons .button {
-    margin: 0;
+  .story-map > .overview {
+    height: 320px;
+  }
+
+  /* The photo screens (designs 81 and 82) use the width beside the menu. */
+  .app:is([data-screen="storyPicked"], [data-screen="storyPhoto"]) .page {
+    max-width: none;
+    padding-right: 40px;
   }
 
   /* Tablet design 31: the list on the left, a line, then what this device

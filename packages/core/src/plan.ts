@@ -4,6 +4,7 @@ import type { Companion, PackItem } from "./packing.js"
 import type { DriveLeg } from "./drive.js"
 import type { BookPage, HutDetails } from "./hut.js"
 import type { Guest } from "./wedding.js"
+import type { StoryPhoto } from "./photos.js"
 
 // The plan document: one per trip, shared with everyone planning it.
 // docs/ARCHITECTURE.md, "Data and conflict rules". Rules kept here:
@@ -130,6 +131,14 @@ export type PlanDoc = {
   removed?: Record<PersonId, { by: PersonId; at: string; back?: string }>
   /** Guests of a celebration, keyed by id (wedding.ts, designs 27 and 28). */
   guests?: Record<string, Guest>
+  /**
+   * Photos in the trip's story, keyed by id (photos.ts, D51). Only what they
+   * are and where they go: the pictures themselves stay in phone storage,
+   * never in this document.
+   */
+  photos?: Record<string, StoryPhoto>
+  /** The photo on the book's cover, by id. One value, replaced whole. */
+  coverPhoto?: string
 }
 
 export type NumberUse = "police" | "ambulance" | "fire" | "general"

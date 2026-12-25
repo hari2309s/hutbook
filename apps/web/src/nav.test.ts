@@ -26,6 +26,8 @@ import {
   saveMapHref,
   stopHref,
   storyHref,
+  storyPhotoHref,
+  storyPickedHref,
   ticketHref,
   tripHref,
   weatherHref,
@@ -98,6 +100,8 @@ const SCREENS: Record<Screen, [path: string, route: Route, built?: string][]> = 
   getting: [[`/getting/${t}`, { screen: "getting", tripId: T }, gettingHref(T)]],
   savemap: [[`/savemap/${t}`, { screen: "savemap", tripId: T }, saveMapHref(T)]],
   story: [[`/story/${t}`, { screen: "story", tripId: T }, storyHref(T)]],
+  storyPicked: [[`/story/${t}/new-photos`, { screen: "storyPicked", tripId: T }, storyPickedHref(T)]],
+  storyPhoto: [[`/story/${t}/photo/${i}`, { screen: "storyPhoto", tripId: T, itemId: I }, storyPhotoHref(T, I)]],
   history: [
     [`/history/${t}`, { screen: "history", tripId: T }, historyHref(T)],
     [`/history/${t}/yesterday`, { screen: "history", tripId: T, when: "yesterday" }, historyHref(T, "yesterday")],
