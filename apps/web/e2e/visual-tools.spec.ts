@@ -26,18 +26,22 @@ async function shot(page: Page, name: string, mask: Locator[] = []) {
 
 /** Adds to a day with its quick box: a note or a stay, by name only. */
 async function addToDay(page: Page, kind: "Note" | "Stay", text: string) {
-  await page.getByRole("button", { name: kind, exact: true }).click()
-  await page.locator("#new-plan-item").fill(text)
-  await page.getByRole("button", { name: "Add", exact: true }).click()
+  await page.getByRole("button", { name: "Add a line" }).click()
+  // No time, so the screens that show the day stay as they were before lines had times.
+  await page.getByLabel("Time").fill("")
+  const line = page.getByRole("combobox", { name: "New line in this day" })
+  await line.fill(text)
+  if (kind !== "Note") await page.getByRole("button", { name: kind, exact: true }).click()
+  await line.press("Enter")
   await expect(page.getByRole("main").getByText(text).first()).toBeVisible()
 }
 
-/** Adds a place picked from the suggestions, so it has a position. */
+/** Adds a place looked up with \place (screens 58 and 59), so it has a position. */
 async function addPlace(page: Page, name: string) {
-  await page.getByRole("button", { name: "Place", exact: true }).click()
-  await page.locator("#new-plan-item").fill(name)
+  await page.getByRole("button", { name: "Add a line" }).click()
+  await page.getByRole("combobox", { name: "New line in this day" }).fill(`\\place ${name}`)
   await page.getByRole("option", { name: new RegExp(`^${name}`) }).first().click()
-  await page.getByRole("button", { name: "Add", exact: true }).click()
+  await page.getByRole("button", { name: /^Add at/ }).click()
   await expect(page.getByRole("link", { name: `Change ${name}` })).toBeVisible()
 }
 

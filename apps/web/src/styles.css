@@ -51,6 +51,7 @@
   --edge-colour: #6b7179;
   --day-picked: #24282d;
   --on-day-picked: #fcfaf7;
+  --keys: #e6ddd3; /* the command bar on the phone's keyboard (design 57) */
 
   --touch: 44px;
   --radius: 4px;
@@ -100,6 +101,7 @@
   --edge-colour: #ab8874;
   --day-picked: #f7f2ec;
   --on-day-picked: #261b16;
+  --keys: #3a2a22;
   color-scheme: dark;
 }
 
@@ -2753,6 +2755,28 @@
 }
 
 /* The day's plan is in DayView.tsx. */
+
+/* The new line's time (design 57): the serif figure itself, with no picker
+   icon beside it. Tapping it still opens the phone's own time picker. */
+.day-line-time {
+  appearance: none;
+  min-height: var(--touch);
+  font-variant-numeric: lining-nums;
+}
+
+.day-line-time::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+/* While a new line is typed, the command bar takes the bottom menu's place. */
+:root[data-typing="on"] .bottom-nav {
+  visibility: hidden;
+}
+
+.day-line-time::-webkit-datetime-edit,
+.day-line-time::-webkit-datetime-edit-fields-wrapper {
+  padding: 0;
+}
 /* ---------------------------------------------------------------- ticket (design 16) */
 
 .app:has(.ticket-view) .top-fade {

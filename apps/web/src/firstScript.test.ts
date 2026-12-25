@@ -15,7 +15,7 @@ import { describe, expect, it } from "vitest"
 const SOURCES = import.meta.glob(["./**/*.ts", "./**/*.tsx", "!./**/*.test.ts", "!./**/*.test.tsx"], { query: "?raw", import: "default", eager: true }) as Record<string, string>
 
 /** Packages the first script must never load. Subpaths such as `@hutbook/core/brand` are fine. */
-const FORBIDDEN = [/^@hutbook\/core$/, /^@automerge\//, /^pmtiles$/, /^maplibre-gl$/]
+const FORBIDDEN = [/^@hutbook\/core$/, /^@automerge\//, /^pmtiles$/, /^maplibre-gl$/, /^@mapbox\/vector-tile$/, /^pbf$/]
 
 const STATEMENT = /\b(import|export)\s+(type\s+)?([\w*{}\s,$]*?)\s*from\s*["']([^"']+)["']|\bimport\s*["']([^"']+)["']/g
 
@@ -83,6 +83,7 @@ describe("the first script", () => {
     expect(modules).not.toContain("./Screens.tsx")
     expect(modules).not.toContain("./maps/jobs/runner.ts")
     expect(modules).not.toContain("./maps/areas.ts")
+    expect(modules).not.toContain("./places/mapSearch.ts")
   })
 
   it("tells value imports from type imports", () => {

@@ -8,9 +8,17 @@ import type { MapPoint } from "./MapView.js"
 // Protomaps' daily OpenStreetMap build, always through our own address
 // (/tiles/, a Vercel rewrite), and are stored one by one on the phone.
 
-export const MAX_ZOOM = 14
-/** About 150 km² at street level. Bigger areas are refused, not trimmed. */
-export const MAX_TILES = 6000
+/**
+ * Street level, and the single places on it: cafés, castles, stations and
+ * huts appear only from zoom 15 in Protomaps' build (agreed 25 December
+ * 2026, D42). Maps saved earlier keep their own zoom (`tiles.maxzoom`).
+ */
+export const MAX_ZOOM = 15
+/**
+ * The same ground as 6,000 tiles reached at zoom 14: each zoom has four
+ * times the tiles of the one before. Bigger areas are refused, not trimmed.
+ */
+export const MAX_TILES = 24_000
 
 type Bounds = [number, number, number, number]
 
@@ -190,7 +198,8 @@ export async function prepareTripArea(device: Device, id: string, name: string, 
   if (area && (await tileListOf(store, area)) !== list) {
     let have = 0
     for (const [z, x, y] of plan.tiles) if (await store.hasTile(id, z, x, y)) have++
-    area = { ...area, about: plan.about, bounds: plan.bounds, complete: false, tiles: { ...area.tiles!, total: plan.tiles.length, done: have, kind: plan.kind, list, checkedAt: undefined, bad: undefined } }
+    // A map saved at zoom 14 that grows takes today's zoom too: the new list reaches it.
+    area = { ...area, about: plan.about, bounds: plan.bounds, complete: false, tiles: { ...area.tiles!, total: plan.tiles.length, done: have, kind: plan.kind, maxzoom: MAX_ZOOM, list, checkedAt: undefined, bad: undefined } }
   }
   area ??= {
     id,

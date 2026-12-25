@@ -21,12 +21,14 @@ import {
   packingHref,
   pathFor,
   peopleHref,
+  placeHref,
   routeFor,
   saveMapHref,
   stopHref,
   storyHref,
   ticketHref,
   tripHref,
+  weatherHref,
   type Route,
   type Screen,
 } from "./nav.js"
@@ -109,6 +111,8 @@ const SCREENS: Record<Screen, [path: string, route: Route, built?: string][]> = 
     [`/clash/${t}/2027-07-02`, { screen: "clash", tripId: T, day: "2027-07-02" }, clashHref(T, "2027-07-02")],
     [`/clash/${t}/none`, { screen: "clash", tripId: T, day: "none" }, clashHref(T, "none")],
   ],
+  place: [[`/place/${t}/2027-07-02`, { screen: "place", tripId: T, day: "2027-07-02" }, placeHref(T, "2027-07-02")]],
+  weather: [[`/weather/${t}/2027-07-02`, { screen: "weather", tripId: T, day: "2027-07-02" }, weatherHref(T, "2027-07-02")]],
 }
 
 const CASES = Object.values(SCREENS).flat()

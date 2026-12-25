@@ -58,9 +58,14 @@ export function tabFor(current: Screen): Screen {
   return UNDER[current] ?? current
 }
 
+/** Sent when "+" is pressed on a day: the day opens a new line. */
+export const ADD_LINE = "hutbook-add-line"
+
 /** What "+" (or Add) does here: add to the list or the day, or plan a new trip. */
 export function addHere(current: Screen) {
-  const field = current === "list" ? "new-item" : current === "day" ? "new-plan-item" : null
+  // A day opens a new line where it goes (DayView, design 57).
+  if (current === "day") return void dispatchEvent(new Event(ADD_LINE))
+  const field = current === "list" ? "new-item" : null
   if (!field) return goTo("new")
   // Wait one frame for the screen to show, then put the cursor in the box.
   requestAnimationFrame(() => {

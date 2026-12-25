@@ -30,9 +30,13 @@ async function shot(page: Page, name: string, mask: Locator[] = []) {
 
 /** Adds to a day with its quick box: a note, a place, a stay or travel. */
 async function addToDay(page: Page, kind: "Note" | "Stay", text: string) {
-  await page.getByRole("button", { name: kind, exact: true }).click()
-  await page.locator("#new-plan-item").fill(text)
-  await page.getByRole("button", { name: "Add", exact: true }).click()
+  await page.getByRole("button", { name: "Add a line" }).click()
+  // No time, so the screens that show the day stay as they were before lines had times.
+  await page.getByLabel("Time").fill("")
+  const line = page.getByRole("combobox", { name: "New line in this day" })
+  await line.fill(text)
+  if (kind !== "Note") await page.getByRole("button", { name: kind, exact: true }).click()
+  await line.press("Enter")
   await expect(page.getByRole("main").getByText(text).first()).toBeVisible()
 }
 
