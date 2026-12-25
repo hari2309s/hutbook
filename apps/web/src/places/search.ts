@@ -1,4 +1,5 @@
 import type { Place } from "@hutbook/core"
+import { km } from "./mapMatch.js"
 
 // Place suggestions (decision D9). Towns come from a list bundled with the
 // app (GeoNames), so they work with no signal. When the phone is online, our
@@ -73,8 +74,12 @@ export async function countryAt(lat: number, lon: number): Promise<string | unde
   return best?.country || undefined
 }
 
-/** Towns whose name, or a word in it, starts with the text. Biggest first. */
-export async function searchTowns(text: string, limit = 5): Promise<PlaceHit[]> {
+/**
+ * Towns whose name, or a word in it, starts with the text. Biggest first; with
+ * `near`, the nearest of all that match, so a small town close by beats a city
+ * far away.
+ */
+export async function searchTowns(text: string, limit = 5, near?: { lat: number; lon: number }): Promise<PlaceHit[]> {
   const q = fold(text.trim())
   if (q.length < 2) return []
   const towns = await loadTowns()
@@ -83,9 +88,16 @@ export async function searchTowns(text: string, limit = 5): Promise<PlaceHit[]> 
   for (const r of towns) {
     if (r.key.startsWith(q) || r.asciiKey.startsWith(q)) starts.push(r)
     else if (r.key.includes(` ${q}`) || r.key.includes(`-${q}`)) words.push(r)
-    if (starts.length >= limit) break
+    // Biggest first needs only the first few; nearest first looks at them all.
+    if (!near && starts.length >= limit) break
   }
-  return [...starts, ...words].slice(0, limit).map((r) => ({
+  const matched = near
+    ? [...starts, ...words]
+        .map((r) => ({ r, d: km(r, near) }))
+        .sort((a, b) => a.d - b.d)
+        .map((m) => m.r)
+    : [...starts, ...words]
+  return matched.slice(0, limit).map((r) => ({
     name: r.name,
     detail: countryName(r.country),
     lat: r.lat,
