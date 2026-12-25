@@ -160,6 +160,38 @@ Not part of the sync test: a separate checklist for map downloads that carry on 
 - [ ] Stretch mode: nothing carries on by itself.
 - [ ] Chrome, two windows: the waiting window's lock request doesn't stop Chrome from discarding it while it's in the background.
 
+## A day's lines and the weather (D42)
+
+Also separate from the sync test. These need a real phone, or the deployed app: on a computer, `pnpm dev` can't fetch the weather. Run them on the iPhone app, the Android app and a tablet lying down, and note which beside each line.
+
+**The line and the keyboard**
+
+- [ ] Open a day and tap **Add a line**. *Should:* the keyboard opens, and a bar with **\\** and **Done** sits right on top of it, not behind it and not floating above it. The bottom menu is hidden while you type.
+- [ ] Scroll the day while the line is open, then turn the phone sideways and back. *Should:* the bar stays on the keyboard.
+- [ ] Tap **\\** on the bar. *Should:* a backslash is typed and the four commands appear. Type `\pl`: only `\place` is left.
+- [ ] Type `\xyz`. *Should:* "No command called that. It stays as a plain note."
+- [ ] Clear the time, write "Swim", tap **Stay**, then **Done**. *Should:* it's added at the end of the day as a stay, with no time.
+- [ ] **Tablet, lying down.** *Should:* no bar on the keyboard; a **Done** button sits under the line instead.
+- [ ] **VoiceOver and TalkBack.** Move through the commands with the arrow keys on a keyboard, or by swiping. *Should:* each is read with what it does.
+
+**Places**
+
+- [ ] With internet, type `\place` and the name of a café in the trip's area. *Should:* results within a second or two, each saying **Offline map**, **Offline** or **Online**. Pick one: Place found shows your free time around it and two times.
+- [ ] Tap **Back to the results**. *Should:* the same search comes back.
+- [ ] Save the trip's map (it now goes down to zoom 15), then turn on airplane mode and search for a café or station on it. *Should:* found, marked **Offline map**, with "No internet: places on this phone only."
+- [ ] Tap **Keep it as an idea instead**. *Should:* it's on Ideas with your vote, and not on the day.
+
+**Weather**
+
+- [ ] On a day in the next few days with two or three places, type `\weather`. *Should:* each stop's forecast at its planned time, "Source: MET Norway, checked today at …" with the real time.
+- [ ] A day in Norway, Sweden, Finland or Denmark. *Should:* the chance of rain, in %. A day elsewhere, for example Italy: the rain in mm, headed "Rain in that hour" or "Rain in the next 6 hours". Note which you saw where.
+- [ ] Tap **Show it in the day**. *Should:* a line under each stop, and the stop most likely to get wet highlighted.
+- [ ] Turn on airplane mode and open `\weather` again. *Should:* "No signal, still useful", with the age of the saved forecast. Switch on **Check again once I'm online**, turn airplane mode off, and open the day. *Should:* it checks once by itself.
+- [ ] Move a stop to another time, then open the weather. *Should:* that stop shows no weather until it's checked again.
+- [ ] A day more than nine days ahead. *Should:* "Too early to know", the date it fills in from, and the usual weather from NASA POWER, called rough figures for the area.
+- [ ] **Only with a saved map, where a museum and an outdoor stop are on a rainy day.** *Should:* it offers to swap them and says why ("listed as a museum"). Tap **Swap them**: their times swap.
+- [ ] Look at the phone's battery use for Hutbook after an hour with a day open. *Should:* no more than before. Nothing checks the weather on a timer.
+
 ## How to judge it
 
 Count the tries in **Test A** and **Test B** separately.

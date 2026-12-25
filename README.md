@@ -25,6 +25,19 @@ A local-first trip planner for solo wilderness treks, family and friends' trips,
 
 Online at **https://hutbook.vercel.app**, with a page about it at **https://hutbook.vercel.app/welcome**.
 
+## Planning a day
+
+A day is written one line at a time, where it goes in the day. Each line has a time, suggested from the day's free time, and words. Typing `\` opens four commands:
+
+| Command | What it does |
+| --- | --- |
+| `\place` | Looks up a place: first on the maps saved on this phone, then in the town list that comes with the app, then online. It shows your free time around it and two times to choose from, or keeps it as an idea. |
+| `\weather` | The forecast at each stop, at the time it's planned, from MET Norway, with when it was checked. With no signal it shows the saved forecast and its age. More than nine days ahead it says it's too early, and shows the usual weather for that time of year instead. |
+| `\ticket` | Attaches a ticket from a photo or file. |
+| `\cost` | Adds what something cost. |
+
+Anything else stays as typed. Plain lines can be marked as a note, a stay or travel. The weather can be shown under each line of the day, and if a stop is indoors on the saved map, the app may offer to swap it with an outdoor one to dodge the rain. Decision D42 in [docs/DECISIONS.md](docs/DECISIONS.md) has the details.
+
 ## Local-first
 
 Hutbook follows the ideas in [Local-first software: you own your data, in spite of the cloud](https://www.inkandswitch.com/local-first/), the 2019 essay by Martin Kleppmann, Adam Wiggins, Peter van Hardenberg and Mark McGranaghan at [Ink & Switch](https://www.inkandswitch.com). The essay argues that apps should keep the main copy of your data on your own device, work without a network, and still let people collaborate. Sync and servers are there to help, not to hold your work.
@@ -43,7 +56,7 @@ How Hutbook stands against the essay's seven ideals:
 | The network is optional | A trip opens, shows and edits with no signal. Maps around a trip are saved on the phone. |
 | Seamless collaboration | Automerge merges edits from every phone. Costs are only ever added, and a correction is a new entry, so two phones' money adds up the same. Clashes a merge can't settle, like two bookings for one night, are shown for people to decide. |
 | The long now | Any trip can be saved as a plain, readable HTML page that needs no app to open. |
-| Privacy by default | No analytics and no third-party requests at runtime. Trip data stays on the phones it was shared with. |
+| Privacy by default | No analytics. The phone talks only to our own address, never straight to another company. Trip data stays on the phones it was shared with. |
 | You keep control | Trip files and a recovery file are yours to keep. Nothing is deleted, only archived. |
 
 What is still hard: direct sync needs both phones online with the app open at the same time. An optional always-on peer that anyone can host is proposed in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), not built yet.
@@ -61,9 +74,9 @@ What is still hard: direct sync needs both phones online with the app open at th
  (on the phone)   QR code / hotspot / trip file when there's no internet
 ```
 
-The server is never needed to open or edit a trip. It helps only with what a phone can't do alone, and all of it goes through our own address: town and place suggestions, the map tiles saved around a trip, emergency numbers looked up while planning, and an optional account that keeps one backup copy online.
+The server is never needed to open or edit a trip. It helps only with what a phone can't do alone, and all of it goes through our own address: town and place suggestions, the map tiles saved around a trip (down to zoom 15, where cafés, stations and huts appear), emergency numbers looked up while planning, the weather forecast and the usual weather for a day, and an optional account that keeps one backup copy online. Only what a request needs leaves the phone: for the weather, positions rounded to about 1 km, and for the usual weather, one such position and a month.
 
-Track points, map files and forecasts stay out of Automerge. Every document carries a `schemaVersion`, and changes only add fields.
+Track points, map files and forecasts stay out of Automerge. Forecasts are kept on the phone only, never in a trip. Every document carries a `schemaVersion`, and changes only add fields.
 
 ## Layout
 
@@ -74,6 +87,7 @@ apps/web/public/welcome/
                    The landing page: one static HTML file with its own images
                    and fonts. Not part of the app, not stored for offline use
 apps/web/api/      Vercel functions: place suggestions, emergency numbers,
+                   the forecast (MET Norway), the usual weather (NASA POWER),
                    and the pass-through for the optional account
 packages/core/     The trip plan, money, lists, hut book, battery plan,
                    trip and recovery files, readable pages, and the
@@ -85,7 +99,7 @@ docs/              ARCHITECTURE.md (the 24 decisions), DECISIONS.md (decided
                    since), PHONE-TEST.md (the real-phone checklist),
                    HOSTING.md (Vercel), SUPABASE.md (the optional account),
                    DESIGN-GAPS.md
-design/            56 screen designs in light and dark, kept on the owner's
+design/            64 screen designs in light and dark, kept on the owner's
                    computer (not in git)
 ```
 

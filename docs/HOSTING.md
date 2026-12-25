@@ -22,7 +22,7 @@ On phones, the camera (for QR codes) and installing to the home screen only work
    | Output Directory | `dist` (the default) |
    | Install Command | the default. Vercel picks pnpm from `pnpm-lock.yaml`. |
 
-3. Leave environment variables empty. The app needs none.
+3. Leave environment variables empty. The app needs none, except for the optional account (`docs/SUPABASE.md`).
 4. Click **Deploy**.
 
 ### 2. Set Node to version 22
@@ -31,10 +31,12 @@ Go to **Settings → Build and Deployment → Node.js Version** and choose **22.
 
 ### 3. Pick what to look at
 
-`main` holds only the scaffold until the stacked pull requests are merged. Two ways to see the current app:
+Production builds from `main`. To see work that isn't merged yet:
 
-- **Preview deployments.** Vercel builds every pushed branch. Under **Deployments**, open the newest one for the top branch of the stack, the one with the highest PR number. Each preview has its own address.
-- **Merge the stack** into `main`, oldest PR first. The production address then shows it.
+- **Preview deployments.** Vercel builds every pushed branch. Under **Deployments**, open the newest one for the branch. Each preview has its own address. The server functions below run there too, so a preview is the first place `/api/weather` and `/api/climate` can be tried: `pnpm dev` doesn't serve `/api`.
+- **Merge** the pull request into `main`. The production address then shows it.
+
+Every push builds a preview, and the Hobby plan limits builds a day, so push changes together.
 
 ### 4. Let phones open preview addresses
 
@@ -52,9 +54,25 @@ On the phone, open the address and confirm:
 
 Done: production is **https://hutbook.vercel.app**, and `docs/PHONE-TEST.md` uses it. Production builds from `main`, so it shows the current app once the pull requests are merged. The app reads Vercel's commit ID for its build stamp, so the "Same version" check on the test page works on deployed builds.
 
-## Supabase (not used yet)
+## What goes through our server
 
-Nothing in the app talks to Supabase today. It is only for sync path 3, **Both online**: two phones far apart, both with internet.
+Phones only ever talk to the app's own address. The functions in `apps/web/api/` and the rewrites in `apps/web/vercel.json` pass requests on and store nothing. None of them is needed to open or edit a trip.
+
+| Address | Passes on to | Used for | Kept by browsers / by Vercel |
+| --- | --- | --- | --- |
+| `/api/places` | Photon (OpenStreetMap) | Online place suggestions (D9) | — |
+| `/api/emergency` | Wikidata | Emergency numbers looked up while planning | — |
+| `/api/weather` | MET Norway Locationforecast 2.0 | `\weather`: the forecast at each stop (D42) | 30 minutes / 3 hours |
+| `/api/climate` | NASA POWER climatology | The usual weather on "Too early to know" (D42) | 1 day / 30 days |
+| `/sb/…` (`/api/sb`) | Supabase | The optional account (D21), set up in `docs/SUPABASE.md` | — |
+| `/tiles/…` | Protomaps daily build | Map tiles saved around a trip, down to zoom 15 (D14, D42) | — |
+| `/heights/…` | Terrain Tiles (AWS) | Heights along a loaded track (D25) | — |
+
+Neither MET Norway nor NASA POWER needs a key, so the weather adds no environment variables. MET Norway asks every caller to say who they are: the function sends `User-Agent: Hutbook <the app's address>`, never a person's name or email. Positions reach these functions rounded on the phone to 2 decimals, about 1 km. If MET Norway starts refusing requests (status 403 or 429), check its terms at https://api.met.no/doc/TermsOfService first.
+
+## Supabase for syncing online (not used yet)
+
+The optional account (D21) already uses Supabase, through `/sb/…`; `docs/SUPABASE.md` sets it up. This section is about something else: sync path 3, **Both online**, for two phones far apart, both with internet. Nothing uses Supabase for that yet.
 
 It waits on decision **D5** in `docs/DECISIONS.md`, because it breaks the "no third-party requests" rule. While two phones find each other, it would also carry their network addresses through Supabase. The plan is to contact Supabase only when someone taps "Connect online", and never otherwise.
 

@@ -14,10 +14,15 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 | 26 Saving a map | Its own screen, with network, space left, map date and "opened once offline to prove it works" | Progress inside the trip's map box, with network, space left, and "OpenStreetMap, read on <date>" (the same facts as Offline maps). No "opened once offline" check: a web app can't turn the network off (D15) |
 | 27 Ticket | "Open the original PDF" link | Not checked for PDFs yet |
 | 03 Day | Two ideas side by side to pick one ("Dinner, two ideas") | Not built (votes) |
-| 07 Here | Position age ("Position is 2 minutes old"), forecast age, "Tell Clara you're OK" | Position time and accuracy only. Check-ins and forecasts aren't built |
+| 07 Here | Position age ("Position is 2 minutes old"), forecast age, "Tell Clara you're OK" | Position time and accuracy only. Forecasts are built for a day's stops (`\weather`, D42), but not shown on Here yet |
+| 57 \ commands | One line with a time and words; plain words stay a note | The same, with Note, Stay and Travel under plain words, because this line is now the only way to add a stay or travel. Place turns it into `\place` |
+| 59 Place found | Opening hours | Not shown: no source gives them yet |
+| 60, 61 Weather | Chance of rain at every stop | Only where MET Norway gives one, in the Nordic area. Elsewhere the rain MET expects, in mm, with the bar full at 4 mm an hour |
+| 62 No signal | "Saved with the trip" | "Saved on this phone". Forecasts never go into a trip, so other people don't have them |
+| 63 Too early | "Updates by itself" | Fills in when the day is opened, or when the phone comes back online, and only if the forecast is more than 3 hours old. There are no timers (rule 6) |
 | 11 Money, 28 Add a cost | Euros only | Every cost is stored with its currency, but only euros can be typed. Other currencies and exchange rates need a decision |
 | 11 Money | "Mark Jonas as paid up" | Asks first, then adds a "Paid back" line for each payment. It can be taken back, which adds another line |
-| 37 Ideas | A line saying when the ideas are for ("Two free half days, Thu 9 and Fri 10 September") | How many ideas are not on a day yet. Free time isn't something the plan knows |
+| 37 Ideas | A line saying when the ideas are for ("Two free half days, Thu 9 and Fri 10 September") | How many ideas are not on a day yet. A day's free time is now worked out from its times (D42), but Ideas doesn't show it yet |
 | 37 Ideas | "7 km away" | "7.7 km from Trieste in a straight line", only when the idea and the trip's Where both have a position. No road distances (rule 3) |
 | 10 Two bookings | Price, what's included and cancel terms on each booking; "Ask Clara and Jonas"; the lost cost going into Money | Name, place, who booked and when. Bookings don't have prices or terms yet, and the app can't send messages, so the main button only keeps one. The other is archived |
 | 29 What changed | Every change named by person | Changes made before this version have no name and show as "Someone". The trip's first change is named after the person who started it, if they had a name |
