@@ -17,7 +17,9 @@ export function GivenNotices({ device }: { device: Device }) {
   const received = useReceived()
   // Always here, so a screen reader hears each notice arrive.
   return (
-    <div className="given-notices" role="status">
+    // Above the update notice. The room below each screen is measured with
+    // the other notices (`--notice-room`, App.tsx).
+    <div className="flex flex-col gap-2" role="status">
       {received.map((r) => (
         <GivenNotice key={r.trip} device={device} trip={r.trip} from={r.from} />
       ))}

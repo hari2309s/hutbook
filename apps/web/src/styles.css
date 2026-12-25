@@ -793,14 +793,6 @@ h1[tabindex="-1"]:focus-visible {
   margin: 0 0 16px;
 }
 
-/* "Sam gave you Lofoten." (D36), above the update notice. The room below
-   each screen is measured with the other notices (`--notice-room`). */
-.given-notices {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
 /* The code and its button stay together. On a wide screen Sync flows into two
    columns, and WebKit split an opening fallback between them: the button went
    to the top of the other column, and each new layout (a hover was enough)
@@ -7050,125 +7042,15 @@ a.change-link {
    above the bottom menu like the update notice. `.frame-notices` is the one
    stack the frame puts them in with the update notice, so they sit on top of
    each other instead of in the same spot. Empty space in the stack lets taps
-   through to the screen below. */
-.download-notices {
-  position: fixed;
-  z-index: 4;
-  left: 0;
-  right: 0;
-  bottom: calc(16px + 60px + 10px + env(safe-area-inset-bottom));
-  width: calc(100% - 32px);
-  max-width: 448px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  pointer-events: none;
-}
-
-.frame-notices .download-notices {
-  position: static;
-  width: auto;
-  max-width: none;
-  margin: 0;
-}
-
+   through to the screen below. The stack, the line and the notices are
+   Tailwind utilities in App.tsx and DownloadNotice.tsx; the update notice
+   keeps the shared notice rules, changed here. */
 .frame-notices .notice.banner.floating {
   position: static;
   width: auto;
   max-width: none;
   margin: 0;
   pointer-events: auto;
-}
-
-.download-endings {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.frame-notice {
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--highlight);
-  color: var(--ink);
-  font-size: 15px;
-  line-height: 1.35;
-  /* Figures keep their width, so counts don't shuffle the words about. */
-  font-variant-numeric: tabular-nums;
-  pointer-events: auto;
-}
-
-.download-ending.warn {
-  border-color: var(--red);
-}
-
-.download-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.download-words {
-  position: relative; /* the old words fade out in place over the new */
-  flex: 1 1 auto;
-  min-width: 0;
-  margin: 0;
-}
-
-.download-text-swap {
-  display: block;
-}
-
-.download-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-/* Links that look like the buttons beside them. The label sits 1.5 px low,
-   as on every button (Overpass rides high in its line). */
-.download-act {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 76px;
-  text-decoration: none;
-}
-
-/* The bar: the page colour, filled with the button colour as parts arrive,
-   and with the quieter border colour while it waits. It grows by transform,
-   not width, so it never makes the page lay out again. */
-.download-bar {
-  display: block;
-  height: 4px;
-  margin: 8px 0 0;
-  overflow: hidden;
-  border-radius: var(--radius);
-  background: var(--page);
-}
-
-.download-fill {
-  display: block;
-  height: 100%;
-  background: var(--action);
-  transform-origin: left center;
-  transform: scaleX(0);
-}
-
-.download-bar.still .download-fill {
-  background: var(--line);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .download-fill {
-    transition: background-color 0.18s ease;
-  }
 }
 
 /* Room below the last thing on a screen, so the notices never cover it:
@@ -7194,42 +7076,12 @@ a.change-link {
 /* A tablet lying down: the line moves into the side menu, above what is
    stored where, and the notices float at the bottom of the page beside it. */
 @media (min-width: 1000px) and (orientation: landscape) {
-  .download-notices {
-    left: var(--side);
-    bottom: calc(24px + env(safe-area-inset-bottom));
-  }
-
-  .download-notices .download-line {
-    display: none;
-  }
-
   :where(.app:not(.first-run)) .page {
     padding-bottom: calc(48px + var(--notice-room, 0px) + env(safe-area-inset-bottom));
   }
 
-  .side-menu .download-line {
-    margin: auto 0 14px;
-    padding: 10px 12px;
-    border-radius: var(--radius);
-    background: var(--page);
-    color: var(--ink);
-    font-size: 14px;
-    line-height: 1.35;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .side-menu .download-line .download-row {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-  }
-
   .side-menu .download-line + .side-saved {
     margin-top: 0;
-  }
-
-  .side-menu .download-bar {
-    background: var(--highlight);
   }
 }
 
