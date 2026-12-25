@@ -6,8 +6,12 @@ import { appear, quick } from "./motion.js"
 import { goTo, hrefFor, navigate } from "./nav.js"
 import {
   backupInfo,
+  clearEmailLinkProblem,
   downloadBackup,
+  emailLinkProblem,
+  endRecovery,
   sendPasswordReset,
+  setNewPassword,
   signInWithEmail,
   signInWithGoogle,
   signOut,
@@ -23,6 +27,7 @@ import { OR_LINE } from "./ui/classes.js"
 import type { Device } from "./sync/device.js"
 import { makeRecoveryFile, needsPassphrase, restoreFromFile } from "./sync/recovery.js"
 import { passphraseProblem } from "./sync/passphraseRules.js"
+import { newPasswordProblem, passwordStrength } from "./passwordRules.js"
 import { AskPassphrase, NewPassphrase } from "./ui/Passphrase.js"
 import { deviceWord } from "./deviceWord.js"
 import { clockTime, savedWhen } from "./trips/format.js"
@@ -37,8 +42,158 @@ export function AccountScreen({ device, mode: startMode = "signup" }: { device: 
   const account = useAccount()
   if (account.state === "off") return <p className="lead">{isDemo() ? "The demo has no account: its trips are made up. Leave the demo to plan your own." : "Accounts aren’t available in this version."}</p>
   if (account.state === "opening") return <p className="lead" role="status">Checking your account…</p>
+  if (account.state === "signed-in" && account.recovering) return <NewPassword email={account.user.email} />
   if (account.state === "signed-in") return <SignedIn device={device} email={account.user.email} via={account.user.via} />
   return <SignInForm startMode={startMode} />
+}
+
+/**
+ * A new password, typed twice (D48). Under the first box, how strong it is
+ * as it's typed: easy-to-guess ones are refused (passwordRules.ts). Under the
+ * second, whether the two match, once there's enough to tell. Shown, the
+ * password uses the font for typed codes, so I and l can be told apart.
+ */
+function NewPasswordFields({
+  password,
+  again,
+  email,
+  label,
+  onPassword,
+  onAgain,
+  inputRef,
+  invalid,
+  errorId,
+}: {
+  password: string
+  again: string
+  email: string
+  label: string
+  onPassword: (v: string) => void
+  onAgain: (v: string) => void
+  inputRef?: React.Ref<HTMLInputElement>
+  invalid?: boolean
+  errorId?: string
+}) {
+  const [shown, setShown] = useState(false)
+  const strengthId = useId()
+  const strength = passwordStrength(password, email)
+  const bars = { empty: 0, weak: 1, fair: 2, strong: 3 }[strength.level]
+  const colour = strength.level === "weak" ? "bg-red" : strength.level === "fair" ? "bg-figure" : "bg-ink"
+  // Said only once the second box is as long as the first, or already differs.
+  const tell = again.length > 0 && (again.length >= password.length || !password.startsWith(again))
+  const input = `input${shown ? " typed-code" : ""}`
+  return (
+    <>
+      <label className="field spaced-top">
+        <span className="field-label">{label}</span>
+        <input
+          ref={inputRef}
+          className={input}
+          type={shown ? "text" : "password"}
+          autoComplete="new-password"
+          autoCapitalize="none"
+          spellCheck={false}
+          value={password}
+          aria-invalid={invalid || undefined}
+          aria-describedby={[strengthId, invalid ? errorId : undefined].filter(Boolean).join(" ")}
+          onChange={(e) => onPassword(e.target.value)}
+        />
+      </label>
+      <div aria-hidden="true" className="flex gap-1 mt-2">
+        {[0, 1, 2].map((n) => (
+          <span key={n} className={`h-1 flex-1 rounded transition-colors duration-200 motion-reduce:transition-none ${n < bars ? colour : "bg-line-soft"}`} />
+        ))}
+      </div>
+      <p id={strengthId} className={`mt-1.5 mb-0 text-14 leading-[1.35] ${strength.level === "weak" ? "text-red" : "text-muted"}`} aria-live="polite">
+        {strength.words}
+      </p>
+      <label className="field spaced-top">
+        <span className="field-label">Type it again</span>
+        <input className={input} type={shown ? "text" : "password"} autoComplete="new-password" autoCapitalize="none" spellCheck={false} value={again} onChange={(e) => onAgain(e.target.value)} />
+      </label>
+      <p className={`mt-1.5 mb-0 min-h-[19px] text-14 leading-[1.35] ${tell && again !== password ? "text-red" : "text-muted"}`} aria-live="polite">
+        {tell ? (again === password ? "They match." : "Not the same yet.") : ""}
+      </p>
+      <label className="passphrase-show">
+        <input type="checkbox" checked={shown} onChange={(e) => setShown(e.target.checked)} />
+        <span>Show what I type</span>
+      </label>
+    </>
+  )
+}
+
+/**
+ * Back from a password reset link (D48): signed in, but the new password
+ * isn't set yet. It says it's saved only once the server has it (rule 2).
+ */
+function NewPassword({ email }: { email?: string }) {
+  const net = useNetwork()
+  const [password, setPassword] = useState("")
+  const [again, setAgain] = useState("")
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string>()
+  const [saved, setSaved] = useState(false)
+  const errorId = useId()
+  const offline = net.state === "offline"
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError(undefined)
+    const problem = newPasswordProblem(password, again, email ?? "")
+    if (problem) return setError(problem)
+    setBusy(true)
+    try {
+      await setNewPassword(password)
+      setSaved(true)
+    } catch (err) {
+      setError(words(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (saved) {
+    return (
+      <motion.section aria-label="New password saved" {...appear}>
+        <h2 className="title large">New password saved</h2>
+        <p className="lead" role="status">
+          Use it to log in from now on{email ? ` with ${email}` : ""}.
+        </p>
+        <div className="stack">
+          <button type="button" className="button" onClick={endRecovery}>
+            Carry on
+          </button>
+        </div>
+      </motion.section>
+    )
+  }
+
+  return (
+    <motion.section aria-label="Choose a new password" {...appear}>
+      <h2 className="title large">Choose a new password</h2>
+      {email && <p className="lead">For {email}.</p>}
+      <form onSubmit={submit} noValidate>
+        <NewPasswordFields password={password} again={again} email={email ?? ""} label="New password" onPassword={setPassword} onAgain={setAgain} invalid={!!error} errorId={errorId} />
+        <div className="stack">
+          <button className="button" disabled={busy || offline}>
+            {busy ? "Please wait…" : "Save the new password"}
+          </button>
+        </div>
+      </form>
+      <AnimatePresence>
+        {offline && (
+          <motion.p key="offline" className="hint" role="status" {...appear}>
+            Saving it needs internet.
+          </motion.p>
+        )}
+        {error && (
+          <motion.p key="error" className="alert" role="alert" id={errorId} {...appear}>
+            {error}
+          </motion.p>
+        )}
+      </AnimatePresence>
+    </motion.section>
+  )
 }
 
 function SignInForm({ startMode }: { startMode: AccountMode }) {
@@ -47,8 +202,11 @@ function SignInForm({ startMode }: { startMode: AccountMode }) {
   const [mode, setMode] = useState<AccountMode>(startMode)
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
+  const [again, setAgain] = useState("")
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string>()
+  // An email link that didn't work, said here when its visit opens this screen (D48).
+  const [error, setError] = useState<string | undefined>(emailLinkProblem)
+  useEffect(clearEmailLinkProblem, [])
   const [message, setMessage] = useState<string>()
   // Which field the error is about, so a screen reader reads it with that
   // field, and focus can go there.
@@ -72,7 +230,9 @@ function SignInForm({ startMode }: { startMode: AccountMode }) {
     setErrorFor(undefined)
     setMessage(undefined)
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) return wrong("email", "Check the email address.")
-    if (password.length < 8) return wrong("password", "The password needs at least 8 characters.")
+    // A new account's password must not be easy to guess, and is typed twice (D48).
+    const problem = mode === "signup" ? newPasswordProblem(password, again, email.trim()) : password.length < 8 ? "The password needs at least 8 characters." : undefined
+    if (problem) return wrong("password", problem)
     setBusy(true)
     try {
       if (mode === "signup") {
@@ -107,7 +267,7 @@ function SignInForm({ startMode }: { startMode: AccountMode }) {
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) return wrong("email", "Type your email above first.")
     try {
       await sendPasswordReset(email.trim())
-      setMessage(`If there’s an account for ${email.trim()}, a link to set a new password is on its way.`)
+      setMessage(`If there’s an account for ${email.trim()}, a link to set a new password is on its way. Open it on this ${deviceWord()}.`)
     } catch (err) {
       setError(words(err))
     }
@@ -141,19 +301,24 @@ function SignInForm({ startMode }: { startMode: AccountMode }) {
           <span className="field-label">Email</span>
           <input ref={emailRef} className="input" type="email" autoComplete="email" inputMode="email" value={email} {...tie("email")} onChange={(e) => setEmail(e.target.value)} />
         </label>
-        <label className="field spaced-top">
-          <span className="field-label">Password</span>
-          <input
-            ref={passwordRef}
-            className="input"
-            type="password"
-            {...tie("password")}
-            autoComplete={mode === "signup" ? "new-password" : "current-password"}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
+        {mode === "signup" ? (
+          <NewPasswordFields
+            password={password}
+            again={again}
+            email={email.trim()}
+            label="Password"
+            onPassword={setPassword}
+            onAgain={setAgain}
+            inputRef={passwordRef}
+            invalid={!!error && errorFor === "password"}
+            errorId={errorId}
           />
-          {mode === "signup" && <span className="hint field-hint">At least 8 characters.</span>}
-        </label>
+        ) : (
+          <label className="field spaced-top">
+            <span className="field-label">Password</span>
+            <input ref={passwordRef} className="input" type="password" {...tie("password")} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          </label>
+        )}
         <div className="stack">
           <button className="button" disabled={busy || offline}>
             {busy ? "Please wait…" : mode === "signup" ? "Sign up" : "Log in"}
