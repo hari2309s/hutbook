@@ -80,9 +80,10 @@ export function Settings({ device, visible }: { device: Device; visible: boolean
     ["Emergency card", cardEmpty(card) ? "Fill it in" : "Open", hrefFor("card")],
   ]
 
+  // On a phone, these rows come first, then the switches.
   const topRows = (
     <>
-      <ul className="link-rows plain">
+      <ul className={wide ? "link-rows plain" : "link-rows plain -order-2"}>
         {top.map(([label, value, href]) => (
           <li key={label}>
             <a className="link-row" href={href}>
@@ -96,7 +97,7 @@ export function Settings({ device, visible }: { device: Device; visible: boolean
   )
   const switchBlock = (
     <>
-      <div className="switch-block">
+      <div className={wide ? "switch-block" : "switch-block -order-1"}>
         <label className="toggle-row">
           <span>
             <span className="row-name">Location only when I tap</span>
@@ -199,21 +200,28 @@ export function Settings({ device, visible }: { device: Device; visible: boolean
   // One tree for both shapes, so turning a tablet keeps an open question or
   // message. Tablet design 31: the list on the left; on the right, what this
   // device keeps for itself, so nothing hides behind a tap. On a phone the two
-  // columns fall away and CSS puts the groups in one column: the top rows,
-  // the switches, the other rows, then the rest.
+  // columns fall away and the groups go in one column: the top rows, the
+  // switches, the other rows, then the rest. The class names stay for the
+  // rules on shared rows in styles.css.
   return (
-    <section aria-label="Settings" className={`settings${wide ? " settings-split" : " settings-column"}`}>
-      <div className="settings-list">
+    <section
+      aria-label="Settings"
+      className={wide ? "settings tablet:grid tablet:grid-cols-[minmax(0,400px)_minmax(0,440px)] tablet:gap-x-9 tablet:items-start" : "settings settings-column flex flex-col"}
+    >
+      <div className={wide ? "settings-list" : "settings-list contents"}>
         {topRows}
         {moreRows}
         <DeleteEverything device={device} />
       </div>
-      <div className="settings-detail">
-        <h2 className="settings-detail-title">Battery and location</h2>
-        <p className="settings-detail-sub">These settings are for this {deviceWord()}. Other devices keep their own.</p>
+      {/* Tablet design 31: a line, then what this device keeps for itself. */}
+      <div className={wide ? "settings-detail tablet:pl-9 tablet:border-l tablet:border-line-soft" : "settings-detail contents"}>
+        <h2 className={wide ? "tablet:m-0 tablet:text-28 tablet:font-light tablet:leading-[1.25]" : "hidden"}>Battery and location</h2>
+        <p className={wide ? "settings-detail-sub tablet:text-muted tablet:text-15 tablet:leading-[1.35]" : "hidden"}>These settings are for this {deviceWord()}. Other devices keep their own.</p>
         {switchBlock}
-        <h3 className="settings-why">Why it’s set up this way</h3>
-        <p className="settings-why-text">Finding your position and looking for other devices use the most battery. {APP_NAME} does neither until you ask, unless you turn off Location only when I tap.</p>
+        <h3 className={wide ? "tablet:mt-[26px] tablet:mb-0 tablet:text-20 tablet:font-normal tablet:leading-page" : "hidden"}>Why it’s set up this way</h3>
+        <p className={wide ? "settings-why-text tablet:text-16 tablet:leading-[1.4]" : "hidden"}>
+          Finding your position and looking for other devices use the most battery. {APP_NAME} does neither until you ask, unless you turn off Location only when I tap.
+        </p>
         <ColourChoice />
         {accountRow}
         {facts}
@@ -282,7 +290,8 @@ function DeleteEverything({ device }: { device: Device }) {
     }
   }
   return (
-    <div className="delete-all">
+    // Margins don't fold together in the phone's column: keep the 24 px gap there.
+    <div className="delete-all mb-6 in-[.settings-column]:mb-1">
       {!asking ? (
         <button type="button" className="delete-link" onClick={() => setAsking(true)}>
           Delete everything on this {deviceWord()}

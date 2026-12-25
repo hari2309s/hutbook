@@ -17,6 +17,16 @@ import { deviceWord } from "../deviceWord.js"
 // First run: designs 01 to 05 (D31). A second phone isn't ready yet, and
 // says so.
 
+/** The buttons at the end of a setup screen, at the bottom of the page. */
+const END = "grid gap-3 mt-auto pt-6"
+
+/** "or ...", between two lines, as on the account screen. Its margin stays in styles.css (`.or-line`). */
+const OR_LINE =
+  "or-line flex items-center gap-3 text-muted text-15 before:flex-1 before:border-t before:border-line-soft after:flex-1 after:border-t after:border-line-soft"
+
+/** A heading between the paragraphs of a setup screen. Its class name stays for the paragraph after it. */
+const HEADING = "setup-heading mb-0 text-20 font-normal leading-page"
+
 export function Welcome({ device }: { device: Device }) {
   const [added, setAdded] = useState<string>()
   const [error, setError] = useState<string>()
@@ -38,15 +48,15 @@ export function Welcome({ device }: { device: Device }) {
   return (
     <motion.section aria-label="Welcome" className="setup welcome" {...appear}>
       {/* Design 01: the planner from the icon, on the fade. */}
-      <img className="welcome-picture" src="/icons/planner-512.png" alt="" width="230" height="230" />
+      <img className="block mx-auto -mt-0.5" src="/icons/planner-512.png" alt="" width="230" height="230" />
       <h1 className="headline">
         <span className="line">Plan trips that</span> <span className="line">still work</span> <span className="line serif">with no signal</span>
       </h1>
-      <dl className="welcome-facts">
+      <dl className="mt-5 mb-0 border-b border-line-soft">
         {FACTS.map(([name, text]) => (
-          <div key={name}>
-            <dt>{name}</dt>
-            <dd>{text}</dd>
+          <div key={name} className="grid grid-cols-[110px_1fr] items-baseline min-h-touch pt-3 border-t border-line-soft leading-[1.35]">
+            <dt className="text-17">{name}</dt>
+            <dd className="m-0 text-right text-muted text-15">{text}</dd>
           </div>
         ))}
       </dl>
@@ -60,7 +70,7 @@ export function Welcome({ device }: { device: Device }) {
           {error}
         </p>
       )}
-      <div className="setup-end">
+      <div className={END}>
         <button className="button" onClick={() => goTo("name")}>
           {added ? "Continue" : "Start"}
         </button>
@@ -77,8 +87,8 @@ export function Welcome({ device }: { device: Device }) {
           </div>
         )}
         {accountsOn && (
-          <div className="welcome-account">
-            <p className="or-line">
+          <div className="mt-2">
+            <p className={OR_LINE}>
               <span>or keep a copy online</span>
             </p>
             <div className="stack tight">
@@ -183,7 +193,7 @@ export function NameStep({ device }: { device: Device }) {
         <input className="input" value={draft} autoComplete="nickname" maxLength={60} onChange={(e) => setDraft(e.target.value)} />
       </label>
       <p className="setup-text quiet">This is all others see. You can change it later.</p>
-      <h2 className="setup-heading">How the app knows it’s you</h2>
+      <h2 className={`${HEADING} mt-7`}>How the app knows it’s you</h2>
       <p className="setup-text">This {deviceWord()} makes a private key and keeps it here. It proves changes are yours, even with no signal. We never see it.</p>
       <LockSwitch device={device} name={draft.trim()} />
       {error && (
@@ -191,7 +201,7 @@ export function NameStep({ device }: { device: Device }) {
           {error}
         </p>
       )}
-      <div className="setup-end">
+      <div className={END}>
         <button className="button">{done ? "Save name" : "Continue"}</button>
       </div>
     </motion.form>
@@ -310,7 +320,7 @@ export function Recovery({ device }: { device: Device }) {
           </motion.p>
         )}
       </AnimatePresence>
-      <div className="setup-end">
+      <div className={END}>
         <button className="button" disabled={!chosen.ready} onClick={() => void go()}>
           {chosen.cta}
         </button>
@@ -369,11 +379,12 @@ export function Restore({ device }: { device: Device }) {
           </motion.p>
         )}
       </AnimatePresence>
-      <div className="setup-box">
-        <h2 className="setup-heading">I have neither</h2>
+      {/* A box in the highlight colour, a little wider than the text (design 05). */}
+      <div className="setup-box mt-6 -mx-2 mb-0 pt-3.5 px-4 pb-1.5 rounded bg-highlight">
+        <h2 className={`${HEADING} mt-0`}>I have neither</h2>
         <p className="setup-text">We can’t recover your key. But friends still have every trip you shared with them, and they can invite you again.</p>
       </div>
-      <div className="setup-end">
+      <div className={END}>
         <button
           className="button secondary"
           onClick={async () => {

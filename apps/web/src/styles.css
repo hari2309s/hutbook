@@ -856,45 +856,10 @@ h1[tabindex="-1"]:focus-visible {
   font-size: 42px;
 }
 
+/* The rest is Tailwind utilities in Opening.tsx. A margin on a paragraph
+   stays here: the global `p` rule would beat a margin utility. */
 .opening-sub {
   margin-top: 6px;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.opening-rows {
-  margin-top: 14px;
-}
-
-.skeleton-row {
-  height: 76px;
-  display: grid;
-  grid-template-columns: 62px 1fr;
-  gap: 38px;
-  align-items: center;
-  border-top: 1px solid var(--line-soft);
-}
-
-.skeleton-date {
-  width: 62px;
-  height: 40px;
-  border-radius: var(--radius);
-  background: var(--bone);
-}
-
-.skeleton-text {
-  display: grid;
-  gap: 10px;
-}
-
-.bone {
-  max-width: 100%;
-}
-
-.bone {
-  display: block;
-  border-radius: var(--radius);
-  background: var(--bone);
 }
 
 /* ---------------------------------------------------------------- test page */
@@ -2596,38 +2561,10 @@ h1[tabindex="-1"]:focus-visible {
 
 /* ---------------------------------------------------------------- account (D21) */
 
-.account .segmented {
-  margin-top: 20px;
-}
-
-.account-google {
-  width: 100%;
-  margin-top: 16px;
-}
-
+/* The account screen is Tailwind utilities in AccountScreen.tsx. The "or"
+   line's margin stays here: the global `p` rule would beat a utility. */
 .or-line {
-  display: flex;
-  align-items: center;
-  gap: 12px;
   margin: 18px 0 12px;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.or-line::before,
-.or-line::after {
-  content: "";
-  flex: 1;
-  border-top: 1px solid var(--line-soft);
-}
-
-.account-copy {
-  font-size: 17px;
-  font-weight: 400;
-}
-
-.welcome-account {
-  margin-top: 8px;
 }
 
 .stack.tight {
@@ -4552,13 +4489,9 @@ h1[tabindex="-1"]:focus-visible {
   font-size: 14px;
 }
 
-.setup-heading {
-  margin: 28px 0 0;
-  font-size: 20px;
-  font-weight: 400;
-  line-height: 1.3;
-}
-
+/* Headings (.setup-heading), the buttons at the end, the box, the picture
+   and the facts on the welcome screen are Tailwind utilities in Setup.tsx
+   and Install.tsx. */
 .setup-heading + .setup-text {
   margin-top: 8px;
 }
@@ -4578,13 +4511,6 @@ h1[tabindex="-1"]:focus-visible {
 
 .setup [role="radiogroup"] {
   margin-top: 20px;
-}
-
-.setup-end {
-  display: grid;
-  gap: 12px;
-  margin-top: auto;
-  padding-top: 24px;
 }
 
 .button-pair {
@@ -4608,18 +4534,6 @@ h1[tabindex="-1"]:focus-visible {
   font-size: 15px;
 }
 
-/* A box in the highlight colour, a little wider than the text (design 05). */
-.setup-box {
-  margin: 24px -8px 0;
-  padding: 14px 16px 6px;
-  border-radius: var(--radius);
-  background: var(--highlight);
-}
-
-.setup-box .setup-heading {
-  margin-top: 0;
-}
-
 .setup-box .setup-text {
   margin-bottom: 8px;
 }
@@ -4629,11 +4543,6 @@ h1[tabindex="-1"]:focus-visible {
   margin-bottom: 4px;
 }
 
-.welcome-picture {
-  display: block;
-  margin: -2px auto 0;
-}
-
 .app:has(.setup) .welcome .headline {
   margin-top: 20px;
   font-size: 50px;
@@ -4641,32 +4550,6 @@ h1[tabindex="-1"]:focus-visible {
 
 .welcome .headline .line {
   display: block;
-}
-
-.welcome-facts {
-  margin: 20px 0 0;
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.welcome-facts > div {
-  display: grid;
-  grid-template-columns: 110px 1fr;
-  align-items: baseline;
-  min-height: 44px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line-soft);
-  line-height: 1.35;
-}
-
-.welcome-facts dt {
-  font-size: 17px;
-}
-
-.welcome-facts dd {
-  margin: 0;
-  text-align: right;
-  color: var(--muted);
-  font-size: 15px;
 }
 
 /* ---------------------------------------------------------------- your trips (designs 08 and 09, D31) */
@@ -5283,37 +5166,8 @@ button.link-row {
 
 /* Settings on a phone (and a tablet standing up): the tablet's two columns
    fall away, and the groups take the phone's order. Settings.tsx keeps one
-   tree for both, so turning a tablet loses nothing. */
-.settings-column {
-  display: flex;
-  flex-direction: column;
-}
-
-.settings-column > .settings-list,
-.settings-column > .settings-detail {
-  display: contents;
-}
-
-.settings-column > .settings-list > .link-rows:first-child {
-  order: -2;
-}
-
-.settings-column > .settings-detail > .switch-block {
-  order: -1;
-}
-
-.settings-column :is(.settings-detail-title, .settings-detail-sub, .settings-why, .settings-why-text) {
-  display: none;
-}
-
-/* Margins don't fold together in a column like this: keep the 24 px gap. */
-.settings-column .delete-all {
-  margin-bottom: 4px;
-}
-
-.delete-all {
-  margin: 0 0 24px;
-}
+   tree for both, so turning a tablet loses nothing. Its layout is Tailwind
+   utilities there. */
 
 .delete-link {
   width: 100%;
@@ -5518,34 +5372,11 @@ section[aria-label="Sync"] .button-pair {
 
 /* ---------------------------------------------------------------- app lock (designs 02, 31, 32) */
 
-.lock {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-
-.lock-text {
-  margin: 0;
-  font-size: 16px;
-  line-height: 1.4;
-}
-
+/* The lock screen is Tailwind utilities in LockScreen.tsx. A margin on a
+   paragraph stays here (the global `p` rule would beat a utility), and so do
+   the rules that change shared buttons and the switch block. */
 .lock-note {
   margin: 12px 0 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.4;
-}
-
-.lock-file {
-  margin-top: 20px;
-}
-
-.lock-end {
-  display: grid;
-  gap: 8px;
-  margin-top: auto;
-  padding-top: 28px;
 }
 
 .lock-emergency.button {
@@ -6985,47 +6816,19 @@ a.change-link {
     padding-right: 40px;
   }
 
-  .settings-split {
-    display: grid;
-    grid-template-columns: minmax(0, 400px) minmax(0, 440px);
-    column-gap: 36px;
-    align-items: start;
-  }
-
-  .settings-detail {
-    padding-left: 36px;
-    border-left: 1px solid var(--line-soft);
-  }
-
-  .settings-detail-title {
-    margin: 0;
-    font-size: 28px;
-    font-weight: 300;
-    line-height: 1.25;
-  }
-
+  /* The columns and the titles are Tailwind utilities in Settings.tsx. The
+     margins of paragraphs stay here: the global `p` rule would beat a
+     utility. So does the rule that changes the shared switch block. */
   .settings-detail-sub {
     margin: 6px 0 14px;
-    color: var(--muted);
-    font-size: 15px;
-    line-height: 1.35;
   }
 
   .settings-detail .switch-block {
     margin: 0;
   }
 
-  .settings-why {
-    margin: 26px 0 0;
-    font-size: 20px;
-    font-weight: 400;
-    line-height: 1.3;
-  }
-
   .settings-why-text {
     margin: 8px 0 24px;
-    font-size: 16px;
-    line-height: 1.4;
   }
 
   .settings-list .link-row {
