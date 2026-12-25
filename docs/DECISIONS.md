@@ -624,7 +624,7 @@ Recommended, 24 December 2026. Fixes a sharing hole found in review. Four follow
 - **"Next" and "Under way" are gone from the rows:** the headings say it now. On a tablet lying down, the card over the map still shows the trip going on now, or the next one.
 - **The demo:**
   - John's past trip is now "Amsterdam, tulips and windmills", with Anastasiia: the 12th to the 16th of last month, a day in Amsterdam, Keukenhof and the bulb fields around Lisse, and the windmills at Zaanse Schans. No museums, at the owner's request.
-  - Costs: €1,074.80. John paid €446.80 and Anastasiia €628, so John owes her €90.60.
+  - Costs: €1,031.60. John paid €487.60 and Anastasiia €544, so John owes her €28.20. (First €1,074.80 and €90.60; changed at the owner's request.)
   - "Alps in August", last summer, is archived, so the list shows every state.
   - Every place is OpenStreetMap's (`scripts/demo-places.mjs`).
   - A demo opened before gets the new trips: the old ones are archived, never deleted, and the demo is made again (it has a version number now).
