@@ -586,3 +586,28 @@ Recommended, 24 December 2026. Fixes a sharing hole found in review. Four follow
 - **For the demo:** along the route, Egypt is now about 14 MB (it was too big) and Copenhagen 25 MB (it was 211 MB). The whole area for the wedding is now 124 MB (it was too big).
 - **Not changed:** the trip map on the trip screen still shows every place, and its straight lines between stops. Emergency numbers still look at every country the trip passes through.
 - **Not checked:** a real phone.
+
+## D48. Email accounts: strong passwords, a new password after a reset, and our own emails
+
+*25 December 2026. Asked for by the owner: email sign-up and log-in that work, a confirm-password box with strength checks, and emails in Hutbook's look. Google sign-in comes later.*
+
+- **Signing up asks for the password twice:**
+  - Under the first box, a bar of three and a line of words say how strong it is as it's typed. "Too easy to guess" is in red, for warnings only.
+  - Under the second box, "They match." or "Not the same yet.", once there's enough to tell.
+  - "Show what I type" shows both in the font for typed codes.
+  - Logging in stays one box.
+- **What "too easy to guess" means:** the rules are in `apps/web/src/passwordRules.ts`, with no new library and nothing fetched.
+  - **Refused:** under 8 characters; one of the most used passwords, even with numbers or symbols round it; one character again and again; a row of keys or a run of letters or numbers; numbers alone under 12; mostly the email's own name.
+  - **Strong:** 14 characters or more, or 12 or more with three kinds of character.
+  - **Anything else:** allowed, with "could be stronger".
+  - A library such as zxcvbn would judge better, but it's a new dependency, so it waits for the owner.
+- **A reset link now ends in a new password.** Before, it came back to the trips signed in, with nowhere to set one, while the app had said "a link to set a new password is on its way". Now the account screen opens on "Choose a new password", with the same two boxes and checks. It says "New password saved" only once Supabase has it (rule 2).
+- **Email links that don't work say so** on the account screen, where before the app opened on the trips and said nothing:
+  - an expired or used link says "That link has expired, or it was used already. Ask for a new one below.";
+  - a link opened in a different browser can't finish, because the sign-in was started in the first one, so the app says to log in, or to ask for a new link there.
+- **Supabase's other messages** about waiting before asking again, too many emails, a reused password or closed sign-ups are now plain words.
+- **Our own emails:** "Confirm signup" and "Reset password", in `docs/emails/`, pasted into Supabase (`docs/SUPABASE.md`, step 4).
+  - They have the fade, the icon, the two-part headline, the ink button with 4 px corners, and the dark theme where the mail app supports it.
+  - The fonts and the icon come from Hutbook's own address.
+  - Their links go through `/sb`, so following one doesn't reach Supabase's address directly (rule 5). This still needs one live test; if it fails, the templates go back to Supabase's own link, and this line changes.
+- **Not checked:** against the real Supabase project (the flows were tried with Supabase's answers faked); the emails in Gmail, Outlook and on phones; a real phone.
