@@ -85,7 +85,7 @@ Typing a place suggests matches. Towns come from a list bundled with the app, so
 
 Follows architecture decision 10. A new phone opens on Welcome, then the name, then "If you lose this phone" (designs 17 to 20).
 
-- **The recovery file** holds this phone's key, its name and every document on it: the trip list, every trip (archived ones too) and the sync test list. It is not encrypted. The screen says anyone with it can open the trips. It uses the trip file's outer layout with `kind: "recovery"`, so damage is caught the same way.
+- **The recovery file** holds this phone's key, its name and every document on it: the trip list, every trip (archived ones too) and the sync test list. *Changed 25 December 2026 (D40):* it is locked with a passphrase unless the person turns that off; an unlocked file still says anyone with it can open the trips. It uses the trip file's outer layout with `kind: "recovery"`, so damage is caught the same way.
 - **Restoring** happens only from Welcome ("I already use it on another phone"). It merges the documents and replaces this phone's key with the file's, then reopens, so the phone carries on as the one that saved the file. Two phones should not use the same key at once; with a second phone (step 4) each will have its own.
 - **"Saved"** only means the file was handed to the share sheet or download. Settings shows when that last happened. Your trips shows a warning until it has happened once.
 - **Not built yet:** "Add a second phone" and "My other phone" show as not ready. They need syncing trips between phones, which comes with small groups (build step 4). "I have an invite" is left out until invites exist.
@@ -227,7 +227,7 @@ Your trips, a trip without a saved map, and the empty trips screen all open with
 - **Sign-in:** Google, or email and password (at least 8 characters), through Supabase Auth. Sign-ups by email must confirm the address before they count (rule 2). Forgotten passwords get a reset link.
 - **Through our own address** (rule 5): the phone talks to `/sb`, and `api/sb.ts` passes only Supabase's sign-in and storage requests on, keeping and logging nothing. Google's own sign-in page is the one place the phone leaves our address, and only when someone taps Continue with Google.
 - **Battery** (rule 6): the session is not refreshed on a timer. Supabase's code loads only for someone who signs in or already has.
-- **Privacy, said on screen:** the copy sits on Hutbook's server, for that account only. It holds the phone's key and every trip, so anyone who gets into the account can open them. It is not encrypted with anything the server doesn't have. **Open:** encrypting it on the phone with a passphrase only the person knows.
+- **Privacy, said on screen:** the copy sits on Hutbook's server, for that account only. *Changed 25 December 2026 (D40):* it is locked on the phone with a passphrase only the person knows before it's sent, so neither the server nor anyone who gets into the account can open it. Copies saved before then aren't locked, and are replaced by the next back-up.
 - **Hidden until set up:** with no `VITE_SUPABASE_ANON_KEY`, no account parts show. Setup steps: `docs/SUPABASE.md`.
 - **Open before release:** an email-sending service for confirmations (Supabase's test sender allows only a few an hour); the size limit of an upload through `api/sb.ts`, untested with large ticket files; Google's sign-in branding rules against our no-logo, no-colour look.
 - **Screen 17** now says "No account needed." instead of "No account, email or password."
@@ -470,9 +470,29 @@ Recommended, 24 December 2026. Fixes a sharing hole found in review. Four follow
 - **Not checked:** on a real phone. Nothing should look different, and the screenshot checks say nothing did on desktop Chromium.
 - **Done (25 December 2026, part 1 of the final pass):** every area is on utilities (#130, #131, #134, #135). The app's reset now sits in `@layer base`, so utilities beat it, and the rules kept only because of it are gone. `styles.css` is down from 7,450 lines to about 4,000. The shared classes (buttons, fields, rows, notices) and the safety screens are still in CSS; `docs/plans/tailwind.md` lists what is left, what stays for good, and the rules for new code.
 
+## D40. Recovery files and the online copy are locked with a passphrase
+
+*25 December 2026. Agreed by the owner: "do them all". (D39 is the Tailwind move.)*
+
+- **Why:** the recovery file and the online copy each hold the phone's key and every trip. Before this, the online copy could be read by our server and by anyone who got into the account, and a recovery file by anyone who found it. Trips name where a solo hiker will be and when.
+- **The online copy** is always locked on the phone before it's sent. The passphrase is asked for at each back-up, typed twice, and never stored or sent. Copies saved before this aren't locked; they still bring trips back, and the next back-up replaces them.
+- **A recovery file** is locked unless the person turns "Lock it with a passphrase" off. Unlocked, the screen says as before that anyone with the file can open the trips.
+- **Opening a locked file** asks for the passphrase: on "Get your trips back", when bringing back the online copy, and on the lock screen's "Can't unlock?".
+- **How:**
+  - The document inside the trip file is encrypted with AES-256-GCM. The key is made from the passphrase with PBKDF2-SHA-256, 600,000 rounds (OWASP's 2023 figure), and a random 16-byte salt. A new salt and nonce come with every file.
+  - Everything uses the browser's own WebCrypto, so there is no new dependency.
+  - The passphrase is normalised to Unicode NFC, so the same words typed on another phone open the file.
+  - The file's header (`lock`: method, rounds, salt, nonce) stays readable. The header, including who saved the file and when, is bound to the encrypted bytes, so a changed header fails to open.
+  - It is an added header field: older files open as before. An older app shows a locked file as damaged.
+  - The code is in `apps/web/src/sync/fileLock.ts`, with the rules in `sync/passphraseRules.ts`.
+- **Passphrase:** at least 10 characters. The screens suggest a few words, and say that a forgotten passphrase can't be recovered by anyone, including us. A shown passphrase uses the monospace font, so I and l can be told apart.
+- **Post-quantum:** nothing more is needed here. A 256-bit symmetric key holds up against quantum computers. The parts that use public keys (sync over WebRTC, HTTPS, the Ed25519 device key) are done by the browser or the sync library. Look again when browsers offer post-quantum algorithms in WebCrypto.
+- **Not changed:** trips on the phone itself are still not encrypted, and the app lock still only keeps people out of the app (D32).
+- **Not checked:** how long 600,000 rounds take on an older phone, and password managers saving the passphrase on iPhone and Android.
+
 ## D41. Where am I in true black, and the emergency position from this phone only
 
-*25 December 2026. Agreed by the owner. (D40 is taken by an open pull request.)*
+*25 December 2026. Agreed by the owner.*
 
 - **Where am I is true black in the dark theme.** Designs 38 to 40 (Where am I, Finding you, Location is off) use the trail screens' colours in dark: a black page and land, water `#2E2B28` and the fade `#3A2A22` to `#140E0B`. The Where you are screen now joins the climb, hut and hut book screens. The light theme is unchanged.
 - **The emergency page takes its position from this phone only (L8).** It keeps finding its position one way: one fresh reading from this phone's location per tap, with "From this phone's location, at 14:05." under it. It never falls back to the last "Find me" position, the late page's last known position, a saved place, another phone or a typed position. Rescuers sent to an old or second-hand position could look in the wrong place, and each would need its own wording, so no such wording was written. Nothing in `safety/` changed.
