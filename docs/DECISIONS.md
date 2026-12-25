@@ -455,3 +455,11 @@ Recommended, 24 December 2026. Fixes a sharing hole found in review. Four follow
 - **An unreadable trip is reported on Your trips.** A trip that fails the load check (`planReadable`) is still left out of the list, but a quiet line says "1 trip on this phone can't be read." Tapping it says what can be done. The trip stays on the phone as it is, never changed or deleted, and a recovery file keeps it. The archived list calls it "A trip this phone can't read", and "Save all trips as a readable page" leaves it out.
 - **"Not saved" stays until the app is reopened.** After a save fails, Automerge Repo 3 refuses later edits to that document, so the line can't go back to "Saved" while the app is open. It stays, asking to close and reopen the app (`sync/saving.ts`).
 - **Not checked:** the map colours on a real phone, in sunlight and in stretch mode; a real unreadable trip arriving from another phone.
+
+## D41. Where am I in true black, and the emergency position from this phone only
+
+*25 December 2026. Agreed by the owner. (D39 and D40 are taken by open pull requests.)*
+
+- **Where am I is true black in the dark theme.** Designs 38 to 40 (Where am I, Finding you, Location is off) use the trail screens' colours in dark: a black page and land, water `#2E2B28` and the fade `#3A2A22` to `#140E0B`. The Where you are screen now joins the climb, hut and hut book screens. The light theme is unchanged.
+- **The emergency page takes its position from this phone only (L8).** It keeps finding its position one way: one fresh reading from this phone's location per tap, with "From this phone's location, at 14:05." under it. It never falls back to the last "Find me" position, the late page's last known position, a saved place, another phone or a typed position. Rescuers sent to an old or second-hand position could look in the wrong place, and each would need its own wording, so no such wording was written. Nothing in `safety/` changed.
+- **Not checked:** the true black screens on a real phone in sunlight.
