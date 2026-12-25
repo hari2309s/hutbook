@@ -34,9 +34,13 @@ async function saveRecoveryFile(page: Page, passphrase?: string): Promise<{ name
   return { name: file.suggestedFilename(), buffer: await readFile((await file.path())!) }
 }
 
-async function openOnRestore(page: Page, file: { name: string; buffer: Buffer }) {
+async function openOnRestore(page: Page, file: { name: string; buffer: Buffer }, { reopens = false } = {}) {
   await page.goto("/restore")
+  // An unlocked file reopens the app as the phone that saved it. Wait for
+  // that reload only now: going to /restore is itself a load.
+  const reloaded = reopens ? page.waitForEvent("load") : undefined
   await page.getByLabel("My recovery file").setInputFiles({ ...file, mimeType: "application/octet-stream" })
+  await reloaded
 }
 
 test("a locked recovery file opens on another phone only with its passphrase", async ({ browser }) => {
@@ -69,9 +73,7 @@ test("a recovery file saved without a passphrase opens as before", async ({ brow
   const file = await saveRecoveryFile(a)
 
   const b = await phone(browser)
-  const reloaded = b.waitForEvent("load")
-  await openOnRestore(b, file)
-  await reloaded
+  await openOnRestore(b, file, { reopens: true })
   await b.goto("/#list")
   await expect(b.getByRole("list", { name: "Items" })).toContainText("Stove")
 })
