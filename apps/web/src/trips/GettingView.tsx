@@ -110,7 +110,7 @@ export function GettingView({ device, tripId }: { device: Device; tripId: string
 
   return (
     <motion.section aria-label="Getting your trip" className="flex flex-col pb-6" {...appear}>
-      <p className="getting-lead text-17 leading-[1.4]">
+      <p className="mb-[22px] text-17 leading-[1.4]">
         {notKept
           ? `${name}. The link to ${theirs} is closed.`
           : connected

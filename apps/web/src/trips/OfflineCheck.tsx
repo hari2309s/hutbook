@@ -96,7 +96,7 @@ export function OfflineCheck({ device, tripId, plan }: { device: Device; tripId:
       <h2 id="offline-check-title" className={`m-0 text-17 font-normal leading-[1.35] ${allOk ? "text-ink" : "text-red"}`}>
         {allOk ? "Ready to go offline" : "Not ready to go offline yet"}
       </h2>
-      <p className="offline-sub text-muted text-14">Checked just now, from this {deviceWord()}’s storage only.</p>
+      <p className="mt-0.5 text-muted text-14">Checked just now, from this {deviceWord()}’s storage only.</p>
       <ul className="check-lines">
         {lines.map((l, n) => (
           <motion.li key={l.name} {...stagger(n)}>

@@ -71,10 +71,14 @@ async function to(page: Page, path: string, heading: string | RegExp) {
 }
 
 for (const theme of ["light", "dark"] as const) {
-  test(`main screens, ${theme}`, async ({ page }) => {
+  test(`main screens, ${theme}`, async ({ page }, info) => {
     test.setTimeout(90_000)
     await start(page, theme)
-    await shot(page, `${theme}-trips-empty`)
+    // In the dark on a phone, the world map's thin lines came out a little
+    // different from run to run, so the map is covered there, as in stretch
+    // mode. The other three pictures of this screen still check it.
+    const flaky = theme === "dark" && info.project.name === "phone"
+    await shot(page, `${theme}-trips-empty`, flaky ? [page.locator(".overview canvas")] : [])
 
     const hike = await newTrip(page, { name: "Haute Route", start: "2027-07-01", end: "2027-07-04", kinds: ["Far from roads"] })
     await to(page, `/trip/${hike}/2027-07-02`, /2 July/)

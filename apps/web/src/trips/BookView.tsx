@@ -138,7 +138,7 @@ function Book({ device, tripId, plan, item, handle }: { device: Device; tripId: 
           <span className="row-name">Only people on this trip</span>
           <span className="row-sub">It stays in your own trip</span>
         </div>
-        <p className="book-note">It goes only to the people on this trip, when your phones next sync.</p>
+        <p className="mt-3.5 mb-3 text-muted text-15 leading-page">It goes only to the people on this trip, when your phones next sync.</p>
 
         {error && (
           <p className="alert" role="alert">

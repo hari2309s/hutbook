@@ -494,7 +494,7 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
         </div>
       </fieldset>
 
-      <p className="cost-sum" aria-live="polite">
+      <p className="mt-3.5 text-16" aria-live="polite">
         {cents === null
           ? "Type how much it was."
           : split.length === 0
@@ -503,7 +503,7 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
               ? `${money(cents)}, all for ${nameIn(plan, split[0]!, me)}.`
               : `${money(cents)}, split ${ways(split.length)}.`}
       </p>
-      <p className="cost-hint">Kept on this {deviceWord()} first. Others see it after you next sync.</p>
+      <p className="mt-1 text-muted text-14">Kept on this {deviceWord()} first. Others see it after you next sync.</p>
 
       <AnimatePresence>
         {error && (

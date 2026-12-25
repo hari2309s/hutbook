@@ -177,7 +177,7 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
   return (
     <section className="guests" aria-label="Wedding replies">
       <Headline text="Wedding|replies" />
-      <p className="guests-sub">
+      <p className="mb-3.5 text-muted text-15">
         {[plan.name, first ? formatLongDay(first).replace(/^(\w{3})\w*/, "$1") : ""].filter(Boolean).join(", ")}. {r.invited} invited
       </p>
 

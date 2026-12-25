@@ -44,6 +44,7 @@ const EXAMPLES: Record<HutField, string> = { sleeps: "6, first come", water: "Fr
 const TITLE = "m-0 text-ink text-24 font-normal leading-page"
 const HUT_ROW = "grid grid-cols-[104px_minmax(0,1fr)] min-h-10 items-center pt-[9px] pb-[7px] border-b border-line-soft text-16 leading-page"
 const KNOWN = "m-0 text-ink"
+const SUB = "mt-0.5 text-muted text-16 leading-page"
 /** Nobody has said yet: quieter, in italics. */
 const UNKNOWN = "m-0 text-muted italic"
 
@@ -87,7 +88,7 @@ function Hut({ device, tripId, plan, item, handle }: { device: Device; tripId: s
         </div>
       </dl>
 
-      <p className="hut-note">Written by people on this trip, and kept on this {deviceWord()}. Things may have changed since.</p>
+      <p className="mt-3.5 text-muted text-15 leading-page">Written by people on this trip, and kept on this {deviceWord()}. Things may have changed since.</p>
 
       {latest && (
         <>
@@ -132,7 +133,7 @@ function HowFar({ item }: { item: PlanItem }) {
     return (
       <>
         <h2 className={TITLE}>How far is it?</h2>
-        <p className="hut-sub">This hut has no position yet. Pick its place on the day, and the app can say how far it is.</p>
+        <p className={SUB}>This hut has no position yet. Pick its place on the day, and the app can say how far it is.</p>
       </>
     )
   }
@@ -140,7 +141,7 @@ function HowFar({ item }: { item: PlanItem }) {
     return (
       <>
         <h2 className={TITLE}>How far is it?</h2>
-        <p className="hut-sub">{pos.state === "failed" ? pos.message : "Find where you are, and the app gives the distance in a straight line."}</p>
+        <p className={SUB}>{pos.state === "failed" ? pos.message : "Find where you are, and the app gives the distance in a straight line."}</p>
         <div className="stack hut-locate">
           <button type="button" className="button secondary" disabled={pos.state === "looking"} onClick={() => void locate()}>
             {pos.state === "looking" ? "Finding where you are…" : "Find where I am"}
@@ -153,7 +154,7 @@ function HowFar({ item }: { item: PlanItem }) {
   return (
     <>
       <h2 className={TITLE}>{km < 0.1 ? "You’re here" : `${kmWords(km)} away`}</h2>
-      <p className="hut-sub">
+      <p className={SUB}>
         In a straight line, not along the trail. From where you were at {clock(here.at)}, within {Math.round(here.accuracy)} m.{" "}
         <button type="button" className="inline-link" disabled={pos.state === "looking"} onClick={() => void locate()}>
           {pos.state === "looking" ? "Finding…" : "Find again"}

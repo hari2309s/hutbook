@@ -17,6 +17,12 @@ import { money, nameOf } from "./money.js"
 // whole trip as it was, without changing anything.
 
 const SHOWN = 40
+
+/** Settle, Undo and Redo: small outlined buttons beside a change. */
+const SMALL = "flex items-center justify-center min-w-touch h-touch pt-nudge px-2.5 pb-0 border border-line rounded bg-page text-ink text-15 font-normal no-underline"
+
+/** A quiet line under the list. */
+const HINT = "mt-3.5 text-muted text-15 leading-page"
 export type LookBack = "yesterday" | "week" | "start"
 
 export function HistoryView({ device, tripId, when }: { device: Device; tripId: string; when?: LookBack }) {
@@ -140,15 +146,15 @@ function History({ device, tripId, plan, handle }: { device: Device; tripId: str
                   </span>
                 </span>
                 {r.settle ? (
-                  <a className="flex items-center justify-center min-w-touch h-touch pt-nudge px-2.5 border border-line rounded bg-page text-ink text-15 font-normal no-underline" href={r.settle}>
+                  <a className={SMALL} href={r.settle}>
                     Settle
                   </a>
                 ) : r.redo ? (
-                  <button type="button" className="history-undo" onClick={r.redo}>
+                  <button type="button" className={`${SMALL} cursor-pointer`} onClick={r.redo}>
                     Redo
                   </button>
                 ) : r.undo ? (
-                  <button type="button" className="history-undo" onClick={r.undo}>
+                  <button type="button" className={`${SMALL} cursor-pointer`} onClick={r.undo}>
                     Undo
                   </button>
                 ) : (
@@ -174,7 +180,7 @@ function History({ device, tripId, plan, handle }: { device: Device; tripId: str
       </AnimatePresence>
 
       <h2 className="mt-6 mb-0 text-ink text-18 font-normal leading-page">Look back further</h2>
-      <p className="history-back-sub">See the whole trip as it was, without changing anything.</p>
+      <p className="mt-[7px] text-ink text-16 leading-page">See the whole trip as it was, without changing anything.</p>
       <div className="grid grid-cols-3 gap-2 mt-4">
         {(
           [
@@ -197,12 +203,12 @@ function History({ device, tripId, plan, handle }: { device: Device; tripId: str
       </div>
       {/* Why some can't be chosen, on screen: a tooltip never shows on a touch screen. */}
       {notYet.length > 0 && (
-        <p className="history-hint" id={notYetId}>
+        <p className={HINT} id={notYetId}>
           {notYet.join(" and ")}: the trip didn’t exist yet.
         </p>
       )}
-      <p className="history-hint">Undoing adds a new change. The old one stays in this list, so nobody’s work disappears.</p>
-      <p className="history-hint">Times come from the clock of the phone that made each change.</p>
+      <p className={HINT}>Undoing adds a new change. The old one stays in this list, so nobody’s work disappears.</p>
+      <p className={HINT}>Times come from the clock of the phone that made each change.</p>
     </motion.section>
   )
 }

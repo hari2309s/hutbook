@@ -67,7 +67,7 @@ function Invite({ device, tripId, plan }: { device: Device; tripId: string; plan
 
   return (
     <motion.section aria-label="Invite someone" className="invite" {...appear}>
-      <p className="invite-ask text-15 leading-[1.35]" id="invite-ask">
+      <p className="mt-1 mb-3.5 text-15 leading-[1.35]" id="invite-ask">
         {plan.name || "This trip"}. What can they do?
       </p>
       <div role="group" aria-labelledby="invite-ask">
@@ -118,7 +118,7 @@ function Invite({ device, tripId, plan }: { device: Device; tripId: string; plan
           </motion.li>
         ))}
       </ul>
-      {others.length === 0 && <p className="invite-hint text-muted text-15 leading-page">Nobody else has opened this trip yet.</p>}
+      {others.length === 0 && <p className="mt-3 text-muted text-15 leading-page">Nobody else has opened this trip yet.</p>}
 
       {message && (
         <p className="notice" role="status">
@@ -135,7 +135,7 @@ function Invite({ device, tripId, plan }: { device: Device; tripId: string; plan
           {mode === "plan" ? "Send the trip file" : "Send a page to look at"}
         </button>
       </div>
-      <p className="invite-hint text-muted text-15 leading-page">
+      <p className="mt-3 text-muted text-15 leading-page">
         {mode === "plan"
           ? "Next to each other? Share it with AirDrop or Nearby Share. They open it in the app, and the trip is theirs to plan too."
           : "It opens in any browser, with no app. Changes you make later aren’t in it."}

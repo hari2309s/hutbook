@@ -117,52 +117,65 @@
   --fade-mid: #140e0b;
 }
 
-* {
-  box-sizing: border-box;
-}
+/* ---------------------------------------------------------------- base */
 
-html {
-  /* Keep anything scrolled into view clear of the menu. */
-  scroll-padding-top: calc(16px + env(safe-area-inset-top));
-  scroll-padding-bottom: calc(var(--nav) + 8px + env(safe-area-inset-bottom));
-}
+/* The app's own small reset, standing in for Tailwind's preflight. In the
+   base layer, so every utility beats it, and so does every rule below that
+   is not in a layer. */
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
 
-body {
-  margin: 0;
-}
+  html {
+    /* Keep anything scrolled into view clear of the menu. */
+    scroll-padding-top: calc(16px + env(safe-area-inset-top));
+    scroll-padding-bottom: calc(var(--nav) + 8px + env(safe-area-inset-bottom));
+  }
 
-a {
-  color: var(--ink);
-}
+  body {
+    margin: 0;
+  }
 
-button,
-input,
-textarea {
-  font: inherit;
-  color: inherit;
-}
+  a {
+    color: var(--ink);
+  }
 
-button {
-  -webkit-appearance: none;
-  appearance: none;
-}
+  button,
+  input,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
 
-:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
+  button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
 
-p {
-  margin: 0;
-}
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
 
-code {
-  font-family: var(--mono);
-  font-size: 15px;
-}
+  /* Focus moves to the headline on a new screen, for screen readers: no ring. */
+  h1[tabindex="-1"]:focus,
+  h1[tabindex="-1"]:focus-visible {
+    outline: none;
+  }
 
-[hidden] {
-  display: none !important;
+  p {
+    margin: 0;
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: 15px;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
 }
 
 /* ---------------------------------------------------------------- frame */
@@ -208,12 +221,6 @@ code {
   letter-spacing: -0.03em;
   color: var(--ink);
   overflow-wrap: break-word;
-}
-
-/* Focus moves to the headline on a new screen, for screen readers: no ring. */
-h1[tabindex="-1"]:focus,
-h1[tabindex="-1"]:focus-visible {
-  outline: none;
 }
 
 /* Longer headlines are set smaller, as in the designs. */
@@ -743,12 +750,6 @@ h1[tabindex="-1"]:focus-visible {
   font-size: 42px;
 }
 
-/* The rest is Tailwind utilities in Opening.tsx. A margin on a paragraph
-   stays here: the global `p` rule would beat a margin utility. */
-.opening-sub {
-  margin-top: 6px;
-}
-
 /* ---------------------------------------------------------------- test page */
 
 .status {
@@ -950,11 +951,6 @@ h1[tabindex="-1"]:focus-visible {
 .kinds-list {
   margin-top: 12px;
   border-bottom: 1px solid var(--line-soft);
-}
-
-/* A paragraph's margin stays here: p { margin: 0 } is unlayered and beats a utility. */
-.kinds-sum {
-  margin-top: 13px;
 }
 
 .row.choice {
@@ -1286,11 +1282,6 @@ h1[tabindex="-1"]:focus-visible {
 
 /* ---------------------------------------------------------------- offline check (design 06) */
 
-/* The check itself is in OfflineCheck.tsx; this beats p { margin: 0 }. */
-.offline-sub {
-  margin: 2px 0 0;
-}
-
 .check-lines {
   margin: 12px 0 0;
   padding: 0;
@@ -1545,29 +1536,6 @@ h1[tabindex="-1"]:focus-visible {
   border-radius: 0;
 }
 
-.here-sub {
-  margin: 0 0 4px;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.4;
-}
-
-.here-line {
-  margin: 0 0 4px;
-  color: var(--ink);
-  font-size: 15px;
-  line-height: 1.4;
-}
-
-.here-line.warn {
-  color: var(--red);
-  font-size: 16px;
-}
-
-.here-line a {
-  color: var(--ink);
-}
-
 .here-find {
   min-height: 64px;
   font-size: 19px;
@@ -1593,12 +1561,6 @@ h1[tabindex="-1"]:focus-visible {
 
 .here .numbered strong {
   font-weight: 700;
-}
-
-.here-note {
-  margin: 12px 0 0;
-  color: var(--muted);
-  font-size: 14px;
 }
 
 .here-end .button-pair {
@@ -1847,12 +1809,6 @@ h1[tabindex="-1"]:focus-visible {
 
 /* ---------------------------------------------------------------- account (D21) */
 
-/* The account screen is Tailwind utilities in AccountScreen.tsx. The "or"
-   line's margin stays here: the global `p` rule would beat a utility. */
-.or-line {
-  margin: 18px 0 12px;
-}
-
 .stack.tight {
   margin-top: 0;
 }
@@ -1915,17 +1871,6 @@ h1[tabindex="-1"]:focus-visible {
   color: var(--on-day-picked);
 }
 
-.cost-sum {
-  margin-top: 14px;
-  font-size: 16px;
-}
-
-.cost-hint {
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: 14px;
-}
-
 .tick-row.short {
   min-height: 54px;
   padding: 5px 0 4px;
@@ -1956,13 +1901,7 @@ h1[tabindex="-1"]:focus-visible {
   font-size: 46px;
 }
 
-/* The trip's days and the picked day are in TripView.tsx. What stays here
-   beats an unlayered rule: p { margin: 0 }, a { color } and button { font;
-   color }. */
-.trip-nodates {
-  margin-top: 12px;
-}
-
+/* The trip's days and the picked day are in TripView.tsx. */
 .day-square {
   color: var(--on-clay);
   font-size: 17px;
@@ -1980,11 +1919,6 @@ h1[tabindex="-1"]:focus-visible {
 /* Shown only on a tablet lying down (tablet designs 09, 12 and 24). */
 .story-dates {
   display: none;
-}
-
-.day-panel-sub,
-.day-panel-stay {
-  margin-top: 3px;
 }
 
 .day-clash {
@@ -2041,99 +1975,16 @@ h1[tabindex="-1"]:focus-visible {
 
 /* ---------------------------------------------------------------- packing (design 12) */
 
-/* Paragraphs keep their margins (the global p rule would beat a utility),
-   the row its line height (so would the global button rule), and the
-   stack its margin (so would the shared stack rule). */
-.packing-sub {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.35;
-}
-
-.packing-row {
-  display: grid;
-  flex: 1;
-  grid-template-columns: 38px minmax(0, 1fr);
-  align-items: center;
-  min-height: 54px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  line-height: 1.25;
-  text-align: left;
-  cursor: pointer;
-}
-
-.packing-hint {
-  margin: 22px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
-}
-
+/* The stack keeps its margin: the shared stack rule would beat a utility. */
 .packing .stack {
   margin-top: 28px;
 }
 
-.packing-foot {
-  margin: 18px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
-  text-align: center;
-}
-
 /* ---------------------------------------------------------------- ideas (design 37) */
-
-.ideas-title {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.35;
-}
-
-.ideas-sub {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.35;
-}
-
-/* The vote button keeps its colours (the global button rule would beat a
-   utility). */
-.ideas-vote {
-  height: 48px;
-  padding: var(--nudge) 0 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--light);
-  color: var(--ink);
-  font: inherit;
-  font-size: 16px;
-  font-weight: 400;
-  cursor: pointer;
-  transition: background-color 0.15s, color 0.15s;
-}
-
-.ideas-vote[aria-pressed="true"] {
-  border-color: var(--action);
-  background: var(--action);
-  color: var(--on-action);
-}
 
 /* The shared field label's own rule would beat a utility. */
 .ideas-add .field-label {
   font-size: 15px;
-}
-
-.ideas-hint {
-  margin: 12px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
 }
 
 .ideas .stack {
@@ -2236,85 +2087,14 @@ h1[tabindex="-1"]:focus-visible {
 
 /* ---------------------------------------------------------------- the finished trip (design 40) */
 
-/* Paragraphs keep their margins here (the global p rule would beat a
-   utility), and so do the stack and the day's button (the global button
-   rule resets its line height). */
-.story-sub {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.35;
-}
-
-.story-row {
-  display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
-  width: 100%;
-  min-height: 49px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  line-height: 1.2;
-  text-align: left;
-  cursor: pointer;
-}
-
-.story-note {
-  margin: 14px 0 0;
-  color: var(--muted);
-  font-size: 16px;
-  line-height: 1.3;
-}
-
+/* The buttons' stack keeps its margin and gap: the shared stack rule would
+   beat a utility. */
 .story-buttons {
   margin-top: 14px;
   gap: 8px;
 }
 
-.story-hint {
-  margin: 14px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
-}
-
 /* ---------------------------------------------------------------- what changed (design 29) */
-
-/* A button: the global button rule (font: inherit) would beat a utility's size. */
-.history-undo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: var(--touch);
-  height: var(--touch);
-  padding: var(--nudge) 10px 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--page);
-  color: var(--ink);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 400;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-/* Paragraphs keep their margins here: the global p rule would beat a utility. */
-.history-back-sub {
-  margin: 7px 0 0;
-  color: var(--ink);
-  font-size: 16px;
-  line-height: 1.3;
-}
-
-.history-hint {
-  margin: 14px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
-}
 
 /* ---------------------------------------------------------------- the drive (design 13) */
 
@@ -2323,72 +2103,7 @@ h1[tabindex="-1"]:focus-visible {
   margin-bottom: 12px;
 }
 
-/* Paragraphs keep their margins (the global p rule would beat a utility),
-   and the leg keeps its font size (so would the global button rule). */
-.drive-sub {
-  margin: 6px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
-}
-
-.drive-leg {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 12px;
-  width: 100%;
-  min-height: 44px;
-  padding: 11px 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-size: 17px;
-  line-height: 1.3;
-  text-align: left;
-  cursor: pointer;
-}
-
-.drive-hint {
-  margin: 24px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
-}
-
 /* ---------------------------------------------------------------- battery plan (design 37) */
-
-/* Paragraphs keep their margins: the global p rule would beat a utility. */
-.battery-verdict {
-  margin: 18px 0 0;
-  color: var(--ink);
-  font-size: 23px;
-  font-weight: 300;
-  line-height: 1.3;
-}
-
-.battery-verdict.warn {
-  color: var(--red);
-}
-
-.battery-why {
-  margin: 4px 0 0;
-  color: var(--ink);
-  font-size: 15px;
-  line-height: 1.4;
-}
-
-.battery-label {
-  margin: 8px 0 0;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.battery-more {
-  margin: 6px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-}
 
 /* The shared switch block's own rule would beat a utility. */
 .battery .switch-block {
@@ -2398,20 +2113,6 @@ h1[tabindex="-1"]:focus-visible {
 
 .battery .switch-block + .switch-block {
   margin-top: 6px;
-}
-
-.battery-beacon {
-  margin: 14px 0 0;
-  color: var(--ink);
-  font-size: 15px;
-  line-height: 1.4;
-}
-
-.battery-note {
-  margin: 10px 0 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.4;
 }
 
 /* ---------------------------------------------------------------- the climb (design 35) */
@@ -2532,16 +2233,9 @@ h1[tabindex="-1"]:focus-visible {
 
 /* ---------------------------------------------------------------- hut (design 33) */
 
-/* Paragraphs keep their margins (the global p rule would beat a utility),
-   a stack its margin (the shared stack rule would), and the inline link its
-   colour (the global button rule would). */
-.hut-sub {
-  margin: 2px 0 0;
-  color: var(--muted);
-  font-size: 16px;
-  line-height: 1.3;
-}
-
+/* A stack keeps its margin: the shared stack rule would beat a utility.
+   The inline link is shared with check in, whose "Check that it went" no
+   screenshot reaches. */
 .hut-locate {
   margin-top: 12px;
 }
@@ -2558,17 +2252,9 @@ h1[tabindex="-1"]:focus-visible {
   cursor: pointer;
 }
 
-.hut-note {
-  margin: 14px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
-}
-
 /* ---------------------------------------------------------------- hut book (design 34) */
 
-/* The page box keeps its font (the global textarea rule would beat a
-   utility), and the note its margins (so would the global p rule). */
+/* The page box, with its focus ring. */
 .book-input {
   box-sizing: border-box;
   width: 100%;
@@ -2588,13 +2274,6 @@ h1[tabindex="-1"]:focus-visible {
   outline: 3px solid var(--muted);
   outline-offset: 0;
   border-color: var(--line);
-}
-
-.book-note {
-  margin: 14px 0 12px;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
 }
 
 /* ---------------------------------------------------------------- emergency card (design 39) */
@@ -2692,15 +2371,6 @@ h1[tabindex="-1"]:focus-visible {
 }
 
 /* ---------------------------------------------------------------- invite (design 09) */
-
-/* The rest is in InviteView.tsx. These beat p { margin: 0 }. */
-.invite-ask {
-  margin: 4px 0 14px;
-}
-
-.invite-hint {
-  margin: 12px 0 0;
-}
 
 .choice {
   position: relative;
@@ -2807,13 +2477,6 @@ h1[tabindex="-1"]:focus-visible {
 
 .checkin-end {
   margin-top: 28px;
-}
-
-.checkin-note {
-  margin: 14px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
 }
 
 .checkin-table {
@@ -2981,10 +2644,6 @@ h1[tabindex="-1"]:focus-visible {
 /* Your trips is in Home.tsx. What stays here beats an unlayered rule:
    p { margin: 0 }, a { color }, and .error-text's red, which the saved
    line kept muted. */
-.home-lead {
-  margin-top: 12px;
-}
-
 .home-search-field {
   color: var(--muted);
 }
@@ -3008,18 +2667,6 @@ h1[tabindex="-1"]:focus-visible {
    beats a utility only from here. */
 .app:has(.search) .headline {
   font-size: 45px;
-}
-
-.search-count {
-  margin-top: 12px;
-}
-
-.search-none {
-  margin-top: 16px;
-}
-
-.search-foot {
-  margin-top: 24px;
 }
 
 .file-pick {
@@ -3106,10 +2753,6 @@ h1[tabindex="-1"]:focus-visible {
 }
 
 /* The day's plan is in DayView.tsx. */
-.day-note {
-  margin-top: 18px;
-}
-
 /* ---------------------------------------------------------------- ticket (design 16) */
 
 .app:has(.ticket-view) .top-fade {
@@ -3122,10 +2765,6 @@ h1[tabindex="-1"]:focus-visible {
 }
 
 /* The rest of the ticket is in TicketView.tsx. */
-.ticket-sub {
-  margin-top: 4px;
-}
-
 /* Read by screen readers, not shown. */
 .sr-only {
   position: absolute;
@@ -3254,12 +2893,6 @@ section[aria-label="Sync"] .button-pair {
   margin-top: 22px;
 }
 
-.sync-lead {
-  margin: 0 0 18px;
-  font-size: 16px;
-  line-height: 1.4;
-}
-
 .sync-heading {
   margin: 0;
   padding-bottom: 8px;
@@ -3317,27 +2950,8 @@ section[aria-label="Sync"] .button-pair {
   }
 }
 
-.download-name {
-  margin: 16px 0 0;
-  font-size: 17px;
-}
-
-.download-about {
-  margin: 2px 0 0;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.download-text {
-  margin: 14px 0 0;
-  font-size: 15px;
-  line-height: 1.4;
-}
-
-.download-text.warn {
-  color: var(--red);
-}
-
+/* The download screens' words are in ui/classes.ts. These change shared
+   rows and paragraphs inside them. */
 .download-why {
   margin-top: 16px;
 }
@@ -3353,24 +2967,15 @@ section[aria-label="Sync"] .button-pair {
   line-height: 1.4;
 }
 
-.download-heading {
-  margin: 24px 0 0;
-  font-size: 19px;
-}
-
 .download-steps {
   margin-top: 10px;
 }
 
 /* ---------------------------------------------------------------- app lock (designs 02, 31, 32) */
 
-/* The lock screen is Tailwind utilities in LockScreen.tsx. A margin on a
-   paragraph stays here (the global `p` rule would beat a utility), and so do
-   the rules that change shared buttons and the switch block. */
-.lock-note {
-  margin: 12px 0 0;
-}
-
+/* The lock screen is Tailwind utilities in LockScreen.tsx. These rules
+   change a shared button and the switch block, whose own rules would beat a
+   utility. */
 .lock-emergency.button {
   border-color: var(--red);
   color: var(--red);
@@ -3653,11 +3258,7 @@ section[aria-label="Sync"] .button-pair {
   line-height: 1.35;
 }
 
-/* Pick one (DayView.tsx): these beat p { margin: 0 } and button { color }. */
-.pick-one-lead {
-  margin: 0 0 8px;
-}
-
+/* Pick one (DayView.tsx): the picked colour. */
 .pick-one-option[aria-pressed="true"] {
   color: var(--on-action);
 }
@@ -3685,12 +3286,6 @@ section[aria-label="Sync"] .button-pair {
 
 /* ---------------------------------------------------------------- wedding replies (design 28) */
 
-.guests-sub {
-  margin: 0 0 14px;
-  color: var(--muted);
-  font-size: 15px;
-}
-
 /* The counts' line height: the shared figure rule would beat a utility. */
 .guests-stats .figure {
   display: block;
@@ -3715,11 +3310,6 @@ section[aria-label="Sync"] .button-pair {
 }
 
 /* ---------------------------------------------------------------- getting your trip (design 06) */
-
-/* The rest is in GettingView.tsx; this beats p { margin: 0 }. */
-.getting-lead {
-  margin: 0 0 22px;
-}
 
 .button[aria-disabled="true"] {
   opacity: 0.45;
@@ -4338,10 +3928,6 @@ section[aria-label="Sync"] .button-pair {
     margin-top: auto;
   }
 
-  .story-sub {
-    font-size: 17px;
-  }
-
   .story-dates {
     display: block;
     margin: 14px 0 0;
@@ -4373,19 +3959,10 @@ section[aria-label="Sync"] .button-pair {
     padding-right: 40px;
   }
 
-  /* The columns and the titles are Tailwind utilities in Settings.tsx. The
-     margins of paragraphs stay here: the global `p` rule would beat a
-     utility. So does the rule that changes the shared switch block. */
-  .settings-detail-sub {
-    margin: 6px 0 14px;
-  }
-
+  /* The rest of settings is Tailwind utilities in Settings.tsx. This rule
+     changes the shared switch block, whose own rule would beat a utility. */
   .settings-detail .switch-block {
     margin: 0;
-  }
-
-  .settings-why-text {
-    margin: 8px 0 24px;
   }
 
   .settings-list .link-row {

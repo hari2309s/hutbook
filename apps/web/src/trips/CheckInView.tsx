@@ -103,7 +103,7 @@ function Setup({ device, tripId, plan, setup, onDone, onCancel }: { device: Devi
         <span className="field-label">When you plan to be back</span>
         <input className="input" type="datetime-local" value={back} aria-invalid={error && errorFor === "back" ? true : undefined} aria-describedby={error && errorFor === "back" ? errorId : undefined} onChange={(e) => setBack(e.target.value)} />
       </label>
-      <p className="checkin-note">Kept on this {deviceWord()} only. The app doesn’t tell them this time, and doesn’t alert anyone if you’re late.</p>
+      <p className="mt-3.5 text-muted text-15 leading-page">Kept on this {deviceWord()} only. The app doesn’t tell them this time, and doesn’t alert anyone if you’re late.</p>
       {error && (
         <p className="alert" role="alert" id={errorId}>
           {error}

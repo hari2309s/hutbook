@@ -38,6 +38,45 @@ About eight PRs. Each one leaves the app looking exactly as before.
 
 The files in `apps/web/src/safety/` (the emergency page, the emergency card, the late page) keep their fonts and their look exactly. Their wording is never touched (rule 4 in CLAUDE.md). They are converted last, or not at all, and only with the owner's go-ahead. Bold Overpass stays: never the thin serif there.
 
+## Where it stands (25 December 2026)
+
+Done, in this order: setup (#129), the frame, setup, lock, settings and account (#130), maps and sync (#131), the core trip screens (#134), the trip tools (#135), and part 1 of the final pass (`tw-final`). `styles.css` went from 7,450 lines to about 4,000.
+
+### The final pass, part 1
+
+- The flaky dark phone picture of Your trips now covers the world map, as stretch mode does.
+- The reset moved into `@layer base` (see "Cascade layers").
+- The one-line rules the area PRs left only because of the old globals are utilities now: paragraph margins, and the font, size and colour of plain buttons. That covers the trip tools, the trip and frame screens, sync, Here and the map download screens.
+- New in `src/ui/classes.ts`: named strings for the "or" line and the map download words.
+
+### Left for part 2
+
+- **The shared classes:** buttons (`button`, `secondary`, `danger`, `text-button`, `outline-button`, `icon-button`, `wide`, `stack`, `button-pair`, `button-row`), fields (`field`, `field-label`, `input`, `field-hint`, `inline-form`, `file-pick`), words and notices (`notice`, `banner`, `floating`, `alert`, `hint`, `lead`, `title`, `group-label`, `muted`, `empty`, `error-text`, `warning-text`), rows (`rows`, `row`, `row-*`, `link-rows`, `link-row*`, `archived`, `plain-list`), and `switch-block`, `toggle-row`, `segmented`, `numbered`, `choice`, `tick-row`, `facts`, `check-*`, `figure`, `pick-row`.
+- **Why they are harder:** many other rules select on them (`.map-offer .button`, `.button-pair > *`, the tablet layouts, the press animation), and the emergency and card screens use the same classes. Plan: a `ui/` string or component per family, keep the class name as a marker where CSS or a test selects on it, and keep the old rule only for the safety screens, scoped with `:where()` so its weight doesn't change.
+- **Rules that change a shared class** (`.money .lead`, `.packing .stack`, `.lock-emergency.button` and the like) go with their shared class.
+- **States no screenshot reaches** (the climb's profile, two bookings, "Check that it went", paid back): add a screenshot before converting.
+- `outline`, `underline` and `sr-only` stay blocked in `tailwind.css` until their old rules go.
+
+### What stays in CSS for good
+
+Anything with no fair utility, each in its own section of `styles.css`:
+
+- the theme variables (`:root`, dark, trail and stretch) and `@font-face`;
+- the reset, in `@layer base`;
+- the tablet layouts that hang on `data-screen` and `:has()`, and the multi-column flows;
+- keyframes and the motion that uses them (the opening delay, the map veil, the squares, the press, the scrolling name);
+- the pinned maps, the overview map's fade, and the MapLibre controls;
+- night, stretch and trail modes;
+- the emergency screens, the emergency card and the late page (`src/safety/`), untouched (rule 4).
+
+### Rules for new code
+
+- **Utilities first.** Write a new screen in utilities. Don't add a rule to `styles.css` unless it is one of the kinds above.
+- **Repeated patterns go in `src/ui/`:** a named string in `ui/classes.ts`, or a small component when there is behaviour too. Don't paste the same long string on two screens.
+- **Theme names only:** `text-muted`, `bg-page`, `text-15`, `rounded`. No hex colours, no default palette, nothing under 14 px.
+- **Two utilities for the same property on one element:** don't. Which wins depends on Tailwind's order, not the class order. Leave the property out of the shared string instead.
+- **A class name another rule or a test selects on stays,** even with no rule of its own.
+
 ## How it is set up
 
 - `apps/web/src/tailwind.css` is imported before `styles.css` in `main.tsx`.
@@ -53,8 +92,8 @@ The files in `apps/web/src/safety/` (the emergency page, the emergency card, the
 For a converted element:
 
 1. Remove its old class names from the element, and delete their rules from `styles.css`, including the rules in the media queries near the end (tablets, reduced motion) and any `[data-theme="dark"]` versions.
-2. Watch for old rules that reach the element without its own class name: descendant selectors such as `.app.two-columns .page > div > section`, `.money p`, or element selectors such as `button`, `a`, `p`, `code` near the top of `styles.css`. Those still win. Either move what they do into utilities and delete them, or leave the utility out where the global rule already does the job.
-3. Global element rules at the top of `styles.css` (`*`, `body`, `a`, `button`, `p`, `code`, `:focus-visible`, `[hidden]`) stay until the very end. They are the app's own small reset, standing in for preflight.
+2. Watch for old rules that reach the element without its own class name: descendant selectors such as `.app.two-columns .page > div > section` or `.money-changed p`. Those still win. Either move what they do into utilities and delete them, or leave the utility out where the old rule already does the job.
+3. The global element rules at the top of `styles.css` (`*`, `html`, `body`, `a`, `button`, `input`, `textarea`, `p`, `code`, `:focus-visible`, `[hidden]`, the headline's focus) are the app's own small reset, standing in for preflight. Since the final pass they sit in `@layer base`, so every utility beats them: a margin on a `<p>`, or a size or colour on a `<button>`, works as a utility. They still lose to every unlayered rule left in `styles.css`.
 4. Never use `!important` utilities (`!flex`) to beat an old rule. Delete the rule instead.
 
 ### Class names that clash
@@ -171,7 +210,7 @@ Tailwind's own width variants (`sm:`, `md:`, `lg:` ...) are removed: they don't 
 - `pnpm --filter web test:visual` compares. `pnpm --filter web test:visual:update` makes new pictures.
 - **The pictures are made on macOS** (their names end in `-darwin`). Fonts draw a little differently on Linux, and CI runs on Linux, so CI doesn't run them. Run them on a Mac.
 - Covered, in light and dark, on a phone (390 x 844) and a tablet lying down (1180 x 820): Your trips (empty and with two trips), a trip with the world map standing in for its map, a day with a note and a stay, money with one cost, wedding replies with three guests, settings, sync, Here (the world map on a tablet), offline maps, a day's climb (true black in dark), the bottom menu and the side menu. Stretch mode: Your trips and settings.
-- Made stable with a fixed clock (1 June 2027), reduced motion, animations off, no service worker, fonts loaded, and the device ID covered. The world map is drawn, except in stretch mode, where its thin lines on black varied from run to run.
+- Made stable with a fixed clock (1 June 2027), reduced motion, animations off, no service worker, fonts loaded, and the device ID covered. The world map is drawn, except in stretch mode and on the dark phone picture of Your trips, where its thin lines varied from run to run.
 - Not covered yet: the emergency screens, the stop and add screens, tickets, packing, ideas, people and invites, setup, account, the lock screen, battery, saving a trip map, and a hut. Add a screen before converting it.
 
 When another PR changes how a screen looks on purpose (the map and Your trips work, say), its author updates the baselines on a Mac in that PR.

@@ -23,6 +23,8 @@ const MapView = lazy(() => import("./MapView.js"))
 /** Under a map that is loading or doesn't reach every place (designs 53, 54). "map-state" spaces its parts in styles.css. */
 const STATE = "map-state mx-0 mt-6 mb-8 grid gap-3 border-b border-line-soft pb-6"
 const TITLE = "m-0 text-40 leading-[1.08] font-light tracking-[-0.03em] text-ink"
+/** Words in that box. "map-state" sets their margin. */
+const TEXT = "text-15 leading-[1.4]"
 
 /** `between` sits under the map, above the map's notes and offers (design 02). */
 export function TripMap({
@@ -86,7 +88,7 @@ export function TripMap({
             <h2 className={TITLE}>
               No map <span className="serif-half">here</span>
             </h2>
-            <p className="download-text">
+            <p className={TEXT}>
               Past the dashed line there’s no saved map{net.state === "online" ? "" : ", and no internet to load it"}. {outside === 1 ? "One place is" : `${outside} places are`} out there.
             </p>
             <div className="notice">
@@ -117,7 +119,7 @@ export function TripMap({
           <h2 className={TITLE}>
             Map <span className="serif-half">{running ? "is loading" : "isn’t finished"}</span>
           </h2>
-          <p className="download-text">
+          <p className={TEXT}>
             {squares.here} of {squares.total} squares are here.{" "}
             {running ? "The rest fill in as they arrive." : waits && job ? lineWords(job) : "The rest come when you carry on saving, with internet."}
           </p>
@@ -125,7 +127,7 @@ export function TripMap({
             <p className="row-name">Safe to use already</p>
             <p>Your plan, stops and notes live on this {deviceWord()}, so they always show first. Only the background is still coming.</p>
           </div>
-          {!running && <p className="download-text">The rest need internet. Once the whole area is saved, the map opens straight away, with or without signal.</p>}
+          {!running && <p className={TEXT}>The rest need internet. Once the whole area is saved, the map opens straight away, with or without signal.</p>}
           <a className="button" href={saveMapHref(tripId)}>
             {running ? "See the download" : "Save this area"}
           </a>

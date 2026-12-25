@@ -39,7 +39,7 @@ function TicketBody({ device, handle, itemId }: { device: Device; handle: TripHa
   return (
     <section aria-label="Ticket" className="ticket-view">
       <Headline text={item.text || "Ticket"} />
-      <p className="ticket-sub text-15 leading-[1.35]">
+      <p className="mt-1 text-15 leading-[1.35]">
         {item.slot.day ? formatDay(item.slot.day) : "Not on a day yet"}
         {item.time ? `, ${planClock(item.time.local)}` : ""}
       </p>

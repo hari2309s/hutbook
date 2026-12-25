@@ -18,6 +18,7 @@ import {
 } from "./platform/account.js"
 import { useNetwork } from "./platform/network.js"
 import { finishSetup, useSetup } from "./platform/setup.js"
+import { OR_LINE } from "./ui/classes.js"
 import type { Device } from "./sync/device.js"
 import { makeRecoveryFile, restoreFromFile } from "./sync/recovery.js"
 import { deviceWord } from "./deviceWord.js"
@@ -128,8 +129,7 @@ function SignInForm({ startMode }: { startMode: AccountMode }) {
       <button type="button" className="button secondary mt-4" disabled={busy || offline} onClick={() => void google()}>
         Continue with Google
       </button>
-      {/* Its margin stays in styles.css (`.or-line`): the global `p` rule would beat a utility. */}
-      <p className="or-line flex items-center gap-3 text-muted text-15 before:flex-1 before:border-t before:border-line-soft after:flex-1 after:border-t after:border-line-soft">
+      <p className={OR_LINE}>
         <span>or with your email</span>
       </p>
 

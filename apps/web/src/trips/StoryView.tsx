@@ -114,7 +114,7 @@ function Story({ device, tripId, plan, handle }: { device: Device; tripId: strin
       <div className="story-page story-left">
         {wide && <Overview places={tripPoints(plan).map((p, i) => ({ ...p, label: i === 0 ? p.label : undefined }))} stops={tripStops(plan)} label={`Map of ${plan.name || "this trip"}`} locate={false} />}
         <Headline text={days.length ? `${NUMBERS[days.length] ?? days.length} ${days.length === 1 ? "day" : "days"}, one book` : "One|book"} />
-        {byLine && <p className="story-sub">{byLine}</p>}
+        {byLine && <p className="mt-1 text-muted text-15 leading-[1.35] tablet:text-17">{byLine}</p>}
         {plan.dates && <p className="story-dates">{formatRange(plan.dates)}</p>}
       </div>
       <div className="story-page story-right">
@@ -129,7 +129,7 @@ function Story({ device, tripId, plan, handle }: { device: Device; tripId: strin
             const first = itemsOn(plan, d)[0]
             return (
               <motion.li key={d} className="border-t border-line-soft" {...stagger(n)}>
-                <button type="button" className="story-row" aria-expanded={editing === d} onClick={() => setEditing(editing === d ? undefined : d)}>
+                <button type="button" className="grid grid-cols-[76px_minmax(0,1fr)] w-full min-h-[49px] p-0 border-0 bg-transparent text-ink leading-[1.2] text-left cursor-pointer" aria-expanded={editing === d} onClick={() => setEditing(editing === d ? undefined : d)}>
                   <span className="flex items-baseline justify-start gap-2.5 pt-2.5 text-muted" aria-hidden="true">
                     <span className="min-w-6 font-serif text-30 font-light tracking-[-0.02em] leading-none text-figure">{formatDayNumber(d)}</span>
                     <span className="text-14 leading-none">{formatWeekday(d)}</span>
@@ -148,7 +148,7 @@ function Story({ device, tripId, plan, handle }: { device: Device; tripId: strin
         </ul>
       )}
 
-      <p className="story-note">Each phone it’s shared with keeps its own copy.</p>
+      <p className="mt-3.5 text-muted text-16 leading-page">Each phone it’s shared with keeps its own copy.</p>
       {error && (
         <p className="alert" role="alert">
           {error}
@@ -162,9 +162,9 @@ function Story({ device, tripId, plan, handle }: { device: Device; tripId: strin
           {copying ? "Starting the new trip…" : "Start a new trip from this one"}
         </button>
       </div>
-      <p className="story-hint">The book is saved as a page, to print or keep.</p>
+      <p className="mt-3.5 text-muted text-15 leading-page">The book is saved as a page, to print or keep.</p>
       {said && (
-        <p className="story-hint" role="status">
+        <p className="mt-3.5 text-muted text-15 leading-page" role="status">
           {said}
         </p>
       )}

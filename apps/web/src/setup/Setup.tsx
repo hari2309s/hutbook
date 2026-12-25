@@ -6,6 +6,7 @@ import { appear } from "../motion.js"
 import { goTo, navigate } from "../nav.js"
 import { accountsOn } from "../platform/account.js"
 import { canLock, LockError, turnOffLock, turnOnLock, useLock } from "../platform/lock.js"
+import { OR_LINE } from "../ui/classes.js"
 import { Switch } from "../ui/Switch.js"
 import { finishSetup, noteRecoverySaved, useSetup } from "../platform/setup.js"
 import { setDisplayName, type Device } from "../sync/device.js"
@@ -19,10 +20,6 @@ import { deviceWord } from "../deviceWord.js"
 
 /** The buttons at the end of a setup screen, at the bottom of the page. */
 const END = "grid gap-3 mt-auto pt-6"
-
-/** "or ...", between two lines, as on the account screen. Its margin stays in styles.css (`.or-line`). */
-const OR_LINE =
-  "or-line flex items-center gap-3 text-muted text-15 before:flex-1 before:border-t before:border-line-soft after:flex-1 after:border-t after:border-line-soft"
 
 /** A heading between the paragraphs of a setup screen. Its class name stays for the paragraph after it. */
 const HEADING = "setup-heading mb-0 text-20 font-normal leading-page"

@@ -65,7 +65,7 @@ function Drive({ device, tripId, day, plan, handle }: { device: Device; tripId: 
       {legs.length === 0 ? (
         <>
           <h2 className="m-0 text-ink text-24 font-normal leading-page">Nothing to drive yet</h2>
-          <p className="drive-sub">
+          <p className="mt-1.5 text-muted text-15 leading-page">
             {stops.length === 1
               ? `${formatDay(day)} has one place. Add where you’re going as a place on the same day.`
               : `Add where you start and where you’re going as places on ${formatDay(day)}, in that order.`}
@@ -78,14 +78,14 @@ function Drive({ device, tripId, day, plan, handle }: { device: Device; tripId: 
         </>
       ) : (
         <>
-          <p className="drive-sub">About {kmWords(total)} in straight lines. Roads are longer, and driving time needs live traffic.</p>
+          <p className="mt-1.5 text-muted text-15 leading-page">About {kmWords(total)} in straight lines. Roads are longer, and driving time needs live traffic.</p>
           <ul className="mt-3.5 mb-0 p-0 list-none">
             {legs.map((leg, n) => {
               const set = plan.drives?.[leg.to.id]
               const who = set?.driver ? (set.driver === me ? "You drive" : `${driverName(set.driver)} drives`) : "Nobody picked to drive"
               return (
                 <motion.li key={leg.to.id} className="border-t border-line-soft last:border-b" {...stagger(n)}>
-                  <button type="button" className="drive-leg" aria-expanded={editing === leg.to.id} onClick={() => setEditing(editing === leg.to.id ? undefined : leg.to.id)}>
+                  <button type="button" className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 w-full min-h-touch py-[11px] px-0 border-0 bg-transparent text-ink text-17 leading-page text-left cursor-pointer" aria-expanded={editing === leg.to.id} onClick={() => setEditing(editing === leg.to.id ? undefined : leg.to.id)}>
                     <span className="font-normal">
                       {stopName(leg.from)} to {stopName(leg.to)}
                     </span>
@@ -111,7 +111,7 @@ function Drive({ device, tripId, day, plan, handle }: { device: Device; tripId: 
           {error}
         </p>
       )}
-      <p className="drive-hint">For the passenger. The app doesn’t give turn-by-turn directions.</p>
+      <p className="mt-6 text-muted text-15 leading-page">For the passenger. The app doesn’t give turn-by-turn directions.</p>
     </motion.section>
   )
 }

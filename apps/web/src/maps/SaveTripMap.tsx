@@ -20,6 +20,7 @@ import { SaveFacts } from "./SaveFacts.js"
 import { Squares } from "./Squares.js"
 import { AreaTooBig, MAX_TILES, planArea, setRemoveAfter, type AreaPlan } from "./tripArea.js"
 import { deviceWord } from "../deviceWord.js"
+import { DOWNLOAD_ABOUT, DOWNLOAD_HEADING, DOWNLOAD_NAME, DOWNLOAD_TEXT } from "../ui/classes.js"
 import { words } from "../errorWords.js"
 
 // Designs 47 to 52: saving a trip's map. Choose how much (47), a word about
@@ -114,7 +115,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
         {overview}
         <Headline text="Map|is ready" />
         <Squares done={1} total={1} label="Map saved" />
-        <p className="download-text">Every part read back from this {deviceWord()} and matched what arrived, {when(area.tiles.checkedAt)}.</p>
+        <p className={DOWNLOAD_TEXT}>Every part read back from this {deviceWord()} and matched what arrived, {when(area.tiles.checkedAt)}.</p>
         <dl className="facts savemap-facts">
           <div>
             <dt>Covers</dt>
@@ -160,11 +161,11 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
     return (
       <motion.section aria-label="Damaged parts" className="flex flex-col" {...appear}>
         <Headline text={n === 1 ? "One part\nis damaged" : `${n} parts\nare damaged`} />
-        <p className="download-text">
+        <p className={DOWNLOAD_TEXT}>
           The rest of the map is fine. {n === 1 ? "This one didn’t" : "These didn’t"} survive the download, or changed on this {deviceWord()} since.
         </p>
         <Squares done={total - n} total={total} label="Parts that are fine" />
-        <p className="download-text warn">Don’t set off yet. The map has {n === 1 ? "a hole" : "holes"} where {n === 1 ? "that part is" : "those parts are"}.</p>
+        <p className={`${DOWNLOAD_TEXT} text-red`}>Don’t set off yet. The map has {n === 1 ? "a hole" : "holes"} where {n === 1 ? "that part is" : "those parts are"}.</p>
         {errorLine}
         <div className="mt-7 grid gap-2">
           <button type="button" className="button" onClick={() => void run(() => mapJobs(device).fixDamaged(id))}>
@@ -187,7 +188,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
     return (
       <motion.section aria-label="Checking the map" className="flex flex-col" {...appear}>
         <Headline text="Checking|the map" />
-        <p className="download-text">Everything arrived. Now every part is read back from this {deviceWord()} and compared with what arrived.</p>
+        <p className={DOWNLOAD_TEXT}>Everything arrived. Now every part is read back from this {deviceWord()} and compared with what arrived.</p>
         <Squares done={done} total={total || 1} label="Parts checked" running={checking} />
         <ul className="check-lines savemap-checks">
           <li>
@@ -207,8 +208,8 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
             <Tick on={false} />
           </li>
         </ul>
-        {waiting ? <p className="download-text">{lineWords(job)}</p> : <p className="download-text">Keep {APP_NAME} open. If you close it, this check starts again next time.</p>}
-        {job?.state === "failed" && job.words && <p className="download-text warn">{job.words}</p>}
+        {waiting ? <p className={DOWNLOAD_TEXT}>{lineWords(job)}</p> : <p className={DOWNLOAD_TEXT}>Keep {APP_NAME} open. If you close it, this check starts again next time.</p>}
+        {job?.state === "failed" && job.words && <p className={`${DOWNLOAD_TEXT} text-red`}>{job.words}</p>}
         {errorLine}
         {job && (lineAction(job) === "carryOn" || job.state === "failed") && (
           <div className="mt-7 grid gap-2">
@@ -236,19 +237,19 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
     return (
       <motion.section aria-label="Saving the map" className="flex flex-col" {...appear}>
         <Headline text={full ? `This ${deviceWord()}|is full` : failed ? "Connection|lost" : running ? `${done} of|${total} parts` : "Map not|finished"} />
-        <p className="download-name">{plan.name}</p>
-        <p className="download-about">
+        <p className={DOWNLOAD_NAME}>{plan.name}</p>
+        <p className={DOWNLOAD_ABOUT}>
           {stored > 0 ? `${MB(stored)} so far.` : "Nothing saved yet."} {running ? area.about : "Nothing you have is lost."}
         </p>
         <Squares done={done} total={total} label="Map saved so far" running={running} />
-        <p className={running || waiting ? "download-text" : "download-text warn"}>
+        <p className={`${DOWNLOAD_TEXT}${running || waiting ? "" : " text-red"}`}>
           {running
             ? `Keep the app open. Downloads stop when your ${deviceWord()} locks.`
             : job && waiting
               ? lineWords(job)
               : "This map isn’t ready to use yet. Don’t leave without finishing it."}
         </p>
-        {failed && job?.words && <p className="download-text">{job.words}</p>}
+        {failed && job?.words && <p className={DOWNLOAD_TEXT}>{job.words}</p>}
         {!running && (
           <ul className="check-lines savemap-checks">
             <li>
@@ -290,7 +291,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
     return (
       <motion.section aria-label="Choose an area" className="flex flex-col" {...appear}>
         <Headline text="Choose|an area" />
-        <p className="download-text">Pick a place from the suggestions for Where, or add a Place to a day, and the trip can have an offline map.</p>
+        <p className={DOWNLOAD_TEXT}>Pick a place from the suggestions for Where, or add a Place to a day, and the trip can have an offline map.</p>
       </motion.section>
     )
   }
@@ -302,12 +303,12 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
     return (
       <motion.section aria-label="Before a big download" className="flex flex-col" {...appear}>
         <Headline text="Are you|on Wi-Fi?" />
-        <p className="download-text">This map is about {MB(picked.estimate)}. That’s a lot on mobile data, and it can cost extra abroad.</p>
+        <p className={DOWNLOAD_TEXT}>This map is about {MB(picked.estimate)}. That’s a lot on mobile data, and it can cost extra abroad.</p>
         <div className="notice download-why">
           <p className="row-name">Why we ask</p>
           <p>Some phones, iPhones included, don’t tell web apps which connection they’re using. Look for the Wi-Fi sign at the top of your screen.</p>
         </div>
-        <p className="download-heading">Before you start</p>
+        <p className={DOWNLOAD_HEADING}>Before you start</p>
         <ol className="numbered download-steps" aria-label="Before you start">
           {BEFORE.map(([title, detail], i) => (
             <li key={title}>
@@ -338,8 +339,8 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
     <motion.section aria-label="Choose an area" className="flex flex-col" {...appear}>
       {overview}
       <Headline text="Choose|an area" />
-      <p className="download-text">{plan.name}. The map works offline only inside what you save.</p>
-      {tracksFailed && <p className="download-text warn">The day tracks on this {deviceWord()} couldn’t be read, so the strip follows the straight lines between stops.</p>}
+      <p className={DOWNLOAD_TEXT}>{plan.name}. The map works offline only inside what you save.</p>
+      {tracksFailed && <p className={`${DOWNLOAD_TEXT} text-red`}>The day tracks on this {deviceWord()} couldn’t be read, so the strip follows the straight lines between stops.</p>}
       <div role="radiogroup" aria-label="How much map">
         {(["strip", "area"] as const).map((k) => (
           // A real radio button inside each card: one tab stop, arrow keys move between them.
@@ -357,7 +358,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
           </label>
         ))}
       </div>
-      <p className="download-heading">In both</p>
+      <p className={DOWNLOAD_HEADING}>In both</p>
       <dl className="facts savemap-facts">
         <div>
           <dt>Included</dt>

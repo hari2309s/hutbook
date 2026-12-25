@@ -64,8 +64,8 @@ function Ideas({ device, tripId, plan, handle }: { device: Device; tripId: strin
 
   return (
     <motion.section aria-label="Ideas" className="ideas" {...appear}>
-      <p className="ideas-title">{people.length > 1 ? "What do we all want?" : "What do you want to do?"}</p>
-      <p className="ideas-sub">{ideas.length === 0 ? "No ideas yet. Add the first one below." : `${countIdeas(ideas.length)}, not on a day yet`}</p>
+      <p className="mt-1 text-muted text-15 leading-[1.35]">{people.length > 1 ? "What do we all want?" : "What do you want to do?"}</p>
+      <p className="mt-1 text-muted text-15 leading-[1.35]">{ideas.length === 0 ? "No ideas yet. Add the first one below." : `${countIdeas(ideas.length)}, not on a day yet`}</p>
 
       <ul className="mt-[7px] mb-0 p-0 list-none">
         {ideas.map((i, n) => {
@@ -82,7 +82,7 @@ function Ideas({ device, tripId, plan, handle }: { device: Device; tripId: strin
               </span>
               <button
                 type="button"
-                className="ideas-vote"
+                className="h-12 pt-nudge px-0 pb-0 border border-line rounded bg-light text-ink text-16 font-normal cursor-pointer [transition:background-color_0.15s,color_0.15s] aria-pressed:border-action aria-pressed:bg-action aria-pressed:text-on-action"
                 aria-pressed={on}
                 aria-label={`${i.text || "Idea"}: ${on ? "I’m in" : "Count me in"}`}
                 onClick={() => void run(setVote(i.id, me, on ? null : 1))}
@@ -100,7 +100,7 @@ function Ideas({ device, tripId, plan, handle }: { device: Device; tripId: strin
           <input className="input" value={text} placeholder="A place, a meal, anything" onChange={(e) => setText(e.target.value)} enterKeyHint="done" />
         </label>
       </form>
-      <p className="ideas-hint">Works offline. Everyone’s choices are joined when you next sync, so nobody’s vote is lost.</p>
+      <p className="mt-3 text-muted text-15 leading-page">Works offline. Everyone’s choices are joined when you next sync, so nobody’s vote is lost.</p>
 
       <AnimatePresence>
         {error && (
