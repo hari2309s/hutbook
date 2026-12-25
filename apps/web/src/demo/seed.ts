@@ -54,8 +54,8 @@ const LENA: Friend = { id: "demo-lena", name: "Lena" }
 
 const SEEDED = "demoSeededOn"
 const VERSION_KEY = "demoVersion"
-/** Raised when the demo's trips change, so a demo opened before gets the new ones. 2: the Netherlands and the Alps (D49). */
-const VERSION = 2
+/** Raised when the demo's trips change, so a demo opened before gets the new ones. 2: the Netherlands and the Alps (D49). 3: new amounts for the Netherlands. */
+const VERSION = 3
 
 /**
  * Fills the demo device, the first time it opens. Again when it was filled
@@ -180,14 +180,14 @@ async function netherlands(device: Device, john: PersonId, at: string, today: Da
       setMemory(d(2), john, "Rows of red and yellow as far as we could see.", at)(p)
       setMemory(d(3), john, "Climbed inside a windmill while its sails were turning.", at)(p)
       setMemory(d(4), john, "Already planning the next one.", at)(p)
-      // €1,074.80 in all: John paid €446.80 and Anastasiia €628, so John owes her €90.60.
-      cost("Train tickets for two, both ways", 179.8, john, [john, ana], john, at)(p)
-      cost("Flat in the Jordaan, 4 nights", 560, ana, [john, ana], john, at)(p)
-      cost("Keukenhof for two", 42, john, [john, ana], john, at)(p)
-      cost("Bikes for the day", 30, ana, [john, ana], john, at)(p)
-      cost("The windmill visit", 15, john, [john, ana], john, at)(p)
-      cost("Canal boat", 38, ana, [john, ana], john, at)(p)
-      cost("Dinners", 210, john, [john, ana], john, at)(p)
+      // €1,031.60 in all: John paid €487.60 and Anastasiia €544, so John owes her €28.20.
+      cost("Train tickets for two, both ways", 189.6, john, [john, ana], john, at)(p)
+      cost("Flat in the Jordaan, 4 nights", 480, ana, [john, ana], john, at)(p)
+      cost("Keukenhof for two", 44, john, [john, ana], john, at)(p)
+      cost("Bikes for the day", 28, ana, [john, ana], john, at)(p)
+      cost("The windmill visit", 18, john, [john, ana], john, at)(p)
+      cost("Canal boat", 36, ana, [john, ana], john, at)(p)
+      cost("Dinners", 236, john, [john, ana], john, at)(p)
     },
     ANASTASIIA,
   )
