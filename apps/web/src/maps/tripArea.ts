@@ -133,8 +133,10 @@ function kmToLine(lat: number, lon: number, line: { lat: number; lon: number }[]
  * The two choices of design 47. A strip follows the day tracks loaded from
  * GPX files when there are any; otherwise the straight lines between stops,
  * and it says which (rule 3). The whole area is the box around everything.
+ * `legs` are the runs of stops to join (trips/points.ts `mapLegs`, D47):
+ * journeys break them. Without them, all the points are one run.
  */
-export function planArea(kind: "strip" | "area", points: MapPoint[], tracks: { lat: number; lon: number }[][]): AreaPlan {
+export function planArea(kind: "strip" | "area", points: MapPoint[], tracks: { lat: number; lon: number }[][], legs: MapPoint[][] = [points]): AreaPlan {
   const all = [...points, ...tracks.flat().map((p) => ({ ...p, label: "" }))]
   if (kind === "area") {
     const bounds = areaBounds(all)
@@ -143,7 +145,7 @@ export function planArea(kind: "strip" | "area", points: MapPoint[], tracks: { l
   }
   // Every place gets the strip round it too, so a hut off the day's track is
   // never inside the outline (which says "covered") with no map there.
-  const lines = tracks.length > 0 ? [...tracks, ...points.map((p) => [p])] : [points]
+  const lines = tracks.length > 0 ? [...tracks, ...points.map((p) => [p])] : legs
   // Widen the box so the strip fits at its ends.
   const bounds = widen(boundsAround(all), STRIP_KM)
   const tiles: Tile[] = []

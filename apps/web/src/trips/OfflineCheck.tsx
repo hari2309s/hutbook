@@ -7,7 +7,7 @@ import { coverage, isUsable, useSavedAreas } from "../maps/areas.js"
 import { emergencyHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { fileStore } from "../sync/tickets.js"
-import { tripPoints } from "./points.js"
+import { mapPlaces } from "./points.js"
 import { countryName } from "../places/search.js"
 import { useTripCountries } from "../safety/numbers.js"
 import { deviceWord } from "../deviceWord.js"
@@ -45,7 +45,8 @@ export function OfflineCheck({ device, tripId, plan }: { device: Device; tripId:
 
   const lines: Line[] = [{ name: "The plan", ok: true, detail: `Stored on this ${deviceWord()}` }]
 
-  const points = tripPoints(plan)
+  // The places a saved trip map covers: trains and flights aren't part of it (D47).
+  const points = mapPlaces(plan)
   const { covered, area } = coverage(areas, points)
   // This trip's own map, saved but not yet read back, or with damaged parts.
   const unchecked = areas.find((a) => a.id === `trip-${tripId}` && a.complete && !isUsable(a))
