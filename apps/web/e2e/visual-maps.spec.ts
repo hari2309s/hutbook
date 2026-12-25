@@ -7,8 +7,7 @@ import { pmtilesFixture, tilesIn } from "../scripts/pmtiles-fixture.ts"
 // trip's map, a trip with its saved map, Here in each state, the sync steps,
 // the trip file, the sync test list and the sync test page. Light and dark,
 // on a phone and a tablet lying down, with the same stabilising as
-// visual.spec.ts. Run with a copy of playwright.visual.config.ts whose
-// testMatch includes this file.
+// visual.spec.ts, and run with it (playwright.visual.config.ts).
 //
 // Map canvases are covered: MapLibre can draw a pixel differently from run
 // to run. Everything around them is checked.
