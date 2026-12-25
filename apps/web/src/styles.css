@@ -1536,29 +1536,6 @@
   border-radius: 0;
 }
 
-.here-sub {
-  margin: 0 0 4px;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.4;
-}
-
-.here-line {
-  margin: 0 0 4px;
-  color: var(--ink);
-  font-size: 15px;
-  line-height: 1.4;
-}
-
-.here-line.warn {
-  color: var(--red);
-  font-size: 16px;
-}
-
-.here-line a {
-  color: var(--ink);
-}
-
 .here-find {
   min-height: 64px;
   font-size: 19px;
@@ -1584,12 +1561,6 @@
 
 .here .numbered strong {
   font-weight: 700;
-}
-
-.here-note {
-  margin: 12px 0 0;
-  color: var(--muted);
-  font-size: 14px;
 }
 
 .here-end .button-pair {
@@ -2979,27 +2950,8 @@ section[aria-label="Sync"] .button-pair {
   }
 }
 
-.download-name {
-  margin: 16px 0 0;
-  font-size: 17px;
-}
-
-.download-about {
-  margin: 2px 0 0;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.download-text {
-  margin: 14px 0 0;
-  font-size: 15px;
-  line-height: 1.4;
-}
-
-.download-text.warn {
-  color: var(--red);
-}
-
+/* The download screens' words are in ui/classes.ts. These change shared
+   rows and paragraphs inside them. */
 .download-why {
   margin-top: 16px;
 }
@@ -3015,20 +2967,15 @@ section[aria-label="Sync"] .button-pair {
   line-height: 1.4;
 }
 
-.download-heading {
-  margin: 24px 0 0;
-  font-size: 19px;
-}
-
 .download-steps {
   margin-top: 10px;
 }
 
 /* ---------------------------------------------------------------- app lock (designs 02, 31, 32) */
 
-/* The lock screen is Tailwind utilities in LockScreen.tsx. A margin on a
-   paragraph stays here (the global `p` rule would beat a utility), and so do
-   the rules that change shared buttons and the switch block. */
+/* The lock screen is Tailwind utilities in LockScreen.tsx. These rules
+   change a shared button and the switch block, whose own rules would beat a
+   utility. */
 .lock-emergency.button {
   border-color: var(--red);
   color: var(--red);

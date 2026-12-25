@@ -27,6 +27,11 @@ import { deviceWord } from "../deviceWord.js"
 const MapView = lazy(() => import("./MapView.js"))
 const LiveMap = lazy(() => import("./LiveMap.js"))
 
+/** The lines under the headline: quiet, plain, and a warning. */
+const SUB = "mb-1 text-muted text-15 leading-[1.4]"
+const LINE = "mb-1 text-ink text-15 leading-[1.4]"
+const WARN = "mb-1 text-red text-16 leading-[1.4]"
+
 const deg = (v: number, pos: string, neg: string) => `${Math.abs(v).toFixed(4)}° ${v >= 0 ? pos : neg}`
 
 export function Here({ device }: { device: Device }) {
@@ -84,8 +89,8 @@ export function Here({ device }: { device: Device }) {
         {looking ? (
           <motion.div key="looking" {...appear}>
             <Headline text="Finding|you" />
-            <p className="here-sub">Stand in the open, away from cliffs.</p>
-            <p className="here-line">
+            <p className={SUB}>Stand in the open, away from cliffs.</p>
+            <p className={LINE}>
               Looking for satellites, this can take minutes
             </p>
           </motion.div>
@@ -94,7 +99,7 @@ export function Here({ device }: { device: Device }) {
             {ahead ? (
               <>
                 <Headline text={`${kmWords(ahead.km)}|to ${ahead.to}`} />
-                <p className="here-line">
+                <p className={LINE}>
                   {ahead.how}
                   {ahead.climb && (
                     <>
@@ -111,16 +116,16 @@ export function Here({ device }: { device: Device }) {
                 <p className="position-big">{deg(p.lon, "East", "West")}</p>
               </>
             )}
-            <p className="here-sub">
+            <p className={SUB}>
               From {p.source} at {clock(p.at)}, within {Math.round(p.accuracy)} m.
             </p>
-            {minutes >= 10 && <p className="here-line warn">Position is {ageWords(p.at)} old</p>}
-            {me.state === "failed" && <p className="here-line warn">{me.message}</p>}
+            {minutes >= 10 && <p className={WARN}>Position is {ageWords(p.at)} old</p>}
+            {me.state === "failed" && <p className={WARN}>{me.message}</p>}
           </motion.div>
         ) : (
           <motion.div key="ask" {...appear}>
             <Headline text="Where|you are" />
-            <p className="here-sub">
+            <p className={SUB}>
               {me.state === "failed" ? me.message : "Uses GPS once, only when you tap."}
             </p>
           </motion.div>
@@ -165,7 +170,7 @@ function LocationOff({ device, last }: { device: Device; last?: { at: string; ac
   return (
     <motion.section aria-label="Here" className="here" {...appear}>
       <Headline text="Location|is off" />
-      <p className="here-sub">Your {deviceWord()} isn’t letting {APP_NAME} see where you are. The map still works, but without your position.</p>
+      <p className={SUB}>Your {deviceWord()} isn’t letting {APP_NAME} see where you are. The map still works, but without your position.</p>
       {last && (
         <div className="notice here-last">
           <span className="block text-14 text-muted">Last known, {clock(last.at)}</span>
@@ -194,7 +199,7 @@ function LocationOff({ device, last }: { device: Device; last?: { at: string; ac
           </li>
         ))}
       </ol>
-      <p className="here-note">Names can differ a little on your {deviceWord()}.</p>
+      <p className="mt-3 text-muted text-14">Names can differ a little on your {deviceWord()}.</p>
       <div className="here-end mt-7 grid gap-2">
         <button type="button" className="button" onClick={() => void locate()}>
           I’ve turned it on
@@ -253,7 +258,7 @@ function CheckInLink({ device }: { device: Device }) {
   const trip = trips.value.find((t) => !t.archived && t.plan.kinds.remote && t.plan.dates && t.plan.dates.start <= today && t.plan.dates.end >= today)
   if (!trip) return null
   return (
-    <p className="here-line">
+    <p className={LINE}>
       <a href={checkInHref(trip.id)}>Tell someone you’re OK</a>
     </p>
   )

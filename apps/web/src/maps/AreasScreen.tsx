@@ -14,6 +14,7 @@ import { useMapJob, useMapJobs } from "./jobs/state.js"
 import { endingWords, lineAction, lineWords } from "./jobs/words.js"
 import { TabletMap } from "./TabletMap.js"
 import { deviceWord } from "../deviceWord.js"
+import { DOWNLOAD_ABOUT, DOWNLOAD_HEADING, DOWNLOAD_NAME, DOWNLOAD_TEXT } from "../ui/classes.js"
 import { words } from "../errorWords.js"
 
 // Designs 35 (areas), 34, 48 and 49 (downloads): the map areas saved on this phone, and
@@ -50,11 +51,11 @@ function Progress({ device, info, saved }: { device: Device; info: AreaInfo; sav
         <h3 className={TITLE}>
           This {deviceWord()} <span className="serif-half">is full</span>
         </h3>
-        <p className="download-text">
+        <p className={DOWNLOAD_TEXT}>
           The map needs {MB(needed)} more, but only {MB(free)} is free for this app. Don’t set off until it’s finished.
         </p>
-        {stored > 0 && <p className="download-text warn">{info.name}: {MB(stored)} of {MB(info.bytes)} saved. Not ready to use offline.</p>}
-        <p className="download-text">Remove a map you don’t need above, or free up space in your {deviceWord()}’s settings. Your plans and notes stay.</p>
+        {stored > 0 && <p className={`${DOWNLOAD_TEXT} text-red`}>{info.name}: {MB(stored)} of {MB(info.bytes)} saved. Not ready to use offline.</p>}
+        <p className={DOWNLOAD_TEXT}>Remove a map you don’t need above, or free up space in your {deviceWord()}’s settings. Your plans and notes stay.</p>
       </motion.div>
     )
   }
@@ -67,12 +68,12 @@ function Progress({ device, info, saved }: { device: Device; info: AreaInfo; sav
         <h3 className={TITLE}>
           Are you <span className="serif-half">on Wi-Fi?</span>
         </h3>
-        <p className="download-text">This map is {MB(info.bytes)}. That’s a lot on mobile data, and it can cost extra abroad.</p>
+        <p className={DOWNLOAD_TEXT}>This map is {MB(info.bytes)}. That’s a lot on mobile data, and it can cost extra abroad.</p>
         <div className="notice download-why">
           <p className="row-name">Why we ask</p>
           <p>Some phones, iPhones included, don’t tell web apps which connection they’re using. Look for the Wi-Fi sign at the top of your screen.</p>
         </div>
-        <p className="download-heading">Before you start</p>
+        <p className={DOWNLOAD_HEADING}>Before you start</p>
         <ol className="numbered download-steps" aria-label="Before you start">
           {BEFORE.map(([title, detail], i) => (
             <li key={title}>
@@ -115,10 +116,10 @@ function Progress({ device, info, saved }: { device: Device; info: AreaInfo; sav
           </>
         )}
       </h3>
-      <p className="download-name">{info.name}</p>
-      <p className="download-about">{failed || (!running && stored > 0) ? `${MB(stored)} of ${MB(info.bytes)}. What you have is safe.` : info.about}</p>
+      <p className={DOWNLOAD_NAME}>{info.name}</p>
+      <p className={DOWNLOAD_ABOUT}>{failed || (!running && stored > 0) ? `${MB(stored)} of ${MB(info.bytes)}. What you have is safe.` : info.about}</p>
       <Squares done={stored} total={info.bytes} label="Map saved so far" running={running} />
-      <p className={running || waiting ? "download-text" : "download-text warn"}>
+      <p className={`${DOWNLOAD_TEXT}${running || waiting ? "" : " text-red"}`}>
         {running
           ? `Keep the app open. Downloads stop when your ${deviceWord()} locks.`
           : job && waiting
