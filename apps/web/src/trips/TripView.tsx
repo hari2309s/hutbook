@@ -29,7 +29,7 @@ import { TripMap } from "../maps/TripMap.js"
 import { OfflineCheck } from "./OfflineCheck.js"
 import { tripPoints, tripStops } from "./points.js"
 import { useEmergencyLookup } from "../safety/numbers.js"
-import { checkFields, DateFields, KindChoices, NameField, tripName, WhereField, type TripFields } from "./NewTrip.js"
+import { buttonError, checkFields, DateFields, KindChoices, NameField, tripName, useTakenDays, WhereField, type TripFields } from "./NewTrip.js"
 import { Headline } from "../Headline.js"
 import { deviceWord } from "../deviceWord.js"
 
@@ -272,6 +272,11 @@ function TripDetails({ device, tripId, handle, plan }: { device: Device; tripId:
   // The details as they were when the form opened. Saving writes only what
   // changed since, so someone else's change made meanwhile isn't put back.
   const opened = useRef<TripFields>(f)
+  // Its own days aren't taken: they are the ones being changed. Other trips
+  // count only once the dates change, so a trip that already shares days
+  // (from before this check, or a friend's change) can still be renamed.
+  const others = useTakenDays(device, tripId)
+  const taken = f.start !== opened.current.start || f.end !== opened.current.end ? others : []
 
   useEffect(() => {
     if (!open) return
@@ -284,7 +289,7 @@ function TripDetails({ device, tripId, handle, plan }: { device: Device; tripId:
 
   const save = (e: React.FormEvent) => {
     e.preventDefault()
-    const checked = checkFields(f)
+    const checked = checkFields(f, taken)
     if ("error" in checked) return setError(checked.error)
     setError("")
     const was = opened.current
@@ -308,11 +313,11 @@ function TripDetails({ device, tripId, handle, plan }: { device: Device; tripId:
         <motion.form className="mt-4" onSubmit={save} noValidate {...expand} style={{ overflow: "hidden" }}>
           <NameField f={f} set={set} />
           <WhereField f={f} set={set} />
-          <DateFields f={f} set={set} />
+          <DateFields f={f} set={set} taken={taken} />
           <KindChoices f={f} set={set} />
           {error && (
             <p className="error-text" role="alert">
-              {error}
+              {buttonError(error, f, taken)}
             </p>
           )}
           <div className="stack">

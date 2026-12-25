@@ -1,8 +1,9 @@
 import { TRIP_KINDS, type Place, type TripKind } from "@hutbook/core"
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { goToTrip } from "../nav.js"
 import type { Device } from "../sync/device.js"
-import { createTrip } from "../sync/trips.js"
+import { createTrip, useMyTrips, type TripSummary } from "../sync/trips.js"
+import { formatRange } from "./format.js"
 import { PlaceInput } from "../places/PlaceInput.js"
 import { deviceWord } from "../deviceWord.js"
 import { TickBox } from "../ui/Tick.js"
@@ -70,32 +71,91 @@ export function tripName(f: TripFields): string {
   return f.name.trim() || f.place.trim() || (month ? `A trip in ${month}` : "")
 }
 
-/** Checks the fields. Returns words for the person, or the dates to store. */
-export function checkFields(f: TripFields): { error: string } | { dates: { start: string; end: string } | null } {
-  if (!tripName(f)) return { error: "Add where, or when, to start." }
-  if (!f.start && !f.end) return { dates: null }
-  const start = f.start || f.end
-  const end = f.end || f.start
-  if (end < start) return { error: "The last day is before the first day." }
-  const days = (Date.parse(end) - Date.parse(start)) / 86_400_000 + 1
-  if (days > 366) return { error: "A trip can be at most a year long." }
-  return { dates: { start, end } }
+/** Another trip's days. A day belongs to one trip only. */
+export type TakenDays = { name: string; start: string; end: string }
+
+/** The days your other trips have. Archived trips, and `except` (the trip being changed), take none. */
+export function takenDays(trips: readonly TripSummary[], except?: string): TakenDays[] {
+  const taken: TakenDays[] = []
+  for (const t of trips) if (t.id !== except && !t.archived && t.plan.dates) taken.push({ name: t.plan.name || "Another trip", ...t.plan.dates })
+  return taken
 }
 
-/** "When": the first and last day, side by side under one label. */
-export function DateFields({ f, set }: { f: TripFields; set: (f: TripFields) => void }) {
+/** Your other trips, for the date checks. None until the list has opened. */
+export function useTakenDays(device: Device, except?: string): TakenDays[] {
+  const trips = useMyTrips(device)
+  return useMemo(() => (trips.state === "open" ? takenDays(trips.value, except) : []), [trips, except])
+}
+
+const dayBefore = (date: string) => new Date(Date.parse(`${date}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10)
+
+/** What's wrong with the days, in words, or "" if nothing. One day alone is a one-day trip. */
+export function datesProblem(f: Pick<TripFields, "start" | "end">, taken: readonly TakenDays[] = []): string {
+  if (!f.start && !f.end) return ""
+  const start = f.start || f.end
+  const end = f.end || f.start
+  if (end < start) return "The last day is before the first day."
+  const days = (Date.parse(end) - Date.parse(start)) / 86_400_000 + 1
+  if (days > 366) return "A trip can be at most a year long."
+  const other = taken.find((t) => t.start <= end && t.end >= start)
+  if (other) return `“${other.name}” already has ${formatRange(other)}. A day can be part of only one trip.`
+  return ""
+}
+
+/** The words by the button. A problem with the days is already said under them, so point there. */
+export function buttonError(error: string, f: TripFields, taken: readonly TakenDays[]): string {
+  return error && error === datesProblem(f, taken) ? "Check the days under “When”." : error
+}
+
+/** Checks the fields. Returns words for the person, or the dates to store. */
+export function checkFields(f: TripFields, taken: readonly TakenDays[] = []): { error: string } | { dates: { start: string; end: string } | null } {
+  if (!tripName(f)) return { error: "Add where, or when, to start." }
+  const problem = datesProblem(f, taken)
+  if (problem) return { error: problem }
+  if (!f.start && !f.end) return { dates: null }
+  return { dates: { start: f.start || f.end, end: f.end || f.start } }
+}
+
+/**
+ * "When": the first and last day, side by side under one label. The phone's
+ * own picker can't grey out single days, so a day another trip has is
+ * caught as soon as it's picked, and said under the boxes. The last day
+ * can't go before the first, or past the day before the next trip.
+ */
+export function DateFields({ f, set, taken = [] }: { f: TripFields; set: (f: TripFields) => void; taken?: readonly TakenDays[] }) {
+  const next = f.start ? taken.filter((t) => t.start > f.start).sort((a, b) => (a.start < b.start ? -1 : 1))[0] : undefined
+  const problem = datesProblem(f, taken)
   return (
     <div className="field in-[.new-trip]:mt-[13px]" role="group" aria-labelledby="when-label">
       <span className="field-label" id="when-label">
         When
       </span>
       <div className="date-pair grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
-        <input className="input" type="date" aria-label="First day" value={f.start} onChange={(e) => set({ ...f, start: e.target.value })} />
+        <input
+          className="input"
+          type="date"
+          aria-label="First day"
+          value={f.start}
+          max={!f.start && f.end ? f.end : undefined}
+          // A last day now before the first is cleared, to be picked again.
+          onChange={(e) => set({ ...f, start: e.target.value, end: e.target.value && f.end && f.end < e.target.value ? "" : f.end })}
+        />
         <span className="text-muted text-15" aria-hidden="true">
           to
         </span>
-        <input className="input" type="date" aria-label="Last day" value={f.end} min={f.start || undefined} onChange={(e) => set({ ...f, end: e.target.value })} />
+        <input
+          className="input"
+          type="date"
+          aria-label="Last day"
+          value={f.end}
+          min={f.start || undefined}
+          max={next ? dayBefore(next.start) : undefined}
+          onChange={(e) => set({ ...f, end: e.target.value })}
+        />
       </div>
+      <p className="error-text text-14 leading-[1.35] mt-1.5 empty:hidden" aria-live="polite">
+        {problem}
+      </p>
     </div>
   )
 }
@@ -128,10 +188,11 @@ export function NewTrip({ device }: { device: Device }) {
   const [f, set] = useState<TripFields>(emptyFields)
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
+  const taken = useTakenDays(device)
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
-    const checked = checkFields(f)
+    const checked = checkFields(f, taken)
     if ("error" in checked) return setError(checked.error)
     setError("")
     setBusy(true)
@@ -149,11 +210,11 @@ export function NewTrip({ device }: { device: Device }) {
     <form aria-label="Plan a trip" className="new-trip" onSubmit={submit} noValidate>
       <NameField f={f} set={set} />
       <WhereField f={f} set={set} />
-      <DateFields f={f} set={set} />
+      <DateFields f={f} set={set} taken={taken} />
       <KindChoices f={f} set={set} />
       {error && (
         <p className="error-text" role="alert">
-          {error}
+          {buttonError(error, f, taken)}
         </p>
       )}
       <div className="stack">
