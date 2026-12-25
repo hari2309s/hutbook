@@ -106,7 +106,7 @@ function AddBody({ device, tripId, from, handle }: { device: Device; tripId: str
 
   return (
     <form
-      className="add-view"
+      className="add-view flex flex-col gap-[14px] pb-6"
       onSubmit={(e) => {
         e.preventDefault()
         if (text.trim()) void add()
@@ -122,10 +122,10 @@ function AddBody({ device, tripId, from, handle }: { device: Device; tripId: str
       {text.trim() && (
         <>
           <h2 className="sync-heading">{rows.length === 0 ? "Nothing the app recognised" : `${NUMBER_WORDS[rows.length] ?? `${rows.length} things`} the app recognised`}</h2>
-          <ul className="add-read">
+          <ul className="list-none m-0 p-0">
             {rows.map((r) => (
-              <li key={r.key}>
-                <label>
+              <li key={r.key} className="border-t border-line-soft last:border-b">
+                <label className="flex items-center justify-between gap-3 min-h-[62px] cursor-pointer">
                   <span>
                     <span className="row-name">{r.name}</span>
                     <span className="row-sub">{r.sub}</span>

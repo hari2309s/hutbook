@@ -25,21 +25,21 @@ export function SearchView({ device }: { device: Device }) {
     <section aria-label="Search your trips" className="search">
       <label className="field">
         <span className="field-label">A place, person or booking</span>
-        <input className="input" type="search" value={q} autoFocus enterKeyHint="search" onChange={(e) => setQ(e.target.value)} />
+        <input className="input appearance-none [&::-webkit-search-cancel-button]:hidden" type="search" value={q} autoFocus enterKeyHint="search" onChange={(e) => setQ(e.target.value)} />
       </label>
       {words && (
-        <p className="search-count" role="status">
+        <p className="mt-3 min-h-5 text-muted text-15" role="status">
           {hits.length === 0 ? "" : hits.length === 1 ? "1 result" : `${hits.length} results`}
         </p>
       )}
       {hits.length > 0 && (
-        <ul className="search-list">
+        <ul className="mt-2 mb-0 p-0 list-none border-b border-line-soft">
           {hits.slice(0, 50).map((h, n) => (
             <motion.li key={h.key} {...stagger(Math.min(n, 8))}>
-              <a className="search-row" href={h.href}>
+              <a className="flex items-center justify-between gap-3 min-h-[54px] pt-[5px] pb-1 border-t border-line-soft no-underline leading-page" href={h.href}>
                 <span>
-                  <span className="search-name">{h.name}</span>
-                  <span className="search-sub">{h.sub}</span>
+                  <span className="block pt-nudge text-17">{h.name}</span>
+                  <span className="block text-muted text-14">{h.sub}</span>
                 </span>
                 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M7 4L12 9L7 14" />
@@ -49,8 +49,8 @@ export function SearchView({ device }: { device: Device }) {
           ))}
         </ul>
       )}
-      {words && hits.length === 0 && <p className="search-none">Nothing on this {deviceWord()} matches. Try a shorter word, or a place or person’s name.</p>}
-      <p className="search-foot">Searches your trips, bookings, notes and people on this {deviceWord()}. It works offline, and nobody sees what you look for.</p>
+      {words && hits.length === 0 && <p className="mt-4 text-16 leading-[1.4]">Nothing on this {deviceWord()} matches. Try a shorter word, or a place or person’s name.</p>}
+      <p className="mt-6 text-muted text-14 leading-[1.4]">Searches your trips, bookings, notes and people on this {deviceWord()}. It works offline, and nobody sees what you look for.</p>
     </section>
   )
 }

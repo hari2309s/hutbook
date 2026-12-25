@@ -32,6 +32,13 @@ const glide: Transition = { duration: 0.7, ease: [0.2, 0, 0, 1] }
 /** New words fade in over the old, without a jump. */
 const swap = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: quick }
 
+/** A floating notice. Figures keep their width, so counts don't shuffle the
+ *  words about. The class name stays for the frame's measuring and the tests. */
+const NOTICE = "frame-notice py-2.5 px-3 border rounded bg-highlight text-ink text-15 leading-[1.35] tabular-nums pointer-events-auto"
+
+/** Links that look like the buttons beside them. */
+const ACT = "outline-button flex-none inline-flex items-center justify-center no-underline"
+
 /** The screen that already shows this job in full. */
 function onOwnScreen(job: JobSnapshot, route: Route): boolean {
   return job.kind === "trip" ? route.screen === "savemap" && route.tripId === job.tripId : route.screen === "maps"
@@ -64,14 +71,15 @@ export function DownloadNotice({ firstRun }: { firstRun: boolean }) {
   const ending = hidden ? undefined : summary.endings.find((j) => !onOwnScreen(j, route))
 
   return (
-    <div className="download-notices">
+    // Empty space in the stack lets taps through to the screen below.
+    <div className="download-notices z-4 flex flex-col gap-2 pointer-events-none">
       <LayoutGroup>
         {/* Always here, so a screen reader hears each ending arrive. */}
-        <div className="download-endings" role="status">
+        <div className="download-endings flex flex-col gap-2" role="status">
           <AnimatePresence mode="popLayout">
             {ending && (
-              <motion.div key={`${ending.id}:${ending.endedAt ?? ""}`} layout="position" className={`download-ending frame-notice${isWarning(ending) ? " warn" : ""}`} {...appear}>
-                <p className="download-words">{endingWords(ending)}</p>
+              <motion.div key={`${ending.id}:${ending.endedAt ?? ""}`} layout="position" className={`${NOTICE} ${isWarning(ending) ? "border-red" : "border-line"}`} {...appear}>
+                <p className="relative flex-auto min-w-0">{endingWords(ending)}</p>
                 <Buttons job={ending} slot={slot} />
               </motion.div>
             )}
@@ -79,7 +87,8 @@ export function DownloadNotice({ firstRun }: { firstRun: boolean }) {
         </div>
         <AnimatePresence mode="popLayout">
           {current && (
-            <motion.div key="line" layout="position" className="download-line frame-notice" {...appear}>
+            // A tablet lying down has the line in the side menu instead.
+            <motion.div key="line" layout="position" className={`download-line ${NOTICE} border-line tablet:hidden`} {...appear}>
               <Line job={current} summary={summary} slot={slot} />
             </motion.div>
           )}
@@ -98,7 +107,7 @@ export function DownloadLine() {
   return (
     <AnimatePresence>
       {current && (
-        <motion.div key="line" className="download-line side" {...appear}>
+        <motion.div key="line" className="download-line mt-auto mx-0 mb-[14px] py-2.5 px-3 rounded bg-page text-ink text-14 leading-[1.35] tabular-nums" {...appear}>
           <Line job={current} summary={summary} slot={slot} />
         </motion.div>
       )}
@@ -112,29 +121,40 @@ function Line({ job, summary, slot }: { job: JobSnapshot; summary: JobsSummary; 
   const bar = summary.percent !== undefined && job.state !== "queued" && job.state !== "preparing"
   return (
     <>
-      <div className="download-row">
-        <p className="download-words">
+      {/* In the side menu, the button goes under the words. */}
+      <div className="flex items-center justify-between gap-3 in-[.side-menu]:flex-col in-[.side-menu]:items-stretch in-[.side-menu]:gap-2">
+        {/* The old words fade out in place over the new. */}
+        <p className="relative flex-auto min-w-0">
           {/* Counts change in place; the words cross-fade only when the state does. */}
           <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span key={`${job.id}:${job.state}:${job.reason ?? ""}:${summary.next?.id ?? ""}`} className="download-text-swap" {...swap}>
+            <motion.span key={`${job.id}:${job.state}:${job.reason ?? ""}:${summary.next?.id ?? ""}`} className="block" {...swap}>
               {words}
             </motion.span>
           </AnimatePresence>
         </p>
         {lineAction(job) === "carryOn" ? (
-          <button type="button" className="outline-button download-act" onClick={() => jobActions(slot).carryOn(job.id)}>
+          <button type="button" className={ACT} onClick={() => jobActions(slot).carryOn(job.id)}>
             Carry on
           </button>
         ) : (
-          <a className="outline-button download-act" href={seeHref(job)} aria-label={seeLabel(job)}>
+          <a className={ACT} href={seeHref(job)} aria-label={seeLabel(job)}>
             See it
           </a>
         )}
       </div>
+      {/* The bar: the page colour, filled with the button colour as parts
+          arrive, and with the border colour while it waits. It grows by
+          transform, not width, so it never makes the page lay out again. */}
       {bar && (
-        <span className={`download-bar${moving ? "" : " still"}`} aria-hidden="true">
+        <span className="block h-1 mt-2 overflow-hidden rounded bg-page in-[.side-menu]:bg-highlight" aria-hidden="true">
           {/* Saving and checking each fill the bar once: a new phase starts where it is, without sliding back. */}
-          <motion.span key={job.state === "checking" ? "check" : "save"} className="download-fill" initial={false} animate={{ scaleX: (summary.percent ?? 0) / 100 }} transition={glide} />
+          <motion.span
+            key={job.state === "checking" ? "check" : "save"}
+            className={`block h-full origin-left [transform:scaleX(0)] motion-safe:[transition:background-color_0.18s_ease] ${moving ? "bg-action" : "bg-line"}`}
+            initial={false}
+            animate={{ scaleX: (summary.percent ?? 0) / 100 }}
+            transition={glide}
+          />
         </span>
       )}
     </>
@@ -144,33 +164,33 @@ function Line({ job, summary, slot }: { job: JobSnapshot; summary: JobsSummary; 
 function Buttons({ job, slot }: { job: JobSnapshot; slot: string | undefined }) {
   const seen = () => jobActions(slot).seen(job.id)
   return (
-    <div className="download-buttons">
+    <div className="flex flex-wrap justify-end gap-2 mt-2">
       {job.state === "failed" && (
         <>
-          <button type="button" className="outline-button download-act" onClick={() => jobActions(slot).carryOn(job.id)}>
+          <button type="button" className={ACT} onClick={() => jobActions(slot).carryOn(job.id)}>
             Try again
           </button>
-          <a className="outline-button download-act" href={seeHref(job)} aria-label={seeLabel(job)} onClick={seen}>
+          <a className={ACT} href={seeHref(job)} aria-label={seeLabel(job)} onClick={seen}>
             See it
           </a>
         </>
       )}
       {job.state === "full" && (
-        <a className="outline-button download-act" href={hrefFor("maps")} onClick={seen}>
+        <a className={ACT} href={hrefFor("maps")} onClick={seen}>
           See space
         </a>
       )}
       {job.state === "damaged" && (
-        <a className="outline-button download-act" href={seeHref(job)} onClick={seen}>
+        <a className={ACT} href={seeHref(job)} onClick={seen}>
           Fix it
         </a>
       )}
       {job.state === "done" && (
         <>
-          <a className="outline-button download-act" href={openHref(job)} onClick={seen}>
+          <a className={ACT} href={openHref(job)} onClick={seen}>
             Open it
           </a>
-          <button type="button" className="outline-button download-act" onClick={seen}>
+          <button type="button" className={ACT} onClick={seen}>
             OK
           </button>
         </>

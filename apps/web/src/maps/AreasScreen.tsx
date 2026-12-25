@@ -14,12 +14,19 @@ import { useMapJob, useMapJobs } from "./jobs/state.js"
 import { endingWords, lineAction, lineWords } from "./jobs/words.js"
 import { TabletMap } from "./TabletMap.js"
 import { deviceWord } from "../deviceWord.js"
+import { DOWNLOAD_ABOUT, DOWNLOAD_HEADING, DOWNLOAD_NAME, DOWNLOAD_TEXT } from "../ui/classes.js"
 import { words } from "../errorWords.js"
 
 // Designs 35 (areas), 34, 48 and 49 (downloads): the map areas saved on this phone, and
 // saving another. Progress counts only what is written to the phone.
 
 const MB = (b: number) => `${Math.round(b / 1e6)} MB`
+
+/** The download's headline: thin Overpass, the serif half after it. */
+const TITLE = "m-0 text-40 leading-[1.08] font-light tracking-[-0.03em] text-ink"
+/** A saved area, or one to pick. Tests find it by "area-row". */
+const ROW = "area-row flex min-h-16 w-full items-center justify-between gap-3 border-0 border-b border-line-soft bg-transparent px-0 py-2 text-left text-ink"
+const ROWS = "mx-0 mt-4 mb-0 list-none border-t border-line-soft p-0"
 const builtOn = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "long" })
 
 function age(iso: string): string {
@@ -40,15 +47,15 @@ function Progress({ device, info, saved }: { device: Device; info: AreaInfo; sav
   // Design 36: not enough room. Read from the phone, never assumed.
   if (!running && free !== undefined && free < needed) {
     return (
-      <motion.div className="download" {...appear}>
-        <h3 className="download-title">
+      <motion.div className="mt-6" {...appear}>
+        <h3 className={TITLE}>
           This {deviceWord()} <span className="serif-half">is full</span>
         </h3>
-        <p className="download-text">
+        <p className={DOWNLOAD_TEXT}>
           The map needs {MB(needed)} more, but only {MB(free)} is free for this app. Don’t set off until it’s finished.
         </p>
-        {stored > 0 && <p className="download-text warn">{info.name}: {MB(stored)} of {MB(info.bytes)} saved. Not ready to use offline.</p>}
-        <p className="download-text">Remove a map you don’t need above, or free up space in your {deviceWord()}’s settings. Your plans and notes stay.</p>
+        {stored > 0 && <p className={`${DOWNLOAD_TEXT} text-red`}>{info.name}: {MB(stored)} of {MB(info.bytes)} saved. Not ready to use offline.</p>}
+        <p className={DOWNLOAD_TEXT}>Remove a map you don’t need above, or free up space in your {deviceWord()}’s settings. Your plans and notes stay.</p>
       </motion.div>
     )
   }
@@ -57,16 +64,16 @@ function Progress({ device, info, saved }: { device: Device; info: AreaInfo; sav
   // tell web apps which connection they're on, so we can't check.
   if (!job && stored === 0 && info.bytes > BIG && !asked) {
     return (
-      <motion.div className="download" {...appear}>
-        <h3 className="download-title">
+      <motion.div className="mt-6" {...appear}>
+        <h3 className={TITLE}>
           Are you <span className="serif-half">on Wi-Fi?</span>
         </h3>
-        <p className="download-text">This map is {MB(info.bytes)}. That’s a lot on mobile data, and it can cost extra abroad.</p>
+        <p className={DOWNLOAD_TEXT}>This map is {MB(info.bytes)}. That’s a lot on mobile data, and it can cost extra abroad.</p>
         <div className="notice download-why">
           <p className="row-name">Why we ask</p>
           <p>Some phones, iPhones included, don’t tell web apps which connection they’re using. Look for the Wi-Fi sign at the top of your screen.</p>
         </div>
-        <p className="download-heading">Before you start</p>
+        <p className={DOWNLOAD_HEADING}>Before you start</p>
         <ol className="numbered download-steps" aria-label="Before you start">
           {BEFORE.map(([title, detail], i) => (
             <li key={title}>
@@ -93,8 +100,8 @@ function Progress({ device, info, saved }: { device: Device; info: AreaInfo; sav
   // Waiting its turn, or for something to pass: it carries on by itself.
   const waiting = !!job && !running && !failed && state !== "done" && state !== "full" && state !== "paused" && lineAction(job) !== "carryOn"
   return (
-    <motion.div className="download" {...appear}>
-      <h3 className="download-title" role="status">
+    <motion.div className="mt-6" {...appear}>
+      <h3 className={TITLE} role="status">
         {failed ? (
           <>
             Connection <span className="serif-half">lost</span>
@@ -109,10 +116,10 @@ function Progress({ device, info, saved }: { device: Device; info: AreaInfo; sav
           </>
         )}
       </h3>
-      <p className="download-name">{info.name}</p>
-      <p className="download-about">{failed || (!running && stored > 0) ? `${MB(stored)} of ${MB(info.bytes)}. What you have is safe.` : info.about}</p>
+      <p className={DOWNLOAD_NAME}>{info.name}</p>
+      <p className={DOWNLOAD_ABOUT}>{failed || (!running && stored > 0) ? `${MB(stored)} of ${MB(info.bytes)}. What you have is safe.` : info.about}</p>
       <Squares done={stored} total={info.bytes} label="Map saved so far" running={running} />
-      <p className={running || waiting ? "download-text" : "download-text warn"}>
+      <p className={`${DOWNLOAD_TEXT}${running || waiting ? "" : " text-red"}`}>
         {running
           ? `Keep the app open. Downloads stop when your ${deviceWord()} locks.`
           : job && waiting
@@ -179,12 +186,12 @@ export function Areas({ device }: { device: Device }) {
   return (
     <section aria-label="Offline maps">
       <TabletMap places={saved.map((a) => ({ lat: (a.bounds[1] + a.bounds[3]) / 2, lon: (a.bounds[0] + a.bounds[2]) / 2, label: a.name }))} label="Map of the saved areas" />
-      <p className="areas-sub">
+      <p className="text-14 leading-[1.4] text-muted">
         {saved.length === 0 ? "No map areas saved." : `${saved.length} ${saved.length === 1 ? "area" : "areas"} saved, ${total >= 1e9 ? `${(total / 1e9).toFixed(1)} GB` : MB(total)}.`} Outside the saved outlines there is no map.
       </p>
 
       {saved.length > 0 && (
-        <ul className="area-rows">
+        <ul className={ROWS}>
           {saved.map((a) => {
             const job = jobs.find((j) => j.id === a.id)
             // A download under way, or waiting to carry on: the manager's own words.
@@ -192,7 +199,7 @@ export function Areas({ device }: { device: Device }) {
             const progress = job?.progress
             const carry = !a.complete && (!job || job.state === "paused" || job.state === "failed" || job.state === "full" || lineAction(job) === "carryOn")
             return (
-              <li key={a.id} className="area-row">
+              <li key={a.id} className={ROW}>
                 <span>
                   <span className="row-name">{a.name}</span>
                   <span className={isUsable(a) || (live && job.state !== "failed" && job.state !== "full") ? "row-sub" : "row-sub warn"}>
@@ -213,7 +220,7 @@ export function Areas({ device }: { device: Device }) {
                             : `Not finished, ${MB(progress?.stored ?? a.stored)} of ${MB(a.bytes)}`}
                   </span>
                 </span>
-                <span className="area-row-buttons">
+                <span className="flex flex-none flex-wrap justify-end gap-2">
                   {carry && (
                     <button
                       className="outline-button"
@@ -261,10 +268,10 @@ export function Areas({ device }: { device: Device }) {
         </p>
       )}
       {Array.isArray(catalogue) && !info && (
-        <ul className="area-rows" aria-label="Areas to save">
+        <ul className={ROWS} aria-label="Areas to save">
           {catalogue.map((a) => (
             <li key={a.id}>
-              <button type="button" className="area-row pick" onClick={() => setPicked(a.id)}>
+              <button type="button" className={`${ROW} cursor-pointer`} onClick={() => setPicked(a.id)}>
                 <span>
                   <span className="row-name">{a.name}</span>
                   <span className="row-sub">

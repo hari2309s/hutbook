@@ -28,6 +28,18 @@ const TWO_COLUMNS: ReadonlySet<Screen> = new Set<Screen>([
   "sync", "file", "card", "battery", "climb", "book", "test", "list", "account", "login",
 ])
 
+/** The fade at the top of every screen, behind everything. Its class name
+ *  stays for the screens that change it (styles.css). */
+const FADE =
+  "top-fade absolute z-0 top-0 inset-x-0 h-[calc(230px+env(safe-area-inset-top))] bg-[linear-gradient(var(--fade-start),var(--fade-mid)_55%,var(--page))] pointer-events-none tablet:left-(--side) tablet:h-[calc(360px+env(safe-area-inset-top))]"
+
+/** The square back button, or the name, top left. */
+const TOP_BAR =
+  "top-bar absolute z-2 top-[calc(20px+env(safe-area-inset-top))] inset-x-4 h-touch flex items-center justify-between pointer-events-none *:pointer-events-auto tablet:left-[calc(var(--side)+var(--gutter)-2px)] tablet:right-(--gutter) tablet:top-[calc(24px+env(safe-area-inset-top))]"
+
+/** The name. A tablet lying down hides it outside first run (styles.css). */
+const WORDMARK = "wordmark ml-1 pt-0.5 text-19 font-bold tracking-[-0.02em] text-ink no-underline"
+
 /** Each screen keeps its own place when you come back to it. */
 function useScrollPerScreen(screen: Screen) {
   const positions = useRef(new Map<Screen, number>())
@@ -109,9 +121,9 @@ export function App() {
   if (lock.locked) {
     return (
       <div className="app first-run">
-        <div className="top-fade" aria-hidden="true" />
-        <div className="top-bar">
-          <span className="wordmark">{APP_NAME}</span>
+        <div className={FADE} aria-hidden="true" />
+        <div className={TOP_BAR}>
+          <span className={WORDMARK}>{APP_NAME}</span>
         </div>
         <main className="page">
           {opening.state === "open" ? <opening.value.ui.LockScreen slot={deviceSlot()} device={opening.value.device} /> : (failed || <Opening />)}
@@ -123,8 +135,8 @@ export function App() {
   return (
     // The screen's name lets the tablet layouts pick a shape per screen.
     <div ref={frame} className={`app${firstRun ? " first-run" : ""}${TWO_COLUMNS.has(screen) ? " two-columns" : ""}`} data-screen={screen}>
-      <div className="top-fade" aria-hidden="true" />
-      <div className="top-bar">
+      <div className={FADE} aria-hidden="true" />
+      <div className={TOP_BAR}>
         {back ? (
           <a className="icon-button" href={back.href} aria-label={back.label}>
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
@@ -132,7 +144,7 @@ export function App() {
             </svg>
           </a>
         ) : (
-          <a className="wordmark" href={firstRun ? undefined : hrefFor("trips")}>
+          <a className={WORDMARK} href={firstRun ? undefined : hrefFor("trips")}>
             {APP_NAME}
           </a>
         )}
@@ -143,7 +155,10 @@ export function App() {
             and the map downloads (D37), so they sit on top of each other and
             move smoothly as they come and go. Never on the lock screen: trip
             names don't show there. */}
-        <div ref={notices} className="frame-notices">
+        <div
+          ref={notices}
+          className="frame-notices fixed z-4 inset-x-0 bottom-[calc(16px+60px+10px+env(safe-area-inset-bottom))] w-[calc(100%-32px)] max-w-[448px] mx-auto flex flex-col gap-2 pointer-events-none tablet:left-(--side) tablet:bottom-[calc(24px+env(safe-area-inset-bottom))]"
+        >
           {opening.state === "open" && !firstRun && screen !== "emergency" && <opening.value.ui.GivenNotices device={opening.value.device} />}
           <LayoutGroup>
             <UpdateBanner />

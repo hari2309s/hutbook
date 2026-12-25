@@ -45,7 +45,7 @@ export function NameField({ f, set }: { f: TripFields; set: (f: TripFields) => v
         placeholder={f.place.trim().split(",")[0] || "Summer in the Alps"}
         onChange={(e) => set({ ...f, name: e.target.value })}
       />
-      <span className="hint field-hint">Leave it empty to call it after the place.</span>
+      <span className="hint field-hint in-[.new-trip]:mb-[10px]">Leave it empty to call it after the place.</span>
     </label>
   )
 }
@@ -85,13 +85,13 @@ export function checkFields(f: TripFields): { error: string } | { dates: { start
 /** "When": the first and last day, side by side under one label. */
 export function DateFields({ f, set }: { f: TripFields; set: (f: TripFields) => void }) {
   return (
-    <div className="field when-field" role="group" aria-labelledby="when-label">
+    <div className="field in-[.new-trip]:mt-[13px]" role="group" aria-labelledby="when-label">
       <span className="field-label" id="when-label">
         When
       </span>
-      <div className="date-pair">
+      <div className="date-pair grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
         <input className="input" type="date" aria-label="First day" value={f.start} onChange={(e) => set({ ...f, start: e.target.value })} />
-        <span className="date-to" aria-hidden="true">
+        <span className="text-muted text-15" aria-hidden="true">
           to
         </span>
         <input className="input" type="date" aria-label="Last day" value={f.end} min={f.start || undefined} onChange={(e) => set({ ...f, end: e.target.value })} />
@@ -103,9 +103,9 @@ export function DateFields({ f, set }: { f: TripFields; set: (f: TripFields) => 
 export function KindChoices({ f, set }: { f: TripFields; set: (f: TripFields) => void }) {
   const toggle = (k: TripKind) => set({ ...f, kinds: f.kinds.includes(k) ? f.kinds.filter((x) => x !== k) : [...f.kinds, k] })
   return (
-    <fieldset className="kinds">
-      <legend className="kinds-title">What kind of trip is it?</legend>
-      <p className="kinds-sub">Pick any that fit. Each one adds its tools.</p>
+    <fieldset className="mt-6 mx-0 mb-0 p-0 border-0 in-[.new-trip]:mt-[21px]">
+      <legend className="p-0 text-20 leading-[1.35]">What kind of trip is it?</legend>
+      <p className="text-muted text-14 leading-[1.35]">Pick any that fit. Each one adds its tools.</p>
       <div className="kinds-list">
         {TRIP_KINDS.map((k) => (
           <button key={k} type="button" role="checkbox" aria-checked={f.kinds.includes(k)} className="tick-row" onClick={() => toggle(k)}>
@@ -117,7 +117,7 @@ export function KindChoices({ f, set }: { f: TripFields; set: (f: TripFields) =>
           </button>
         ))}
       </div>
-      <p className="kinds-sum" aria-live="polite">
+      <p className="mt-[13px] text-muted text-14 leading-[1.35]" aria-live="polite">
         {f.kinds.length === 0 ? "Nothing chosen: you get a plain plan" : `${f.kinds.length} ${f.kinds.length === 1 ? "kind" : "kinds"} chosen`}. You can change this at any time.
       </p>
     </fieldset>

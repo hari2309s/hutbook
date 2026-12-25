@@ -22,7 +22,7 @@ export function QrCode({ code, label }: { code: string; label: string }) {
   return (
     <svg
       role="img"
-      className="qr"
+      className="mx-auto mt-3.5 mb-0 block rounded border border-field-edge"
       aria-label={label}
       data-qr-version={matrix.version}
       width={size}

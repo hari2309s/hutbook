@@ -83,17 +83,17 @@ function Battery({ plan }: { plan?: PlanDoc }) {
   }
 
   return (
-    <motion.section aria-label="Battery plan" className="battery" {...appear}>
-      <div className="battery-top">
+    <motion.section aria-label="Battery plan" className="battery flex flex-col flex-1" {...appear}>
+      <div className="battery-top flex items-start justify-between gap-3">
         <Headline text={`${level}%|now`} />
         {!phone && (
-          <span className="battery-steps">
-            <button type="button" className="battery-step" aria-label="Lower by 5 percent" disabled={typed <= 0} onClick={() => step(-5)}>
+          <span className="flex flex-none gap-2 mt-1.5">
+            <button type="button" className={STEP} aria-label="Lower by 5 percent" disabled={typed <= 0} onClick={() => step(-5)}>
               <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
                 <path d="M4 11H18" />
               </svg>
             </button>
-            <button type="button" className="battery-step" aria-label="Raise by 5 percent" disabled={typed >= 100} onClick={() => step(5)}>
+            <button type="button" className={STEP} aria-label="Raise by 5 percent" disabled={typed >= 100} onClick={() => step(5)}>
               <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
                 <path d="M4 11H18M11 4V18" />
               </svg>
@@ -101,19 +101,19 @@ function Battery({ plan }: { plan?: PlanDoc }) {
           </span>
         )}
       </div>
-      <p className="battery-ask" aria-live="polite">
+      <p className="text-muted text-15 leading-[1.4]" aria-live="polite">
         {phone ? (phone.charging ? `Battery plan. Your ${deviceWord()} is charging now.` : `Battery plan. Read from this ${deviceWord()} just now.`) : `Battery plan. Set what your ${deviceWord()} says now.`}
       </p>
 
       {!phone && !lastNoted ? (
         <>
-          <p className="battery-verdict">No estimate yet</p>
-          <p className="battery-why">Set the level your {deviceWord()} shows and note it. Note it again in a few hours, and the plan can work out how fast it goes down.</p>
+          <p className={`${VERDICT} text-ink`}>No estimate yet</p>
+          <p className={WHY}>Set the level your {deviceWord()} shows and note it. Note it again in a few hours, and the plan can work out how fast it goes down.</p>
         </>
       ) : !drain ? (
         <>
-          <p className="battery-verdict">No estimate yet</p>
-          <p className="battery-why">
+          <p className={`${VERDICT} text-ink`}>No estimate yet</p>
+          <p className={WHY}>
             {phone
               ? "It needs a few hours of readings first. The app notes the battery each time you open it."
               : "Note the level now, and again in a few hours. Then the plan can work out how fast it goes down."}
@@ -121,35 +121,36 @@ function Battery({ plan }: { plan?: PlanDoc }) {
         </>
       ) : !plan || evenings.length === 0 ? (
         <>
-          <p className="battery-verdict">About {Math.max(1, Math.round(drain.perHour * 10) / 10)}% an hour</p>
-          <p className="battery-why">
+          <p className={`${VERDICT} text-ink`}>About {Math.max(1, Math.round(drain.perHour * 10) / 10)}% an hour</p>
+          <p className={WHY}>
             At that rate, about {Math.round((base?.level ?? level) / drain.perHour)} hours left. Open a trip’s battery plan to see each evening.
           </p>
         </>
       ) : (
         <>
-          <p className={enough ? "battery-verdict" : "battery-verdict warn"}>
+          <p className={`${VERDICT} ${enough ? "text-ink" : "text-red"}`}>
             {enough ? "Enough" : "Not enough"} to reach {end ?? "the end of the trip"}
           </p>
-          <p className="battery-why">
+          <p className={WHY}>
             {enough
               ? `About ${last!.level}% left on the evening of ${formatDay(last!.day)}.`
               : `Below 10% by the evening of ${formatDay(flat!.day)}. Charge it, or try stretch mode.`}
           </p>
-          <p className="battery-label">
+          <p className="mt-2 text-muted text-14">
             Battery left each evening{!phone && lastNoted ? `, from the ${lastNoted.level}% you noted ${notedWhen(lastNoted.at)}` : ""}
           </p>
-          <ol className="battery-days" style={{ gridTemplateColumns: `repeat(${Math.min(evenings.length, 7)}, minmax(0, 1fr))` }}>
+          <ol className="grid mt-4 mb-0 pt-3 pb-2 px-0 border-y border-line-soft list-none" style={{ gridTemplateColumns: `repeat(${Math.min(evenings.length, 7)}, minmax(0, 1fr))` }}>
             {evenings.slice(0, 7).map((e, n) => (
-              <motion.li key={e.day} className={e.level < 10 ? "battery-day low" : "battery-day"} {...stagger(n)}>
-                <span className="battery-day-name">
+              <motion.li key={e.day} className="flex flex-col items-center leading-none border-line-soft not-first:border-l" {...stagger(n)}>
+                <span className="mt-[5px] text-muted text-14 whitespace-nowrap">
                   {formatWeekday(e.day)} {formatDayNumber(e.day)}
                 </span>
-                <span className="battery-day-level">{e.level}%</span>
+                {/* Below 10% in red. */}
+                <span className={`-order-1 font-serif text-[23px] font-light ${e.level < 10 ? "text-red" : "text-figure"}`}>{e.level}%</span>
               </motion.li>
             ))}
           </ol>
-          {evenings.length > 7 && <p className="battery-more">And {evenings.length - 7} more evenings after these.</p>}
+          {evenings.length > 7 && <p className="mt-1.5 text-muted text-15">And {evenings.length - 7} more evenings after these.</p>}
         </>
       )}
 
@@ -174,15 +175,15 @@ function Battery({ plan }: { plan?: PlanDoc }) {
         </label>
       </div>
 
-      <p className="battery-beacon">Your beacon has its own battery. Check it separately, and never rely on this {deviceWord()} for help.</p>
-      <p className="battery-note">
+      <p className="mt-3.5 text-ink text-15 leading-[1.4]">Your beacon has its own battery. Check it separately, and never rely on this {deviceWord()} for help.</p>
+      <p className="mt-2.5 text-muted text-14 leading-[1.4]">
         {phone
           ? `An estimate from this ${deviceWord()}’s own readings over the last few days.`
           : "An estimate from the levels you note. iPhones don’t tell web apps their battery level, so we ask you."}
       </p>
 
       {!phone && (
-        <div className="battery-end">
+        <div className="mt-auto pt-6">
           <button type="button" className="button" disabled={noted} onClick={() => (noteReading({ level: typed, charging: false }, "you"), setNoted(true))}>
             {noted ? `Noted ${typed}%` : "Note this level"}
           </button>
@@ -191,6 +192,15 @@ function Battery({ plan }: { plan?: PlanDoc }) {
     </motion.section>
   )
 }
+
+/** The minus and plus beside the level. */
+const STEP = "grid place-items-center w-13 h-13 border border-line rounded bg-light text-ink cursor-pointer disabled:opacity-40"
+
+/** The verdict, in big light words. Add its colour: ink, or red when it isn't enough. */
+const VERDICT = "mt-[18px] text-[23px] font-light leading-page"
+
+/** Why, under the verdict. */
+const WHY = "mt-1 text-ink text-15 leading-[1.4]"
 
 /** The stretch line, with a measured figure once there is one for both modes. */
 function stretchWords(on?: number, off?: number): string {

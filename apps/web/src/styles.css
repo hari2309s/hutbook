@@ -117,52 +117,65 @@
   --fade-mid: #140e0b;
 }
 
-* {
-  box-sizing: border-box;
-}
+/* ---------------------------------------------------------------- base */
 
-html {
-  /* Keep anything scrolled into view clear of the menu. */
-  scroll-padding-top: calc(16px + env(safe-area-inset-top));
-  scroll-padding-bottom: calc(var(--nav) + 8px + env(safe-area-inset-bottom));
-}
+/* The app's own small reset, standing in for Tailwind's preflight. In the
+   base layer, so every utility beats it, and so does every rule below that
+   is not in a layer. */
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
 
-body {
-  margin: 0;
-}
+  html {
+    /* Keep anything scrolled into view clear of the menu. */
+    scroll-padding-top: calc(16px + env(safe-area-inset-top));
+    scroll-padding-bottom: calc(var(--nav) + 8px + env(safe-area-inset-bottom));
+  }
 
-a {
-  color: var(--ink);
-}
+  body {
+    margin: 0;
+  }
 
-button,
-input,
-textarea {
-  font: inherit;
-  color: inherit;
-}
+  a {
+    color: var(--ink);
+  }
 
-button {
-  -webkit-appearance: none;
-  appearance: none;
-}
+  button,
+  input,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
 
-:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
+  button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
 
-p {
-  margin: 0;
-}
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
 
-code {
-  font-family: var(--mono);
-  font-size: 15px;
-}
+  /* Focus moves to the headline on a new screen, for screen readers: no ring. */
+  h1[tabindex="-1"]:focus,
+  h1[tabindex="-1"]:focus-visible {
+    outline: none;
+  }
 
-[hidden] {
-  display: none !important;
+  p {
+    margin: 0;
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: 15px;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
 }
 
 /* ---------------------------------------------------------------- frame */
@@ -174,45 +187,9 @@ code {
   min-height: 100vh;
 }
 
-/* The fade at the top of every screen, behind everything. */
-.top-fade {
-  position: absolute;
-  z-index: 0;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: calc(230px + env(safe-area-inset-top));
-  background: linear-gradient(var(--fade-start), var(--fade-mid) 55%, var(--page));
-  pointer-events: none;
-}
-
-/* The square back button, or the name, top left. */
-.top-bar {
-  position: absolute;
-  z-index: 2;
-  top: calc(20px + env(safe-area-inset-top));
-  left: 16px;
-  right: 16px;
-  height: var(--touch);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  pointer-events: none;
-}
-
-.top-bar > * {
-  pointer-events: auto;
-}
-
-.wordmark {
-  margin-left: 4px;
-  padding-top: 2px;
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-  text-decoration: none;
-}
+/* The fade (.top-fade), the top bar (.top-bar) and the name (.wordmark) are
+   Tailwind utilities in App.tsx. Their class names stay for the screens
+   below that change them. */
 
 .icon-button {
   width: var(--touch);
@@ -244,12 +221,6 @@ code {
   letter-spacing: -0.03em;
   color: var(--ink);
   overflow-wrap: break-word;
-}
-
-/* Focus moves to the headline on a new screen, for screen readers: no ring. */
-h1[tabindex="-1"]:focus,
-h1[tabindex="-1"]:focus-visible {
-  outline: none;
 }
 
 /* Longer headlines are set smaller, as in the designs. */
@@ -301,90 +272,7 @@ h1[tabindex="-1"]:focus-visible {
   color: var(--figure);
 }
 
-.bottom-nav {
-  position: fixed;
-  z-index: 3;
-  left: 0;
-  right: 0;
-  bottom: calc(16px + env(safe-area-inset-bottom));
-  width: calc(100% - 32px);
-  max-width: 448px;
-  margin: 0 auto;
-  height: 60px;
-  padding: 0 6px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: var(--menu);
-  border: 1px solid var(--line);
-  /* The bottom menu is the one box with 6 px corners. */
-  border-radius: 6px;
-}
-
-.nav-item {
-  position: relative;
-  /* Shrinks on a narrow phone instead of running out of the menu. */
-  flex: 0 1 auto;
-  min-width: var(--touch);
-  height: 46px;
-  padding: var(--nudge) 13px 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius);
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 400;
-  text-decoration: none;
-  text-underline-offset: 5px;
-}
-
-.nav-item:last-child {
-  padding: var(--nudge) 10px 0;
-}
-
-.nav-item.here .nav-word {
-  text-decoration: underline;
-  text-underline-offset: 5px;
-}
-
-.nav-word {
-  position: relative;
-}
-
-/* The highlight slides to the tab you're on. */
-.nav-mark {
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius);
-  background: var(--highlight);
-}
-
-.nav-add {
-  flex: none;
-  width: 48px;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: var(--radius);
-  background: var(--action);
-  color: var(--on-action);
-  cursor: pointer;
-}
-
-/* A phone 320 px wide: less room around each word, so all five fit. */
-@media (max-width: 359px) {
-  .bottom-nav {
-    padding: 0 4px;
-  }
-
-  .nav-item,
-  .nav-item:last-child {
-    padding: var(--nudge) 6px 0;
-  }
-}
+/* The bottom menu (.bottom-nav) is Tailwind utilities in BottomNav.tsx. */
 
 /* ---------------------------------------------------------------- type */
 
@@ -585,6 +473,7 @@ h1[tabindex="-1"]:focus-visible {
   min-height: 48px;
 }
 
+/* Shared: the Sync test list's add form still uses it (ListView.tsx). */
 .add-form {
   margin-top: 20px;
 }
@@ -632,29 +521,6 @@ h1[tabindex="-1"]:focus-visible {
 
 /* ---------------------------------------------------------------- list rows */
 
-.items {
-  list-style: none;
-  margin: 20px 0 0;
-  padding: 0;
-}
-
-.item {
-  border-top: 1px solid var(--line-soft);
-  background: var(--light);
-}
-
-.item-row {
-  min-height: 54px;
-  display: grid;
-  grid-template-columns: 38px minmax(0, 1fr) var(--touch) var(--touch);
-  align-items: center;
-}
-
-.check {
-  display: contents;
-  cursor: pointer;
-}
-
 .tick {
   position: relative;
   width: 38px;
@@ -680,25 +546,6 @@ h1[tabindex="-1"]:focus-visible {
   border-radius: 4px;
 }
 
-.item-text {
-  padding: 10px 0 6px;
-  font-size: 17px;
-  font-weight: 400;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-
-.handle {
-  width: var(--touch);
-  height: var(--touch);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--muted);
-  cursor: grab;
-  touch-action: none;
-}
-
 .more {
   width: var(--touch);
   height: var(--touch);
@@ -715,17 +562,6 @@ h1[tabindex="-1"]:focus-visible {
 .more[aria-expanded="true"] {
   background: var(--light);
   color: var(--ink);
-}
-
-.item-actions {
-  overflow: hidden;
-}
-
-.item-actions-inner {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 2px 0 14px 38px;
 }
 
 .saving {
@@ -841,29 +677,6 @@ h1[tabindex="-1"]:focus-visible {
 
 /* ---------------------------------------------------------------- sync */
 
-.qr {
-  display: block;
-  margin: 14px auto 0;
-  border: 1px solid var(--field-edge);
-  border-radius: var(--radius);
-}
-
-.status-row {
-  min-height: 64px;
-  display: grid;
-  grid-template-columns: 38px minmax(0, 1fr);
-  align-items: center;
-  margin-top: 24px;
-  border-top: 1px solid var(--line-soft);
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.status-row p {
-  padding-top: var(--nudge);
-  font-size: 17px;
-  font-weight: 400;
-}
-
 /* Warnings: red words, no box (D31). */
 .alert {
   margin-top: 12px;
@@ -912,52 +725,6 @@ h1[tabindex="-1"]:focus-visible {
   margin: 0 0 16px;
 }
 
-/* "Sam gave you Lofoten." (D36), above the update notice. The room below
-   each screen is measured with the other notices (`--notice-room`). */
-.given-notices {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-/* The code and its button stay together. On a wide screen Sync flows into two
-   columns, and WebKit split an opening fallback between them: the button went
-   to the top of the other column, and each new layout (a hover was enough)
-   moved it back and forth, so a tap could land on the empty box it left. */
-.fallback {
-  margin-top: 8px;
-  break-inside: avoid;
-}
-
-.fallback summary {
-  min-height: var(--touch);
-  display: flex;
-  align-items: center;
-  padding-top: var(--nudge);
-  color: var(--muted);
-  font-weight: 400;
-  cursor: pointer;
-}
-
-.fallback .field {
-  margin-top: 4px;
-}
-
-.scanner {
-  margin-top: 12px;
-}
-
-.scanner video {
-  display: block;
-  width: 216px;
-  height: 216px;
-  margin: 0 auto 8px;
-  object-fit: cover;
-  border: 1px solid var(--field-edge);
-  border-radius: var(--radius);
-  background: var(--ink);
-}
-
 /* ---------------------------------------------------------------- opening */
 
 /* Design 07: the headline low in a taller fade, and the trips table
@@ -983,81 +750,7 @@ h1[tabindex="-1"]:focus-visible {
   font-size: 42px;
 }
 
-.opening-sub {
-  margin-top: 6px;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.opening-rows {
-  margin-top: 14px;
-}
-
-.skeleton-row {
-  height: 76px;
-  display: grid;
-  grid-template-columns: 62px 1fr;
-  gap: 38px;
-  align-items: center;
-  border-top: 1px solid var(--line-soft);
-}
-
-.skeleton-date {
-  width: 62px;
-  height: 40px;
-  border-radius: var(--radius);
-  background: var(--bone);
-}
-
-.skeleton-text {
-  display: grid;
-  gap: 10px;
-}
-
-.bone {
-  max-width: 100%;
-}
-
-.bone {
-  display: block;
-  border-radius: var(--radius);
-  background: var(--bone);
-}
-
 /* ---------------------------------------------------------------- test page */
-
-.attempt {
-  margin-top: 12px;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
-
-.attempt h4 {
-  margin: 0 0 8px;
-  font-size: 17px;
-}
-
-.attempt ol {
-  margin: 0;
-  padding-left: 20px;
-}
-
-.attempt dl {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 4px 12px;
-  margin: 12px 0 0;
-  font-size: 15px;
-}
-
-.attempt dt {
-  color: var(--muted);
-}
-
-.attempt dd {
-  margin: 0;
-}
 
 .status {
   margin-top: 8px;
@@ -1074,32 +767,11 @@ h1[tabindex="-1"]:focus-visible {
   font-weight: 400;
 }
 
-.report {
-  margin: 12px 0 0;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--light);
-  font-family: var(--mono);
-  font-size: 14px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  user-select: all;
-}
-
 .button-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   margin-top: 16px;
-}
-
-.copy-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 8px;
-  font-size: 15px;
 }
 
 /* ---------------------------------------------------------------- spacing helpers */
@@ -1108,35 +780,13 @@ h1[tabindex="-1"]:focus-visible {
   margin-top: 20px;
 }
 
-.after-step {
-  margin-top: 12px;
-}
-
-.after-field {
-  margin-top: 8px;
-}
-
 .subtitle.first {
   margin-top: 0;
-}
-
-.clip {
-  overflow: hidden;
-}
-
-.scanner-hint {
-  color: var(--muted);
-  text-align: center;
 }
 
 .error-text {
   color: var(--red);
   font-weight: 400;
-}
-
-.step-time {
-  color: var(--muted);
-  font-size: 14px;
 }
 
 /* ---------------------------------------------------------------- install (design/31-Install) */
@@ -1292,51 +942,15 @@ h1[tabindex="-1"]:focus-visible {
   font-weight: 400;
 }
 
-.date-pair {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-}
-
+/* The date boxes are .input, so this beats its padding and size. */
 .date-pair .input {
   padding: var(--nudge) 10px 0;
   font-size: 17px;
 }
 
-.date-to {
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.kinds {
-  margin: 24px 0 0;
-  padding: 0;
-  border: 0;
-}
-
-.kinds-title {
-  padding: 0;
-  font-size: 20px;
-  line-height: 1.35;
-}
-
-.kinds-sub {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.35;
-}
-
 .kinds-list {
   margin-top: 12px;
   border-bottom: 1px solid var(--line-soft);
-}
-
-.kinds-sum {
-  margin-top: 13px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.35;
 }
 
 .row.choice {
@@ -1465,78 +1079,10 @@ h1[tabindex="-1"]:focus-visible {
   font-weight: 400;
 }
 
-.trip-details {
-  margin-top: 24px;
-}
-
-/* A summary isn't a button: give it the same centred label as "Save or share this trip". */
-.trip-details > summary {
-  list-style: none;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  user-select: none;
-}
-
+/* Change trip details (TripView.tsx): open, its summary beats .outline-button. */
 .trip-details[open] > summary {
   border-color: var(--line);
   color: var(--muted);
-}
-
-.trip-details > summary::-webkit-details-marker {
-  display: none;
-}
-
-.trip-details form {
-  margin-top: 16px;
-}
-
-.day-title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.plan-items {
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.plan-item {
-  border-top: 1px solid var(--line-soft);
-}
-
-.plan-item:last-child {
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.plan-item-row {
-  min-height: 60px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 0;
-}
-
-.plan-item-main {
-  flex: 1;
-  min-width: 0;
-}
-
-.plan-item-text {
-  display: block;
-  font-size: 17px;
-  font-weight: 400;
-  overflow-wrap: anywhere;
-}
-
-.plan-item-meta {
-  display: block;
-  color: var(--muted);
-  font-size: 15px;
 }
 
 .item-tools {
@@ -1558,39 +1104,19 @@ h1[tabindex="-1"]:focus-visible {
   min-height: var(--touch);
 }
 
-.kind-pick {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 10px 0 12px;
-}
-
+/* The day's kind chips (DayView.tsx): button { font; color } is unlayered
+   and beats a utility. */
 .kind-chip {
-  min-height: var(--touch);
-  padding: var(--nudge) 14px 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--light);
-  color: var(--ink);
-  font: inherit;
   font-size: 15px;
-  cursor: pointer;
 }
 
 .kind-chip[aria-pressed="true"] {
-  border-color: var(--action);
-  background: var(--action);
   color: var(--on-action);
-  font-weight: 400;
 }
 
 .trip-row,
 .day-card {
   font-weight: 400;
-}
-
-.trip-share {
-  margin-top: 24px;
 }
 
 .outline-button.wide {
@@ -1599,64 +1125,9 @@ h1[tabindex="-1"]:focus-visible {
 
 /* ---------------------------------------------------------------- places */
 
-.suggestions {
-  margin-top: 6px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--light);
-}
-
-.suggestions ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.suggestion {
-  width: 100%;
-  min-height: 52px;
-  display: block;
-  padding: 8px 14px 6px;
-  border: 0;
-  border-bottom: 1px solid var(--line-soft);
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.suggestion:active {
-  background: var(--light);
-}
-
-/* The suggestion the arrow keys are on. */
-.suggestion[aria-selected="true"] {
-  background: var(--highlight);
-}
-
-.suggestion-name {
-  display: block;
-  font-size: 17px;
-  font-weight: 400;
-}
-
-.suggestion-detail {
-  display: block;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.suggestions-note {
-  margin: 0;
-  padding: 8px 14px;
-  color: var(--muted);
-  font-size: 14px;
-}
-
+/* Beats .hint's margin. The rest is in PlaceInput.tsx. */
 .place-picked {
   margin-top: 6px;
-  font-size: 14px;
 }
 
 /* ---------------------------------------------------------------- setup */
@@ -1714,57 +1185,6 @@ h1[tabindex="-1"]:focus-visible {
   font-size: 16px;
 }
 
-.ticket-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: var(--touch);
-  min-height: var(--touch);
-  margin-top: 2px;
-  padding-top: var(--nudge);
-  color: var(--muted);
-  font-size: 15px;
-  font-weight: 400;
-}
-
-.ticket {
-  margin-top: 16px;
-}
-
-.ticket-image {
-  display: block;
-  width: 100%;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--light);
-  cursor: zoom-in;
-}
-
-.ticket-image img {
-  display: block;
-  width: 100%;
-  max-height: 260px;
-  object-fit: contain;
-}
-
-/* Bigger: as wide as the screen and as tall as it needs, on white, for a scanner. */
-.ticket-image.big {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: 0;
-  cursor: zoom-out;
-}
-
-.ticket-image.big img {
-  max-height: 100%;
-}
-
 .facts {
   margin: 16px 0 0;
 }
@@ -1795,30 +1215,6 @@ h1[tabindex="-1"]:focus-visible {
 /* ---------------------------------------------------------------- maps */
 /* Designs 02, 07, 26 and 30. The map draws only saved, real geography. */
 
-.map {
-  margin: 16px 0 0;
-}
-
-.map-canvas {
-  height: 280px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  overflow: hidden;
-  background: var(--light);
-}
-
-.map-caption {
-  margin-top: 6px;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.map-here {
-  display: grid;
-  gap: 6px;
-  margin-top: 10px;
-}
-
 .map-here .hint {
   margin: 0;
   font-size: 14px;
@@ -1836,13 +1232,6 @@ h1[tabindex="-1"]:focus-visible {
 .no-map a:not(.button) {
   color: var(--muted);
   font-weight: 400;
-}
-
-.areas-sub {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.4;
 }
 
 .area-row .row-name {
@@ -1864,37 +1253,6 @@ h1[tabindex="-1"]:focus-visible {
   font-size: 15px;
 }
 
-.area-rows {
-  margin: 16px 0 0;
-  border-top: 1px solid var(--line-soft);
-  padding: 0;
-  list-style: none;
-}
-
-.area-row {
-  width: 100%;
-  min-height: 64px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 0;
-  border: 0;
-  border-bottom: 1px solid var(--line-soft);
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  text-align: left;
-}
-
-.area-row.pick {
-  cursor: pointer;
-}
-
-.download {
-  margin-top: 24px;
-}
-
 .download-count {
   margin: 16px 0 8px;
   font-size: 30px;
@@ -1914,27 +1272,8 @@ h1[tabindex="-1"]:focus-visible {
   background: var(--action);
 }
 
-/* The offer to save a trip's map: one even gap between every part, and a
-   little more above the button so it reads as the end of the box. */
-.map-offer {
-  display: grid;
-  gap: 8px;
-  line-height: 1.4;
-}
-
-.map-offer > * {
-  margin: 0;
-}
-
-.map-offer-lead {
-  color: var(--ink);
-  font-weight: 400;
-}
-
-.map-offer .bar {
-  margin: 4px 0;
-}
-
+/* The offer to save a trip's map: a little more above the button so it reads
+   as the end of the box. */
 .map-offer .button,
 .map-offer .outline-button {
   width: 100%;
@@ -1942,28 +1281,6 @@ h1[tabindex="-1"]:focus-visible {
 }
 
 /* ---------------------------------------------------------------- offline check (design 06) */
-
-.offline-check {
-  margin-top: 32px;
-}
-
-.offline-status {
-  margin: 0;
-  color: var(--ink);
-  font-size: 17px;
-  font-weight: 400;
-  line-height: 1.35;
-}
-
-.offline-status.warn {
-  color: var(--red);
-}
-
-.offline-sub {
-  margin: 2px 0 0;
-  color: var(--muted);
-  font-size: 14px;
-}
 
 .check-lines {
   margin: 12px 0 0;
@@ -2003,10 +1320,6 @@ h1[tabindex="-1"]:focus-visible {
 
 .check-link .row-name {
   color: var(--muted);
-}
-
-.offline-check .button {
-  margin-top: 16px;
 }
 
 /* ---------------------------------------------------------------- emergency (design 15, draft) */
@@ -2212,110 +1525,15 @@ h1[tabindex="-1"]:focus-visible {
   line-height: 1.25;
 }
 
-/* 03: planned time on the left, each item in its own box. */
-.plan-item,
-.plan-item:last-child {
-  border: 0;
-}
-
-.plan-item-row {
-  display: grid;
-  grid-template-columns: 50px minmax(0, 1fr) var(--touch);
-  gap: 6px;
-  min-height: 0;
-  padding: 4px 0;
-}
-
-.plan-item-time {
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.plan-item-box {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 48px;
-  padding: 6px 12px 4px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--light);
-}
-
-.plan-item-box.mine {
-  border-color: var(--line);
-}
-
-.plan-item-box.ticket {
-  background: var(--soft-clay);
-}
-
-.plan-item-box .plan-item-text {
-  font-size: 16px;
-}
-
-.plan-item-who {
-  flex: none;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.plan-item-box.mine .plan-item-who {
-  color: var(--muted);
-}
-
-.plan-item-box .ticket-link {
-  flex: none;
-}
-
 /* Here (designs 38 to 40) */
 .here .position-big {
   margin: 0;
-}
-
-.here-map {
-  margin: calc(-74px - env(safe-area-inset-top)) calc(-1 * var(--gutter)) 16px;
 }
 
 .here-map .map-canvas {
   height: calc(390px + env(safe-area-inset-top));
   border: 0;
   border-radius: 0;
-}
-
-.here-sub {
-  margin: 0 0 4px;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.4;
-}
-
-.here-line {
-  margin: 0 0 4px;
-  color: var(--ink);
-  font-size: 15px;
-  line-height: 1.4;
-}
-
-.here-line.warn {
-  color: var(--red);
-  font-size: 16px;
-}
-
-.here-line a {
-  color: var(--ink);
-}
-
-.here-actions {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  gap: 8px;
-  margin-top: 20px;
-}
-
-.here-actions .button:only-child {
-  grid-column: 1 / -1;
 }
 
 .here-find {
@@ -2341,26 +1559,8 @@ h1[tabindex="-1"]:focus-visible {
   line-height: 1.4;
 }
 
-.here-last-when {
-  display: block;
-  color: var(--muted);
-  font-size: 14px;
-}
-
 .here .numbered strong {
   font-weight: 700;
-}
-
-.here-note {
-  margin: 12px 0 0;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.here-end {
-  display: grid;
-  gap: 8px;
-  margin-top: 28px;
 }
 
 .here-end .button-pair {
@@ -2389,36 +1589,6 @@ h1[tabindex="-1"]:focus-visible {
   pointer-events: none;
 }
 
-.overview-canvas {
-  width: 100%;
-  height: 100%;
-}
-
-.overview-source,
-.overview-note {
-  position: absolute;
-  bottom: 8px;
-  color: var(--muted);
-  font-size: 14px;
-  text-shadow: 0 0 3px var(--map-halo), 0 0 3px var(--map-halo);
-  pointer-events: none;
-}
-
-.overview-source {
-  z-index: 1;
-  bottom: 60px;
-  right: 20px;
-  margin: 0;
-  color: var(--ink);
-}
-
-.overview-note {
-  z-index: 1;
-  bottom: 80px;
-  right: 20px;
-  color: var(--ink);
-}
-
 .overview .maplibregl-ctrl-scale {
   margin: 0 0 8px 16px;
   border: 0;
@@ -2434,98 +1604,16 @@ h1[tabindex="-1"]:focus-visible {
   margin-top: 16px;
 }
 
-/* Where am I, on the overview map: top right, like the search button. */
-.overview-locate {
-  position: absolute;
-  z-index: 2;
-  top: calc(20px + env(safe-area-inset-top));
-  right: 20px;
-}
-
+/* Where am I, on a map (top right, like the search button), while it looks:
+   the icon button's own colour would win over a utility. */
 .overview-locate:disabled {
   color: var(--muted);
 }
 
-.overview-status {
-  position: absolute;
-  top: calc(30px + env(safe-area-inset-top));
-  right: 72px;
-  left: 16px;
-  color: var(--ink);
-  font-size: 14px;
-  text-align: right;
-  text-shadow: 0 0 3px var(--map-halo), 0 0 3px var(--map-halo), 0 0 3px var(--map-halo);
-}
-
-/* A map saved on this phone, at the top of a trip (designs 12, 26, 53, 54):
-   laid out like the world map, with no box. Its credit sits inside it, top
-   right under Where am I; your position, bottom left, above the fade. */
-.saved-map-credit,
-.saved-map-status {
-  position: absolute;
-  z-index: 1;
-  margin: 0;
-  color: var(--ink);
-  text-shadow:
-    -1.5px -1.5px 0 var(--map-halo), 0 -1.75px 0 var(--map-halo), 1.5px -1.5px 0 var(--map-halo), 1.75px 0 0 var(--map-halo),
-    1.5px 1.5px 0 var(--map-halo), 0 1.75px 0 var(--map-halo), -1.5px 1.5px 0 var(--map-halo), -1.75px 0 0 var(--map-halo);
-  pointer-events: none;
-}
-
-.saved-map-credit {
-  top: calc(74px + env(safe-area-inset-top));
-  right: 20px;
-  left: 96px;
-  font-size: 14px;
-  line-height: 1.35;
-  text-align: right;
-}
-
-.saved-map-status {
-  bottom: 34px;
-  left: 20px;
-  right: 20px;
-  max-width: 340px;
-  font-size: 14px;
-  line-height: 1.35;
-}
-
 /* ---------------------------------------------------------------- motion */
-
-/* The map offer's parts stack with the same gap as the box itself. */
-.map-offer-part {
-  display: grid;
-  gap: 8px;
-}
-
-.map-offer-part > * {
-  margin: 0;
-}
 
 .title-text {
   display: inline-block;
-}
-
-/* Kind chips: one slate pill slides to the chosen chip. */
-.kind-chip {
-  position: relative;
-  isolation: isolate;
-}
-
-.kind-chip[aria-pressed="true"] {
-  background: var(--light);
-}
-
-.kind-pill {
-  position: absolute;
-  inset: -1px;
-  z-index: -1;
-  border-radius: var(--radius);
-  background: var(--action);
-}
-
-.kind-chip-label {
-  position: relative;
 }
 
 /* Taps answer at once: a small press, and colours that ease. Off with "reduce motion". */
@@ -2534,7 +1622,6 @@ h1[tabindex="-1"]:focus-visible {
   .outline-button,
   .icon-button,
   .text-button,
-  .suggestion,
   .day-chip,
   .day-card,
   .trip-row,
@@ -2555,8 +1642,7 @@ h1[tabindex="-1"]:focus-visible {
   }
 
   .trip-row:active,
-  .row.link:active,
-  .suggestion:active {
+  .row.link:active {
     background-color: var(--light);
   }
 
@@ -2723,139 +1809,20 @@ h1[tabindex="-1"]:focus-visible {
 
 /* ---------------------------------------------------------------- account (D21) */
 
-.account .segmented {
-  margin-top: 20px;
-}
-
-.account-google {
-  width: 100%;
-  margin-top: 16px;
-}
-
-.or-line {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 18px 0 12px;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.or-line::before,
-.or-line::after {
-  content: "";
-  flex: 1;
-  border-top: 1px solid var(--line-soft);
-}
-
-.account-copy {
-  font-size: 17px;
-  font-weight: 400;
-}
-
-.welcome-account {
-  margin-top: 8px;
-}
-
 .stack.tight {
   margin-top: 0;
 }
 
 /* ---------------------------------------------------------------- money (designs 11, 28) */
 
-.money-link {
-  margin-top: 12px;
-}
-
-/* Design 21: what, who paid, and the amount in the serif. */
-.money-table {
-  width: 100%;
-  margin-top: 20px;
-  border-collapse: collapse;
-  font-size: 17px;
-}
-
-.money-table th,
-.money-table td {
-  padding: 17px 0 12px;
-  border-top: 1px solid var(--line-soft);
-  text-align: left;
-  vertical-align: top;
-  line-height: 1.35;
-}
-
-.money-table tbody td:not(.num) {
-  color: var(--muted);
-  font-size: 15px;
-  padding-top: 18px;
-}
-
-.money-table thead th {
-  padding: 0 0 10px;
-  border-bottom: 1.5px solid var(--ink);
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 400;
-}
-
-.money-table tbody th {
-  width: 52%;
-  padding-right: 12px;
-  font-weight: 400;
-}
-
-.money-table tbody th a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.money-table tbody th .row-sub {
-  display: block;
-  font-weight: 400;
-}
-
-.money-table .num {
-  padding-top: 14px;
-  font-family: var(--serif-font);
-  font-size: 28px;
-  font-weight: 300;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  color: var(--figure);
-  text-align: right;
-}
-
-/* The total sits in a highlighted band, a little wider than the rows. */
-.money-table tfoot th,
-.money-table tfoot td {
-  border-top: 0;
-  background: var(--highlight);
-  font-weight: 400;
-}
-
-.money-table tfoot th {
-  padding-left: 8px;
-  border-radius: var(--radius) 0 0 var(--radius);
-}
-
-.money-table tfoot td {
-  padding-right: 8px;
-  border-radius: 0 var(--radius) var(--radius) 0;
-}
-
-.money-table tr.undone th,
-.money-table tr.undone td:last-child {
-  color: var(--muted);
-}
-
-.money-table tr.not-counted td:last-child,
+/* Paid back and changed since you last looked need someone else on the
+   trip, so the screenshot checks can't show them yet: they stay here. So
+   do the amount field (the global input rule would beat a utility's size),
+   paragraphs with margins (the global p rule), and the short tick row
+   (the shared tick row's own rule would win). */
 .money-paid li.not-counted {
   color: var(--muted);
   text-decoration: line-through;
-}
-
-.money-also {
-  margin-top: 6px;
 }
 
 .money-paid li {
@@ -2877,33 +1844,14 @@ h1[tabindex="-1"]:focus-visible {
   font-size: 16px;
 }
 
-.money-rule {
-  margin-top: 28px;
-}
-
 .cost-amount {
-  height: 64px;
-  font-size: 30px;
+  height: 50px;
+  font-size: 26px;
   font-weight: 400;
 }
 
-.cost-people {
-  margin: 24px 0 0;
-  padding: 0;
-  border: 0;
-}
-
-.cost-people legend {
-  padding: 0;
-}
-
-.pick-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
-  gap: 8px;
-  margin-top: 1px;
-}
-
+/* The choices' buttons (the row itself is utilities): the global button
+   rule would beat a utility's size and colour. */
 .pick-row button {
   min-height: 48px;
   padding: var(--nudge) 8px 0;
@@ -2921,31 +1869,6 @@ h1[tabindex="-1"]:focus-visible {
   border-color: var(--day-picked);
   background: var(--day-picked);
   color: var(--on-day-picked);
-}
-
-.cost-sum {
-  margin-top: 14px;
-  font-size: 16px;
-}
-
-.cost-hint {
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.cost-form .field + .field,
-.cost-form .cost-people {
-  margin-top: 12px;
-}
-
-.cost-people + .cost-people {
-  margin-top: 18px;
-}
-
-.cost-amount {
-  height: 50px;
-  font-size: 26px;
 }
 
 .tick-row.short {
@@ -2978,64 +1901,14 @@ h1[tabindex="-1"]:focus-visible {
   font-size: 46px;
 }
 
-.trip-nodates {
-  margin-top: 12px;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-/* Design 12: the trip's days as squares, the weekday above each. */
-.day-strip-row {
-  display: flex;
-  gap: 4px;
-  margin: 14px calc(-1 * var(--gutter)) 0;
-  padding: 0 var(--gutter) 0 22px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.day-strip-row::-webkit-scrollbar {
-  display: none;
-}
-
-.day-strip-day {
-  flex: none;
-  width: 46px;
-  display: grid;
-  justify-items: center;
-}
-
-.day-strip-week {
-  height: 22px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.35;
-}
-
+/* The trip's days and the picked day are in TripView.tsx. */
 .day-square {
-  width: 46px;
-  height: 46px;
-  padding: var(--nudge) 0 0;
-  border: 0;
-  border-radius: var(--radius);
-  background: var(--clay);
   color: var(--on-clay);
   font-size: 17px;
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s;
-}
-
-.day-square span {
-  line-height: 1.2;
 }
 
 .day-square[aria-pressed="true"] {
-  background: var(--day-picked);
   color: var(--on-day-picked);
-}
-
-.day-square[aria-pressed="true"] span:first-child {
-  border-bottom: 1.5px solid currentColor;
 }
 
 /* The finished trip's two pages are one column on a phone. */
@@ -3044,56 +1917,12 @@ h1[tabindex="-1"]:focus-visible {
 }
 
 /* Shown only on a tablet lying down (tablet designs 09, 12 and 24). */
-.story-dates,
-.home-next,
-.day-square-week,
-.day-square-title,
-.day-panel-items {
+.story-dates {
   display: none;
 }
 
-.day-panel {
-  margin-top: 20px;
-  padding-top: 15px;
-  border-top: 1px solid var(--line-soft);
-}
-
-.day-panel-title {
-  margin: 0;
-  font-size: 25px;
-  font-weight: 300;
-  line-height: 1.35;
-}
-
-.day-panel-sub {
-  margin-top: 3px;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.35;
-}
-
-.day-panel-stay {
-  margin-top: 3px;
-  font-size: 15px;
-  line-height: 1.35;
-}
-
 .day-clash {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--touch);
   color: var(--red);
-  font-size: 16px;
-  text-underline-offset: 3px;
-}
-
-.day-buttons {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 13px;
-  margin-top: 12px;
-  padding-top: 24px;
-  border-top: 1px solid var(--line-soft);
 }
 
 /* Rows that open another screen: name, a quiet value, a chevron. */
@@ -3146,169 +1975,16 @@ h1[tabindex="-1"]:focus-visible {
 
 /* ---------------------------------------------------------------- packing (design 12) */
 
-.packing-title {
-  margin-top: 0;
-  font-size: 24px;
-  line-height: 1.3;
-}
-
-.packing-sub {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.35;
-}
-
-.packing-group {
-  margin: 0;
-  padding: 14px 0 8px;
-  color: var(--ink);
-  font-size: 18px;
-  font-weight: 400;
-}
-
-.packing-line {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border-top: 1px solid var(--line-soft);
-}
-
-.packing-row {
-  display: grid;
-  flex: 1;
-  grid-template-columns: 38px minmax(0, 1fr);
-  align-items: center;
-  min-height: 54px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  line-height: 1.25;
-  text-align: left;
-  cursor: pointer;
-}
-
-.packing-name {
-  display: block;
-  font-size: 17px;
-  font-weight: 400;
-}
-
-.packing-note {
-  display: block;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.packing-hint {
-  margin: 22px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
-}
-
+/* The stack keeps its margin: the shared stack rule would beat a utility. */
 .packing .stack {
   margin-top: 28px;
 }
 
-.packing-foot {
-  margin: 18px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
-  text-align: center;
-}
-
 /* ---------------------------------------------------------------- ideas (design 37) */
 
-.ideas-title {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.35;
-}
-
-.ideas-sub {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.35;
-}
-
-.ideas-list {
-  margin: 7px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ideas-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 104px;
-  gap: 10px;
-  align-items: center;
-  min-height: 84px;
-  border-top: 1px solid var(--line-soft);
-  color: var(--ink);
-  line-height: 1.3;
-}
-
-.ideas-name,
-.ideas-from,
-.ideas-who {
-  display: block;
-}
-
-.ideas-name {
-  font-size: 17px;
-  font-weight: 400;
-}
-
-.ideas-from {
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.ideas-who {
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 400;
-}
-
-.ideas-vote {
-  height: 48px;
-  padding: var(--nudge) 0 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--light);
-  color: var(--ink);
-  font: inherit;
-  font-size: 16px;
-  font-weight: 400;
-  cursor: pointer;
-  transition: background-color 0.15s, color 0.15s;
-}
-
-.ideas-vote[aria-pressed="true"] {
-  border-color: var(--action);
-  background: var(--action);
-  color: var(--on-action);
-}
-
-.ideas-add {
-  margin-top: 18px;
-}
-
+/* The shared field label's own rule would beat a utility. */
 .ideas-add .field-label {
   font-size: 15px;
-}
-
-.ideas-hint {
-  margin: 12px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
 }
 
 .ideas .stack {
@@ -3411,265 +2087,14 @@ h1[tabindex="-1"]:focus-visible {
 
 /* ---------------------------------------------------------------- the finished trip (design 40) */
 
-.story-title {
-  margin: 0;
-  color: var(--ink);
-  font-size: 24px;
-  font-weight: 400;
-  line-height: 1.3;
-}
-
-.story-sub {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.35;
-}
-
-.story-table {
-  margin: 13px 0 0;
-  padding: 0;
-  border: 1px solid var(--line);
-  background: var(--light);
-  list-style: none;
-}
-
-.story-table li + li {
-  border-top: 1px solid var(--line);
-}
-
-.story-row {
-  display: grid;
-  grid-template-columns: 62px minmax(0, 1fr);
-  width: 100%;
-  min-height: 54px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  line-height: 1.2;
-  text-align: left;
-  cursor: pointer;
-}
-
-.story-date {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding-top: var(--nudge);
-  border-right: 1px solid var(--line);
-  background: var(--clay);
-  color: var(--on-clay);
-}
-
-.story-week {
-  font-size: 14px;
-  line-height: 1;
-}
-
-.story-num {
-  font-size: 20px;
-  font-weight: 400;
-  line-height: 1.05;
-}
-
-.story-text {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 3px;
-  min-width: 0;
-  padding: var(--nudge) 8px 0 12px;
-}
-
-.story-day {
-  overflow: hidden;
-  font-size: 17px;
-  font-weight: 400;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.story-line {
-  overflow: hidden;
-  color: var(--muted);
-  font-size: 15px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.story-line.empty-line {
-  font-style: italic;
-}
-
-.story-edit {
-  display: grid;
-  gap: 12px;
-  padding: 12px;
-  border-top: 1px solid var(--line-soft);
-}
-
-.story-other {
-  margin: 0;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.story-note {
-  margin: 14px 0 0;
-  color: var(--muted);
-  font-size: 16px;
-  line-height: 1.3;
-}
-
+/* The buttons' stack keeps its margin and gap: the shared stack rule would
+   beat a utility. */
 .story-buttons {
   margin-top: 14px;
   gap: 8px;
 }
 
-.story-hint {
-  margin: 14px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
-}
-
 /* ---------------------------------------------------------------- what changed (design 29) */
-
-.history-day {
-  margin: 0;
-  color: var(--ink);
-  font-size: 24px;
-  font-weight: 400;
-  line-height: 1.3;
-}
-
-.history-group + .history-group .history-day {
-  margin-top: 24px;
-}
-
-.history-list {
-  margin: 7px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.history-row {
-  display: grid;
-  grid-template-columns: minmax(54px, max-content) minmax(0, 1fr) auto;
-  gap: 0 8px;
-  align-items: center;
-  min-height: 82px;
-  border-top: 1px solid var(--line-soft);
-  color: var(--ink);
-  line-height: 1.3;
-}
-
-.history-time {
-  white-space: nowrap;
-}
-
-.history-time,
-.history-who {
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.history-who {
-  display: block;
-}
-
-.history-who strong {
-  font-weight: 400;
-}
-
-.history-what {
-  display: block;
-  font-size: 17px;
-  font-weight: 400;
-}
-
-.history-undo,
-.history-settle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 76px;
-  height: 44px;
-  padding: var(--nudge) 10px 0;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 400;
-}
-
-.history-undo {
-  border: 1px solid var(--field-edge);
-  border-radius: var(--radius);
-  background: var(--light);
-  color: var(--ink);
-  cursor: pointer;
-}
-
-.history-settle {
-  color: var(--red);
-}
-
-.history-back {
-  margin: 24px 0 0;
-  color: var(--ink);
-  font-size: 18px;
-  font-weight: 400;
-  line-height: 1.3;
-}
-
-.history-back-sub {
-  margin: 7px 0 0;
-  color: var(--ink);
-  font-size: 16px;
-  line-height: 1.3;
-}
-
-.history-when {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 16px;
-}
-
-.history-when a,
-.history-when span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 48px;
-  padding-top: var(--nudge);
-  border: 1px solid var(--unpicked);
-  border-radius: var(--radius);
-  background: var(--light);
-  color: var(--ink);
-  font-size: 16px;
-  font-weight: 400;
-  text-decoration: none;
-}
-
-/* Can't be chosen: a dashed edge and quieter text, still easy to read. */
-.history-when span[aria-disabled="true"] {
-  border-style: dashed;
-  color: var(--muted);
-}
-
-.history-hint {
-  margin: 14px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
-}
-
-.as-it-was-day {
-  margin-top: 8px;
-}
 
 /* ---------------------------------------------------------------- the drive (design 13) */
 
@@ -3678,207 +2103,9 @@ h1[tabindex="-1"]:focus-visible {
   margin-bottom: 12px;
 }
 
-.drive-title {
-  margin: 0;
-  color: var(--ink);
-  font-size: 24px;
-  font-weight: 400;
-  line-height: 1.3;
-}
-
-.drive-sub {
-  margin: 2px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
-}
-
-.drive-legs {
-  margin: 14px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.drive-legs li {
-  border-top: 1px solid var(--line-soft);
-}
-
-.drive-leg {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 12px;
-  width: 100%;
-  min-height: 44px;
-  padding: 11px 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-size: 17px;
-  line-height: 1.3;
-  text-align: left;
-  cursor: pointer;
-}
-
-.drive-leg-name {
-  font-weight: 400;
-}
-
-.drive-leg-who {
-  grid-column: 1;
-  grid-row: 2;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-/* Design 26: each leg's distance in the serif figure, on the right. */
-.drive-leg-km {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: center;
-  font-family: var(--serif-font);
-  font-size: 26px;
-  font-weight: 300;
-  color: var(--figure);
-  white-space: nowrap;
-}
-
-.drive-legs li:last-child {
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.drive .drive-sub {
-  margin: 6px 0 0;
-}
-
-.drive-edit {
-  display: grid;
-  gap: 12px;
-  padding-bottom: 14px;
-}
-
-.drive-hint {
-  margin: 24px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
-}
-
 /* ---------------------------------------------------------------- battery plan (design 37) */
 
-.battery {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-
-.battery-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.battery-steps {
-  display: flex;
-  flex: none;
-  gap: 8px;
-  margin-top: 6px;
-}
-
-.battery-step {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--light);
-  color: var(--ink);
-  cursor: pointer;
-}
-
-.battery-step:disabled {
-  opacity: 0.4;
-}
-
-.battery-ask {
-  margin: 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.4;
-}
-
-.battery-verdict {
-  margin: 18px 0 0;
-  color: var(--ink);
-  font-size: 23px;
-  font-weight: 300;
-  line-height: 1.3;
-}
-
-.battery-verdict.warn {
-  color: var(--red);
-}
-
-.battery-why {
-  margin: 4px 0 0;
-  color: var(--ink);
-  font-size: 15px;
-  line-height: 1.4;
-}
-
-.battery-label {
-  margin: 8px 0 0;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.battery-days {
-  display: grid;
-  margin: 16px 0 0;
-  padding: 12px 0 8px;
-  border-top: 1px solid var(--line-soft);
-  border-bottom: 1px solid var(--line-soft);
-  list-style: none;
-}
-
-.battery-day {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 1;
-}
-
-.battery-day + .battery-day {
-  border-left: 1px solid var(--line-soft);
-}
-
-.battery-day-level {
-  order: -1;
-  color: var(--figure);
-  font-family: var(--serif-font);
-  font-size: 23px;
-  font-weight: 300;
-}
-
-.battery-day.low .battery-day-level {
-  color: var(--red);
-}
-
-.battery-day-name {
-  margin-top: 5px;
-  color: var(--muted);
-  font-size: 14px;
-  white-space: nowrap;
-}
-
-.battery-more {
-  margin: 6px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-}
-
+/* The shared switch block's own rule would beat a utility. */
 .battery .switch-block {
   margin-top: 14px;
   margin-bottom: 0;
@@ -3888,35 +2115,11 @@ h1[tabindex="-1"]:focus-visible {
   margin-top: 6px;
 }
 
-.battery-beacon {
-  margin: 14px 0 0;
-  color: var(--ink);
-  font-size: 15px;
-  line-height: 1.4;
-}
-
-.battery-note {
-  margin: 10px 0 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.4;
-}
-
-.battery-end {
-  margin-top: auto;
-  padding-top: 24px;
-}
-
 /* ---------------------------------------------------------------- the climb (design 35) */
 
-.climb-title {
-  margin: 0;
-  color: var(--ink);
-  font-size: 24px;
-  font-weight: 400;
-  line-height: 1.3;
-}
-
+/* The climb itself needs heights read once online, so no screenshot shows
+   it and its rules stay. So do paragraphs with margins (the global p rule
+   would beat a utility) and stacks with their own margin. */
 .climb-sub {
   margin: 2px 0 0;
   color: var(--muted);
@@ -4030,21 +2233,9 @@ h1[tabindex="-1"]:focus-visible {
 
 /* ---------------------------------------------------------------- hut (design 33) */
 
-.hut-title {
-  margin: 0;
-  color: var(--ink);
-  font-size: 24px;
-  font-weight: 400;
-  line-height: 1.3;
-}
-
-.hut-sub {
-  margin: 2px 0 0;
-  color: var(--muted);
-  font-size: 16px;
-  line-height: 1.3;
-}
-
+/* A stack keeps its margin: the shared stack rule would beat a utility.
+   The inline link is shared with check in, whose "Check that it went" no
+   screenshot reaches. */
 .hut-locate {
   margin-top: 12px;
 }
@@ -4061,141 +2252,9 @@ h1[tabindex="-1"]:focus-visible {
   cursor: pointer;
 }
 
-.hut-table {
-  margin: 18px 0 0;
-  border-top: 1px solid var(--line-soft);
-}
-
-.hut-row {
-  display: grid;
-  grid-template-columns: 104px minmax(0, 1fr);
-  min-height: 40px;
-  align-items: center;
-  padding: 9px 0 7px;
-  border-bottom: 1px solid var(--line-soft);
-  font-size: 16px;
-  line-height: 1.3;
-}
-
-.hut-row dt {
-  color: var(--muted);
-}
-
-.hut-row dd {
-  margin: 0;
-  color: var(--ink);
-}
-
-.hut-row dd.unknown {
-  color: var(--muted);
-  font-style: italic;
-}
-
-.hut-note {
-  margin: 14px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
-}
-
-.hut-edit {
-  display: grid;
-  gap: 12px;
-}
-
 /* ---------------------------------------------------------------- hut book (design 34) */
 
-.book-table {
-  margin: 0;
-  padding: 0;
-  border: 1px solid var(--line);
-  background: var(--light);
-  list-style: none;
-}
-
-.book-row {
-  display: grid;
-  grid-template-columns: 62px minmax(0, 1fr) auto;
-  min-height: 62px;
-  color: var(--ink);
-  line-height: 1.2;
-}
-
-.book-row + .book-row {
-  border-top: 1px solid var(--line);
-}
-
-.book-date {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding-top: var(--nudge);
-  border-right: 1px solid var(--line);
-  background: var(--date);
-  color: var(--ink);
-  font-size: 14px;
-  line-height: 1;
-}
-
-.book-num {
-  font-size: 20px;
-  font-weight: 400;
-  line-height: 1.05;
-}
-
-.book-text {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 3px;
-  min-width: 0;
-  padding: calc(8px + var(--nudge)) 8px 8px 12px;
-}
-
-.book-words {
-  font-size: 17px;
-  font-weight: 400;
-  overflow-wrap: anywhere;
-  white-space: pre-line;
-}
-
-.book-who {
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.book-archive {
-  align-self: center;
-  margin: 8px 8px 8px 0;
-}
-
-.book-archived-words {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.book-empty {
-  margin: 0;
-  color: var(--muted);
-  font-size: 16px;
-  line-height: 1.3;
-}
-
-.book-form {
-  display: grid;
-  margin-top: 22px;
-}
-
-.book-label,
-.book-heading {
-  margin: 0 0 10px;
-  color: var(--ink);
-  font-size: 18px;
-  font-weight: 400;
-  line-height: 1.3;
-}
-
+/* The page box, with its focus ring. */
 .book-input {
   box-sizing: border-box;
   width: 100%;
@@ -4215,62 +2274,6 @@ h1[tabindex="-1"]:focus-visible {
   outline: 3px solid var(--muted);
   outline-offset: 0;
   border-color: var(--line);
-}
-
-.book-heading {
-  margin-top: 16px;
-}
-
-.book-who-card {
-  box-sizing: border-box;
-  min-height: 64px;
-  padding: calc(9px + var(--nudge)) 14px 9px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--light);
-  color: var(--ink);
-  font-size: 17px;
-  line-height: 1.3;
-}
-
-.book-note {
-  margin: 14px 0 12px;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
-}
-
-.hut-latest-title {
-  margin: 22px 0 10px;
-  color: var(--ink);
-  font-size: 18px;
-  font-weight: 400;
-  line-height: 1.3;
-}
-
-.hut-latest {
-  margin: 0;
-  padding: calc(10px + var(--nudge)) 14px 11px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--light);
-  color: var(--ink);
-  font-size: 17px;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-  white-space: pre-line;
-}
-
-.hut-latest-by {
-  display: block;
-  margin-top: 6px;
-  color: var(--muted);
-  font-size: 15px;
-  white-space: normal;
-}
-
-.hut-book-link {
-  margin-top: 10px;
 }
 
 /* ---------------------------------------------------------------- emergency card (design 39) */
@@ -4369,33 +2372,6 @@ h1[tabindex="-1"]:focus-visible {
 
 /* ---------------------------------------------------------------- invite (design 09) */
 
-.invite-trip {
-  margin: 0;
-  color: var(--ink);
-  font-size: 24px;
-  font-weight: 400;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-
-.invite-ask {
-  margin: 4px 0 14px;
-  font-size: 15px;
-  line-height: 1.35;
-}
-
-/* "Before you send it": a highlighted box (design 20). */
-.invite-before {
-  margin: 4px -8px 0;
-  padding: 12px 8px 10px;
-  border-radius: var(--radius);
-  background: var(--highlight);
-}
-
-.invite-before .invite-heading {
-  margin-top: 0;
-}
-
 .choice {
   position: relative;
   display: grid;
@@ -4474,95 +2450,17 @@ h1[tabindex="-1"]:focus-visible {
   font-size: 15px;
 }
 
-.invite-heading {
-  margin: 18px 0 6px;
-  color: var(--ink);
-  font-size: 17px;
-  font-weight: 400;
-  line-height: 1.3;
-}
-
-.invite-warn {
-  margin: 0;
-  color: var(--ink);
-  font-size: 15px;
-  line-height: 1.35;
-}
-
-.invite-people {
-  margin: 4px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.invite-people li {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 0 10px;
-  border-top: 1px solid var(--line-soft);
-  color: var(--ink);
-  font-size: 17px;
-}
-
-.invite-person {
-  font-weight: 400;
-  overflow-wrap: anywhere;
-}
-
-.invite-role {
-  color: var(--muted);
-}
-
-.invite-hint {
-  margin: 12px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
-}
-
 /* ---------------------------------------------------------------- check in (design 32) */
 
-.checkin {
-  display: grid;
-}
-
+/* The shared field rule would beat a utility. */
 .checkin .field {
   margin-top: 12px;
 }
 
-.checkin-title {
-  margin: 0;
-  color: var(--ink);
-  font-size: 24px;
-  font-weight: 400;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-
-.checkin-title.big {
-  font-size: 28px;
-}
-
-.checkin-sub {
-  margin: 0;
-  color: var(--ink);
-  font-size: 16px;
-  line-height: 1.4;
-}
-
-.checkin-title + .checkin-sub {
-  color: var(--muted);
-}
-
-.checkin-heading {
-  margin: 24px 0 12px;
-  color: var(--ink);
-  font-size: 19px;
-  font-weight: 400;
-  line-height: 1.3;
-}
-
+/* "Check that it went" can't be reached without passing a message to the
+   phone's own app, so no screenshot shows it: its rules stay. So do
+   paragraphs with margins (the global p rule would beat a utility), stacks
+   with their own margin, and the send button's size. */
 .checkin-text {
   margin: 0;
   color: var(--ink);
@@ -4579,13 +2477,6 @@ h1[tabindex="-1"]:focus-visible {
 
 .checkin-end {
   margin-top: 28px;
-}
-
-.checkin-note {
-  margin: 14px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
 }
 
 .checkin-table {
@@ -4653,10 +2544,6 @@ h1[tabindex="-1"]:focus-visible {
   flex: 1;
 }
 
-.headline .serif.own-line {
-  display: block;
-}
-
 .app:has(.setup) .headline {
   margin-bottom: 0;
   font-size: 46px;
@@ -4679,13 +2566,9 @@ h1[tabindex="-1"]:focus-visible {
   font-size: 14px;
 }
 
-.setup-heading {
-  margin: 28px 0 0;
-  font-size: 20px;
-  font-weight: 400;
-  line-height: 1.3;
-}
-
+/* Headings (.setup-heading), the buttons at the end, the box, the picture
+   and the facts on the welcome screen are Tailwind utilities in Setup.tsx
+   and Install.tsx. */
 .setup-heading + .setup-text {
   margin-top: 8px;
 }
@@ -4705,13 +2588,6 @@ h1[tabindex="-1"]:focus-visible {
 
 .setup [role="radiogroup"] {
   margin-top: 20px;
-}
-
-.setup-end {
-  display: grid;
-  gap: 12px;
-  margin-top: auto;
-  padding-top: 24px;
 }
 
 .button-pair {
@@ -4735,18 +2611,6 @@ h1[tabindex="-1"]:focus-visible {
   font-size: 15px;
 }
 
-/* A box in the highlight colour, a little wider than the text (design 05). */
-.setup-box {
-  margin: 24px -8px 0;
-  padding: 14px 16px 6px;
-  border-radius: var(--radius);
-  background: var(--highlight);
-}
-
-.setup-box .setup-heading {
-  margin-top: 0;
-}
-
 .setup-box .setup-text {
   margin-bottom: 8px;
 }
@@ -4756,44 +2620,9 @@ h1[tabindex="-1"]:focus-visible {
   margin-bottom: 4px;
 }
 
-.welcome-picture {
-  display: block;
-  margin: -2px auto 0;
-}
-
 .app:has(.setup) .welcome .headline {
   margin-top: 20px;
   font-size: 50px;
-}
-
-.welcome .headline .line {
-  display: block;
-}
-
-.welcome-facts {
-  margin: 20px 0 0;
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.welcome-facts > div {
-  display: grid;
-  grid-template-columns: 110px 1fr;
-  align-items: baseline;
-  min-height: 44px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line-soft);
-  line-height: 1.35;
-}
-
-.welcome-facts dt {
-  font-size: 17px;
-}
-
-.welcome-facts dd {
-  margin: 0;
-  text-align: right;
-  color: var(--muted);
-  font-size: 15px;
 }
 
 /* ---------------------------------------------------------------- your trips (designs 08 and 09, D31) */
@@ -4812,123 +2641,16 @@ h1[tabindex="-1"]:focus-visible {
   margin-top: -19px;
 }
 
-/* Search, top right on the map (design 09). */
-.home-search {
-  position: absolute;
-  z-index: 2;
-  top: calc(20px + env(safe-area-inset-top));
-  right: 20px;
-}
-
-.home-lead {
-  margin-top: 12px;
-  font-size: 17px;
-  line-height: 1.4;
-}
-
-.home-end {
-  display: grid;
-  gap: 12px;
-  margin-top: 32px;
-}
-
-.trip-list {
-  margin: 14px 0 0;
-  padding: 0;
-  list-style: none;
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.trip-line {
-  display: grid;
-  grid-template-columns: 48px 52px minmax(0, 1fr);
-  grid-template-rows: auto auto auto;
-  align-content: start;
-  min-height: 76px;
-  padding: 17px 0 8px;
-  border-top: 1px solid var(--line-soft);
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.trip-line-day {
-  grid-row: 1 / span 3;
-  padding-top: 3px;
-  font-size: 40px;
-  letter-spacing: -0.03em;
-}
-
-.trip-line-when {
-  grid-row: 1 / span 3;
-  display: flex;
-  flex-direction: column;
-  padding-top: 3px;
+/* Your trips is in Home.tsx. What stays here beats an unlayered rule:
+   p { margin: 0 }, a { color }, and .error-text's red, which the saved
+   line kept muted. */
+.home-search-field {
   color: var(--muted);
-  font-size: 14px;
-  line-height: 1.3;
-}
-
-.trip-line-name {
-  grid-column: 3;
-  font-size: 20px;
-  line-height: 1.35;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.trip-line-sub {
-  grid-column: 3;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.35;
-}
-
-/* The places a trip goes to, now its name can be anything. */
-.trip-line-tags {
-  grid-column: 3;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 3px 0 5px;
-}
-
-.place-tag {
-  padding: 3px 8px 1px;
-  border-radius: var(--radius);
-  background: var(--highlight);
-  color: var(--ink);
-  font-size: 14px;
-  line-height: 1.35;
-  white-space: nowrap;
 }
 
 .home-saved {
   margin-top: 13px;
   color: var(--muted);
-  font-size: 14px;
-  line-height: 1.35;
-}
-
-.home-saved a {
-  color: var(--ink);
-}
-
-/* Trips this phone can't read: a quiet line under the list, not a warning.
-   Tapping it opens what can be done. */
-.home-unreadable {
-  margin-top: 8px;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.4;
-}
-
-.home-unreadable summary {
-  min-height: var(--touch);
-  display: flex;
-  align-items: center;
-  padding-top: var(--nudge);
-  cursor: pointer;
 }
 
 .home-unreadable p {
@@ -4941,69 +2663,10 @@ h1[tabindex="-1"]:focus-visible {
 
 /* ---------------------------------------------------------------- search (design 10) */
 
-.search .input {
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-.search .input::-webkit-search-cancel-button {
-  display: none;
-}
-
+/* Search is in SearchView.tsx. The headline isn't, and a paragraph's margin
+   beats a utility only from here. */
 .app:has(.search) .headline {
   font-size: 45px;
-}
-
-.search-count {
-  min-height: 20px;
-  margin-top: 12px;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.search-list {
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.search-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 54px;
-  padding: 5px 0 4px;
-  border-top: 1px solid var(--line-soft);
-  color: var(--ink);
-  text-decoration: none;
-  line-height: 1.3;
-}
-
-.search-name {
-  display: block;
-  padding-top: var(--nudge);
-  font-size: 17px;
-}
-
-.search-sub {
-  display: block;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.search-none {
-  margin-top: 16px;
-  font-size: 16px;
-  line-height: 1.4;
-}
-
-.search-foot {
-  margin-top: 24px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.4;
 }
 
 .file-pick {
@@ -5015,10 +2678,6 @@ h1[tabindex="-1"]:focus-visible {
 
 .new-trip .field + .field {
   margin-top: 13px;
-}
-
-.new-trip .kinds {
-  margin-top: 21px;
 }
 
 /* A row you tick: words on the left, the box on the right (designs 11, 22). */
@@ -5078,10 +2737,6 @@ h1[tabindex="-1"]:focus-visible {
   stroke: var(--on-day-picked);
 }
 
-.new-trip .when-field {
-  margin-top: 13px;
-}
-
 /* ---------------------------------------------------------------- one day (design 13) */
 
 .day-view .overview {
@@ -5097,114 +2752,7 @@ h1[tabindex="-1"]:focus-visible {
   font-size: 43px;
 }
 
-.day-view .day-title-row {
-  margin-top: 8px;
-}
-
-.day-view .day-title-row .title {
-  color: var(--muted);
-  font-size: 17px;
-}
-
-.day-view .plan-items {
-  margin: 14px 0 0;
-  padding: 0;
-  list-style: none;
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.day-view .plan-item {
-  border-top: 1px solid var(--line-soft);
-}
-
-.day-view .plan-item-row {
-  display: grid;
-  grid-template-columns: 70px minmax(0, 1fr);
-  align-items: center;
-  gap: 0;
-  min-height: 68px;
-}
-
-.day-view .plan-item-time {
-  align-self: start;
-  padding-top: 21px;
-  font-family: var(--serif-font);
-  font-size: 26px;
-  font-weight: 300;
-  color: var(--figure);
-}
-
-.day-view .plan-item-box {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 68px;
-  margin-left: 16px;
-  padding: var(--nudge) 0 0;
-  border: 0;
-  border-radius: var(--radius);
-  background: none;
-}
-
-/* A ticket sits in a highlighted box, a little wider (design 13). */
-.day-view .plan-item-box.ticket {
-  min-height: 80px;
-  margin: 8px 0;
-  padding: var(--nudge) 16px 0;
-  background: var(--highlight);
-}
-
-.day-view .plan-item-main {
-  display: block;
-  min-width: 0;
-}
-
-.day-view .plan-item-text {
-  display: block;
-  font-size: 19px;
-  line-height: 1.3;
-}
-
-.day-view .plan-item-meta {
-  display: block;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.day-view .ticket-link {
-  margin: 0;
-  color: var(--ink);
-  font-size: 15px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.change-link {
-  flex: none;
-  min-height: var(--touch);
-  padding: var(--nudge) 0 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font-size: 15px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-.day-note {
-  margin-top: 18px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.35;
-}
-
-.kind-chip,
-.kind-pill {
-  border-radius: var(--radius);
-}
-
+/* The day's plan is in DayView.tsx. */
 /* ---------------------------------------------------------------- ticket (design 16) */
 
 .app:has(.ticket-view) .top-fade {
@@ -5216,12 +2764,7 @@ h1[tabindex="-1"]:focus-visible {
   font-size: 41px;
 }
 
-.ticket-sub {
-  margin-top: 4px;
-  font-size: 15px;
-  line-height: 1.35;
-}
-
+/* The rest of the ticket is in TicketView.tsx. */
 /* Read by screen readers, not shown. */
 .sr-only {
   position: absolute;
@@ -5234,20 +2777,11 @@ h1[tabindex="-1"]:focus-visible {
 
 /* ---------------------------------------------------------------- money (designs 21 and 22) */
 
-.money .lead,
-.money-also {
+.money .lead {
   margin-top: 6px;
   color: var(--muted);
   font-size: 15px;
   line-height: 1.35;
-}
-
-.money-table {
-  margin-left: 0;
-}
-
-.money-table tfoot tr {
-  position: relative;
 }
 
 .money-changed .heading {
@@ -5257,95 +2791,6 @@ h1[tabindex="-1"]:focus-visible {
 .money-changed p {
   color: var(--muted);
   font-size: 15px;
-}
-
-.money-rule {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line-soft);
-  color: var(--muted);
-  font-size: 14px;
-}
-
-/* ---------------------------------------------------------------- the finished trip, what changed (designs 23, 24) */
-
-.story-table {
-  border: 0;
-  border-bottom: 1px solid var(--line-soft);
-  background: none;
-}
-
-.story-table li,
-.story-table li + li {
-  border-top: 1px solid var(--line-soft);
-}
-
-.story-row {
-  grid-template-columns: 76px minmax(0, 1fr);
-  min-height: 49px;
-}
-
-.story-date {
-  flex-direction: row;
-  align-items: baseline;
-  justify-content: flex-start;
-  gap: 10px;
-  padding-top: 10px;
-  border: 0;
-  background: none;
-  color: var(--muted);
-}
-
-.story-num {
-  min-width: 24px;
-  font-family: var(--serif-font);
-  font-size: 30px;
-  font-weight: 300;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  color: var(--figure);
-}
-
-.story-text {
-  padding-left: 0;
-}
-
-.story-line {
-  font-size: 14px;
-  font-style: normal;
-}
-
-.history-day {
-  font-size: 20px;
-}
-
-.history-time {
-  align-self: start;
-  padding-top: 18px;
-  font-family: var(--serif-font);
-  font-size: 26px;
-  font-weight: 300;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  color: var(--figure);
-}
-
-.history-row {
-  grid-template-columns: minmax(70px, max-content) minmax(0, 1fr) auto;
-  gap: 0 12px;
-  min-height: 70px;
-}
-
-.history-settle,
-.history-undo {
-  min-width: var(--touch);
-  height: var(--touch);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--page);
-  color: var(--ink);
-  font-size: 15px;
-  text-decoration: none;
 }
 
 /* ---------------------------------------------------------------- settings (design 31) */
@@ -5410,37 +2855,8 @@ button.link-row {
 
 /* Settings on a phone (and a tablet standing up): the tablet's two columns
    fall away, and the groups take the phone's order. Settings.tsx keeps one
-   tree for both, so turning a tablet loses nothing. */
-.settings-column {
-  display: flex;
-  flex-direction: column;
-}
-
-.settings-column > .settings-list,
-.settings-column > .settings-detail {
-  display: contents;
-}
-
-.settings-column > .settings-list > .link-rows:first-child {
-  order: -2;
-}
-
-.settings-column > .settings-detail > .switch-block {
-  order: -1;
-}
-
-.settings-column :is(.settings-detail-title, .settings-detail-sub, .settings-why, .settings-why-text) {
-  display: none;
-}
-
-/* Margins don't fold together in a column like this: keep the 24 px gap. */
-.settings-column .delete-all {
-  margin-bottom: 4px;
-}
-
-.delete-all {
-  margin: 0 0 24px;
-}
+   tree for both, so turning a tablet loses nothing. Its layout is Tailwind
+   utilities there. */
 
 .delete-link {
   width: 100%;
@@ -5475,12 +2891,6 @@ button.link-row {
 
 section[aria-label="Sync"] .button-pair {
   margin-top: 22px;
-}
-
-.sync-lead {
-  margin: 0 0 18px;
-  font-size: 16px;
-  line-height: 1.4;
 }
 
 .sync-heading {
@@ -5527,48 +2937,7 @@ section[aria-label="Sync"] .button-pair {
 
 /* ---------------------------------------------------------------- downloads (designs 34, 48, 49) */
 
-.squares {
-  display: grid;
-  grid-template-columns: repeat(17, minmax(0, 1fr));
-  gap: 3px;
-  margin: 14px 0 0;
-}
-
-.square {
-  aspect-ratio: 1;
-  border: 1px solid var(--ink);
-  border-radius: var(--radius);
-  background: var(--page);
-}
-
-.square.on {
-  background: var(--ink);
-}
-
-.square.part {
-  background: linear-gradient(to top, var(--ink) 50%, var(--page) 50%);
-}
-
-/* The squares fill as parts arrive, and the one being saved breathes, so a
-   download looks alive without claiming more than the count beside it. */
-@media (prefers-reduced-motion: no-preference) {
-  .square {
-    transition: background-color 0.5s ease-out;
-  }
-
-  .square.on {
-    animation: square-in 0.5s ease-out;
-  }
-
-  .square.part {
-    animation: square-saving 1.6s ease-in-out infinite;
-  }
-
-  .squares:not(.running) .square.part {
-    animation: none;
-  }
-}
-
+/* The squares fill and breathe (Squares.tsx). */
 @keyframes square-in {
   from {
     background-color: var(--page);
@@ -5581,40 +2950,8 @@ section[aria-label="Sync"] .button-pair {
   }
 }
 
-.download-title {
-  margin: 0;
-  color: var(--ink);
-  font-size: 40px;
-  font-weight: 300;
-  line-height: 1.08;
-  letter-spacing: -0.03em;
-}
-
-.download-title .serif-half {
-  color: var(--serif);
-}
-
-.download-name {
-  margin: 16px 0 0;
-  font-size: 17px;
-}
-
-.download-about {
-  margin: 2px 0 0;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.download-text {
-  margin: 14px 0 0;
-  font-size: 15px;
-  line-height: 1.4;
-}
-
-.download-text.warn {
-  color: var(--red);
-}
-
+/* The download screens' words are in ui/classes.ts. These change shared
+   rows and paragraphs inside them. */
 .download-why {
   margin-top: 16px;
 }
@@ -5630,51 +2967,15 @@ section[aria-label="Sync"] .button-pair {
   line-height: 1.4;
 }
 
-.download-heading {
-  margin: 24px 0 0;
-  font-size: 19px;
-}
-
 .download-steps {
   margin-top: 10px;
 }
 
-.map-offer .squares {
-  margin: 0;
-}
-
 /* ---------------------------------------------------------------- app lock (designs 02, 31, 32) */
 
-.lock {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-
-.lock-text {
-  margin: 0;
-  font-size: 16px;
-  line-height: 1.4;
-}
-
-.lock-note {
-  margin: 12px 0 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.4;
-}
-
-.lock-file {
-  margin-top: 20px;
-}
-
-.lock-end {
-  display: grid;
-  gap: 8px;
-  margin-top: auto;
-  padding-top: 28px;
-}
-
+/* The lock screen is Tailwind utilities in LockScreen.tsx. These rules
+   change a shared button and the switch block, whose own rules would beat a
+   utility. */
 .lock-emergency.button {
   border-color: var(--red);
   color: var(--red);
@@ -5698,19 +2999,9 @@ section[aria-label="Sync"] .button-pair {
 
 /* ---------------------------------------------------------------- saving a trip's map (designs 47 to 52) */
 
-.savemap {
-  display: flex;
-  flex-direction: column;
-}
-
 .savemap-choice {
   grid-template-columns: 38px minmax(0, 1fr) auto;
   min-height: 64px;
-}
-
-.savemap-size {
-  font-size: 19px;
-  white-space: nowrap;
 }
 
 .savemap-facts {
@@ -5725,25 +3016,11 @@ section[aria-label="Sync"] .button-pair {
   margin-top: 16px;
 }
 
-.savemap-end {
-  display: grid;
-  gap: 8px;
-  margin-top: 28px;
-}
-
 .map-offer .squares {
   margin: 4px 0 8px;
 }
 
 /* ---------------------------------------------------------------- map loading and no map here (designs 53, 54) */
-
-.map-state {
-  display: grid;
-  gap: 12px;
-  margin: 24px 0 32px;
-  padding-bottom: 24px;
-  border-bottom: 1px solid var(--line-soft);
-}
 
 .map-state > * {
   margin: 0;
@@ -5760,18 +3037,7 @@ section[aria-label="Sync"] .button-pair {
   font-size: 17px;
 }
 
-/* Syncing with another phone (design 55). */
-.syncing-count {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 20px 0;
-  border-top: 1px solid var(--line-soft);
-  border-bottom: 1px solid var(--line-soft);
-  font-size: 17px;
-}
-
+/* Syncing with another phone (design 55). The count in the serif figure. */
 .syncing-count .serif-half {
   font-family: var(--serif-font);
   font-weight: 300;
@@ -5802,17 +3068,6 @@ section[aria-label="Sync"] .button-pair {
 .syncing-list .row-name,
 .syncing-list .row-sub {
   display: block;
-}
-
-.syncing-tick {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 26px;
-  height: 26px;
-  border-radius: 4px;
-  background: var(--action);
-  color: var(--on-action);
 }
 
 /* ---------------------------------------------------------------- a long trip name glides (owner's ask, 23 Dec 2026) */
@@ -5887,16 +3142,7 @@ section[aria-label="Sync"] .button-pair {
   }
 }
 
-.new-trip .field-hint {
-  display: block;
-  margin-bottom: 10px;
-}
-
 /* ---------------------------------------------------------------- a map loading (design 53's squares) */
-
-.map-box {
-  position: relative;
-}
 
 .map-veil {
   position: absolute;
@@ -5952,55 +3198,20 @@ section[aria-label="Sync"] .button-pair {
 
 /* ---------------------------------------------------------------- change a stop, add to the trip, pick one (designs 13 to 15) */
 
-a.change-link {
-  display: inline-flex;
-  align-items: center;
-}
-
-.stop-form,
-.add-view {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding-bottom: 24px;
-}
-
+/* Changing a stop and adding to the trip are in StopView.tsx and AddView.tsx.
+   What stays here beats an unlayered rule: .field, .hint, .input, and
+   button { font; color }. */
 .stop-form .field,
 .add-view .field {
   margin: 0;
 }
 
-.stop-days {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 2px;
-}
-
 .stop-day {
-  flex: 1 0 auto;
-  min-width: 88px;
-  min-height: var(--touch);
-  padding: var(--nudge) 12px 0;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--page);
-  color: var(--ink);
-  font: inherit;
   font-size: 15px;
-  cursor: pointer;
 }
 
 .stop-day[aria-pressed="true"] {
-  border-color: var(--action);
-  background: var(--action);
   color: var(--on-action);
-}
-
-.stop-times {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
 }
 
 .stop-last {
@@ -6012,22 +3223,11 @@ a.change-link {
   gap: 8px;
 }
 
-.stop-idea,
 .stop-idea-add {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-}
-
-.stop-idea {
-  min-height: var(--touch);
-  border-bottom: 1px solid var(--line-soft);
-  font-size: 16px;
-}
-
-.stop-idea .row-sub {
-  margin-left: 6px;
 }
 
 .stop-idea-add .input {
@@ -6058,114 +3258,15 @@ a.change-link {
   line-height: 1.35;
 }
 
-.add-read {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.add-read li {
-  border-top: 1px solid var(--line-soft);
-}
-
-.add-read li:last-child {
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.add-read label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 62px;
-  cursor: pointer;
-}
-
-.add-read .row-name,
-.add-read .row-sub {
-  display: block;
-}
-
-.pick-one {
-  margin: 0 0 12px 86px;
-}
-
-.pick-one-lead {
-  margin: 0 0 8px;
-  font-size: 16px;
-}
-
-.pick-one-options {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 10px;
-}
-
-.pick-one-option {
-  display: grid;
-  gap: 2px;
-  justify-items: center;
-  min-height: 56px;
-  padding: calc(8px + var(--nudge)) 10px 8px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--page);
-  color: var(--ink);
-  font: inherit;
-  cursor: pointer;
-}
-
+/* Pick one (DayView.tsx): the picked colour. */
 .pick-one-option[aria-pressed="true"] {
-  border-color: var(--action);
-  background: var(--action);
   color: var(--on-action);
-}
-
-.pick-one-text {
-  font-size: 16px;
-}
-
-.pick-one-who {
-  font-size: 14px;
-  opacity: 0.85;
 }
 
 /* ---------------------------------------------------------------- your people (design 19) */
 
-.people-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.people-list li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 64px;
-  padding: 8px 0;
-  border-top: 1px solid var(--line-soft);
-}
-
-.people-list .row-name,
-.people-list .row-sub {
-  display: block;
-}
-
-.people-ask {
-  margin-top: 16px;
-  padding: 16px 14px 14px;
-  border-radius: 4px;
-  background: var(--highlight);
-}
-
-.people-ask-title {
-  margin: 0 0 10px;
-  font-size: 20px;
-  font-weight: 400;
-}
-
+/* The rest is in PeopleView.tsx. These beat p { margin: 0 }, .button-pair
+   and .sync-heading. */
 .people-ask p {
   margin: 0 0 8px;
   font-size: 15px;
@@ -6179,36 +3280,13 @@ a.change-link {
   margin-top: 14px;
 }
 
-.people-invite {
-  margin-top: 24px;
-}
-
 .people-off {
   margin-top: 24px;
 }
 
 /* ---------------------------------------------------------------- wedding replies (design 28) */
 
-.guests-sub {
-  margin: 0 0 14px;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.guests-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  padding: 14px 12px 12px;
-  border-radius: 4px;
-  background: var(--highlight);
-}
-
-.guests-stats p {
-  margin: 0;
-  font-size: 14px;
-}
-
+/* The counts' line height: the shared figure rule would beat a utility. */
 .guests-stats .figure {
   display: block;
   font-family: var(--serif-font);
@@ -6218,68 +3296,7 @@ a.change-link {
   color: var(--figure);
 }
 
-.guests-heading {
-  margin: 22px 0 6px;
-  font-size: 17px;
-  font-weight: 400;
-}
-
-.guests-list,
-.guests-names {
-  list-style: none;
-  margin: 12px 0 0;
-  padding: 0;
-}
-
-.guests-names .outline-button {
-  flex: none;
-  white-space: nowrap;
-}
-
-.guests-buttons {
-  display: flex;
-  flex: none;
-  gap: 8px;
-}
-
-.guests-list li,
-.guests-names li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 48px;
-  border-top: 1px solid var(--line-soft);
-  font-size: 16px;
-}
-
-.guests-list .figure {
-  font-family: var(--serif-font);
-  font-size: 26px;
-  font-weight: 300;
-  color: var(--figure);
-}
-
-.guests-names .row-name,
-.guests-names .row-sub {
-  display: block;
-}
-
-.guests-part {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 52px;
-  width: 100%;
-  cursor: pointer;
-}
-
-.guests-part input {
-  width: 22px;
-  height: 22px;
-  accent-color: var(--action);
-}
-
+/* The paste box keeps its font: the global textarea rule would beat a utility. */
 .guests-paste {
   min-height: 72px;
   margin-bottom: 8px;
@@ -6294,105 +3311,12 @@ a.change-link {
 
 /* ---------------------------------------------------------------- getting your trip (design 06) */
 
-.getting {
-  display: flex;
-  flex-direction: column;
-  padding-bottom: 24px;
-}
-
-.getting-lead {
-  margin: 0 0 22px;
-  font-size: 17px;
-  line-height: 1.4;
-}
-
-.getting-bar {
-  height: 14px;
-  margin-bottom: 18px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  overflow: hidden;
-  background: var(--page);
-}
-
-.getting-bar span {
-  display: block;
-  height: 100%;
-  background: var(--action);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .getting-bar span {
-    transition: width 0.6s cubic-bezier(0.3, 0.7, 0.2, 1);
-  }
-}
-
-.getting-steps {
-  list-style: none;
-  margin: 0 0 16px;
-  padding: 0;
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.getting-steps li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 26px;
-  gap: 12px;
-  align-items: center;
-  min-height: 68px;
-  padding: calc(10px + var(--nudge)) 0 10px;
-  border-top: 1px solid var(--line-soft);
-}
-
-.getting-steps .row-name {
-  display: block;
-  font-size: 19px;
-}
-
-.getting-steps .row-sub {
-  display: block;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.step-icon .step-fill {
-  fill: var(--action);
-}
-
-.step-icon .step-tick {
-  stroke: var(--on-action);
-}
-
-.step-icon .step-edge {
-  stroke: var(--line);
-}
-
-.getting > .text-button {
-  align-self: flex-start;
-  margin-bottom: 8px;
-}
-
-.getting-end {
-  display: grid;
-  gap: 12px;
-  margin-top: 24px;
-}
-
 .button[aria-disabled="true"] {
   opacity: 0.45;
   pointer-events: none;
 }
 
-.syncing-new {
-  margin-top: 16px;
-}
-
 /* ---------------------------------------------------------------- tablets (the tablet designs) */
-/* The side menu and the search field only show on a tablet lying down (below). */
-.side-menu,
-.home-search-field {
-  display: none;
-}
 
 /* Standing up (design 57): the bottom menu stays, the page gets wider. */
 @media (min-width: 700px) and (orientation: portrait) {
@@ -6402,10 +3326,6 @@ a.change-link {
 
   .app {
     max-width: none;
-  }
-
-  .bottom-nav {
-    max-width: 544px;
   }
 
   .headline {
@@ -6424,15 +3344,8 @@ a.change-link {
     height: calc(540px + env(safe-area-inset-top));
   }
 
-  /* Design 57: the days spread across the width, as big squares. */
-  .day-strip-day {
-    flex: 1 0 72px;
-    width: auto;
-  }
-
+  /* Design 57: the days spread across the width, as big squares (TripView.tsx). */
   .day-square {
-    width: 100%;
-    height: 86px;
     font-size: 26px;
   }
 }
@@ -6455,72 +3368,8 @@ a.change-link {
     padding-left: var(--side);
   }
 
-  .bottom-nav,
   .top-bar .wordmark {
     display: none;
-  }
-
-  .side-menu {
-    position: fixed;
-    z-index: 3;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 204px;
-    display: flex;
-    flex-direction: column;
-    padding: calc(28px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
-    background: linear-gradient(var(--fade-start), var(--fade-mid) 34%, var(--page) 72%);
-    box-shadow: 1px 0 0 var(--line-soft);
-  }
-
-  .side-name {
-    margin: 2px 12px 22px;
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: var(--ink);
-    text-decoration: none;
-  }
-
-  .side-nav {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .side-item {
-    position: relative;
-    height: 48px;
-    padding: var(--nudge) 12px 0;
-    display: flex;
-    align-items: center;
-    border-radius: var(--radius);
-    color: var(--ink);
-    font-size: 18px;
-    text-decoration: none;
-  }
-
-  .side-item.here .side-word {
-    text-decoration: underline;
-    text-underline-offset: 5px;
-  }
-
-  .side-word {
-    position: relative;
-  }
-
-  .side-mark {
-    position: absolute;
-    inset: 0;
-    border-radius: var(--radius);
-    background: var(--page);
-  }
-
-  .side-item:not(.here):hover .side-word {
-    text-decoration: underline;
-    text-decoration-color: var(--line-soft);
-    text-underline-offset: 5px;
   }
 
   .button.side-add {
@@ -6534,17 +3383,6 @@ a.change-link {
     color: var(--muted);
     font-size: 14px;
     line-height: 1.35;
-  }
-
-  .top-fade {
-    left: var(--side);
-    height: calc(360px + env(safe-area-inset-top));
-  }
-
-  .top-bar {
-    left: calc(var(--side) + var(--gutter) - 2px);
-    right: var(--gutter);
-    top: calc(24px + env(safe-area-inset-top));
   }
 
   .page {
@@ -6619,18 +3457,6 @@ a.change-link {
     display: none;
   }
 
-  .overview-source {
-    top: calc(20px + env(safe-area-inset-top));
-    bottom: auto;
-    right: 24px;
-  }
-
-  .overview-note {
-    top: calc(44px + env(safe-area-inset-top));
-    bottom: auto;
-    right: 24px;
-  }
-
   .overview .maplibregl-ctrl-bottom-left {
     top: calc(20px + env(safe-area-inset-top));
     bottom: auto;
@@ -6640,35 +3466,14 @@ a.change-link {
     margin: 0 0 0 24px;
   }
 
-  /* Design 09: a search field under the headline, instead of the button. */
+  /* Design 09: a search field under the headline, instead of the button.
+     Beats .icon-button's display. */
   .home-search {
     display: none;
   }
 
-  .home-search-field {
-    display: flex;
-    align-items: center;
-    height: 48px;
-    margin: 16px 0 12px;
-    padding: var(--nudge) 14px 0;
-    border: 1px solid var(--field-edge);
-    border-radius: var(--radius);
-    color: var(--muted);
-    font-size: 16px;
-    text-decoration: none;
-  }
-
-  .home-search-field:hover {
-    border-color: var(--ink);
-  }
-
   .home > .headline {
     margin-top: 0;
-  }
-
-  /* The side menu says what is saved where. */
-  .home-saved {
-    display: none;
   }
 
   /* Screens about lists, forms or codes: two columns under one headline.
@@ -7043,43 +3848,10 @@ a.change-link {
     max-width: 520px;
   }
 
-  /* Tablet design 09: the next trip on a card over the map. */
-  .home-next {
-    position: fixed;
-    z-index: 1;
-    left: calc(var(--map-left) + 24px);
-    right: 24px;
-    bottom: calc(24px + env(safe-area-inset-bottom));
-    display: flex;
-    align-items: center;
-    gap: 24px;
-    padding: 22px 24px;
-    border-radius: var(--radius);
-    background: var(--page);
-  }
-
-  .home-next-words {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .home-next-name {
-    margin: 0;
-    overflow: hidden;
-    font-family: var(--serif-font);
-    font-size: 38px;
-    font-weight: 300;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    color: var(--serif);
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
+  /* Tablet design 09: the next trip on a card over the map (Home.tsx). These
+     beat p { margin: 0 } and .button. */
   .home-next-line {
     margin: 8px 0 0;
-    font-size: 16px;
-    line-height: 1.35;
   }
 
   .button.home-next-open {
@@ -7156,10 +3928,6 @@ a.change-link {
     margin-top: auto;
   }
 
-  .story-sub {
-    font-size: 17px;
-  }
-
   .story-dates {
     display: block;
     margin: 14px 0 0;
@@ -7191,47 +3959,10 @@ a.change-link {
     padding-right: 40px;
   }
 
-  .settings-split {
-    display: grid;
-    grid-template-columns: minmax(0, 400px) minmax(0, 440px);
-    column-gap: 36px;
-    align-items: start;
-  }
-
-  .settings-detail {
-    padding-left: 36px;
-    border-left: 1px solid var(--line-soft);
-  }
-
-  .settings-detail-title {
-    margin: 0;
-    font-size: 28px;
-    font-weight: 300;
-    line-height: 1.25;
-  }
-
-  .settings-detail-sub {
-    margin: 6px 0 14px;
-    color: var(--muted);
-    font-size: 15px;
-    line-height: 1.35;
-  }
-
+  /* The rest of settings is Tailwind utilities in Settings.tsx. This rule
+     changes the shared switch block, whose own rule would beat a utility. */
   .settings-detail .switch-block {
     margin: 0;
-  }
-
-  .settings-why {
-    margin: 26px 0 0;
-    font-size: 20px;
-    font-weight: 400;
-    line-height: 1.3;
-  }
-
-  .settings-why-text {
-    margin: 8px 0 24px;
-    font-size: 16px;
-    line-height: 1.4;
   }
 
   .settings-list .link-row {
@@ -7248,126 +3979,15 @@ a.change-link {
    above the bottom menu like the update notice. `.frame-notices` is the one
    stack the frame puts them in with the update notice, so they sit on top of
    each other instead of in the same spot. Empty space in the stack lets taps
-   through to the screen below. */
-.frame-notices,
-.download-notices {
-  position: fixed;
-  z-index: 4;
-  left: 0;
-  right: 0;
-  bottom: calc(16px + 60px + 10px + env(safe-area-inset-bottom));
-  width: calc(100% - 32px);
-  max-width: 448px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  pointer-events: none;
-}
-
-.frame-notices .download-notices {
-  position: static;
-  width: auto;
-  max-width: none;
-  margin: 0;
-}
-
+   through to the screen below. The stack, the line and the notices are
+   Tailwind utilities in App.tsx and DownloadNotice.tsx; the update notice
+   keeps the shared notice rules, changed here. */
 .frame-notices .notice.banner.floating {
   position: static;
   width: auto;
   max-width: none;
   margin: 0;
   pointer-events: auto;
-}
-
-.download-endings {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.frame-notice {
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--highlight);
-  color: var(--ink);
-  font-size: 15px;
-  line-height: 1.35;
-  /* Figures keep their width, so counts don't shuffle the words about. */
-  font-variant-numeric: tabular-nums;
-  pointer-events: auto;
-}
-
-.download-ending.warn {
-  border-color: var(--red);
-}
-
-.download-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.download-words {
-  position: relative; /* the old words fade out in place over the new */
-  flex: 1 1 auto;
-  min-width: 0;
-  margin: 0;
-}
-
-.download-text-swap {
-  display: block;
-}
-
-.download-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-/* Links that look like the buttons beside them. The label sits 1.5 px low,
-   as on every button (Overpass rides high in its line). */
-.download-act {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 76px;
-  text-decoration: none;
-}
-
-/* The bar: the page colour, filled with the button colour as parts arrive,
-   and with the quieter border colour while it waits. It grows by transform,
-   not width, so it never makes the page lay out again. */
-.download-bar {
-  display: block;
-  height: 4px;
-  margin: 8px 0 0;
-  overflow: hidden;
-  border-radius: var(--radius);
-  background: var(--page);
-}
-
-.download-fill {
-  display: block;
-  height: 100%;
-  background: var(--action);
-  transform-origin: left center;
-  transform: scaleX(0);
-}
-
-.download-bar.still .download-fill {
-  background: var(--line);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .download-fill {
-    transition: background-color 0.18s ease;
-  }
 }
 
 /* Room below the last thing on a screen, so the notices never cover it:
@@ -7393,58 +4013,11 @@ a.change-link {
 /* A tablet lying down: the line moves into the side menu, above what is
    stored where, and the notices float at the bottom of the page beside it. */
 @media (min-width: 1000px) and (orientation: landscape) {
-  .frame-notices,
-  .download-notices {
-    left: var(--side);
-    bottom: calc(24px + env(safe-area-inset-bottom));
-  }
-
-  .download-notices .download-line {
-    display: none;
-  }
-
   :where(.app:not(.first-run)) .page {
     padding-bottom: calc(48px + var(--notice-room, 0px) + env(safe-area-inset-bottom));
-  }
-
-  .side-menu .download-line {
-    margin: auto 0 14px;
-    padding: 10px 12px;
-    border-radius: var(--radius);
-    background: var(--page);
-    color: var(--ink);
-    font-size: 14px;
-    line-height: 1.35;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .side-menu .download-line .download-row {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
   }
 
   .side-menu .download-line + .side-saved {
     margin-top: 0;
   }
-
-  .side-menu .download-bar {
-    background: var(--highlight);
-  }
-}
-
-/* AM or PM under a planned time in a narrow time column, where this phone uses them. */
-.time-period {
-  display: block;
-  font-size: 14px;
-  line-height: 1.2;
-}
-
-/* Offline maps rows: Carry on beside Remove (D37). */
-.area-row-buttons {
-  flex: none;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
 }

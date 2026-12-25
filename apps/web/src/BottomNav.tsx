@@ -80,24 +80,38 @@ export function BottomNav({ current }: { current: Screen }) {
   const link = ({ screen, label }: (typeof places)[number]) => {
     const here = tab === screen
     return (
-      <a key={screen} href={hrefFor(screen)} className={`nav-item${here ? " here" : ""}`} aria-current={here ? "page" : undefined}>
-        {here && <motion.span className="nav-mark" layoutId="nav-mark" transition={settle} />}
-        <span className="nav-word">{label}</span>
+      <a
+        key={screen}
+        href={hrefFor(screen)}
+        // Shrinks on a narrow phone instead of running out of the menu, with
+        // less room around each word on a phone 320 px wide, so all five fit.
+        className="relative flex-initial min-w-touch h-[46px] pt-nudge px-[13px] last:px-2.5 max-[360px]:px-1.5 max-[360px]:last:px-1.5 flex items-center justify-center rounded text-ink text-15 font-normal no-underline underline-offset-[5px]"
+        aria-current={here ? "page" : undefined}
+      >
+        {/* The highlight slides to the tab you're on. */}
+        {here && <motion.span className="absolute inset-0 rounded bg-highlight" layoutId="nav-mark" transition={settle} />}
+        <span className={here ? "relative [text-decoration-line:underline] underline-offset-[5px]" : "relative"}>{label}</span>
       </a>
     )
   }
 
   return (
-    <nav aria-label="Main menu" className="bottom-nav">
+    // The class name stays for the screenshot checks. The bottom menu is the
+    // one box with 6 px corners. A tablet lying down has the side menu instead.
+    <nav
+      aria-label="Main menu"
+      className="bottom-nav fixed z-3 inset-x-0 bottom-[calc(16px+env(safe-area-inset-bottom))] w-[calc(100%-32px)] max-w-[448px] tablet-portrait:max-w-[544px] mx-auto h-[60px] px-1.5 max-[360px]:px-1 flex items-center justify-between bg-menu border border-line rounded-menu tablet:hidden"
+    >
       {places.slice(0, 2).map(link)}
       <button
         type="button"
-        className="nav-add"
+        className="flex-none w-12 h-12 flex items-center justify-center border-0 rounded bg-action cursor-pointer"
         aria-label={addLabel(current)}
         // On a day or the list, add there. Anywhere else, plan a new trip.
         onClick={() => addHere(current)}
       >
-        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+        {/* The colour is on the mark: the global button rule sets the button's own. */}
+        <svg aria-hidden="true" className="text-on-action" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
           <path d="M11 4V18M4 11H18" />
         </svg>
       </button>

@@ -65,26 +65,26 @@ function Packing({ device, plan, handle }: { device: Device; plan: PlanDoc; hand
   return (
     <motion.section aria-label="Packing" className="packing" {...appear}>
       <Headline text={items.length === 0 ? "Nothing to pack|yet" : `${packed} of ${items.length}|packed`} />
-      <p className="packing-sub">
+      <p className="mt-1 text-muted text-15 leading-[1.35]">
         {plan.name}
         {start ? `, ${formatDay(start)}` : ""}
       </p>
 
       {groups.map((g) => (
         <div key={g.who || "nobody"} role="group" aria-label={g.label}>
-          <h3 className="packing-group">{g.label}</h3>
+          <h3 className="m-0 pt-3.5 pb-2 text-ink text-18 font-normal">{g.label}</h3>
           {g.items.map((i) => (
-            <div key={i.id} className="packing-line">
+            <div key={i.id} className="flex items-center gap-2 border-t border-line-soft">
               <button
                 type="button"
-                className="packing-row"
+                className="grid flex-1 grid-cols-[38px_minmax(0,1fr)] items-center min-h-[54px] p-0 border-0 bg-transparent text-ink leading-[1.25] text-left cursor-pointer"
                 aria-pressed={!!i.packed}
                 onClick={() => run(setPacked(i.id, i.packed ? null : { by: me, at: new Date().toISOString() }))}
               >
                 <PackTick on={!!i.packed} />
                 <span>
-                  <span className="packing-name">{i.text || "(no words)"}</span>
-                  {i.note && <span className="packing-note">{i.note}</span>}
+                  <span className="block text-17 font-normal">{i.text || "(no words)"}</span>
+                  {i.note && <span className="block text-muted text-15">{i.note}</span>}
                 </span>
               </button>
               {tidying && (
@@ -98,7 +98,7 @@ function Packing({ device, plan, handle }: { device: Device; plan: PlanDoc; hand
       ))}
 
       {noPhone.length > 0 && (
-        <p className="packing-hint">
+        <p className="mt-[22px] text-muted text-15 leading-page">
           {listWords(noPhone.map((c) => c.name))} {noPhone.length === 1 ? "has" : "have"} no phone.{" "}
           {phones.length > 1 ? `${phones.join(" or ")} tick` : "You tick"} their things.
         </p>
@@ -123,7 +123,7 @@ function Packing({ device, plan, handle }: { device: Device; plan: PlanDoc; hand
           </motion.div>
         )}
       </AnimatePresence>
-      <p className="packing-foot">
+      <p className="mt-[18px] text-muted text-15 leading-page text-center">
         Works offline.{" "}
         {otherPhones.length > 0 ? `Ticks reach ${listWords(otherPhones)} when you next sync.` : "Ticks reach the others when you next sync."}
       </p>
@@ -203,9 +203,9 @@ function AddThing({ plan, me, people, onDone, run }: { plan: PlanDoc; me: string
         <span className="field-label">A note, if you like</span>
         <input className="input" value={note} placeholder="Spare batteries too" onChange={(e) => setNote(e.target.value)} />
       </label>
-      <fieldset className="cost-people">
-        <legend className="heading">Who brings it?</legend>
-        <div className="pick-row">
+      <fieldset className="mt-6 mb-0 mx-0 p-0 border-0">
+        <legend className="heading p-0">Who brings it?</legend>
+        <div className="pick-row grid grid-cols-[repeat(auto-fit,minmax(96px,1fr))] gap-2 mt-px">
           {choices.map((c) => (
             <button key={c.id || "nobody"} type="button" aria-pressed={who === c.id} onClick={() => setWho(c.id)}>
               <span className="segment-label">{c.label}</span>

@@ -39,7 +39,7 @@ function TicketBody({ device, handle, itemId }: { device: Device; handle: TripHa
   return (
     <section aria-label="Ticket" className="ticket-view">
       <Headline text={item.text || "Ticket"} />
-      <p className="ticket-sub">
+      <p className="mt-1 text-15 leading-[1.35]">
         {item.slot.day ? formatDay(item.slot.day) : "Not on a day yet"}
         {item.time ? `, ${planClock(item.time.local)}` : ""}
       </p>
@@ -98,10 +98,16 @@ function TicketFile({
   const isImage = file.type.startsWith("image/")
 
   return (
-    <motion.div className="ticket" {...appear}>
+    <motion.div className="mt-4" {...appear}>
       {stored.state === "here" && isImage && (
-        <button type="button" className={`ticket-image${big ? " big" : ""}`} onClick={() => setBig(!big)} aria-label={big ? "Make the code smaller" : "Make the code bigger"}>
-          <img src={stored.url} alt={`Ticket: ${file.name}`} />
+        // Bigger: as wide as the screen and as tall as it needs, on white, for a scanner.
+        <button
+          type="button"
+          className={`ticket-image w-full p-3 bg-light ${big ? "fixed inset-0 z-10 flex items-center justify-center border-0 rounded-none cursor-zoom-out" : "block border border-line rounded cursor-zoom-in"}`}
+          onClick={() => setBig(!big)}
+          aria-label={big ? "Make the code smaller" : "Make the code bigger"}
+        >
+          <img className={`block w-full object-contain ${big ? "max-h-full" : "max-h-[260px]"}`} src={stored.url} alt={`Ticket: ${file.name}`} />
         </button>
       )}
 

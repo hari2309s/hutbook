@@ -18,6 +18,7 @@ import {
 } from "./platform/account.js"
 import { useNetwork } from "./platform/network.js"
 import { finishSetup, useSetup } from "./platform/setup.js"
+import { OR_LINE } from "./ui/classes.js"
 import type { Device } from "./sync/device.js"
 import { makeRecoveryFile, restoreFromFile } from "./sync/recovery.js"
 import { deviceWord } from "./deviceWord.js"
@@ -110,7 +111,7 @@ function SignInForm({ startMode }: { startMode: AccountMode }) {
   }
 
   return (
-    <motion.section aria-label={mode === "signup" ? "Sign up" : "Log in"} className="account" {...appear}>
+    <motion.section aria-label={mode === "signup" ? "Sign up" : "Log in"} {...appear}>
       <h2 className="title large">{mode === "signup" ? "Keep a copy online" : "Log in"}</h2>
       <p className="lead">
         Optional. {APP_NAME} works without an account. With one, a copy of your trips is kept online, so a new phone can get them back.
@@ -125,10 +126,10 @@ function SignInForm({ startMode }: { startMode: AccountMode }) {
         ))}
       </div>
 
-      <button type="button" className="button secondary account-google" disabled={busy || offline} onClick={() => void google()}>
+      <button type="button" className="button secondary mt-4" disabled={busy || offline} onClick={() => void google()}>
         Continue with Google
       </button>
-      <p className="or-line">
+      <p className={OR_LINE}>
         <span>or with your email</span>
       </p>
 
@@ -250,7 +251,7 @@ function SignedIn({ device, email, via }: { device: Device; email?: string; via:
   }
 
   return (
-    <motion.section aria-label="Account" className="account" {...appear}>
+    <motion.section aria-label="Account" {...appear}>
       <h2 className="title large">Your account</h2>
       <p className="lead">
         Signed in as <strong>{email ?? "you"}</strong>
@@ -258,7 +259,7 @@ function SignedIn({ device, email, via }: { device: Device; email?: string; via:
       </p>
 
       <p className="group-label spaced-top">Online copy</p>
-      <p className="account-copy" role="status">
+      <p className="text-17 font-normal" role="status">
         {offline
           ? "Can’t check without internet."
           : info === undefined
