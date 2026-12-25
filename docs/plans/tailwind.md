@@ -27,7 +27,7 @@ About eight PRs. Each one leaves the app looking exactly as before.
 ### Rules for every PR
 
 - **Delete that area's old CSS in the same PR.** A rule left behind beats the new utilities (see "Cascade layers" below), and dead rules pile up.
-- **Match the screenshots.** Run `pnpm --filter web test:visual` before pushing. It must pass with the baselines as they are. If a screen isn't covered yet, add it to `e2e/visual.spec.ts` first, make its baseline on main, then convert.
+- **Match the screenshots.** Run `pnpm --filter web test:visual` before pushing. It must pass against pictures made on main. If a screen isn't covered yet, add it to `e2e/visual.spec.ts` first, make its picture on main, then convert.
 - **Only update baselines for a change that is meant to look different**, and say so in the PR. A conversion never is.
 - **The first script must not grow.** `e2e/firstScript.spec.ts` checks it. Styles are CSS, so a conversion should leave it exactly the same size.
 - **The CSS file should shrink** as old rules go. Say the before and after size in the PR.
@@ -209,8 +209,9 @@ Tailwind's own width variants (`sm:`, `md:`, `lg:` ...) are removed: they don't 
 
 - `pnpm --filter web test:visual` compares. `pnpm --filter web test:visual:update` makes new pictures.
 - **The pictures are made on macOS** (their names end in `-darwin`). Fonts draw a little differently on Linux, and CI runs on Linux, so CI doesn't run them. Run them on a Mac.
+- **The pictures are never kept** (25 December 2026): not in the repo (`.gitignore`), and deleted from the Mac once the checks have run. Make them on main with `test:visual:update`, switch to the change and run `test:visual`, then delete `apps/web/e2e/*-snapshots/` and `apps/web/test-results/`.
 - Covered, in light and dark, on a phone (390 x 844) and a tablet lying down (1180 x 820): Your trips (empty and with two trips), a trip with the world map standing in for its map, a day with a note and a stay, money with one cost, wedding replies with three guests, settings, sync, Here (the world map on a tablet), offline maps, a day's climb (true black in dark), the bottom menu and the side menu. Stretch mode: Your trips and settings.
 - Made stable with a fixed clock (1 June 2027), reduced motion, animations off, no service worker, fonts loaded, and the device ID covered. The world map is drawn, except in stretch mode and on the dark phone picture of Your trips, where its thin lines varied from run to run.
 - Not covered yet: the emergency screens, the stop and add screens, tickets, packing, ideas, people and invites, setup, account, the lock screen, battery, saving a trip map, and a hut. Add a screen before converting it.
 
-When another PR changes how a screen looks on purpose (the map and Your trips work, say), its author updates the baselines on a Mac in that PR.
+When a PR changes how a screen looks on purpose (the map and Your trips work, say), its author says in the PR which pictures changed and why.
