@@ -58,6 +58,8 @@ const ROUTES = {
   getting: "/getting/:tripId",
   savemap: "/savemap/:tripId",
   story: "/story/:tripId",
+  storyPicked: "/story/:tripId/new-photos",
+  storyPhoto: "/story/:tripId/photo/:itemId",
   history: "/history/:tripId/:when?",
   book: "/book/:tripId/:itemId",
   hut: "/hut/:tripId/:itemId",
@@ -282,6 +284,16 @@ export function historyHref(tripId: string, when?: "yesterday" | "week" | "start
 /** The finished trip (design 40). */
 export function storyHref(tripId: string): string {
   return pathFor({ screen: "story", tripId })
+}
+
+/** Photos just picked, by day, before they're kept (design 81). */
+export function storyPickedHref(tripId: string): string {
+  return pathFor({ screen: "storyPicked", tripId })
+}
+
+/** One photo in a trip's story (design 82). */
+export function storyPhotoHref(tripId: string, photoId: string): string {
+  return pathFor({ screen: "storyPhoto", tripId, itemId: photoId })
 }
 
 /** Old addresses whose names changed when they became paths. */

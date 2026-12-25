@@ -629,3 +629,40 @@ Recommended, 24 December 2026. Fixes a sharing hole found in review. Four follow
   - Every place is OpenStreetMap's (`scripts/demo-places.mjs`).
   - A demo opened before gets the new trips: the old ones are archived, never deleted, and the demo is made again (it has a version number now).
 - **Not checked:** a real phone.
+
+## D50. Usage counts with PostHog after consent, an early-access list, and "No account needed"
+
+*25 December 2026. Decided by the owner, for the marketing plan that starts mid-January 2027. This changes rule 5 (no analytics). Nothing is built yet.*
+
+- **"No account needed", never "no accounts".** Hutbook offers an account as an option (D21, D48), so on screen, on the welcome page and in posts it says "No account needed". The app still opens, plans and syncs with no account (rule 1).
+- **An early-access list on the welcome page.** Leaving an email is optional, like the account. It is for news and tips, not for using the app.
+- **PostHog counts use, on the welcome page and in the app, only after consent.** This is a new exception to rule 5.
+  - **Why:** the weekly plan needs real numbers: how many people start a trip, how many come back within 7 days, and how many go from free to paid.
+  - **Consent first:** PostHog's code doesn't load and nothing is sent until the person says yes. Saying no is as easy as saying yes, no counting is the default, and Settings can change the answer at any time. The welcome page asks on its own, because it is a separate page (`/welcome`).
+  - **Never sent:** trip contents, the names of places, people or stops, positions, notes, costs, tickets, the passphrase or the device key.
+  - **Cost:** "no tracking" can't be said any more. The privacy wording on screen and in posts has to name what is counted, and only after a yes.
+  - **Hosting:** PostHog's EU cloud, so the counts are kept in the EU. *Decided by the owner, 25 December 2026.*
+- **Open, for the owner before building:**
+  - Sending it through our own address, as D9, D14, D21 and D42 do, so phones never contact PostHog directly.
+  - Which events to count. The suggestion is only what the numbers above need: a trip started, the app opened, and a payment.
+  - Turning off session recording and automatic click capture.
+  - Battery (rule 6): `posthog-js` sends in batches on a timer. Sending only when the app opens or closes would keep to the rule.
+  - Where the early-access emails are kept and who sends them: Supabase, an email service, or PostHog itself.
+  - Exact pinned versions of `posthog-js` and any email service, which are new dependencies.
+  - Updating rule 5 in CLAUDE.md to list this exception.
+
+## D51. Photos in a finished trip's book, kept on the phone
+
+*25 December 2026. Asked for by the owner, with designs 79 to 91 from Claude Design (`design/v5/hutbook-trip-book/`). Built in three steps, each its own pull request: photos on this phone (this one), then the book itself, then sharing the photos used in it. The book has no money page: it is about memories, and the app already keeps the costs.*
+
+- **Picking photos (designs 80 and 81).** "Add photos", or "+" on a day, opens the phone's own picker, several at a time.
+  - Each photo is made ready on the phone: a copy at most 1600 px on its longest side, and a 480 px thumbnail, both drawn afresh. Where it was taken, the camera and every other hidden detail are left out, and the screen says so.
+  - It goes on the day it was taken, read from the photo's own date. A photo taken outside the trip, or that doesn't say when, waits in "One photo needs a day" until someone picks one. Picked from "+" on a day, a photo that would wait goes on that day instead, and can still be changed before it's kept.
+  - Nothing is kept until "Keep them". The pictures are stored first, then the trip notes them, so the trip never points at a photo this phone doesn't have.
+- **Where they live.** The pictures are in the phone's own storage, one database per device, never in the trip (data rules). The trip keeps only each photo's day, the time it was taken, its caption, its size, who added it and when, whether it was taken out, and which one is the cover. Fields were only added; the schema version is the same.
+- **How many (the owner's rule).** 4 photos for each day, and 4 more on a hike day (a track loaded on this phone) or a celebration day (a part for guests), not 8 if it's both. At least 12 for any trip. The limit is for the whole trip, so one day can have more than its share. When it's full, "Add photos" is off, with a dashed edge, and one line says "This trip’s book is full. Take one out to add another." Picking more than there's room for keeps the first ones taken and says so.
+- **One photo (design 82).** A caption, kept when you leave the box or press Enter. "Move to another day" shows the trip's days. "Cover photo" picks the book's cover. "Take it out" archives it with the trip: never deleted, with "Put it back" while there's room. A photo taken out stops being the cover.
+- **Sharing says only "On this phone"** for now. Nothing is sent to the trip's people until step 3, and the screen won't say otherwise (rule 2). Only photos used in the book will be shared, never the rest of the phone's photos (the owner's call). How they travel is decided at step 3.
+- **The finished trip's screen follows design 80:** the headline, "Amsterdam, tulips and windmills, 12 to 16 April, with Anastasiia", then each day with its title, every line written for it with the writer's name, and its photos: 3 and "+N" on a phone, 4 on a tablet. The room line and the two buttons stay above the menu on a phone. On a tablet lying down, the side menu stays, with the headline, the map and the buttons on the left and the days on the right. The old "open book on clay" layout is gone.
+- **"Read the book"** still makes the old printable page until step 2. It now says "Downloading", never "saved".
+- **Not checked:** a real phone, in particular iPhone photos in HEIC (Safari turns them into JPEG when picked, but that wasn't tried); photos straight from the camera; very large photos; running out of storage.

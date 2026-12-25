@@ -36,10 +36,16 @@ function costLooksRight(c: unknown): boolean {
   )
 }
 
+/** Photo screens and book pages lay out by these sizes and sort by these dates (D51). */
+function photoLooksRight(p: unknown): boolean {
+  const size = (v: unknown) => typeof v === "number" && Number.isFinite(v) && v > 0 && v <= 20000
+  return isObject(p) && (p.day === null || isString(p.day)) && size(p.width) && size(p.height) && isString(p.by) && isString(p.addedAt) && optionalString(p.takenAt) && optionalString(p.caption)
+}
+
 /**
  * Whether a document has the shape of a trip plan, in the parts the trip
  * screens show: its name, places, the main place, times, dates, day titles,
- * members' names, items' words and days, and money. Fields added later, and
+ * members' names, items' words and days, money, and photos. Fields added later, and
  * parts no check covers, are left alone. Doesn't look at `schemaVersion`
  * beyond its type: a newer phone only ever adds fields.
  */
@@ -52,6 +58,8 @@ export function checkPlanShape(doc: unknown): doc is PlanDoc {
   if (doc.dayTitles !== undefined && !(isObject(doc.dayTitles) && Object.values(doc.dayTitles).every(isString))) return false
   if (!Object.values(doc.members).every((m) => isObject(m) && isString(m.name))) return false
   if (doc.costs !== undefined && !(isObject(doc.costs) && Object.values(doc.costs).every(costLooksRight))) return false
+  if (doc.photos !== undefined && !(isObject(doc.photos) && Object.values(doc.photos).every(photoLooksRight))) return false
+  if (doc.coverPhoto !== undefined && !isString(doc.coverPhoto)) return false
   return Object.values(doc.items).every(
     (i) =>
       isObject(i) &&
