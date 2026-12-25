@@ -105,9 +105,9 @@ export function App() {
       if (after) navigate(after, { replace: true })
     })
   }, [])
-  // Designs 41 to 43: the trail screens are true black in the dark theme (D31).
+  // Designs 38 to 43: where am I and the trail screens are true black in the dark theme (D31, D41).
   useEffect(() => {
-    const trail = screen === "climb" || screen === "hut" || screen === "book"
+    const trail = screen === "here" || screen === "climb" || screen === "hut" || screen === "book"
     if (trail) document.documentElement.dataset.trail = "on"
     else delete document.documentElement.dataset.trail
   }, [screen])

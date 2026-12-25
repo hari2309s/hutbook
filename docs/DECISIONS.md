@@ -489,3 +489,11 @@ Recommended, 24 December 2026. Fixes a sharing hole found in review. Four follow
 - **Post-quantum:** nothing more is needed here. A 256-bit symmetric key holds up against quantum computers. The parts that use public keys (sync over WebRTC, HTTPS, the Ed25519 device key) are done by the browser or the sync library. Look again when browsers offer post-quantum algorithms in WebCrypto.
 - **Not changed:** trips on the phone itself are still not encrypted, and the app lock still only keeps people out of the app (D32).
 - **Not checked:** how long 600,000 rounds take on an older phone, and password managers saving the passphrase on iPhone and Android.
+
+## D41. Where am I in true black, and the emergency position from this phone only
+
+*25 December 2026. Agreed by the owner.*
+
+- **Where am I is true black in the dark theme.** Designs 38 to 40 (Where am I, Finding you, Location is off) use the trail screens' colours in dark: a black page and land, water `#2E2B28` and the fade `#3A2A22` to `#140E0B`. The Where you are screen now joins the climb, hut and hut book screens. The light theme is unchanged.
+- **The emergency page takes its position from this phone only (L8).** It keeps finding its position one way: one fresh reading from this phone's location per tap, with "From this phone's location, at 14:05." under it. It never falls back to the last "Find me" position, the late page's last known position, a saved place, another phone or a typed position. Rescuers sent to an old or second-hand position could look in the wrong place, and each would need its own wording, so no such wording was written. Nothing in `safety/` changed.
+- **Not checked:** the true black screens on a real phone in sunlight.
