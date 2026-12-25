@@ -632,29 +632,6 @@ h1[tabindex="-1"]:focus-visible {
 
 /* ---------------------------------------------------------------- list rows */
 
-.items {
-  list-style: none;
-  margin: 20px 0 0;
-  padding: 0;
-}
-
-.item {
-  border-top: 1px solid var(--line-soft);
-  background: var(--light);
-}
-
-.item-row {
-  min-height: 54px;
-  display: grid;
-  grid-template-columns: 38px minmax(0, 1fr) var(--touch) var(--touch);
-  align-items: center;
-}
-
-.check {
-  display: contents;
-  cursor: pointer;
-}
-
 .tick {
   position: relative;
   width: 38px;
@@ -680,25 +657,6 @@ h1[tabindex="-1"]:focus-visible {
   border-radius: 4px;
 }
 
-.item-text {
-  padding: 10px 0 6px;
-  font-size: 17px;
-  font-weight: 400;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-
-.handle {
-  width: var(--touch);
-  height: var(--touch);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--muted);
-  cursor: grab;
-  touch-action: none;
-}
-
 .more {
   width: var(--touch);
   height: var(--touch);
@@ -715,17 +673,6 @@ h1[tabindex="-1"]:focus-visible {
 .more[aria-expanded="true"] {
   background: var(--light);
   color: var(--ink);
-}
-
-.item-actions {
-  overflow: hidden;
-}
-
-.item-actions-inner {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 2px 0 14px 38px;
 }
 
 .saving {
@@ -841,29 +788,6 @@ h1[tabindex="-1"]:focus-visible {
 
 /* ---------------------------------------------------------------- sync */
 
-.qr {
-  display: block;
-  margin: 14px auto 0;
-  border: 1px solid var(--field-edge);
-  border-radius: var(--radius);
-}
-
-.status-row {
-  min-height: 64px;
-  display: grid;
-  grid-template-columns: 38px minmax(0, 1fr);
-  align-items: center;
-  margin-top: 24px;
-  border-top: 1px solid var(--line-soft);
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.status-row p {
-  padding-top: var(--nudge);
-  font-size: 17px;
-  font-weight: 400;
-}
-
 /* Warnings: red words, no box (D31). */
 .alert {
   margin-top: 12px;
@@ -918,44 +842,6 @@ h1[tabindex="-1"]:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-/* The code and its button stay together. On a wide screen Sync flows into two
-   columns, and WebKit split an opening fallback between them: the button went
-   to the top of the other column, and each new layout (a hover was enough)
-   moved it back and forth, so a tap could land on the empty box it left. */
-.fallback {
-  margin-top: 8px;
-  break-inside: avoid;
-}
-
-.fallback summary {
-  min-height: var(--touch);
-  display: flex;
-  align-items: center;
-  padding-top: var(--nudge);
-  color: var(--muted);
-  font-weight: 400;
-  cursor: pointer;
-}
-
-.fallback .field {
-  margin-top: 4px;
-}
-
-.scanner {
-  margin-top: 12px;
-}
-
-.scanner video {
-  display: block;
-  width: 216px;
-  height: 216px;
-  margin: 0 auto 8px;
-  object-fit: cover;
-  border: 1px solid var(--field-edge);
-  border-radius: var(--radius);
-  background: var(--ink);
 }
 
 /* ---------------------------------------------------------------- opening */
@@ -1026,39 +912,6 @@ h1[tabindex="-1"]:focus-visible {
 
 /* ---------------------------------------------------------------- test page */
 
-.attempt {
-  margin-top: 12px;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
-
-.attempt h4 {
-  margin: 0 0 8px;
-  font-size: 17px;
-}
-
-.attempt ol {
-  margin: 0;
-  padding-left: 20px;
-}
-
-.attempt dl {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 4px 12px;
-  margin: 12px 0 0;
-  font-size: 15px;
-}
-
-.attempt dt {
-  color: var(--muted);
-}
-
-.attempt dd {
-  margin: 0;
-}
-
 .status {
   margin-top: 8px;
   padding: 12px 14px;
@@ -1074,32 +927,11 @@ h1[tabindex="-1"]:focus-visible {
   font-weight: 400;
 }
 
-.report {
-  margin: 12px 0 0;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--light);
-  font-family: var(--mono);
-  font-size: 14px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  user-select: all;
-}
-
 .button-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   margin-top: 16px;
-}
-
-.copy-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 8px;
-  font-size: 15px;
 }
 
 /* ---------------------------------------------------------------- spacing helpers */
@@ -1108,35 +940,13 @@ h1[tabindex="-1"]:focus-visible {
   margin-top: 20px;
 }
 
-.after-step {
-  margin-top: 12px;
-}
-
-.after-field {
-  margin-top: 8px;
-}
-
 .subtitle.first {
   margin-top: 0;
-}
-
-.clip {
-  overflow: hidden;
-}
-
-.scanner-hint {
-  color: var(--muted);
-  text-align: center;
 }
 
 .error-text {
   color: var(--red);
   font-weight: 400;
-}
-
-.step-time {
-  color: var(--muted);
-  font-size: 14px;
 }
 
 /* ---------------------------------------------------------------- install (design/31-Install) */
@@ -5760,18 +5570,7 @@ section[aria-label="Sync"] .button-pair {
   font-size: 17px;
 }
 
-/* Syncing with another phone (design 55). */
-.syncing-count {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 20px 0;
-  border-top: 1px solid var(--line-soft);
-  border-bottom: 1px solid var(--line-soft);
-  font-size: 17px;
-}
-
+/* Syncing with another phone (design 55). The count in the serif figure. */
 .syncing-count .serif-half {
   font-family: var(--serif-font);
   font-weight: 300;
@@ -5802,17 +5601,6 @@ section[aria-label="Sync"] .button-pair {
 .syncing-list .row-name,
 .syncing-list .row-sub {
   display: block;
-}
-
-.syncing-tick {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 26px;
-  height: 26px;
-  border-radius: 4px;
-  background: var(--action);
-  color: var(--on-action);
 }
 
 /* ---------------------------------------------------------------- a long trip name glides (owner's ask, 23 Dec 2026) */
@@ -6381,10 +6169,6 @@ a.change-link {
 .button[aria-disabled="true"] {
   opacity: 0.45;
   pointer-events: none;
-}
-
-.syncing-new {
-  margin-top: 16px;
 }
 
 /* ---------------------------------------------------------------- tablets (the tablet designs) */
