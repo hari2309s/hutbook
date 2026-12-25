@@ -218,7 +218,7 @@ function TripRow({ id, plan, label, when, me, n, next }: { id: string; plan: Pla
         href={tripHref(id)}
         aria-label={`${plan.name}, ${formatRange(plan.dates)}.${places.length ? ` ${places.join(", ")}.` : ""} ${sub}`}
       >
-        <span className="trip-line-day figure row-[1/span_3] pt-[3px] text-40" aria-hidden="true">
+        <span className="row-[1/span_3] pt-[3px] font-serif font-light text-40 leading-none tracking-[-0.03em] text-figure" aria-hidden="true">
           {plan.dates ? formatDayNumber(plan.dates.start) : "–"}
         </span>
         <span className="row-[1/span_3] flex flex-col pt-[3px] text-muted text-14 leading-page" aria-hidden="true">

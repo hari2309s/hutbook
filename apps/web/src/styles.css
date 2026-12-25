@@ -4334,18 +4334,14 @@ h1[tabindex="-1"]:focus-visible {
 }
 
 /* Your trips is in Home.tsx. What stays here beats an unlayered rule:
-   p { margin: 0 }, a { color }, .figure's letter spacing, and .error-text's
-   red, which the saved line kept muted. */
+   p { margin: 0 }, a { color }, and .error-text's red, which the saved
+   line kept muted. */
 .home-lead {
   margin-top: 12px;
 }
 
 .home-search-field {
   color: var(--muted);
-}
-
-.trip-line-day {
-  letter-spacing: -0.03em;
 }
 
 .home-saved {
