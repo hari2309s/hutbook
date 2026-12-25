@@ -1,0 +1,170 @@
+{
+ "berlinHbf": {
+  "name": "Berlin Hauptbahnhof",
+  "lat": 52.5250175,
+  "lon": 13.369448,
+  "source": "OpenStreetMap"
+ },
+ "copenhagenH": {
+  "name": "København H",
+  "lat": 55.6724527,
+  "lon": 12.5653736,
+  "source": "OpenStreetMap"
+ },
+ "vesterbro": {
+  "name": "Vesterbro, Copenhagen",
+  "lat": 55.6660331,
+  "lon": 12.552312,
+  "source": "OpenStreetMap"
+ },
+ "nyhavn": {
+  "name": "Nyhavn",
+  "lat": 55.679736,
+  "lon": 12.5908855,
+  "source": "OpenStreetMap"
+ },
+ "torvehallerne": {
+  "name": "Torvehallerne",
+  "lat": 55.6838669,
+  "lon": 12.5695512,
+  "source": "OpenStreetMap"
+ },
+ "louisiana": {
+  "name": "Louisiana Museum of Modern Art",
+  "lat": 55.969352,
+  "lon": 12.5431572,
+  "source": "OpenStreetMap"
+ },
+ "christiania": {
+  "name": "Christiania",
+  "lat": 55.6772107,
+  "lon": 12.610452,
+  "source": "OpenStreetMap"
+ },
+ "tivoli": {
+  "name": "Tivoli Gardens",
+  "lat": 55.6734161,
+  "lon": 12.5691819,
+  "source": "OpenStreetMap"
+ },
+ "munichHbf": {
+  "name": "München Hauptbahnhof",
+  "lat": 48.1407253,
+  "lon": 11.5569426,
+  "source": "OpenStreetMap"
+ },
+ "zellStation": {
+  "name": "Zell am See station",
+  "lat": 47.3206646,
+  "lon": 12.7968853,
+  "source": "OpenStreetMap"
+ },
+ "zell": {
+  "name": "Zell am See",
+  "lat": 47.3239636,
+  "lon": 12.7963165,
+  "source": "OpenStreetMap"
+ },
+ "schmittenBahn": {
+  "name": "Schmittenhöhebahn",
+  "lat": 47.3276064,
+  "lon": 12.7553783,
+  "source": "OpenStreetMap"
+ },
+ "schmittenhoehe": {
+  "name": "Schmittenhöhe",
+  "lat": 47.3293614,
+  "lon": 12.7376171,
+  "source": "OpenStreetMap"
+ },
+ "saalbach": {
+  "name": "Saalbach",
+  "lat": 47.3914586,
+  "lon": 12.6364473,
+  "source": "OpenStreetMap"
+ },
+ "prielau": {
+  "name": "Schloss Prielau",
+  "lat": 47.342643,
+  "lon": 12.8056745,
+  "source": "OpenStreetMap"
+ },
+ "ber": {
+  "name": "Berlin Brandenburg Airport",
+  "lat": 52.3657974,
+  "lon": 13.4888906,
+  "source": "OpenStreetMap"
+ },
+ "cairoAirport": {
+  "name": "Cairo International Airport",
+  "lat": 30.1140504,
+  "lon": 31.4245461,
+  "source": "OpenStreetMap"
+ },
+ "zamalek": {
+  "name": "Zamalek, Cairo",
+  "lat": 30.0629925,
+  "lon": 31.2196336,
+  "source": "OpenStreetMap"
+ },
+ "pyramids": {
+  "name": "Great Pyramid of Giza",
+  "lat": 29.9791647,
+  "lon": 31.1342133,
+  "source": "OpenStreetMap"
+ },
+ "museum": {
+  "name": "Grand Egyptian Museum",
+  "lat": 29.9945754,
+  "lon": 31.1190738,
+  "source": "OpenStreetMap"
+ },
+ "khan": {
+  "name": "Khan el-Khalili",
+  "lat": 30.0489382,
+  "lon": 31.2613383,
+  "source": "OpenStreetMap"
+ },
+ "ramses": {
+  "name": "Ramses Station, Cairo",
+  "lat": 30.0629785,
+  "lon": 31.2460533,
+  "source": "OpenStreetMap"
+ },
+ "aswan": {
+  "name": "Aswan",
+  "lat": 24.091071,
+  "lon": 32.897306,
+  "source": "OpenStreetMap"
+ },
+ "philae": {
+  "name": "Philae Temple",
+  "lat": 24.0252548,
+  "lon": 32.8841893,
+  "source": "OpenStreetMap"
+ },
+ "luxor": {
+  "name": "Luxor",
+  "lat": 25.702096,
+  "lon": 32.647186,
+  "source": "OpenStreetMap"
+ },
+ "karnak": {
+  "name": "Karnak Temple",
+  "lat": 25.7159179,
+  "lon": 32.6578415,
+  "source": "OpenStreetMap"
+ },
+ "valleyKings": {
+  "name": "Valley of the Kings",
+  "lat": 25.7404899,
+  "lon": 32.6017581,
+  "source": "OpenStreetMap"
+ },
+ "luxorAirport": {
+  "name": "Luxor Airport",
+  "lat": 25.6706441,
+  "lon": 32.7065365,
+  "source": "OpenStreetMap"
+ }
+}

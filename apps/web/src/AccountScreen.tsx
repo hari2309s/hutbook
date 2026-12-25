@@ -17,6 +17,7 @@ import {
   type BackupInfo,
 } from "./platform/account.js"
 import { useNetwork } from "./platform/network.js"
+import { isDemo } from "./platform/slot.js"
 import { finishSetup, useSetup } from "./platform/setup.js"
 import { OR_LINE } from "./ui/classes.js"
 import type { Device } from "./sync/device.js"
@@ -34,7 +35,7 @@ export type AccountMode = "signup" | "login"
 /** Where this screen was opened for: a first-run sign-up, or from Settings. */
 export function AccountScreen({ device, mode: startMode = "signup" }: { device: Device; mode?: AccountMode }) {
   const account = useAccount()
-  if (account.state === "off") return <p className="lead">Accounts aren’t available in this version.</p>
+  if (account.state === "off") return <p className="lead">{isDemo() ? "The demo has no account: its trips are made up. Leave the demo to plan your own." : "Accounts aren’t available in this version."}</p>
   if (account.state === "opening") return <p className="lead" role="status">Checking your account…</p>
   if (account.state === "signed-in") return <SignedIn device={device} email={account.user.email} via={account.user.via} />
   return <SignInForm startMode={startMode} />

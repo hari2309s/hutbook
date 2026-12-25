@@ -503,7 +503,8 @@ function DayCell({ n, col, h, w, look }: { n: Day; col: number; h: number; w: We
   const label = `${short(n, year)}${isToday ? ", today" : ""}${trip ? `, taken by ${trip.name}` : off ? ", can’t be picked" : chosen ? ", chosen" : ", free"}`
   const colour = trip && !seen ? "transparent" : edge ? "var(--on-day-picked)" : off ? "var(--line)" : (past || trip) && !chosen ? "var(--muted)" : "var(--ink)"
   const box: CSSProperties = {
-    borderColor: isToday && !edge ? "var(--ink)" : "transparent",
+    // Inside a trip the bar covers the day: the frame would cross its name, so only "Today" shows under it.
+    borderColor: isToday && !edge && !trip ? "var(--ink)" : "transparent",
     background: edge ? "var(--day-picked)" : "transparent",
     color: colour,
     fontSize: trip ? 14 : 18,

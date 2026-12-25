@@ -5,6 +5,8 @@ import { addHere, addLabel, places, tabFor } from "./BottomNav.js"
 import { DownloadLine } from "./DownloadNotice.js"
 import { MenuMark } from "./menuMark.js"
 import { hrefFor, type Screen } from "./nav.js"
+import { LeaveDemo } from "./LeaveDemo.js"
+import { isDemo } from "./platform/slot.js"
 import { StoredLine } from "./trips/StoredLine.js"
 
 // The tablet's menu, lying down (tablet designs): the bottom menu becomes a
@@ -21,6 +23,7 @@ export function SideMenu({ current }: { current: Screen }) {
       <a className="mx-3 mt-0.5 mb-[22px] text-22 font-bold tracking-[-0.02em] text-ink no-underline" href={hrefFor("trips")}>
         {APP_NAME}
       </a>
+      {isDemo() && <LeaveDemo className="mx-3 -mt-2.5 mb-[22px] self-start" />}
       {/* Positioned, so the highlight is placed within it (menuMark.tsx). */}
       <nav ref={setMenu} aria-label="Main menu" className="relative flex flex-col gap-1">
         <MenuMark menu={menu} place={tab} className="bg-page" />

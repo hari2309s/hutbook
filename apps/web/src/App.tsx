@@ -16,7 +16,8 @@ import { UpdateBanner } from "./UpdateBanner.js"
 import { useLoaded } from "./loading.js"
 import { useSetup } from "./platform/setup.js"
 import { useLock } from "./platform/lock.js"
-import { deviceSlot } from "./platform/slot.js"
+import { deviceSlot, isDemo } from "./platform/slot.js"
+import { LeaveDemo } from "./LeaveDemo.js"
 import { deviceWord } from "./deviceWord.js"
 import { useScreenFocus, useScreenTitle } from "./screenFocus.js"
 
@@ -97,6 +98,7 @@ export function App() {
   const setup = useSetup()
   const lock = useLock(deviceSlot())
   const back = backFor(route, setup.done)
+  const demo = isDemo()
   const frame = useRef<HTMLDivElement>(null)
   const notices = useRef<HTMLDivElement>(null)
   useNoticeRoom(notices, frame)
@@ -141,9 +143,12 @@ export function App() {
             </svg>
           </a>
         ) : (
-          <a className={WORDMARK} href={firstRun ? undefined : hrefFor("trips")}>
-            {APP_NAME}
-          </a>
+          <div className="flex items-center gap-2.5">
+            <a className={WORDMARK} href={firstRun ? undefined : hrefFor("trips")}>
+              {APP_NAME}
+            </a>
+            {demo && <LeaveDemo className="tablet:hidden" />}
+          </div>
         )}
         {/* A tablet lying down has Settings in the side menu instead. */}
         {!back && !firstRun && MENU_PLACES.has(screen) && (
