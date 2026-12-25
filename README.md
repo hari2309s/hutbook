@@ -105,6 +105,10 @@ pnpm dev          # web app at http://localhost:5173
 | `pnpm typecheck` | Type-check every package |
 | `pnpm test` | Unit and property tests (Vitest, fast-check) |
 | `pnpm test:e2e` | Browser tests in Chromium and WebKit (Playwright) |
+| `pnpm --filter web test:visual` | Screenshot checks of the main screens, light and dark, phone and tablet |
+| `pnpm --filter web test:visual:update` | New screenshots, after a change that is meant to look different |
+
+The screenshot checks (`apps/web/e2e/visual.spec.ts`) compare against pictures made on macOS. Fonts draw a little differently on Linux, so CI doesn't run them: run them on a Mac before and after a change to the look.
 
 All tabs of one browser profile are the same device, as on a phone. To try two devices in one browser, open the second with `?device=b` (any short name works): it gets its own storage and its own key.
 

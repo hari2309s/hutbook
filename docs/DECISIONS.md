@@ -455,3 +455,16 @@ Recommended, 24 December 2026. Fixes a sharing hole found in review. Four follow
 - **An unreadable trip is reported on Your trips.** A trip that fails the load check (`planReadable`) is still left out of the list, but a quiet line says "1 trip on this phone can't be read." Tapping it says what can be done. The trip stays on the phone as it is, never changed or deleted, and a recovery file keeps it. The archived list calls it "A trip this phone can't read", and "Save all trips as a readable page" leaves it out.
 - **"Not saved" stays until the app is reopened.** After a save fails, Automerge Repo 3 refuses later edits to that document, so the line can't go back to "Saved" while the app is open. It stays, asking to close and reopen the app (`sync/saving.ts`).
 - **Not checked:** the map colours on a real phone, in sunlight and in stretch mode; a real unreadable trip arriving from another phone.
+
+## D39. Tailwind, brought in gradually
+
+*24 December 2026. Agreed by the owner. The plan and the rules for each step are in `docs/plans/tailwind.md`.*
+
+- **What:** `styles.css` moves to Tailwind CSS 4.3.5 (with `@tailwindcss/vite` 4.3.5, both pinned dev dependencies), one area at a time: the shared pieces in `src/ui/` first, then trips, maps, sync, money, wedding and settings. Each PR deletes that area's old CSS.
+- **Screenshot checks first.** `e2e/visual.spec.ts` covers the main screens in light and dark, on a phone and a tablet lying down. Every step must match them. The pictures are made on macOS, so CI (Linux) doesn't run them.
+- **No preflight.** Only Tailwind's theme and utilities are loaded, in cascade layers. `styles.css` stays unlayered, so its rules win until they are deleted. Nothing on screen changed when Tailwind came in.
+- **Only the app's colours.** The default palette is removed, so blue, purple, orange or yellow classes can't exist. Each colour points at the existing variable (`bg-page` is `var(--page)`), so the dark theme, the trail screens and stretch mode work as before.
+- **The rest of the theme follows the designs:** text sizes named by pixels, none below 14 px; 4 px corners, 6 px on the bottom menu; Overpass and Newsreader at 300, 400 and 700 only; no default width breakpoints, but `tablet:`, `tablet-portrait:`, `two-columns:`, `dark:` and `trail:` variants that match the existing layouts.
+- **What stays:** the emergency screens (`src/safety/`) keep their fonts and look exactly, and their wording is never touched. The first script must not grow.
+- **Costs:** two dev dependencies; while both systems live side by side, a utility loses to any old rule on the same element. The CSS grew by 4.6 kB (1 kB gzipped) at setup, from utilities Tailwind found in ordinary words in the code.
+- **Not checked:** on a real phone. Nothing should look different, and the screenshot checks say nothing did on desktop Chromium.

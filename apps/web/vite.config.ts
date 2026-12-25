@@ -1,6 +1,7 @@
 import { execSync } from "node:child_process"
 import { defineConfig } from "vite"
 import react from "@vitejs/plugin-react"
+import tailwindcss from "@tailwindcss/vite"
 import { VitePWA } from "vite-plugin-pwa"
 import wasm from "vite-plugin-wasm"
 import { APP_NAME, BAND, TAGLINE } from "../../packages/core/src/brand.ts"
@@ -34,6 +35,8 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    // Tailwind, brought in gradually (D39, docs/plans/tailwind.md).
+    tailwindcss(),
     wasm(),
     // The display name lives in one constant: index.html gets it from there too.
     { name: "app-name", transformIndexHtml: (html: string) => html.replaceAll("__APP_NAME__", APP_NAME) },
