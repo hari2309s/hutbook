@@ -7,7 +7,7 @@ const port = 4317
 export default defineConfig({
   testDir: "./e2e",
   // The screenshot checks have their own config: playwright.visual.config.ts.
-  testIgnore: "visual.spec.ts",
+  testIgnore: ["visual.spec.ts", "visual-*.spec.ts"],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
