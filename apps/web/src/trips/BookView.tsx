@@ -72,26 +72,26 @@ function Book({ device, tripId, plan, item, handle }: { device: Device; tripId: 
   return (
     <motion.section aria-label="Hut book" className="book" {...appear}>
       {pages.length > 0 ? (
-        <ul className="book-table">
+        <ul className="m-0 p-0 border border-line bg-light list-none">
           {pages.map((p, n) => (
-            <motion.li key={p.id} className="book-row" {...stagger(n)}>
-              <span className="book-date">
+            <motion.li key={p.id} className="grid grid-cols-[62px_minmax(0,1fr)_auto] min-h-[62px] border-line not-first:border-t text-ink leading-[1.2]" {...stagger(n)}>
+              <span className="flex flex-col items-center justify-center pt-nudge border-r border-line bg-date text-ink text-14 leading-none">
                 <span>{formatWeekday(p.day)}</span>
-                <span className="book-num">{formatDayNumber(p.day)}</span>
+                <span className="text-20 font-normal leading-[1.05]">{formatDayNumber(p.day)}</span>
                 <span>{formatMonthShort(p.day)}</span>
               </span>
-              <span className="book-text">
-                <span className="book-words">{p.text}</span>
-                <span className="book-who">{nameOf(plan, p.by, me)}</span>
+              <span className="flex flex-col justify-center gap-[3px] min-w-0 pt-[calc(8px+var(--nudge))] pr-2 pb-2 pl-3">
+                <span className="text-17 font-normal wrap-anywhere whitespace-pre-line">{p.text}</span>
+                <span className="text-muted text-15">{nameOf(plan, p.by, me)}</span>
               </span>
-              <button type="button" className="outline-button book-archive" onClick={() => archive(p.id, true)}>
+              <button type="button" className="outline-button self-center mt-2 mr-2 mb-2 ml-0" onClick={() => archive(p.id, true)}>
                 Archive
               </button>
             </motion.li>
           ))}
         </ul>
       ) : (
-        <p className="book-empty">Nobody on this trip has written in it yet.</p>
+        <p className="text-muted text-16 leading-page">Nobody on this trip has written in it yet.</p>
       )}
       {archived.length > 0 && (
         <details className="archived">
@@ -99,7 +99,7 @@ function Book({ device, tripId, plan, item, handle }: { device: Device; tripId: 
           <ul className="plain-list">
             {archived.map((p) => (
               <li key={p.id} className="archived-row">
-                <span className="book-archived-words">
+                <span className="min-w-0 wrap-anywhere">
                   {formatDay(p.day)}, {nameOf(plan, p.by, me)}: {p.text}
                 </span>
                 <button type="button" className="outline-button" onClick={() => archive(p.id, false)}>
@@ -112,13 +112,13 @@ function Book({ device, tripId, plan, item, handle }: { device: Device; tripId: 
       )}
 
       <form
-        className="book-form"
+        className="grid mt-5.5"
         onSubmit={(e) => {
           e.preventDefault()
           void add()
         }}
       >
-        <label htmlFor="book-page" className="book-label">
+        <label htmlFor="book-page" className="mb-2.5 text-ink text-18 font-normal leading-page">
           Your page, {formatDay(today)}
         </label>
         <textarea
@@ -133,8 +133,8 @@ function Book({ device, tripId, plan, item, handle }: { device: Device; tripId: 
           }}
         />
 
-        <h2 className="book-heading">Who can read it?</h2>
-        <div className="book-who-card">
+        <h2 className="mt-4 mb-2.5 text-ink text-18 font-normal leading-page">Who can read it?</h2>
+        <div className="min-h-16 pt-[calc(9px+var(--nudge))] px-3.5 pb-[9px] border border-line rounded bg-light text-ink text-17 leading-page">
           <span className="row-name">Only people on this trip</span>
           <span className="row-sub">It stays in your own trip</span>
         </div>
