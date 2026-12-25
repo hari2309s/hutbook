@@ -43,6 +43,17 @@ async function addPlace(page: Page, name: string) {
 
 async function start(page: Page, theme: Theme) {
   await page.clock.setFixedTime(NOW)
+  // With the clock stopped, costs, packing and pages added one after another
+  // have the same time, and lists then sort them by id. Ids that count up,
+  // through reloads too, keep them in the order they were added.
+  await page.addInitScript(() => {
+    let n = Number(sessionStorage.getItem("visual-uuid") ?? 0)
+    crypto.randomUUID = (() => {
+      n += 1
+      sessionStorage.setItem("visual-uuid", String(n))
+      return `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`
+    }) as typeof crypto.randomUUID
+  })
   await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" })
   // Setup: a name, then "skip for now" on the way back in.
   await page.goto("/name")
