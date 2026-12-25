@@ -67,18 +67,18 @@ function Ideas({ device, tripId, plan, handle }: { device: Device; tripId: strin
       <p className="ideas-title">{people.length > 1 ? "What do we all want?" : "What do you want to do?"}</p>
       <p className="ideas-sub">{ideas.length === 0 ? "No ideas yet. Add the first one below." : `${countIdeas(ideas.length)}, not on a day yet`}</p>
 
-      <ul className="ideas-list">
+      <ul className="mt-[7px] mb-0 p-0 list-none">
         {ideas.map((i, n) => {
           const on = i.votes[me] === 1
           const yes = inFor(i)
           return (
-            <motion.li key={i.id} className="ideas-row" {...stagger(n)}>
+            <motion.li key={i.id} className="grid grid-cols-[minmax(0,1fr)_104px] gap-2.5 items-center min-h-21 border-t border-line-soft text-ink leading-page" {...stagger(n)}>
               <span>
-                <span className="ideas-name">{i.text || i.place?.name || "(no words)"}</span>
-                <span className="ideas-from">
+                <span className="block text-17 font-normal">{i.text || i.place?.name || "(no words)"}</span>
+                <span className="block text-muted text-15">
                   From {fromWho(plan, i, me)}.{away(plan, i)}
                 </span>
-                <span className="ideas-who">{whoWords(plan, yes, people, me)}</span>
+                <span className="block text-ink text-15 font-normal">{whoWords(plan, yes, people, me)}</span>
               </span>
               <button
                 type="button"
@@ -94,7 +94,7 @@ function Ideas({ device, tripId, plan, handle }: { device: Device; tripId: strin
         })}
       </ul>
 
-      <form onSubmit={add} className="ideas-add">
+      <form onSubmit={add} className="ideas-add mt-4.5">
         <label className="field">
           <span className="field-label">Add your own idea</span>
           <input className="input" value={text} placeholder="A place, a meal, anything" onChange={(e) => setText(e.target.value)} enterKeyHint="done" />
@@ -125,7 +125,7 @@ function Ideas({ device, tripId, plan, handle }: { device: Device; tripId: strin
         {picking && (
           <motion.div key="days" {...expand} style={{ overflow: "hidden" }}>
             <p className="heading">Which day?</p>
-            <div className="pick-row">
+            <div className="pick-row grid grid-cols-[repeat(auto-fit,minmax(96px,1fr))] gap-2 mt-px">
               {days.map((d) => (
                 <motion.button key={d} type="button" onClick={() => void planOn(d)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={quick}>
                   <span className="segment-label">{formatDay(d)}</span>

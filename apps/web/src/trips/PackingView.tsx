@@ -72,9 +72,9 @@ function Packing({ device, plan, handle }: { device: Device; plan: PlanDoc; hand
 
       {groups.map((g) => (
         <div key={g.who || "nobody"} role="group" aria-label={g.label}>
-          <h3 className="packing-group">{g.label}</h3>
+          <h3 className="m-0 pt-3.5 pb-2 text-ink text-18 font-normal">{g.label}</h3>
           {g.items.map((i) => (
-            <div key={i.id} className="packing-line">
+            <div key={i.id} className="flex items-center gap-2 border-t border-line-soft">
               <button
                 type="button"
                 className="packing-row"
@@ -83,8 +83,8 @@ function Packing({ device, plan, handle }: { device: Device; plan: PlanDoc; hand
               >
                 <PackTick on={!!i.packed} />
                 <span>
-                  <span className="packing-name">{i.text || "(no words)"}</span>
-                  {i.note && <span className="packing-note">{i.note}</span>}
+                  <span className="block text-17 font-normal">{i.text || "(no words)"}</span>
+                  {i.note && <span className="block text-muted text-15">{i.note}</span>}
                 </span>
               </button>
               {tidying && (
@@ -203,9 +203,9 @@ function AddThing({ plan, me, people, onDone, run }: { plan: PlanDoc; me: string
         <span className="field-label">A note, if you like</span>
         <input className="input" value={note} placeholder="Spare batteries too" onChange={(e) => setNote(e.target.value)} />
       </label>
-      <fieldset className="cost-people">
-        <legend className="heading">Who brings it?</legend>
-        <div className="pick-row">
+      <fieldset className="mt-6 mb-0 mx-0 p-0 border-0">
+        <legend className="heading p-0">Who brings it?</legend>
+        <div className="pick-row grid grid-cols-[repeat(auto-fit,minmax(96px,1fr))] gap-2 mt-px">
           {choices.map((c) => (
             <button key={c.id || "nobody"} type="button" aria-pressed={who === c.id} onClick={() => setWho(c.id)}>
               <span className="segment-label">{c.label}</span>
