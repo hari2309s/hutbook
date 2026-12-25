@@ -146,7 +146,7 @@ function Story({ device, tripId, plan, handle }: { device: Device; tripId: strin
   )
 
   return (
-    <motion.section aria-label="The finished trip" className="story tablet:grid tablet:grid-cols-[minmax(0,370px)_minmax(0,1fr)] tablet:gap-x-10 tablet:items-start" {...appear}>
+    <motion.section aria-label="The finished trip" className="story tablet:grid tablet:grid-cols-[minmax(0,400px)_minmax(0,1fr)] tablet:gap-x-10 tablet:items-start" {...appear}>
       {photos.input}
       <div className="story-left tablet:sticky tablet:top-[calc(80px+env(safe-area-inset-top))]">
         <Headline text={days.length ? `${numberWord(days.length)} ${days.length === 1 ? "day" : "days"}, one book` : "One|book"} className="story-headline" />

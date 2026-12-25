@@ -93,7 +93,7 @@ function Picked({ device, tripId, plan, handle }: { device: Device; tripId: stri
   )
 
   return (
-    <motion.section aria-label="New photos" className="tablet:grid tablet:grid-cols-[minmax(0,390px)_minmax(0,1fr)] tablet:items-start tablet:gap-x-11" {...appear}>
+    <motion.section aria-label="New photos" className="tablet:grid tablet:grid-cols-[minmax(0,400px)_minmax(0,1fr)] tablet:items-start tablet:gap-x-11" {...appear}>
       <LayoutGroup>
         <div>
           <Headline text={`${numberWord(n)} ${n === 1 ? "photo" : "photos"}, by day`} className="story-headline" />
