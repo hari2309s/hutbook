@@ -1292,39 +1292,10 @@ h1[tabindex="-1"]:focus-visible {
   font-weight: 400;
 }
 
-.date-pair {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-}
-
+/* The date boxes are .input, so this beats its padding and size. */
 .date-pair .input {
   padding: var(--nudge) 10px 0;
   font-size: 17px;
-}
-
-.date-to {
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.kinds {
-  margin: 24px 0 0;
-  padding: 0;
-  border: 0;
-}
-
-.kinds-title {
-  padding: 0;
-  font-size: 20px;
-  line-height: 1.35;
-}
-
-.kinds-sub {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.35;
 }
 
 .kinds-list {
@@ -1332,11 +1303,9 @@ h1[tabindex="-1"]:focus-visible {
   border-bottom: 1px solid var(--line-soft);
 }
 
+/* A paragraph's margin stays here: p { margin: 0 } is unlayered and beats a utility. */
 .kinds-sum {
   margin-top: 13px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.35;
 }
 
 .row.choice {
@@ -1599,64 +1568,9 @@ h1[tabindex="-1"]:focus-visible {
 
 /* ---------------------------------------------------------------- places */
 
-.suggestions {
-  margin-top: 6px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--light);
-}
-
-.suggestions ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.suggestion {
-  width: 100%;
-  min-height: 52px;
-  display: block;
-  padding: 8px 14px 6px;
-  border: 0;
-  border-bottom: 1px solid var(--line-soft);
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.suggestion:active {
-  background: var(--light);
-}
-
-/* The suggestion the arrow keys are on. */
-.suggestion[aria-selected="true"] {
-  background: var(--highlight);
-}
-
-.suggestion-name {
-  display: block;
-  font-size: 17px;
-  font-weight: 400;
-}
-
-.suggestion-detail {
-  display: block;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.suggestions-note {
-  margin: 0;
-  padding: 8px 14px;
-  color: var(--muted);
-  font-size: 14px;
-}
-
+/* Beats .hint's margin. The rest is in PlaceInput.tsx. */
 .place-picked {
   margin-top: 6px;
-  font-size: 14px;
 }
 
 /* ---------------------------------------------------------------- setup */
@@ -2534,7 +2448,6 @@ h1[tabindex="-1"]:focus-visible {
   .outline-button,
   .icon-button,
   .text-button,
-  .suggestion,
   .day-chip,
   .day-card,
   .trip-row,
@@ -2555,8 +2468,7 @@ h1[tabindex="-1"]:focus-visible {
   }
 
   .trip-row:active,
-  .row.link:active,
-  .suggestion:active {
+  .row.link:active {
     background-color: var(--light);
   }
 
@@ -5017,10 +4929,6 @@ h1[tabindex="-1"]:focus-visible {
   margin-top: 13px;
 }
 
-.new-trip .kinds {
-  margin-top: 21px;
-}
-
 /* A row you tick: words on the left, the box on the right (designs 11, 22). */
 .tick-row {
   display: flex;
@@ -5076,10 +4984,6 @@ h1[tabindex="-1"]:focus-visible {
 
 .tick-box.on svg {
   stroke: var(--on-day-picked);
-}
-
-.new-trip .when-field {
-  margin-top: 13px;
 }
 
 /* ---------------------------------------------------------------- one day (design 13) */
@@ -5885,11 +5789,6 @@ section[aria-label="Sync"] .button-pair {
     -webkit-mask-image: none;
     mask-image: none;
   }
-}
-
-.new-trip .field-hint {
-  display: block;
-  margin-bottom: 10px;
 }
 
 /* ---------------------------------------------------------------- a map loading (design 53's squares) */
