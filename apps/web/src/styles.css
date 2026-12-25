@@ -1714,26 +1714,9 @@ h1[tabindex="-1"]:focus-visible {
 
 /* ---------------------------------------------------------------- offline check (design 06) */
 
-.offline-check {
-  margin-top: 32px;
-}
-
-.offline-status {
-  margin: 0;
-  color: var(--ink);
-  font-size: 17px;
-  font-weight: 400;
-  line-height: 1.35;
-}
-
-.offline-status.warn {
-  color: var(--red);
-}
-
+/* The check itself is in OfflineCheck.tsx; this beats p { margin: 0 }. */
 .offline-sub {
   margin: 2px 0 0;
-  color: var(--muted);
-  font-size: 14px;
 }
 
 .check-lines {
@@ -1774,10 +1757,6 @@ h1[tabindex="-1"]:focus-visible {
 
 .check-link .row-name {
   color: var(--muted);
-}
-
-.offline-check .button {
-  margin-top: 16px;
 }
 
 /* ---------------------------------------------------------------- emergency (design 15, draft) */
@@ -3976,31 +3955,13 @@ h1[tabindex="-1"]:focus-visible {
 
 /* ---------------------------------------------------------------- invite (design 09) */
 
-.invite-trip {
-  margin: 0;
-  color: var(--ink);
-  font-size: 24px;
-  font-weight: 400;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-
+/* The rest is in InviteView.tsx. These beat p { margin: 0 }. */
 .invite-ask {
   margin: 4px 0 14px;
-  font-size: 15px;
-  line-height: 1.35;
 }
 
-/* "Before you send it": a highlighted box (design 20). */
-.invite-before {
-  margin: 4px -8px 0;
-  padding: 12px 8px 10px;
-  border-radius: var(--radius);
-  background: var(--highlight);
-}
-
-.invite-before .invite-heading {
-  margin-top: 0;
+.invite-hint {
+  margin: 12px 0 0;
 }
 
 .choice {
@@ -4079,53 +4040,6 @@ h1[tabindex="-1"]:focus-visible {
   display: block;
   color: var(--muted);
   font-size: 15px;
-}
-
-.invite-heading {
-  margin: 18px 0 6px;
-  color: var(--ink);
-  font-size: 17px;
-  font-weight: 400;
-  line-height: 1.3;
-}
-
-.invite-warn {
-  margin: 0;
-  color: var(--ink);
-  font-size: 15px;
-  line-height: 1.35;
-}
-
-.invite-people {
-  margin: 4px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.invite-people li {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 0 10px;
-  border-top: 1px solid var(--line-soft);
-  color: var(--ink);
-  font-size: 17px;
-}
-
-.invite-person {
-  font-weight: 400;
-  overflow-wrap: anywhere;
-}
-
-.invite-role {
-  color: var(--muted);
-}
-
-.invite-hint {
-  margin: 12px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
 }
 
 /* ---------------------------------------------------------------- check in (design 32) */
@@ -5367,40 +5281,8 @@ section[aria-label="Sync"] .button-pair {
 
 /* ---------------------------------------------------------------- your people (design 19) */
 
-.people-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.people-list li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 64px;
-  padding: 8px 0;
-  border-top: 1px solid var(--line-soft);
-}
-
-.people-list .row-name,
-.people-list .row-sub {
-  display: block;
-}
-
-.people-ask {
-  margin-top: 16px;
-  padding: 16px 14px 14px;
-  border-radius: 4px;
-  background: var(--highlight);
-}
-
-.people-ask-title {
-  margin: 0 0 10px;
-  font-size: 20px;
-  font-weight: 400;
-}
-
+/* The rest is in PeopleView.tsx. These beat p { margin: 0 }, .button-pair
+   and .sync-heading. */
 .people-ask p {
   margin: 0 0 8px;
   font-size: 15px;
@@ -5412,10 +5294,6 @@ section[aria-label="Sync"] .button-pair {
   grid-template-columns: 1fr 1fr;
   gap: 10px;
   margin-top: 14px;
-}
-
-.people-invite {
-  margin-top: 24px;
 }
 
 .people-off {
@@ -5529,88 +5407,9 @@ section[aria-label="Sync"] .button-pair {
 
 /* ---------------------------------------------------------------- getting your trip (design 06) */
 
-.getting {
-  display: flex;
-  flex-direction: column;
-  padding-bottom: 24px;
-}
-
+/* The rest is in GettingView.tsx; this beats p { margin: 0 }. */
 .getting-lead {
   margin: 0 0 22px;
-  font-size: 17px;
-  line-height: 1.4;
-}
-
-.getting-bar {
-  height: 14px;
-  margin-bottom: 18px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  overflow: hidden;
-  background: var(--page);
-}
-
-.getting-bar span {
-  display: block;
-  height: 100%;
-  background: var(--action);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .getting-bar span {
-    transition: width 0.6s cubic-bezier(0.3, 0.7, 0.2, 1);
-  }
-}
-
-.getting-steps {
-  list-style: none;
-  margin: 0 0 16px;
-  padding: 0;
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.getting-steps li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 26px;
-  gap: 12px;
-  align-items: center;
-  min-height: 68px;
-  padding: calc(10px + var(--nudge)) 0 10px;
-  border-top: 1px solid var(--line-soft);
-}
-
-.getting-steps .row-name {
-  display: block;
-  font-size: 19px;
-}
-
-.getting-steps .row-sub {
-  display: block;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.step-icon .step-fill {
-  fill: var(--action);
-}
-
-.step-icon .step-tick {
-  stroke: var(--on-action);
-}
-
-.step-icon .step-edge {
-  stroke: var(--line);
-}
-
-.getting > .text-button {
-  align-self: flex-start;
-  margin-bottom: 8px;
-}
-
-.getting-end {
-  display: grid;
-  gap: 12px;
-  margin-top: 24px;
 }
 
 .button[aria-disabled="true"] {
