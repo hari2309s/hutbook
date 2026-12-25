@@ -105,12 +105,6 @@ export function App() {
       if (after) navigate(after, { replace: true })
     })
   }, [])
-  // Designs 38 to 43: where am I and the trail screens are true black in the dark theme (D31, D41).
-  useEffect(() => {
-    const trail = screen === "here" || screen === "climb" || screen === "hut" || screen === "book"
-    if (trail) document.documentElement.dataset.trail = "on"
-    else delete document.documentElement.dataset.trail
-  }, [screen])
   const firstRun = !setup.done && (screen === "welcome" || screen === "name" || screen === "recovery" || screen === "restore" || screen === "account" || screen === "login")
   const failed = opening.state === "failed" && (
     <p role="alert" className="alert">

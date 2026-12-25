@@ -105,10 +105,10 @@
   color-scheme: dark;
 }
 
-/* The trail screens and stretch mode (design 37): true black to save
-   battery, with a dark fade. */
-:root[data-stretch="on"],
-:root[data-theme="dark"][data-trail="on"] {
+/* Stretch mode (design 37): true black to save battery, with a dark fade.
+   Only stretch mode: Here and the trail screens keep the warm dark theme
+   (D43). */
+:root[data-stretch="on"] {
   --page: #000;
   --menu: #000;
   --light: #000;

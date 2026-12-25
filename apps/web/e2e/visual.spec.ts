@@ -120,7 +120,7 @@ for (const theme of ["light", "dark"] as const) {
     await shot(page, `${theme}-here`)
     await to(page, "/offline-maps", "Offline maps")
     await shot(page, `${theme}-offline-maps`)
-    // The trail screens: true black in the dark theme (designs 41 to 43).
+    // The trail screens: the warm dark theme, not true black (D43).
     await to(page, `/climb/${hike}/2027-07-02`, "Day 2, the climb")
     await shot(page, `${theme}-climb`)
   })

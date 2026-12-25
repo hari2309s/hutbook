@@ -1,9 +1,9 @@
 // The name only: the rest of core brings Automerge, which waits for its WASM.
 import { APP_NAME } from "@hutbook/core/brand"
-import { motion } from "motion/react"
+import { useState } from "react"
 import { addHere, addLabel, places, tabFor } from "./BottomNav.js"
 import { DownloadLine } from "./DownloadNotice.js"
-import { settle } from "./motion.js"
+import { MenuMark } from "./menuMark.js"
 import { hrefFor, type Screen } from "./nav.js"
 import { StoredLine } from "./trips/StoredLine.js"
 
@@ -14,25 +14,25 @@ import { StoredLine } from "./trips/StoredLine.js"
 
 export function SideMenu({ current }: { current: Screen }) {
   const tab = tabFor(current)
+  const [menu, setMenu] = useState<HTMLElement | null>(null)
   return (
     // Shown only lying down; the class name stays for the screens that hide it.
     <aside className="side-menu hidden tablet:fixed tablet:z-3 tablet:inset-y-0 tablet:left-0 tablet:w-[204px] tablet:flex tablet:flex-col tablet:pt-[calc(28px+env(safe-area-inset-top))] tablet:px-4 tablet:pb-[calc(24px+env(safe-area-inset-bottom))] tablet:bg-[linear-gradient(var(--fade-start),var(--fade-mid)_34%,var(--page)_72%)] tablet:shadow-[1px_0_0_var(--line-soft)]">
       <a className="mx-3 mt-0.5 mb-[22px] text-22 font-bold tracking-[-0.02em] text-ink no-underline" href={hrefFor("trips")}>
         {APP_NAME}
       </a>
-      <nav aria-label="Main menu" className="flex flex-col gap-1">
+      {/* Positioned, so the highlight is placed within it (menuMark.tsx). */}
+      <nav ref={setMenu} aria-label="Main menu" className="relative flex flex-col gap-1">
+        <MenuMark menu={menu} place={tab} className="bg-page" />
         {places.map(({ screen, label }) => {
           const here = tab === screen
           return (
             <a key={screen} href={hrefFor(screen)} className="group relative h-12 pt-nudge px-3 flex items-center rounded text-ink text-18 no-underline" aria-current={here ? "page" : undefined}>
-              {/* The highlight slides to the place you're on. */}
-              {here && <motion.span className="absolute inset-0 rounded bg-page" layoutId="side-mark" transition={settle} />}
+              {/* The underline fades in with the highlight. Elsewhere it shows soft on hover. */}
               <span
-                className={
-                  here
-                    ? "relative [text-decoration-line:underline] underline-offset-[5px]"
-                    : "relative group-[:hover]:[text-decoration-line:underline] group-[:hover]:decoration-line-soft group-[:hover]:underline-offset-[5px]"
-                }
+                className={`relative [text-decoration-line:underline] underline-offset-[5px] transition-[text-decoration-color] duration-200 ease-out ${
+                  here ? "decoration-current" : "decoration-transparent group-[:hover]:decoration-line-soft"
+                }`}
               >
                 {label}
               </span>
