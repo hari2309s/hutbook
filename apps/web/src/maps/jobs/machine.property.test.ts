@@ -104,12 +104,20 @@ describe("map download jobs", () => {
       fc.property(commands, (cs) => {
         for (const { before, event, after } of run(cs, () => {})) {
           if (event.type !== "stopped" || event.reason === "cancel") continue
-          expect(after?.state).not.toBe("failed")
+          // A stop arriving after the job already failed leaves it as it was.
+          if (before.state !== "failed") expect(after?.state).not.toBe("failed")
           if (isActive(before.state)) expect(after?.state).toBe(event.reason === "person" ? "paused" : "held")
         }
       }),
       { numRuns: 400 },
     )
+  })
+
+  it("leave a failed map failed when a stop arrives late (found by CI, seed 1820116738)", () => {
+    let jobs = enqueue([], fresh("b", "trip", 0))
+    jobs = step(jobs, "b", { type: "start" })
+    jobs = step(jobs, "b", { type: "error", cause: "failed", retry: false, words: "The server can’t be reached.", at: AT })
+    expect(step(jobs, "b", { type: "stopped", reason: "hidden" }).find((j) => j.id === "b")?.state).toBe("failed")
   })
 
   it("sort a stop by why it was stopped before looking at the error", () => {

@@ -31,12 +31,10 @@ Go to **Settings → Build and Deployment → Node.js Version** and choose **22.
 
 ### 3. Pick what to look at
 
-Production builds from `main`. To see work that isn't merged yet:
+Production builds from `main`, and only `main`. `apps/web/vercel.json` turns off deployments for every other branch (`git.deploymentEnabled`: `"**": false`, `"main": true`), because the Hobby plan limits builds a day and every push to a pull request used to build a preview. To see work that isn't merged yet:
 
-- **Preview deployments.** Vercel builds every pushed branch. Under **Deployments**, open the newest one for the branch. Each preview has its own address. The server functions below run there too, so a preview is the first place `/api/weather` and `/api/climate` can be tried: `pnpm dev` doesn't serve `/api`.
-- **Merge** the pull request into `main`. The production address then shows it.
-
-Every push builds a preview, and the Hobby plan limits builds a day, so push changes together.
+- **Merge** the pull request into `main`. The production address then shows it. This is also the first place `/api/weather` and `/api/climate` run: `pnpm dev` doesn't serve `/api`.
+- **One preview by hand**, when a change needs a real phone before merging: run `vercel deploy` from `apps/web` (needs the Vercel CLI and a login). It counts as one build. Or, for a while, take the branch rule out of `vercel.json`.
 
 ### 4. Let phones open preview addresses
 

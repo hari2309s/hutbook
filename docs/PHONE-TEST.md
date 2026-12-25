@@ -348,7 +348,7 @@ These ten could lose someone's trip, say something that isn't true, or stop the 
 
 ### Security headers on the preview
 
-Do these on a computer, on a Vercel preview, with the browser's console open.
+Do these on a computer, on the deployed app, with the browser's console open. Below, "the preview" means the production address or a preview made by hand (`docs/HOSTING.md`): other branches no longer build one by themselves.
 
 - [ ] **Computer.** Use the app for a few minutes: open trips, maps, Sync and Settings. *Should:* no "Content Security Policy" errors in the console. (#109)
 - [ ] **Computer.** *Should:* Your trips appears (so the app's engine loaded), and maps draw. (#109)

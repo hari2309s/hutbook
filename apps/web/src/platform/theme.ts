@@ -86,11 +86,29 @@ function resolve(): Theme {
   return choice === "phone" ? (media?.matches ? "dark" : "light") : choice
 }
 
+// The browser's bar (theme-color) takes the colour at the very top of the
+// app, where the fade starts: --fade-start in styles.css. index.html's two
+// tags follow the phone's setting, and before-start.js sets them before the
+// first paint; from here one tag follows the app's own choice. These are
+// only for when the styles haven't loaded yet.
+const TOP = { light: "#C79F8B", dark: "#8A604C", stretch: "#3A2A22" }
+
+function paintBar() {
+  const fromStyles = getComputedStyle(document.documentElement).getPropertyValue("--fade-start").trim()
+  const colour = fromStyles || (isStretch() ? TOP.stretch : TOP[theme])
+  const tags = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+  const tag = tags[0] ?? document.head.appendChild(Object.assign(document.createElement("meta"), { name: "theme-color" }))
+  for (const extra of [...tags].slice(1)) extra.remove()
+  tag.removeAttribute("media")
+  if (tag.content !== colour) tag.content = colour
+}
+
 function apply() {
   theme = resolve()
   document.documentElement.dataset.theme = theme
   if (isStretch()) document.documentElement.dataset.stretch = "on"
   else delete document.documentElement.dataset.stretch
+  paintBar()
   for (const l of listeners) l()
 }
 

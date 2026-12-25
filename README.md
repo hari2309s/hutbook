@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="apps/web/public/icons/icon-192.png" width="128" height="128" alt="Hutbook app icon: an open planner and a pen">
+  <img src="apps/web/public/icons/planner-512.png" width="128" height="128" alt="Hutbook app icon: an open planner and a pen">
 </p>
 
 <h1 align="center">Hutbook</h1>
