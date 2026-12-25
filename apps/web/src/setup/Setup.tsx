@@ -9,7 +9,9 @@ import { canLock, LockError, turnOffLock, turnOnLock, useLock } from "../platfor
 import { Switch } from "../ui/Switch.js"
 import { finishSetup, noteRecoverySaved, useSetup } from "../platform/setup.js"
 import { setDisplayName, type Device } from "../sync/device.js"
-import { recoveryFile, restoreFromFile } from "../sync/recovery.js"
+import { needsPassphrase, recoveryFile, restoreFromFile } from "../sync/recovery.js"
+import { passphraseProblem } from "../sync/passphraseRules.js"
+import { AskPassphrase, NewPassphrase } from "../ui/Passphrase.js"
 import { describePlanImport, importPlanFile } from "../sync/planFile.js"
 import { sendFile } from "../sync/tripFile.js"
 import { deviceWord } from "../deviceWord.js"
@@ -232,6 +234,11 @@ export function Recovery({ device }: { device: Device }) {
   const [way, setWay] = useState<Way>("file")
   const [message, setMessage] = useState<string>()
   const [error, setError] = useState<string>()
+  // Locking the file (D40): on unless the person turns it off.
+  const [locked, setLocked] = useState(true)
+  const [first, setFirst] = useState("")
+  const [again, setAgain] = useState("")
+  const [busy, setBusy] = useState(false)
   const chosen = WAYS.find((w) => w.way === way)!
 
   const go = async () => {
@@ -242,8 +249,11 @@ export function Recovery({ device }: { device: Device }) {
       return goTo("trips")
     }
     if (way !== "file") return
+    const problem = locked ? passphraseProblem(first, again) : undefined
+    if (problem) return setError(problem)
+    setBusy(true)
     try {
-      const { file, skipped } = await recoveryFile(device)
+      const { file, skipped } = await recoveryFile(device, locked ? first : undefined)
       const result = await sendFile(file)
       if (result === "cancelled") return setMessage("Not saved.")
       // We only know the file was handed over, not where it ended up.
@@ -259,10 +269,17 @@ export function Recovery({ device }: { device: Device }) {
       setMessage(
         (result === "shared"
           ? "Recovery file passed on. Check it arrived where you meant it to go."
-          : `Saving ${file.name}. Move it somewhere other than this ${deviceWord()}.`) + left,
+          : `Saving ${file.name}. Move it somewhere other than this ${deviceWord()}.`) +
+          (locked ? " It opens only with your passphrase." : "") +
+          left,
       )
+      // Not kept on screen once the file is made.
+      setFirst("")
+      setAgain("")
     } catch (e) {
       setError(`No recovery file made: ${words(e)}`)
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -285,9 +302,30 @@ export function Recovery({ device }: { device: Device }) {
           </label>
         ))}
       </div>
+      {way === "file" && (
+        <div className="switch-block">
+          <label className="toggle-row">
+            <span>
+              <span className="row-name">Lock it with a passphrase</span>
+              <span className="row-sub">Recommended. A few words only you know.</span>
+            </span>
+            <input type="checkbox" role="switch" checked={locked} disabled={busy} onChange={(e) => setLocked(e.target.checked)} />
+            <Switch on={locked} />
+          </label>
+        </div>
+      )}
+      <AnimatePresence initial={false}>
+        {way === "file" && locked && (
+          <motion.div key="passphrase" {...appear}>
+            <NewPassphrase first={first} again={again} onFirst={setFirst} onAgain={setAgain} disabled={busy} />
+          </motion.div>
+        )}
+      </AnimatePresence>
       <AnimatePresence mode="wait">
-        <motion.p key={way} className={way === "later" ? "warning-text" : "setup-text"} {...appear}>
-          {chosen.warning}
+        <motion.p key={`${way}-${locked}`} className={way === "later" ? "warning-text" : "setup-text"} {...appear}>
+          {way === "file" && locked
+            ? "Anyone who finds the file also needs the passphrase. If you forget it, nobody can open the file, including us. Write it down somewhere safe, away from the file."
+            : chosen.warning}
         </motion.p>
       </AnimatePresence>
       {setup.recoverySavedAt && !message && (
@@ -311,8 +349,8 @@ export function Recovery({ device }: { device: Device }) {
         )}
       </AnimatePresence>
       <div className="setup-end">
-        <button className="button" disabled={!chosen.ready} onClick={() => void go()}>
-          {chosen.cta}
+        <button className="button" disabled={!chosen.ready || busy} onClick={() => void go()}>
+          {busy ? "Making the file…" : chosen.cta}
         </button>
         {setup.done && (
           <button className="button secondary" onClick={() => goTo("trips")}>
@@ -328,13 +366,19 @@ export function Restore({ device }: { device: Device }) {
   const input = useRef<HTMLInputElement>(null)
   const [error, setError] = useState<string>()
   const [busy, setBusy] = useState(false)
+  // A locked file (D40) waits here while its passphrase is asked for.
+  const [lockedFile, setLockedFile] = useState<File>()
 
-  const open = async (file: File | undefined) => {
+  const open = async (file: File | undefined, passphrase?: string) => {
     if (!file) return
     setError(undefined)
     setBusy(true)
     try {
-      await restoreFromFile(device, file)
+      if (!passphrase && (await needsPassphrase(file))) {
+        setLockedFile(file)
+        return setBusy(false)
+      }
+      await restoreFromFile(device, file, passphrase)
       // Reopen as the phone that saved the file.
       navigate("/")
       location.reload()
@@ -362,6 +406,14 @@ export function Restore({ device }: { device: Device }) {
         </label>
       </div>
       <p className="setup-text quiet">Opens the trips saved with that file.</p>
+      <AnimatePresence initial={false}>
+        {lockedFile && (
+          <motion.div key="passphrase" {...appear}>
+            <p className="setup-text">This file is locked. Type the passphrase you chose when you saved it.</p>
+            <AskPassphrase busy={busy} cta="Open my trips" onOpen={(p) => void open(lockedFile, p)} />
+          </motion.div>
+        )}
+      </AnimatePresence>
       <AnimatePresence>
         {error && (
           <motion.p role="alert" className="alert" {...appear}>

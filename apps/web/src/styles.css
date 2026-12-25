@@ -7448,3 +7448,30 @@ a.change-link {
   justify-content: flex-end;
   gap: 8px;
 }
+
+/* Passphrase fields for locked recovery files and the online copy (D40). */
+.passphrase {
+  margin-top: 16px;
+}
+
+/* Shown passphrases use the monospace font codes use, so I and l differ. */
+.input.typed-code {
+  font-family: var(--mono);
+}
+
+.passphrase-show {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.passphrase-show input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--action);
+}
