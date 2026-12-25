@@ -65,7 +65,7 @@ function Packing({ device, plan, handle }: { device: Device; plan: PlanDoc; hand
   return (
     <motion.section aria-label="Packing" className="packing" {...appear}>
       <Headline text={items.length === 0 ? "Nothing to pack|yet" : `${packed} of ${items.length}|packed`} />
-      <p className="packing-sub">
+      <p className="mt-1 text-muted text-15 leading-[1.35]">
         {plan.name}
         {start ? `, ${formatDay(start)}` : ""}
       </p>
@@ -77,7 +77,7 @@ function Packing({ device, plan, handle }: { device: Device; plan: PlanDoc; hand
             <div key={i.id} className="flex items-center gap-2 border-t border-line-soft">
               <button
                 type="button"
-                className="packing-row"
+                className="grid flex-1 grid-cols-[38px_minmax(0,1fr)] items-center min-h-[54px] p-0 border-0 bg-transparent text-ink leading-[1.25] text-left cursor-pointer"
                 aria-pressed={!!i.packed}
                 onClick={() => run(setPacked(i.id, i.packed ? null : { by: me, at: new Date().toISOString() }))}
               >
@@ -98,7 +98,7 @@ function Packing({ device, plan, handle }: { device: Device; plan: PlanDoc; hand
       ))}
 
       {noPhone.length > 0 && (
-        <p className="packing-hint">
+        <p className="mt-[22px] text-muted text-15 leading-page">
           {listWords(noPhone.map((c) => c.name))} {noPhone.length === 1 ? "has" : "have"} no phone.{" "}
           {phones.length > 1 ? `${phones.join(" or ")} tick` : "You tick"} their things.
         </p>
@@ -123,7 +123,7 @@ function Packing({ device, plan, handle }: { device: Device; plan: PlanDoc; hand
           </motion.div>
         )}
       </AnimatePresence>
-      <p className="packing-foot">
+      <p className="mt-[18px] text-muted text-15 leading-page text-center">
         Works offline.{" "}
         {otherPhones.length > 0 ? `Ticks reach ${listWords(otherPhones)} when you next sync.` : "Ticks reach the others when you next sync."}
       </p>

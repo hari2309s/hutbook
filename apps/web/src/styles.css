@@ -1922,17 +1922,6 @@
   color: var(--on-day-picked);
 }
 
-.cost-sum {
-  margin-top: 14px;
-  font-size: 16px;
-}
-
-.cost-hint {
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: 14px;
-}
-
 .tick-row.short {
   min-height: 54px;
   padding: 5px 0 4px;
@@ -2048,99 +2037,16 @@
 
 /* ---------------------------------------------------------------- packing (design 12) */
 
-/* Paragraphs keep their margins (the global p rule would beat a utility),
-   the row its line height (so would the global button rule), and the
-   stack its margin (so would the shared stack rule). */
-.packing-sub {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.35;
-}
-
-.packing-row {
-  display: grid;
-  flex: 1;
-  grid-template-columns: 38px minmax(0, 1fr);
-  align-items: center;
-  min-height: 54px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  line-height: 1.25;
-  text-align: left;
-  cursor: pointer;
-}
-
-.packing-hint {
-  margin: 22px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
-}
-
+/* The stack keeps its margin: the shared stack rule would beat a utility. */
 .packing .stack {
   margin-top: 28px;
 }
 
-.packing-foot {
-  margin: 18px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
-  text-align: center;
-}
-
 /* ---------------------------------------------------------------- ideas (design 37) */
-
-.ideas-title {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.35;
-}
-
-.ideas-sub {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.35;
-}
-
-/* The vote button keeps its colours (the global button rule would beat a
-   utility). */
-.ideas-vote {
-  height: 48px;
-  padding: var(--nudge) 0 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--light);
-  color: var(--ink);
-  font: inherit;
-  font-size: 16px;
-  font-weight: 400;
-  cursor: pointer;
-  transition: background-color 0.15s, color 0.15s;
-}
-
-.ideas-vote[aria-pressed="true"] {
-  border-color: var(--action);
-  background: var(--action);
-  color: var(--on-action);
-}
 
 /* The shared field label's own rule would beat a utility. */
 .ideas-add .field-label {
   font-size: 15px;
-}
-
-.ideas-hint {
-  margin: 12px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
 }
 
 .ideas .stack {
@@ -2243,85 +2149,14 @@
 
 /* ---------------------------------------------------------------- the finished trip (design 40) */
 
-/* Paragraphs keep their margins here (the global p rule would beat a
-   utility), and so do the stack and the day's button (the global button
-   rule resets its line height). */
-.story-sub {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.35;
-}
-
-.story-row {
-  display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
-  width: 100%;
-  min-height: 49px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  line-height: 1.2;
-  text-align: left;
-  cursor: pointer;
-}
-
-.story-note {
-  margin: 14px 0 0;
-  color: var(--muted);
-  font-size: 16px;
-  line-height: 1.3;
-}
-
+/* The buttons' stack keeps its margin and gap: the shared stack rule would
+   beat a utility. */
 .story-buttons {
   margin-top: 14px;
   gap: 8px;
 }
 
-.story-hint {
-  margin: 14px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
-}
-
 /* ---------------------------------------------------------------- what changed (design 29) */
-
-/* A button: the global button rule (font: inherit) would beat a utility's size. */
-.history-undo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: var(--touch);
-  height: var(--touch);
-  padding: var(--nudge) 10px 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--page);
-  color: var(--ink);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 400;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-/* Paragraphs keep their margins here: the global p rule would beat a utility. */
-.history-back-sub {
-  margin: 7px 0 0;
-  color: var(--ink);
-  font-size: 16px;
-  line-height: 1.3;
-}
-
-.history-hint {
-  margin: 14px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
-}
 
 /* ---------------------------------------------------------------- the drive (design 13) */
 
@@ -2330,72 +2165,7 @@
   margin-bottom: 12px;
 }
 
-/* Paragraphs keep their margins (the global p rule would beat a utility),
-   and the leg keeps its font size (so would the global button rule). */
-.drive-sub {
-  margin: 6px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
-}
-
-.drive-leg {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 12px;
-  width: 100%;
-  min-height: 44px;
-  padding: 11px 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-size: 17px;
-  line-height: 1.3;
-  text-align: left;
-  cursor: pointer;
-}
-
-.drive-hint {
-  margin: 24px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
-}
-
 /* ---------------------------------------------------------------- battery plan (design 37) */
-
-/* Paragraphs keep their margins: the global p rule would beat a utility. */
-.battery-verdict {
-  margin: 18px 0 0;
-  color: var(--ink);
-  font-size: 23px;
-  font-weight: 300;
-  line-height: 1.3;
-}
-
-.battery-verdict.warn {
-  color: var(--red);
-}
-
-.battery-why {
-  margin: 4px 0 0;
-  color: var(--ink);
-  font-size: 15px;
-  line-height: 1.4;
-}
-
-.battery-label {
-  margin: 8px 0 0;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.battery-more {
-  margin: 6px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-}
 
 /* The shared switch block's own rule would beat a utility. */
 .battery .switch-block {
@@ -2405,20 +2175,6 @@
 
 .battery .switch-block + .switch-block {
   margin-top: 6px;
-}
-
-.battery-beacon {
-  margin: 14px 0 0;
-  color: var(--ink);
-  font-size: 15px;
-  line-height: 1.4;
-}
-
-.battery-note {
-  margin: 10px 0 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.4;
 }
 
 /* ---------------------------------------------------------------- the climb (design 35) */
@@ -2539,16 +2295,9 @@
 
 /* ---------------------------------------------------------------- hut (design 33) */
 
-/* Paragraphs keep their margins (the global p rule would beat a utility),
-   a stack its margin (the shared stack rule would), and the inline link its
-   colour (the global button rule would). */
-.hut-sub {
-  margin: 2px 0 0;
-  color: var(--muted);
-  font-size: 16px;
-  line-height: 1.3;
-}
-
+/* A stack keeps its margin: the shared stack rule would beat a utility.
+   The inline link is shared with check in, whose "Check that it went" no
+   screenshot reaches. */
 .hut-locate {
   margin-top: 12px;
 }
@@ -2565,17 +2314,9 @@
   cursor: pointer;
 }
 
-.hut-note {
-  margin: 14px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
-}
-
 /* ---------------------------------------------------------------- hut book (design 34) */
 
-/* The page box keeps its font (the global textarea rule would beat a
-   utility), and the note its margins (so would the global p rule). */
+/* The page box, with its focus ring. */
 .book-input {
   box-sizing: border-box;
   width: 100%;
@@ -2595,13 +2336,6 @@
   outline: 3px solid var(--muted);
   outline-offset: 0;
   border-color: var(--line);
-}
-
-.book-note {
-  margin: 14px 0 12px;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
 }
 
 /* ---------------------------------------------------------------- emergency card (design 39) */
@@ -2814,13 +2548,6 @@
 
 .checkin-end {
   margin-top: 28px;
-}
-
-.checkin-note {
-  margin: 14px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.3;
 }
 
 .checkin-table {
@@ -3692,12 +3419,6 @@ section[aria-label="Sync"] .button-pair {
 
 /* ---------------------------------------------------------------- wedding replies (design 28) */
 
-.guests-sub {
-  margin: 0 0 14px;
-  color: var(--muted);
-  font-size: 15px;
-}
-
 /* The counts' line height: the shared figure rule would beat a utility. */
 .guests-stats .figure {
   display: block;
@@ -4343,10 +4064,6 @@ section[aria-label="Sync"] .button-pair {
 
   .story-left:not(:has(.overview)) > .headline {
     margin-top: auto;
-  }
-
-  .story-sub {
-    font-size: 17px;
   }
 
   .story-dates {
