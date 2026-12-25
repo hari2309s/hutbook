@@ -1,5 +1,6 @@
 import { expect, test, type BrowserContext, type Page, type Route } from "@playwright/test"
 import { pmtilesFixture, tilesIn } from "../scripts/pmtiles-fixture.ts"
+import { openSettings } from "./helpers.js"
 
 // Map downloads that carry on across screens and say how they ended (D37,
 // plan section 7, tests 1 to 8). Every map request is answered here with
@@ -115,6 +116,7 @@ async function routeMaps(context: BrowserContext, opts: { fileGated?: boolean; t
 
 /** Moves with the bottom menu, as a person would: the page stays, and so do its downloads. */
 async function menu(page: Page, place: "Trips" | "Here" | "Sync" | "Settings") {
+  if (place === "Settings") return openSettings(page)
   await page.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name: place, exact: true }).click()
 }
 

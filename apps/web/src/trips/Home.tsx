@@ -68,7 +68,8 @@ export function Home({ device }: { device: Device }) {
   return (
     <section aria-label="Your trips" className="home">
       <Overview places={overviewPlaces(active)} label="World map with your trips" locate={false} />
-      <a className="icon-button home-search absolute z-2 top-[calc(20px+env(safe-area-inset-top))] right-5" href={hrefFor("search")} aria-label="Search">
+      {/* Left of Settings, which has the top right corner on a phone (D45). */}
+      <a className="icon-button home-search absolute z-2 top-[calc(20px+env(safe-area-inset-top))] right-[72px]" href={hrefFor("search")} aria-label="Search">
         <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
           <circle cx="10" cy="10" r="6.5" />
           <path d="M15 15L19 19" />

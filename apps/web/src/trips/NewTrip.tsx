@@ -1,6 +1,7 @@
 import { TRIP_KINDS, type Place, type TripKind } from "@hutbook/core"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { goToTrip } from "../nav.js"
+import { clearPlanned, plannedDates } from "./plannedDates.js"
 import type { Device } from "../sync/device.js"
 import { createTrip, useMyTrips, type TripSummary } from "../sync/trips.js"
 import { formatRange } from "./format.js"
@@ -185,7 +186,12 @@ export function KindChoices({ f, set }: { f: TripFields; set: (f: TripFields) =>
 }
 
 export function NewTrip({ device }: { device: Device }) {
-  const [f, set] = useState<TripFields>(emptyFields)
+  // Days picked on the calendar come in already filled (D45).
+  const [f, set] = useState<TripFields>(() => {
+    const picked = plannedDates()
+    return picked ? { ...emptyFields, ...picked } : emptyFields
+  })
+  useEffect(clearPlanned, [])
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
   const taken = useTakenDays(device)

@@ -13,6 +13,7 @@ import { useArrivals } from "./sync/arrivals.js"
 import { type Device } from "./sync/device.js"
 import { usePeerName } from "./sync/peerStatus.js"
 import { hasTrips, useDoc, usePlan } from "./sync/trips.js"
+import { CalendarView } from "./calendar/CalendarView.js"
 import { DayView } from "./trips/DayView.js"
 import { formatDay } from "./trips/format.js"
 import { Home } from "./trips/Home.js"
@@ -65,7 +66,7 @@ const PlaceFound = lazy(() => import("./trips/PlaceFound.js").then((m) => ({ def
 const WeatherView = lazy(() => import("./weather/WeatherView.js").then((m) => ({ default: m.WeatherView })))
 
 /** Screens that draw their own headline, under a map or in their own words. */
-const OWN_HEADLINE = new Set<Screen>(["guests", "people", "stop", "add", "savemap", "welcome", "trips", "trip", "day", "drive", "ticket", "money", "story", "packing", "battery", "here", "checkin", "climb", "place", "weather", ...(__SHOW_DRAFTS__ ? (["emergency"] as const) : [])])
+const OWN_HEADLINE = new Set<Screen>(["calendar", "guests","people", "stop", "add", "savemap", "welcome", "trips", "trip", "day", "drive", "ticket", "money", "story", "packing", "battery", "here", "checkin", "climb", "place", "weather", ...(__SHOW_DRAFTS__ ? (["emergency"] as const) : [])])
 /** Screens whose headline is the trip's name, the hut's, or the day's. */
 const TRIP_TITLED = new Set<Screen>(["ideas", "hut"])
 
@@ -78,6 +79,7 @@ const TITLES: Record<Screen, string> = {
   recovery: `If you lose\nthis ${deviceWord()}`,
   restore: "Get your\ntrips back",
   trips: "Your trips",
+  calendar: "Your|calendar",
   new: "Plan a trip",
   trip: "Trip",
   day: "Day",
@@ -197,6 +199,11 @@ export function Screens({ device, route, setupDone }: { device: Device; route: R
       {screen === "trips" && (
         <Screen key="trips">
           <Home device={device} />
+        </Screen>
+      )}
+      {screen === "calendar" && (
+        <Screen key="calendar">
+          <CalendarView device={device} />
         </Screen>
       )}
       {screen === "new" && (

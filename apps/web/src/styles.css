@@ -52,6 +52,7 @@
   --day-picked: #24282d;
   --on-day-picked: #fcfaf7;
   --keys: #e6ddd3; /* the command bar on the phone's keyboard (design 57) */
+  --trip-band: #e6ddd3; /* a trip's bar on the calendar (design 74) */
 
   --touch: 44px;
   --radius: 4px;
@@ -102,6 +103,7 @@
   --day-picked: #f7f2ec;
   --on-day-picked: #261b16;
   --keys: #3a2a22;
+  --trip-band: #3a2a22;
   color-scheme: dark;
 }
 
@@ -3392,7 +3394,8 @@ section[aria-label="Sync"] .button-pair {
     padding-left: var(--side);
   }
 
-  .top-bar .wordmark {
+  .top-bar .wordmark,
+  .top-bar .top-settings {
     display: none;
   }
 
@@ -4012,6 +4015,33 @@ section[aria-label="Sync"] .button-pair {
   max-width: none;
   margin: 0;
   pointer-events: auto;
+}
+
+/* ---------------------------------------------------------------- the calendar (D45) */
+/* The calendar fills the screen and scrolls its months inside, so the page
+   itself has no room to add below it (CalendarView.tsx). */
+.app[data-screen="calendar"] .page {
+  padding-bottom: 0;
+}
+
+/* A day picked as the first or last: its square pops in. */
+@media (prefers-reduced-motion: no-preference) {
+  .cal-pop {
+    animation: cal-pop 0.26s cubic-bezier(0.2, 0, 0, 1);
+  }
+}
+
+@keyframes cal-pop {
+  from {
+    transform: scale(0.82);
+  }
+}
+
+@media (min-width: 1000px) and (orientation: landscape) {
+  .app[data-screen="calendar"] .page {
+    max-width: none;
+    padding: calc(22px + env(safe-area-inset-top)) 40px 0 calc(var(--gutter) - 1px);
+  }
 }
 
 /* Room below the last thing on a screen, so the notices never cover it:

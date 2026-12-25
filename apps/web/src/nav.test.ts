@@ -43,6 +43,7 @@ const i = encodeURIComponent(I)
 
 const SCREENS: Record<Screen, [path: string, route: Route, built?: string][]> = {
   trips: [["/", { screen: "trips" }, hrefFor("trips")]],
+  calendar: [["/calendar", { screen: "calendar" }, hrefFor("calendar")]],
   welcome: [["/start", { screen: "welcome" }, hrefFor("welcome")]],
   name: [["/name", { screen: "name" }, hrefFor("name")]],
   recovery: [["/recovery", { screen: "recovery" }, hrefFor("recovery")]],
