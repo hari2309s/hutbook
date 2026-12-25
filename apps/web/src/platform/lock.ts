@@ -66,6 +66,8 @@ export async function canLock(): Promise<boolean> {
 }
 
 export class LockError extends Error {}
+/** The recovery file is locked with a passphrase (D40): ask for it, then try again. */
+export class LockNeedsPassphrase extends LockError {}
 
 /** Turns the lock on: the phone asks once now, to make the key. */
 export async function turnOnLock(slot: string | undefined, name: string): Promise<void> {
@@ -175,14 +177,22 @@ function derToRaw(der: Uint8Array): Uint8Array<ArrayBuffer> {
  * passkey): the recovery file holds this phone's key, so it proves it's you.
  * It unlocks and turns the lock off; nothing is restored or changed.
  */
-export async function unlockWithRecoveryFile(slot: string | undefined, file: Blob): Promise<void> {
+export async function unlockWithRecoveryFile(slot: string | undefined, file: Blob, passphrase?: string): Promise<void> {
   // Loaded only here: they bring Automerge, which the app must not wait
   // for before it first draws.
-  const [{ decodeRecoveryFile }, { readSeed }] = await Promise.all([import("@hutbook/core"), import("./identity.js")])
+  const [{ decodeRecoveryFile, PassphraseNeeded }, { WrongPassphrase, unlockFile }, { readSeed }] = await Promise.all([
+    import("@hutbook/core"),
+    import("../sync/fileLock.js"),
+    import("./identity.js"),
+  ])
   let seed: Uint8Array
   try {
-    seed = decodeRecoveryFile(new Uint8Array(await file.arrayBuffer())).seed
-  } catch {
+    const raw = new Uint8Array(await file.arrayBuffer())
+    seed = decodeRecoveryFile(passphrase ? await unlockFile(raw, passphrase) : raw).seed
+  } catch (e) {
+    // A locked file (D40): the screen asks for its passphrase and tries again.
+    if (e instanceof PassphraseNeeded) throw new LockNeedsPassphrase(e.message)
+    if (e instanceof WrongPassphrase) throw new LockError(e.message)
     throw new LockError("That isn’t a recovery file.")
   }
   const mine = await readSeed(slot)

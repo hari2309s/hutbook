@@ -26,6 +26,29 @@ export type TripFileHeader = {
   from: string
   /** What the file holds. Absent in older files, which always hold the sync test list. */
   kind?: "plan" | "recovery"
+  /**
+   * Present when the document is locked with a passphrase (D40): how to make
+   * the key again. Added 25 December 2026; older files have none.
+   */
+  lock?: FileLock
+}
+
+/** How a locked file's key is made from its passphrase, and the AES-GCM nonce. */
+export type FileLock = {
+  kdf: "PBKDF2-SHA-256"
+  iterations: number
+  /** 16 random bytes, hex. */
+  salt: string
+  /** 12 random bytes, hex. */
+  iv: string
+}
+
+function readLock(v: unknown): FileLock | undefined {
+  if (!v || typeof v !== "object") return undefined
+  const l = v as Record<string, unknown>
+  if (l.kdf !== "PBKDF2-SHA-256" || !Number.isInteger(l.iterations) || (l.iterations as number) < 1) return undefined
+  if (typeof l.salt !== "string" || !/^[0-9a-f]{32}$/.test(l.salt) || typeof l.iv !== "string" || !/^[0-9a-f]{24}$/.test(l.iv)) return undefined
+  return { kdf: l.kdf, iterations: l.iterations as number, salt: l.salt, iv: l.iv }
 }
 
 export class TripFileError extends Error {
@@ -141,6 +164,13 @@ export function readTripFile(file: Uint8Array): { header: TripFileHeader; docume
   }
   const clean: TripFileHeader = { documentId: header.documentId, exportedAt: header.exportedAt, from: String(header.from ?? "") }
   if (header.kind === "plan" || header.kind === "recovery") clean.kind = header.kind
+  if (header.lock !== undefined) {
+    // A lock we can't read means the file can't be opened: say so, rather
+    // than try to read locked bytes as a document.
+    const lock = readLock(header.lock)
+    if (!lock) throw new TripFileError("This file is locked in a way this version of the app can’t open.")
+    clean.lock = lock
+  }
   return { header: clean, document }
 }
 

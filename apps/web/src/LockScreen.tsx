@@ -4,7 +4,8 @@ import { useState } from "react"
 import { Headline } from "./Headline.js"
 import { appear } from "./motion.js"
 import { cardEmpty, useCard } from "./platform/card.js"
-import { LockError, unlock, unlockWithRecoveryFile, useLock } from "./platform/lock.js"
+import { LockError, LockNeedsPassphrase, unlock, unlockWithRecoveryFile, useLock } from "./platform/lock.js"
+import { AskPassphrase } from "./ui/Passphrase.js"
 import { Card } from "./safety/CardView.js"
 import type { Device } from "./sync/device.js"
 import { deviceWord } from "./deviceWord.js"
@@ -18,6 +19,8 @@ export function LockScreen({ slot, device }: { slot: string | undefined; device?
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
   const [showing, setShowing] = useState<"lock" | "card" | "stuck">("lock")
+  // A recovery file locked with a passphrase (D40) waits here for it.
+  const [lockedFile, setLockedFile] = useState<File>()
 
   const go = async (attempt: () => Promise<void>) => {
     setBusy(true)
@@ -30,6 +33,16 @@ export function LockScreen({ slot, device }: { slot: string | undefined; device?
       setBusy(false)
     }
   }
+
+  const fromFile = (file: File, passphrase?: string) =>
+    go(async () => {
+      try {
+        await unlockWithRecoveryFile(slot, file, passphrase)
+      } catch (e) {
+        if (e instanceof LockNeedsPassphrase) return setLockedFile(file)
+        throw e
+      }
+    })
 
   if (showing === "card" && device && card) {
     return (
@@ -54,8 +67,17 @@ export function LockScreen({ slot, device }: { slot: string | undefined; device?
           <label className="file-pick mt-5">
             {busy ? "Checking…" : "My recovery file"}
             {/* No `accept` filter: iPhones grey out file types they don't know. */}
-            <input type="file" aria-label="My recovery file" disabled={busy} onChange={(e) => e.target.files?.[0] && void go(() => unlockWithRecoveryFile(slot, e.target.files![0]!))} />
+            <input type="file" aria-label="My recovery file" disabled={busy} onChange={(e) => {
+                const f = e.target.files?.[0]
+                if (f) void fromFile(f)
+              }} />
           </label>
+          {lockedFile && (
+            <>
+              <p className="mt-5 text-16 leading-[1.4]">This file is locked. Type the passphrase you chose when you saved it.</p>
+              <AskPassphrase busy={busy} cta="Unlock" onOpen={(p) => void fromFile(lockedFile, p)} />
+            </>
+          )}
           <p className="mt-3 text-muted text-14 leading-[1.4]">With no recovery file, the trips on this {deviceWord()} can’t be opened here. Anything shared still lives on the other phones.</p>
         </>
       ) : (

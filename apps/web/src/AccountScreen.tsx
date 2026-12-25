@@ -20,7 +20,9 @@ import { useNetwork } from "./platform/network.js"
 import { finishSetup, useSetup } from "./platform/setup.js"
 import { OR_LINE } from "./ui/classes.js"
 import type { Device } from "./sync/device.js"
-import { makeRecoveryFile, restoreFromFile } from "./sync/recovery.js"
+import { makeRecoveryFile, needsPassphrase, restoreFromFile } from "./sync/recovery.js"
+import { passphraseProblem } from "./sync/passphraseRules.js"
+import { AskPassphrase, NewPassphrase } from "./ui/Passphrase.js"
 import { deviceWord } from "./deviceWord.js"
 import { clockTime, savedWhen } from "./trips/format.js"
 
@@ -181,7 +183,9 @@ function SignInForm({ startMode }: { startMode: AccountMode }) {
         )}
       </AnimatePresence>
 
-      <p className="hint">The copy is kept on {APP_NAME}’s server, for your account only. Anyone who gets into your account can open your trips.</p>
+      <p className="hint">
+        The copy is kept on {APP_NAME}’s server, for your account only. It’s locked with a passphrase on your {deviceWord()} first, so neither we nor anyone who gets into your account can open it.
+      </p>
       {!setup.done && (
         <button type="button" className="text-button wide underline" onClick={() => goTo("name")}>
           Not now, just start
@@ -198,6 +202,12 @@ function SignedIn({ device, email, via }: { device: Device; email?: string; via:
   const [busy, setBusy] = useState<"backup" | "restore" | undefined>()
   const [error, setError] = useState<string>()
   const [done, setDone] = useState<string>()
+  // The online copy is locked on this phone before it's sent (D40): the
+  // passphrase is asked for each time, and never stored.
+  const [asking, setAsking] = useState<"backup" | "restore">()
+  const [first, setFirst] = useState("")
+  const [again, setAgain] = useState("")
+  const [lockedCopy, setLockedCopy] = useState<Blob>()
   const offline = net.state === "offline"
 
   useEffect(() => {
@@ -215,11 +225,17 @@ function SignedIn({ device, email, via }: { device: Device; email?: string; via:
   const backUp = async () => {
     setError(undefined)
     setDone(undefined)
+    if (asking !== "backup") return setAsking("backup")
+    const problem = passphraseProblem(first, again)
+    if (problem) return setError(problem)
     setBusy("backup")
     try {
-      await uploadBackup(await makeRecoveryFile(device))
+      await uploadBackup(await makeRecoveryFile(device, first))
       // Said only once the server has it (rule 2).
-      setDone(`Copy saved online at ${clockTime(new Date())}.`)
+      setDone(`Copy saved online at ${clockTime(new Date())}, locked with your passphrase.`)
+      setAsking(undefined)
+      setFirst("")
+      setAgain("")
     } catch (e) {
       setError(`Not saved online: ${words(e)}`)
       return setBusy(undefined)
@@ -235,11 +251,18 @@ function SignedIn({ device, email, via }: { device: Device; email?: string; via:
     }
   }
 
-  const bringBack = async () => {
+  const bringBack = async (passphrase?: string) => {
     setError(undefined)
     setBusy("restore")
     try {
-      await restoreFromFile(device, await downloadBackup())
+      const copy = lockedCopy ?? (await downloadBackup())
+      // Copies saved before 25 December 2026 aren't locked, and open as they are.
+      if (!passphrase && (await needsPassphrase(copy))) {
+        setLockedCopy(copy)
+        setAsking("restore")
+        return setBusy(undefined)
+      }
+      await restoreFromFile(device, copy, passphrase)
       await finishSetup()
       // Reopen as the phone that saved the copy, as a recovery file does.
       navigate("/")
@@ -270,14 +293,30 @@ function SignedIn({ device, email, via }: { device: Device; email?: string; via:
       </p>
       <p className="hint">It isn’t updated on its own. Back up again after changes.</p>
 
+      <AnimatePresence initial={false}>
+        {asking === "backup" && (
+          <motion.div key="new-passphrase" {...appear}>
+            <p className="lead spaced-top">The copy is locked with a passphrase on this {deviceWord()} before it’s sent.</p>
+            <NewPassphrase first={first} again={again} onFirst={setFirst} onAgain={setAgain} disabled={!!busy} />
+            <p className="hint">If you forget it, nobody can open the copy, including us. Write it down somewhere safe.</p>
+          </motion.div>
+        )}
+        {asking === "restore" && (
+          <motion.div key="ask-passphrase" {...appear}>
+            <p className="lead spaced-top">The copy is locked. Type the passphrase you chose when you backed up.</p>
+            <AskPassphrase busy={busy === "restore"} cta={`Bring my trips back to this ${deviceWord()}`} onOpen={(p) => void bringBack(p)} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <div className="stack">
-        {!setup.done && info ? (
+        {asking === "restore" ? null : !setup.done && info ? (
           <button className="button" disabled={!!busy || offline} onClick={() => void bringBack()}>
             {busy === "restore" ? "Bringing your trips back…" : `Bring my trips back to this ${deviceWord()}`}
           </button>
         ) : (
           <button className="button" disabled={!!busy || offline} onClick={() => void backUp()}>
-            {busy === "backup" ? "Saving a copy…" : "Back up now"}
+            {busy === "backup" ? "Locking and saving…" : asking === "backup" ? "Lock and save online" : "Back up now"}
           </button>
         )}
         {!setup.done && (
