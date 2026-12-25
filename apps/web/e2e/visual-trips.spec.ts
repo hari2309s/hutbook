@@ -158,7 +158,8 @@ for (const theme of ["light", "dark"] as const) {
     await to(page, `/invite/${hike}`, "Invite someone")
     await shot(page, `${theme}-invite-plan`)
     await page.getByRole("button", { name: /^Just look/ }).click()
-    await expect(page.getByText(/^Anyone with this page can read it/)).toBeVisible()
+    // The old words fade out first, which can take a moment on a busy machine.
+    await expect(page.getByText(/^Anyone with this page can read it/)).toBeVisible({ timeout: 15_000 })
     await shot(page, `${theme}-invite-look`)
 
     // Search (design 10): empty, found, and nothing found.

@@ -1536,44 +1536,6 @@ h1[tabindex="-1"]:focus-visible {
   font-size: 16px;
 }
 
-.ticket {
-  margin-top: 16px;
-}
-
-.ticket-image {
-  display: block;
-  width: 100%;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--light);
-  cursor: zoom-in;
-}
-
-.ticket-image img {
-  display: block;
-  width: 100%;
-  max-height: 260px;
-  object-fit: contain;
-}
-
-/* Bigger: as wide as the screen and as tall as it needs, on white, for a scanner. */
-.ticket-image.big {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: 0;
-  cursor: zoom-out;
-}
-
-.ticket-image.big img {
-  max-height: 100%;
-}
-
 .facts {
   margin: 16px 0 0;
 }
@@ -4604,10 +4566,9 @@ h1[tabindex="-1"]:focus-visible {
   font-size: 41px;
 }
 
+/* The rest of the ticket is in TicketView.tsx. */
 .ticket-sub {
   margin-top: 4px;
-  font-size: 15px;
-  line-height: 1.35;
 }
 
 /* Read by screen readers, not shown. */
@@ -5335,50 +5296,20 @@ section[aria-label="Sync"] .button-pair {
 
 /* ---------------------------------------------------------------- change a stop, add to the trip, pick one (designs 13 to 15) */
 
-.stop-form,
-.add-view {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding-bottom: 24px;
-}
-
+/* Changing a stop and adding to the trip are in StopView.tsx and AddView.tsx.
+   What stays here beats an unlayered rule: .field, .hint, .input, and
+   button { font; color }. */
 .stop-form .field,
 .add-view .field {
   margin: 0;
 }
 
-.stop-days {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 2px;
-}
-
 .stop-day {
-  flex: 1 0 auto;
-  min-width: 88px;
-  min-height: var(--touch);
-  padding: var(--nudge) 12px 0;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--page);
-  color: var(--ink);
-  font: inherit;
   font-size: 15px;
-  cursor: pointer;
 }
 
 .stop-day[aria-pressed="true"] {
-  border-color: var(--action);
-  background: var(--action);
   color: var(--on-action);
-}
-
-.stop-times {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
 }
 
 .stop-last {
@@ -5390,22 +5321,11 @@ section[aria-label="Sync"] .button-pair {
   gap: 8px;
 }
 
-.stop-idea,
 .stop-idea-add {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-}
-
-.stop-idea {
-  min-height: var(--touch);
-  border-bottom: 1px solid var(--line-soft);
-  font-size: 16px;
-}
-
-.stop-idea .row-sub {
-  margin-left: 6px;
 }
 
 .stop-idea-add .input {
@@ -5434,34 +5354,6 @@ section[aria-label="Sync"] .button-pair {
   font: inherit;
   font-size: 17px;
   line-height: 1.35;
-}
-
-.add-read {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.add-read li {
-  border-top: 1px solid var(--line-soft);
-}
-
-.add-read li:last-child {
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.add-read label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 62px;
-  cursor: pointer;
-}
-
-.add-read .row-name,
-.add-read .row-sub {
-  display: block;
 }
 
 /* Pick one (DayView.tsx): these beat p { margin: 0 } and button { color }. */
