@@ -23,7 +23,7 @@
 
 A local-first trip planner for solo wilderness treks, family and friends' trips, road trips and weddings. Every phone holds the whole trip and can open, read and edit it with no network. Phones sync directly with each other.
 
-Online at **https://hutbook.vercel.app**, with a page about it at **https://hutbook.vercel.app/welcome**.
+Online at **https://hutbook.vercel.app**, with a page about it at **https://hutbook.vercel.app/welcome**. A demo with made-up trips, John's, opens at **https://hutbook.vercel.app/?device=demo** (D46). It is kept apart from your own trips.
 
 ## Planning a day
 

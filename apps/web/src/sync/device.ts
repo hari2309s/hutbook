@@ -16,7 +16,7 @@ import {
 import { useEffect, useState } from "react"
 import { loadIdentity } from "../platform/identity.js"
 import { loadSetup } from "../platform/setup.js"
-import { deviceSlot } from "../platform/slot.js"
+import { DEMO_SLOT, deviceSlot } from "../platform/slot.js"
 import { documentStorage, requestPersistence } from "../platform/storage.js"
 import { startStatusExchange } from "./peerStatus.js"
 import { trackSave } from "./saving.js"
@@ -53,6 +53,13 @@ async function openDevice() {
   document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && flush())
   addEventListener("pagehide", flush)
   const device = { slot, identity, backend, repo, list, personal, persistence, firstSetup: setup }
+  // The demo fills itself with John's trips the first time it opens (D46).
+  // Loaded only here, so its data never reaches anyone else's phone.
+  if (slot === DEMO_SLOT) {
+    const { seedDemo } = await import("../demo/seed.js")
+    await seedDemo(device)
+    device.firstSetup = { ...setup, done: true }
+  }
   // Your trips, before the opening screen goes: else the first screen
   // showed blank for a moment between it and the trips.
   await openAllTrips(device)

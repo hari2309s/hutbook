@@ -542,5 +542,27 @@ Recommended, 24 December 2026. Fixes a sharing hole found in review. Four follow
 - **Tapping.** A trip's day opens a note under that week with its dates and "Open that trip". A free day starts a pick; a later day makes it a range. While the last day is being picked, days before the first, and days from the next trip's start or past one year, are struck through, and the line under the headline says why. "Plan a trip", or "+", opens Plan a trip with those days filled in. The days are kept in memory only until that screen opens.
 - **Months.** A phone scrolls the months inside the screen, opening on this month with the one before above it. Six more load above and twelve below as either end comes near, which the browser reports; nothing polls. A tablet lying down shows two months side by side, moved one at a time by two arrows, with what's next, or the days picked, along the bottom.
 - **Motion.** The line under the headline fades from one message to the next. A picked day's square pops in, and the fill between the first and last day sweeps along from the first. The note grows open with its arrow sliding to the day tapped. The panel with "Plan a trip" rises from the bottom while the months make room. On a tablet the months slide the way the arrow points. All of it is off with "reduce motion".
-- **Today** is the day the calendar opened. It isn't updated at midnight while the screen stays open (rule 6).
+- **Today** is the day the calendar opened. It isn't updated at midnight while the screen stays open (rule 6). *Changed with D46:* when today is inside a trip, its frame is left out, because it crossed the trip's name; the word "Today" still shows under the bar.
 - **Not checked:** a real iPhone and Android phone, including scrolling the months with a finger and the browser's own bars changing the screen's height.
+
+## D46. A demo on the phone, linked from the welcome page
+
+*25 December 2026. Asked for by the owner, who chose a demo on the phone over a shared account, and real OpenStreetMap trails for the hikes.*
+
+- **Who:** John, from Berlin. His trips:
+  - Copenhagen by train, the 12th to the 15th of last month, finished, with a line to remember each day.
+  - Sam and Rosie's wedding in Zell am See, from two days ago to two days ahead, so it is always going on.
+  - Egypt along the Nile, ten days starting in six weeks.
+- **Where it lives:** "See a demo" on the welcome page opens `/?device=demo`. That is a storage slot of its own (`hutbook-*-demo`), the one slot every build has. Other slots stay test-only, because in the released app a slot would be a second, unlocked device beside the real one (D32). The demo holds only John's trips. The visitor's own trips stay in the real device's storage and behind its lock, and are never opened beside it.
+- **Made on the phone:** the trips are made the first time the demo opens, dated around that day. When the wedding is over, the next visit archives those trips (never deletes) and makes new ones around the new day. The code loads only in the demo, never in the app's first script. Nothing is needed in Supabase, and no server is involved.
+- **Said on screen:** "Leave the demo" sits beside the name (in the side menu on a tablet). Its spoken label says the trips are made up. It goes back to the welcome page, which is a full page load, so the demo's storage closes.
+- **Real places, real trails (rule 3):**
+  - The people and bookings are made up. Mia, John's friend, isn't a real device: her ID can't match a phone's key, so the trips never sync anywhere.
+  - Every position is OpenStreetMap's, looked up once by `scripts/demo-places.mjs` (Photon, with three from Nominatim when Photon stopped answering).
+  - The three hikes are real route relations from OpenStreetMap, made by `scripts/demo-trails.mjs`: the Pinzgauer Spaziergang (17.1 km), the Schmittenweg (4.3 km, two pieces) and the Seepromenade (11.0 km).
+  - Ways are joined only where they share a node. Pieces are put in walking order from the walk's start, and the gaps stay gaps. Two short pieces more than 1 km from the walk were left out.
+  - Points are thinned to about 50 m exactly as a loaded GPX file is, so each one is a real node. Heights come from Terrain Tiles, read the same way as `platform/heights.ts`.
+  - The climb screen names the route and "OpenStreetMap contributors (ODbL)".
+- **Tracks stay out of trips:** the trails go into the demo's own track storage, as a loaded GPX file would, never into Automerge.
+- **The scripts are run by hand** while building the demo, never by the app. Their files, `src/demo/places.json` and `src/demo/trails.json`, are what the app reads.
+- **Not checked:** a real phone; signing in to an account from inside the demo (it would back up John's trips under the visitor's account).
