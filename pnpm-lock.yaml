@@ -41,6 +41,9 @@ importers:
       '@hutbook/webrtc':
         specifier: workspace:*
         version: link:../../packages/webrtc
+      '@mapbox/vector-tile':
+        specifier: 3.0.0
+        version: 3.0.0
       '@supabase/supabase-js':
         specifier: 2.121.0
         version: 2.121.0
@@ -53,6 +56,9 @@ importers:
       motion:
         specifier: 15.0.3
         version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      pbf:
+        specifier: 5.2.1
+        version: 5.2.1
       pmtiles:
         specifier: 4.5.0
         version: 4.5.0
