@@ -557,7 +557,7 @@ Recommended, 24 December 2026. Fixes a sharing hole found in review. Four follow
 - **Made on the phone:** the trips are made the first time the demo opens, dated around that day. When the wedding is over, the next visit archives those trips (never deletes) and makes new ones around the new day. The code loads only in the demo, never in the app's first script. Nothing is needed in Supabase, and no server is involved.
 - **Said on screen:** "Leave the demo" sits beside the name (in the side menu on a tablet). Its spoken label says the trips are made up. It goes back to the welcome page, which is a full page load, so the demo's storage closes.
 - **Real places, real trails (rule 3):**
-  - The people and bookings are made up. Mia, John's friend, isn't a real device: her ID can't match a phone's key, so the trips never sync anywhere.
+  - The people and bookings are made up. John travels with a friend on each trip, named by the owner: Anastasiia to Copenhagen, Carol to the wedding and Lena to Egypt. They share the costs and the packing. None of them is a real device: their IDs can't match a phone's key, so the trips never sync anywhere.
   - Every position is OpenStreetMap's, looked up once by `scripts/demo-places.mjs` (Photon, with three from Nominatim when Photon stopped answering).
   - The three hikes are real route relations from OpenStreetMap, made by `scripts/demo-trails.mjs`: the Pinzgauer Spaziergang (17.1 km), the Schmittenweg (4.3 km, two pieces) and the Seepromenade (11.0 km).
   - Ways are joined only where they share a node. Pieces are put in walking order from the walk's start, and the gaps stay gaps. Two short pieces more than 1 km from the walk were left out.
