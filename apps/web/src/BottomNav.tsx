@@ -1,5 +1,5 @@
-import { motion } from "motion/react"
-import { settle } from "./motion.js"
+import { useState } from "react"
+import { MenuMark } from "./menuMark.js"
 import { goTo, hrefFor, type Screen } from "./nav.js"
 
 // The main menu from the designs (D31): four words and an ink "+" in the
@@ -82,6 +82,7 @@ export function addLabel(current: Screen): string {
 
 export function BottomNav({ current }: { current: Screen }) {
   const tab = tabFor(current)
+  const [menu, setMenu] = useState<HTMLElement | null>(null)
   const link = ({ screen, label }: (typeof places)[number]) => {
     const here = tab === screen
     return (
@@ -93,9 +94,9 @@ export function BottomNav({ current }: { current: Screen }) {
         className="relative flex-initial min-w-touch h-[46px] pt-nudge px-[13px] last:px-2.5 max-[360px]:px-1.5 max-[360px]:last:px-1.5 flex items-center justify-center rounded text-ink text-15 font-normal no-underline underline-offset-[5px]"
         aria-current={here ? "page" : undefined}
       >
-        {/* The highlight slides to the tab you're on. */}
-        {here && <motion.span className="absolute inset-0 rounded bg-highlight" layoutId="nav-mark" transition={settle} />}
-        <span className={here ? "relative [text-decoration-line:underline] underline-offset-[5px]" : "relative"}>{label}</span>
+        {/* Every word has the underline; only the tab you're on shows it, and
+            it fades in as the highlight arrives instead of jumping ahead of it. */}
+        <span className={`relative [text-decoration-line:underline] underline-offset-[5px] transition-[text-decoration-color] duration-200 ease-out ${here ? "decoration-current" : "decoration-transparent"}`}>{label}</span>
       </a>
     )
   }
@@ -104,13 +105,17 @@ export function BottomNav({ current }: { current: Screen }) {
     // The class name stays for the screenshot checks. The bottom menu is the
     // one box with 6 px corners. A tablet lying down has the side menu instead.
     <nav
+      ref={setMenu}
       aria-label="Main menu"
       className="bottom-nav fixed z-3 inset-x-0 bottom-[calc(16px+env(safe-area-inset-bottom))] w-[calc(100%-32px)] max-w-[448px] tablet-portrait:max-w-[544px] mx-auto h-[60px] px-1.5 max-[360px]:px-1 flex items-center justify-between bg-menu border border-line rounded-menu tablet:hidden"
     >
+      {/* The highlight slides to the tab you're on (menuMark.tsx). */}
+      <MenuMark menu={menu} place={tab} className="bg-highlight" />
       {places.slice(0, 2).map(link)}
+      {/* Positioned, so the highlight passes under "+" on its way between Here and Sync. */}
       <button
         type="button"
-        className="flex-none w-12 h-12 flex items-center justify-center border-0 rounded bg-action cursor-pointer"
+        className="relative flex-none w-12 h-12 flex items-center justify-center border-0 rounded bg-action cursor-pointer"
         aria-label={addLabel(current)}
         // On a day or the list, add there. Anywhere else, plan a new trip.
         onClick={() => addHere(current)}
