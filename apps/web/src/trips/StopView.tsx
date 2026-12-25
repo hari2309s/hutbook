@@ -133,7 +133,7 @@ function StopForm({
 
   return (
     <form
-      className="stop-form"
+      className="stop-form flex flex-col gap-[14px] pb-6"
       onSubmit={(e) => {
         e.preventDefault()
         void save()
@@ -150,24 +150,40 @@ function StopForm({
         <span className="field-label" id="stop-day">
           Day
         </span>
-        <div className="stop-days" role="group" aria-labelledby="stop-day">
+        <div className="flex gap-2 overflow-x-auto pb-0.5" role="group" aria-labelledby="stop-day">
           {days.map((d) => (
-            <button key={d} type="button" className="stop-day" aria-pressed={day === d} onClick={() => setDay(d)}>
+            <button
+              key={d}
+              type="button"
+              className="stop-day flex-[1_0_auto] min-w-[88px] min-h-touch pt-nudge px-3 pb-0 border border-line rounded bg-page cursor-pointer aria-pressed:border-action aria-pressed:bg-action"
+              aria-pressed={day === d}
+              onClick={() => setDay(d)}
+            >
               {formatWeekday(d).slice(0, 3)} {formatDayNumber(d)}
             </button>
           ))}
           {item.slot.day && !days.includes(item.slot.day) && (
-            <button type="button" className="stop-day" aria-pressed={day === item.slot.day} onClick={() => setDay(item.slot.day)}>
+            <button
+              type="button"
+              className="stop-day flex-[1_0_auto] min-w-[88px] min-h-touch pt-nudge px-3 pb-0 border border-line rounded bg-page cursor-pointer aria-pressed:border-action aria-pressed:bg-action"
+              aria-pressed={day === item.slot.day}
+              onClick={() => setDay(item.slot.day)}
+            >
               {formatWeekday(item.slot.day).slice(0, 3)} {formatDayNumber(item.slot.day)}
             </button>
           )}
-          <button type="button" className="stop-day" aria-pressed={day === null} onClick={() => setDay(null)}>
+          <button
+            type="button"
+            className="stop-day flex-[1_0_auto] min-w-[88px] min-h-touch pt-nudge px-3 pb-0 border border-line rounded bg-page cursor-pointer aria-pressed:border-action aria-pressed:bg-action"
+            aria-pressed={day === null}
+            onClick={() => setDay(null)}
+          >
             No day yet
           </button>
         </div>
       </div>
 
-      <div className="stop-times">
+      <div className="grid grid-cols-[1fr_1fr] gap-3">
         <label className="field">
           <span className="field-label">From</span>
           <input className="input" type="time" value={from} onChange={(e) => setFrom(e.target.value)} />
@@ -204,9 +220,9 @@ function StopForm({
       <div className="field stop-ideas">
         <span className="field-label">Ideas to pick from</span>
         {ideas.map((o) => (
-          <div key={o.id} className="stop-idea">
+          <div key={o.id} className="stop-idea flex items-center justify-between gap-[10px] min-h-touch border-b border-line-soft text-16">
             <span>
-              {o.text} <span className="row-sub">{nameOf(plan, o.by, me)}</span>
+              {o.text} <span className="row-sub ml-[6px]">{nameOf(plan, o.by, me)}</span>
             </span>
             <button type="button" className="outline-button" onClick={() => tap(setOptionArchived(item.id, o.id, true))}>
               Take off

@@ -9,7 +9,7 @@ export function PlanTime({ local }: { local: string }) {
   return (
     <>
       {time}
-      {period && <span className="time-period">{period}</span>}
+      {period && <span className="block text-14 leading-[1.2]">{period}</span>}
     </>
   )
 }

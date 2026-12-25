@@ -15,6 +15,7 @@ const base = { ...devices["Desktop Chrome"], locale: "en-GB", timezoneId: "Europ
 
 export default defineConfig({
   testDir: "./e2e",
+  // The main screens, and one file per area (visual-trips.spec.ts...).
   testMatch: "visual*.spec.ts",
   forbidOnly: !!process.env.CI,
   reporter: "list",

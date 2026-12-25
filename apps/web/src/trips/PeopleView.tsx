@@ -54,8 +54,8 @@ function People({ device, tripId, handle }: { device: Device; tripId: string; ha
   return (
     <section className="people" aria-label="Your people">
       <Headline text="Your|people" />
-      <ul className="people-list">
-        <li>
+      <ul className="list-none m-0 p-0">
+        <li className="flex items-center justify-between gap-3 min-h-16 py-2 border-t border-line-soft">
           <span>
             <span className="row-name">You</span>
             <span className="row-sub">{starter === me ? "Started this trip" : "Can edit"}</span>
@@ -65,7 +65,7 @@ function People({ device, tripId, handle }: { device: Device; tripId: string; ha
           const name = nameOf(plan, p, me)
           const last = lastBy.get(p)
           return (
-            <li key={p}>
+            <li key={p} className="flex items-center justify-between gap-3 min-h-16 py-2 border-t border-line-soft">
               <span>
                 <span className="row-name">{name}</span>
                 <span className="row-sub">
@@ -83,8 +83,8 @@ function People({ device, tripId, handle }: { device: Device; tripId: string; ha
       {on.length === 0 && <p className="hint">Nobody else has opened this trip yet.</p>}
 
       {asking && (
-        <div className="people-ask" role="group" aria-label={`Remove ${nameOf(plan, asking, me)}`}>
-          <h2 className="people-ask-title">Remove {nameOf(plan, asking, me)} from this trip?</h2>
+        <div className="people-ask mt-4 pt-4 px-[14px] pb-[14px] rounded bg-highlight" role="group" aria-label={`Remove ${nameOf(plan, asking, me)}`}>
+          <h2 className="m-0 mb-[10px] text-20 font-normal">Remove {nameOf(plan, asking, me)} from this trip?</h2>
           <p>{nameOf(plan, asking, me)} stops getting new changes from phones that have this one.</p>
           <p>{nameOf(plan, asking, me)} keeps the copy already on their phone. Nobody can delete that from here.</p>
           <p>What {nameOf(plan, asking, me)} added stays in the trip.</p>
@@ -117,9 +117,9 @@ function People({ device, tripId, handle }: { device: Device; tripId: string; ha
       {off.length > 0 && (
         <>
           <h2 className="sync-heading people-off">Taken off</h2>
-          <ul className="people-list">
+          <ul className="list-none m-0 p-0">
             {off.map((p) => (
-              <li key={p}>
+              <li key={p} className="flex items-center justify-between gap-3 min-h-16 py-2 border-t border-line-soft">
                 <span>
                   <span className="row-name">{nameOf(plan, p, me)}</span>
                   <span className="row-sub">Taken off by {nameOf(plan, plan.removed![p]!.by, me)}, {rowWhen(plan.removed![p]!.at)}</span>
@@ -133,7 +133,7 @@ function People({ device, tripId, handle }: { device: Device; tripId: string; ha
         </>
       )}
 
-      <a className="button secondary people-invite" href={inviteHref(tripId)}>
+      <a className="button secondary mt-6" href={inviteHref(tripId)}>
         Invite someone
       </a>
     </section>
