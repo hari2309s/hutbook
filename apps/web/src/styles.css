@@ -3345,49 +3345,7 @@ h1[tabindex="-1"]:focus-visible {
 
 /* ---------------------------------------------------------------- battery plan (design 37) */
 
-.battery {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-
-.battery-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.battery-steps {
-  display: flex;
-  flex: none;
-  gap: 8px;
-  margin-top: 6px;
-}
-
-.battery-step {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--light);
-  color: var(--ink);
-  cursor: pointer;
-}
-
-.battery-step:disabled {
-  opacity: 0.4;
-}
-
-.battery-ask {
-  margin: 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.4;
-}
-
+/* Paragraphs keep their margins: the global p rule would beat a utility. */
 .battery-verdict {
   margin: 18px 0 0;
   color: var(--ink);
@@ -3413,51 +3371,13 @@ h1[tabindex="-1"]:focus-visible {
   font-size: 14px;
 }
 
-.battery-days {
-  display: grid;
-  margin: 16px 0 0;
-  padding: 12px 0 8px;
-  border-top: 1px solid var(--line-soft);
-  border-bottom: 1px solid var(--line-soft);
-  list-style: none;
-}
-
-.battery-day {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 1;
-}
-
-.battery-day + .battery-day {
-  border-left: 1px solid var(--line-soft);
-}
-
-.battery-day-level {
-  order: -1;
-  color: var(--figure);
-  font-family: var(--serif-font);
-  font-size: 23px;
-  font-weight: 300;
-}
-
-.battery-day.low .battery-day-level {
-  color: var(--red);
-}
-
-.battery-day-name {
-  margin-top: 5px;
-  color: var(--muted);
-  font-size: 14px;
-  white-space: nowrap;
-}
-
 .battery-more {
   margin: 6px 0 0;
   color: var(--muted);
   font-size: 15px;
 }
 
+/* The shared switch block's own rule would beat a utility. */
 .battery .switch-block {
   margin-top: 14px;
   margin-bottom: 0;
@@ -3481,21 +3401,11 @@ h1[tabindex="-1"]:focus-visible {
   line-height: 1.4;
 }
 
-.battery-end {
-  margin-top: auto;
-  padding-top: 24px;
-}
-
 /* ---------------------------------------------------------------- the climb (design 35) */
 
-.climb-title {
-  margin: 0;
-  color: var(--ink);
-  font-size: 24px;
-  font-weight: 400;
-  line-height: 1.3;
-}
-
+/* The climb itself needs heights read once online, so no screenshot shows
+   it and its rules stay. So do paragraphs with margins (the global p rule
+   would beat a utility) and stacks with their own margin. */
 .climb-sub {
   margin: 2px 0 0;
   color: var(--muted);
@@ -3924,46 +3834,15 @@ h1[tabindex="-1"]:focus-visible {
 
 /* ---------------------------------------------------------------- check in (design 32) */
 
-.checkin {
-  display: grid;
-}
-
+/* The shared field rule would beat a utility. */
 .checkin .field {
   margin-top: 12px;
 }
 
-.checkin-title {
-  margin: 0;
-  color: var(--ink);
-  font-size: 24px;
-  font-weight: 400;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-
-.checkin-title.big {
-  font-size: 28px;
-}
-
-.checkin-sub {
-  margin: 0;
-  color: var(--ink);
-  font-size: 16px;
-  line-height: 1.4;
-}
-
-.checkin-title + .checkin-sub {
-  color: var(--muted);
-}
-
-.checkin-heading {
-  margin: 24px 0 12px;
-  color: var(--ink);
-  font-size: 19px;
-  font-weight: 400;
-  line-height: 1.3;
-}
-
+/* "Check that it went" can't be reached without passing a message to the
+   phone's own app, so no screenshot shows it: its rules stay. So do
+   paragraphs with margins (the global p rule would beat a utility), stacks
+   with their own margin, and the send button's size. */
 .checkin-text {
   margin: 0;
   color: var(--ink);
@@ -5498,20 +5377,7 @@ a.change-link {
   font-size: 15px;
 }
 
-.guests-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  padding: 14px 12px 12px;
-  border-radius: 4px;
-  background: var(--highlight);
-}
-
-.guests-stats p {
-  margin: 0;
-  font-size: 14px;
-}
-
+/* The counts' line height: the shared figure rule would beat a utility. */
 .guests-stats .figure {
   display: block;
   font-family: var(--serif-font);
@@ -5521,68 +5387,7 @@ a.change-link {
   color: var(--figure);
 }
 
-.guests-heading {
-  margin: 22px 0 6px;
-  font-size: 17px;
-  font-weight: 400;
-}
-
-.guests-list,
-.guests-names {
-  list-style: none;
-  margin: 12px 0 0;
-  padding: 0;
-}
-
-.guests-names .outline-button {
-  flex: none;
-  white-space: nowrap;
-}
-
-.guests-buttons {
-  display: flex;
-  flex: none;
-  gap: 8px;
-}
-
-.guests-list li,
-.guests-names li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 48px;
-  border-top: 1px solid var(--line-soft);
-  font-size: 16px;
-}
-
-.guests-list .figure {
-  font-family: var(--serif-font);
-  font-size: 26px;
-  font-weight: 300;
-  color: var(--figure);
-}
-
-.guests-names .row-name,
-.guests-names .row-sub {
-  display: block;
-}
-
-.guests-part {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 52px;
-  width: 100%;
-  cursor: pointer;
-}
-
-.guests-part input {
-  width: 22px;
-  height: 22px;
-  accent-color: var(--action);
-}
-
+/* The paste box keeps its font: the global textarea rule would beat a utility. */
 .guests-paste {
   min-height: 72px;
   margin-bottom: 8px;

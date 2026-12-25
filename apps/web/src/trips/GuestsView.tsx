@@ -40,6 +40,11 @@ export function GuestsView({ device, tripId }: { device: Device; tripId: string 
 
 const FOOD = { all: "Eats everything", vegetarian: "Vegetarian", vegan: "Vegan" } as const
 
+const HEADING = "mt-5.5 mb-1.5 text-17 font-normal"
+const LIST = "mt-3 mb-0 p-0 list-none"
+/** A line of a list: the words, then a count or buttons on the right. */
+const ROW = "flex items-center justify-between gap-3 min-h-12 border-t border-line-soft text-16"
+
 function Guests({ device, tripId, handle }: { device: Device; tripId: string; handle: TripHandle }) {
   const plan = useDoc<PlanDoc>(handle)
   const me = device.identity.deviceId
@@ -176,41 +181,41 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
         {[plan.name, first ? formatLongDay(first).replace(/^(\w{3})\w*/, "$1") : ""].filter(Boolean).join(", ")}. {r.invited} invited
       </p>
 
-      <div className="guests-stats" role="group" aria-label="Replies so far">
-        <p>
+      <div className="guests-stats grid grid-cols-[repeat(3,1fr)] gap-2 pt-3.5 px-3 pb-3 rounded bg-highlight" role="group" aria-label="Replies so far">
+        <p className="text-14">
           <span className="figure">{r.coming}</span> Coming
         </p>
-        <p>
+        <p className="text-14">
           <span className="figure">{r.cantCome}</span> Can’t come
         </p>
-        <p>
+        <p className="text-14">
           <span className="figure">{r.noReply.length}</span> No reply yet
         </p>
       </div>
 
       {parts.length > 0 && (
         <>
-          <h2 className="guests-heading">Who comes to what</h2>
-          <ul className="guests-list">
+          <h2 className={HEADING}>Who comes to what</h2>
+          <ul className={LIST}>
             {r.perPart.map((p) => (
-              <li key={p.item.id}>
+              <li key={p.item.id} className={ROW}>
                 <span>
                   {p.item.text}
                   {p.item.time ? `, ${planClock(p.item.time.local)}` : ""}
                 </span>
-                <span className="figure">{p.yes}</span>
+                <span className="figure text-26">{p.yes}</span>
               </li>
             ))}
           </ul>
         </>
       )}
 
-      <h2 className="guests-heading">For the kitchen</h2>
-      <ul className="guests-list">
+      <h2 className={HEADING}>For the kitchen</h2>
+      <ul className={LIST}>
         {(Object.keys(FOOD) as (keyof typeof FOOD)[]).map((k) => (
-          <li key={k}>
+          <li key={k} className={ROW}>
             <span>{FOOD[k]}</span>
-            <span className="figure">{r.food[k]}</span>
+            <span className="figure text-26">{r.food[k]}</span>
           </li>
         ))}
       </ul>
@@ -240,24 +245,24 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
       </div>
 
       {show === "names" && (
-        <ul className="guests-names">
+        <ul className={LIST}>
           {list.map((g) => (
-            <li key={g.id}>
+            <li key={g.id} className={ROW}>
               <span>
                 <span className="row-name">{g.name}</span>
                 <span className="row-sub">{answerWords(plan, g)}</span>
               </span>
-              <span className="guests-buttons">
-                <button type="button" className="outline-button" disabled={parts.length === 0} onClick={() => void sendPage(g)}>
+              <span className="flex flex-none gap-2">
+                <button type="button" className="outline-button flex-none whitespace-nowrap" disabled={parts.length === 0} onClick={() => void sendPage(g)}>
                   Send page
                 </button>
-                <button type="button" className="outline-button" onClick={() => archive(g, true)}>
+                <button type="button" className="outline-button flex-none whitespace-nowrap" onClick={() => archive(g, true)}>
                   Archive
                 </button>
               </span>
             </li>
           ))}
-          {list.length === 0 && <li className="hint">No guests yet.</li>}
+          {list.length === 0 && <li className={`hint ${ROW}`}>No guests yet.</li>}
         </ul>
       )}
       {show === "names" && archived.length > 0 && (
@@ -276,7 +281,7 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
         </details>
       )}
 
-      <h2 className="guests-heading">Paste a reply</h2>
+      <h2 className={HEADING}>Paste a reply</h2>
       <textarea
         ref={pasteRef}
         className="input guests-paste"
@@ -293,7 +298,7 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
       </button>
       {at === "paste" && messages}
 
-      <h2 className="guests-heading">Add a guest</h2>
+      <h2 className={HEADING}>Add a guest</h2>
       <form
         className="stop-idea-add"
         onSubmit={(e) => {
@@ -317,12 +322,12 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
         Which parts guests are invited to
       </button>
       {show === "parts" && (
-        <ul className="guests-names">
+        <ul className={LIST}>
           {tripDays(plan).flatMap((d) =>
             itemsOn(plan, d).map((i) => (
-              <li key={i.id}>
-                <label className="guests-part">
-                  <input type="checkbox" checked={!!i.forGuests} onChange={(e) => void changePlan(handle, setForGuests(i.id, e.target.checked)).catch(fail("Nothing changed."))} />
+              <li key={i.id} className={ROW}>
+                <label className="flex items-center gap-3 min-h-13 w-full cursor-pointer">
+                  <input type="checkbox" className="w-[22px] h-[22px] accent-action" checked={!!i.forGuests} onChange={(e) => void changePlan(handle, setForGuests(i.id, e.target.checked)).catch(fail("Nothing changed."))} />
                   <span>
                     <span className="row-name">{i.text}</span>
                     <span className="row-sub">
