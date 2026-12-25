@@ -585,10 +585,6 @@ h1[tabindex="-1"]:focus-visible {
   min-height: 48px;
 }
 
-.add-form {
-  margin-top: 20px;
-}
-
 .add-button {
   min-height: 48px;
   min-width: 76px;
@@ -1434,78 +1430,10 @@ h1[tabindex="-1"]:focus-visible {
   font-weight: 400;
 }
 
-.trip-details {
-  margin-top: 24px;
-}
-
-/* A summary isn't a button: give it the same centred label as "Save or share this trip". */
-.trip-details > summary {
-  list-style: none;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  user-select: none;
-}
-
+/* Change trip details (TripView.tsx): open, its summary beats .outline-button. */
 .trip-details[open] > summary {
   border-color: var(--line);
   color: var(--muted);
-}
-
-.trip-details > summary::-webkit-details-marker {
-  display: none;
-}
-
-.trip-details form {
-  margin-top: 16px;
-}
-
-.day-title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.plan-items {
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.plan-item {
-  border-top: 1px solid var(--line-soft);
-}
-
-.plan-item:last-child {
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.plan-item-row {
-  min-height: 60px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 0;
-}
-
-.plan-item-main {
-  flex: 1;
-  min-width: 0;
-}
-
-.plan-item-text {
-  display: block;
-  font-size: 17px;
-  font-weight: 400;
-  overflow-wrap: anywhere;
-}
-
-.plan-item-meta {
-  display: block;
-  color: var(--muted);
-  font-size: 15px;
 }
 
 .item-tools {
@@ -1527,39 +1455,19 @@ h1[tabindex="-1"]:focus-visible {
   min-height: var(--touch);
 }
 
-.kind-pick {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 10px 0 12px;
-}
-
+/* The day's kind chips (DayView.tsx): button { font; color } is unlayered
+   and beats a utility. */
 .kind-chip {
-  min-height: var(--touch);
-  padding: var(--nudge) 14px 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--light);
-  color: var(--ink);
-  font: inherit;
   font-size: 15px;
-  cursor: pointer;
 }
 
 .kind-chip[aria-pressed="true"] {
-  border-color: var(--action);
-  background: var(--action);
   color: var(--on-action);
-  font-weight: 400;
 }
 
 .trip-row,
 .day-card {
   font-weight: 400;
-}
-
-.trip-share {
-  margin-top: 24px;
 }
 
 .outline-button.wide {
@@ -1626,19 +1534,6 @@ h1[tabindex="-1"]:focus-visible {
 .file-pick.outline {
   min-height: var(--touch);
   font-size: 16px;
-}
-
-.ticket-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: var(--touch);
-  min-height: var(--touch);
-  margin-top: 2px;
-  padding-top: var(--nudge);
-  color: var(--muted);
-  font-size: 15px;
-  font-weight: 400;
 }
 
 .ticket {
@@ -2126,63 +2021,6 @@ h1[tabindex="-1"]:focus-visible {
   line-height: 1.25;
 }
 
-/* 03: planned time on the left, each item in its own box. */
-.plan-item,
-.plan-item:last-child {
-  border: 0;
-}
-
-.plan-item-row {
-  display: grid;
-  grid-template-columns: 50px minmax(0, 1fr) var(--touch);
-  gap: 6px;
-  min-height: 0;
-  padding: 4px 0;
-}
-
-.plan-item-time {
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.plan-item-box {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 48px;
-  padding: 6px 12px 4px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--light);
-}
-
-.plan-item-box.mine {
-  border-color: var(--line);
-}
-
-.plan-item-box.ticket {
-  background: var(--soft-clay);
-}
-
-.plan-item-box .plan-item-text {
-  font-size: 16px;
-}
-
-.plan-item-who {
-  flex: none;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.plan-item-box.mine .plan-item-who {
-  color: var(--muted);
-}
-
-.plan-item-box .ticket-link {
-  flex: none;
-}
-
 /* Here (designs 38 to 40) */
 .here .position-big {
   margin: 0;
@@ -2418,28 +2256,6 @@ h1[tabindex="-1"]:focus-visible {
 
 .title-text {
   display: inline-block;
-}
-
-/* Kind chips: one slate pill slides to the chosen chip. */
-.kind-chip {
-  position: relative;
-  isolation: isolate;
-}
-
-.kind-chip[aria-pressed="true"] {
-  background: var(--light);
-}
-
-.kind-pill {
-  position: absolute;
-  inset: -1px;
-  z-index: -1;
-  border-radius: var(--radius);
-  background: var(--action);
-}
-
-.kind-chip-label {
-  position: relative;
 }
 
 /* Taps answer at once: a small press, and colours that ease. Off with "reduce motion". */
@@ -2890,64 +2706,20 @@ h1[tabindex="-1"]:focus-visible {
   font-size: 46px;
 }
 
+/* The trip's days and the picked day are in TripView.tsx. What stays here
+   beats an unlayered rule: p { margin: 0 }, a { color } and button { font;
+   color }. */
 .trip-nodates {
   margin-top: 12px;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-/* Design 12: the trip's days as squares, the weekday above each. */
-.day-strip-row {
-  display: flex;
-  gap: 4px;
-  margin: 14px calc(-1 * var(--gutter)) 0;
-  padding: 0 var(--gutter) 0 22px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.day-strip-row::-webkit-scrollbar {
-  display: none;
-}
-
-.day-strip-day {
-  flex: none;
-  width: 46px;
-  display: grid;
-  justify-items: center;
-}
-
-.day-strip-week {
-  height: 22px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.35;
 }
 
 .day-square {
-  width: 46px;
-  height: 46px;
-  padding: var(--nudge) 0 0;
-  border: 0;
-  border-radius: var(--radius);
-  background: var(--clay);
   color: var(--on-clay);
   font-size: 17px;
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s;
-}
-
-.day-square span {
-  line-height: 1.2;
 }
 
 .day-square[aria-pressed="true"] {
-  background: var(--day-picked);
   color: var(--on-day-picked);
-}
-
-.day-square[aria-pressed="true"] span:first-child {
-  border-bottom: 1.5px solid currentColor;
 }
 
 /* The finished trip's two pages are one column on a phone. */
@@ -2956,55 +2728,17 @@ h1[tabindex="-1"]:focus-visible {
 }
 
 /* Shown only on a tablet lying down (tablet designs 09, 12 and 24). */
-.story-dates,
-.day-square-week,
-.day-square-title,
-.day-panel-items {
+.story-dates {
   display: none;
 }
 
-.day-panel {
-  margin-top: 20px;
-  padding-top: 15px;
-  border-top: 1px solid var(--line-soft);
-}
-
-.day-panel-title {
-  margin: 0;
-  font-size: 25px;
-  font-weight: 300;
-  line-height: 1.35;
-}
-
-.day-panel-sub {
-  margin-top: 3px;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.35;
-}
-
+.day-panel-sub,
 .day-panel-stay {
   margin-top: 3px;
-  font-size: 15px;
-  line-height: 1.35;
 }
 
 .day-clash {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--touch);
   color: var(--red);
-  font-size: 16px;
-  text-underline-offset: 3px;
-}
-
-.day-buttons {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 13px;
-  margin-top: 12px;
-  padding-top: 24px;
-  border-top: 1px solid var(--line-soft);
 }
 
 /* Rows that open another screen: name, a quiet value, a chevron. */
@@ -4854,112 +4588,9 @@ h1[tabindex="-1"]:focus-visible {
   font-size: 43px;
 }
 
-.day-view .day-title-row {
-  margin-top: 8px;
-}
-
-.day-view .day-title-row .title {
-  color: var(--muted);
-  font-size: 17px;
-}
-
-.day-view .plan-items {
-  margin: 14px 0 0;
-  padding: 0;
-  list-style: none;
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.day-view .plan-item {
-  border-top: 1px solid var(--line-soft);
-}
-
-.day-view .plan-item-row {
-  display: grid;
-  grid-template-columns: 70px minmax(0, 1fr);
-  align-items: center;
-  gap: 0;
-  min-height: 68px;
-}
-
-.day-view .plan-item-time {
-  align-self: start;
-  padding-top: 21px;
-  font-family: var(--serif-font);
-  font-size: 26px;
-  font-weight: 300;
-  color: var(--figure);
-}
-
-.day-view .plan-item-box {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 68px;
-  margin-left: 16px;
-  padding: var(--nudge) 0 0;
-  border: 0;
-  border-radius: var(--radius);
-  background: none;
-}
-
-/* A ticket sits in a highlighted box, a little wider (design 13). */
-.day-view .plan-item-box.ticket {
-  min-height: 80px;
-  margin: 8px 0;
-  padding: var(--nudge) 16px 0;
-  background: var(--highlight);
-}
-
-.day-view .plan-item-main {
-  display: block;
-  min-width: 0;
-}
-
-.day-view .plan-item-text {
-  display: block;
-  font-size: 19px;
-  line-height: 1.3;
-}
-
-.day-view .plan-item-meta {
-  display: block;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.day-view .ticket-link {
-  margin: 0;
-  color: var(--ink);
-  font-size: 15px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.change-link {
-  flex: none;
-  min-height: var(--touch);
-  padding: var(--nudge) 0 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font-size: 15px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
+/* The day's plan is in DayView.tsx. */
 .day-note {
   margin-top: 18px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.35;
-}
-
-.kind-chip,
-.kind-pill {
-  border-radius: var(--radius);
 }
 
 /* ---------------------------------------------------------------- ticket (design 16) */
@@ -5704,11 +5335,6 @@ section[aria-label="Sync"] .button-pair {
 
 /* ---------------------------------------------------------------- change a stop, add to the trip, pick one (designs 13 to 15) */
 
-a.change-link {
-  display: inline-flex;
-  align-items: center;
-}
-
 .stop-form,
 .add-view {
   display: flex;
@@ -5838,48 +5464,13 @@ a.change-link {
   display: block;
 }
 
-.pick-one {
-  margin: 0 0 12px 86px;
-}
-
+/* Pick one (DayView.tsx): these beat p { margin: 0 } and button { color }. */
 .pick-one-lead {
   margin: 0 0 8px;
-  font-size: 16px;
-}
-
-.pick-one-options {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 10px;
-}
-
-.pick-one-option {
-  display: grid;
-  gap: 2px;
-  justify-items: center;
-  min-height: 56px;
-  padding: calc(8px + var(--nudge)) 10px 8px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--page);
-  color: var(--ink);
-  font: inherit;
-  cursor: pointer;
 }
 
 .pick-one-option[aria-pressed="true"] {
-  border-color: var(--action);
-  background: var(--action);
   color: var(--on-action);
-}
-
-.pick-one-text {
-  font-size: 16px;
-}
-
-.pick-one-who {
-  font-size: 14px;
-  opacity: 0.85;
 }
 
 /* ---------------------------------------------------------------- your people (design 19) */
@@ -6175,15 +5766,8 @@ a.change-link {
     height: calc(540px + env(safe-area-inset-top));
   }
 
-  /* Design 57: the days spread across the width, as big squares. */
-  .day-strip-day {
-    flex: 1 0 72px;
-    width: auto;
-  }
-
+  /* Design 57: the days spread across the width, as big squares (TripView.tsx). */
   .day-square {
-    width: 100%;
-    height: 86px;
     font-size: 26px;
   }
 }
@@ -7128,13 +6712,6 @@ a.change-link {
   .side-menu .download-bar {
     background: var(--highlight);
   }
-}
-
-/* AM or PM under a planned time in a narrow time column, where this phone uses them. */
-.time-period {
-  display: block;
-  font-size: 14px;
-  line-height: 1.2;
 }
 
 /* Offline maps rows: Carry on beside Remove (D37). */
