@@ -63,6 +63,8 @@ const ROUTES = {
   climb: "/climb/:tripId/:date",
   drive: "/drive/:tripId/:date",
   clash: "/clash/:tripId/:day",
+  place: "/place/:tripId/:date",
+  weather: "/weather/:tripId/:date",
 } as const
 
 export type Screen = keyof typeof ROUTES
@@ -259,6 +261,16 @@ export function driveHref(tripId: string, day: string): string {
 /** Two stays booked for one day (design 10). */
 export function clashHref(tripId: string, day: string): string {
   return pathFor({ screen: "clash", tripId, day })
+}
+
+/** A place picked with \place, before it goes in the day (screen 59). */
+export function placeHref(tripId: string, day: string): string {
+  return pathFor({ screen: "place", tripId, day })
+}
+
+/** The day's weather (screens 60, 62 and 63). */
+export function weatherHref(tripId: string, day: string): string {
+  return pathFor({ screen: "weather", tripId, day })
 }
 
 /** What changed (design 29), or the trip as it was. */

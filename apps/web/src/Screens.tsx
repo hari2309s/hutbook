@@ -61,9 +61,11 @@ const TestPage = lazy(() => import("./testPage/TestPage.js").then((m) => ({ defa
 const GuestsView = lazy(() => import("./trips/GuestsView.js").then((m) => ({ default: m.GuestsView })))
 const HistoryView = lazy(() => import("./trips/HistoryView.js").then((m) => ({ default: m.HistoryView })))
 const StoryView = lazy(() => import("./trips/StoryView.js").then((m) => ({ default: m.StoryView })))
+const PlaceFound = lazy(() => import("./trips/PlaceFound.js").then((m) => ({ default: m.PlaceFound })))
+const WeatherView = lazy(() => import("./weather/WeatherView.js").then((m) => ({ default: m.WeatherView })))
 
 /** Screens that draw their own headline, under a map or in their own words. */
-const OWN_HEADLINE = new Set<Screen>(["guests", "people", "stop", "add", "savemap", "welcome", "trips", "trip", "day", "drive", "ticket", "money", "story", "packing", "battery", "here", "checkin", "climb", ...(__SHOW_DRAFTS__ ? (["emergency"] as const) : [])])
+const OWN_HEADLINE = new Set<Screen>(["guests", "people", "stop", "add", "savemap", "welcome", "trips", "trip", "day", "drive", "ticket", "money", "story", "packing", "battery", "here", "checkin", "climb", "place", "weather", ...(__SHOW_DRAFTS__ ? (["emergency"] as const) : [])])
 /** Screens whose headline is the trip's name, the hut's, or the day's. */
 const TRIP_TITLED = new Set<Screen>(["ideas", "hut"])
 
@@ -111,6 +113,8 @@ const TITLES: Record<Screen, string> = {
   test: "Sync test",
   install: "Put it on your\nhome screen",
   search: "Search|your trips",
+  place: "Place|found",
+  weather: "Weather|for the day",
 }
 
 /**
@@ -208,6 +212,20 @@ export function Screens({ device, route, setupDone }: { device: Device; route: R
       {screen === "day" && route.tripId && route.day && (
         <Screen key={`day-${route.tripId}-${route.day}`}>
           <DayView device={device} tripId={route.tripId} day={route.day} />
+        </Screen>
+      )}
+      {screen === "place" && route.tripId && route.day && (
+        <Screen key={`place-${route.tripId}-${route.day}`}>
+          <Later screen={screen}>
+            <PlaceFound device={device} tripId={route.tripId} day={route.day} />
+          </Later>
+        </Screen>
+      )}
+      {screen === "weather" && route.tripId && route.day && (
+        <Screen key={`weather-${route.tripId}-${route.day}`}>
+          <Later screen={screen}>
+            <WeatherView device={device} tripId={route.tripId} day={route.day} />
+          </Later>
         </Screen>
       )}
       {screen === "guests" && route.tripId && (

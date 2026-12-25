@@ -58,6 +58,7 @@
   --color-edge: var(--edge-colour);
   --color-day-picked: var(--day-picked);
   --color-on-day-picked: var(--on-day-picked);
+  --color-keys: var(--keys);
 
   /* Fonts, as bundled: Overpass 300, 400 and 700 for everything, Newsreader
      for the second half of headlines, dates, times and prices, and the

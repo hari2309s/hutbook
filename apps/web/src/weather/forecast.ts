@@ -17,6 +17,7 @@ export type ForecastStop = { itemId: string; lat: number; lon: number; at: Date 
 
 export type StopWeather = {
   itemId: string
+  at?: string // ISO instant the stop was planned for when checked: a stop moved since has no weather shown
   time: string // ISO instant the numbers are for
   tempC: number // rounded to whole degrees
   rainChance?: number // 0-100, only when MET gave one
@@ -159,7 +160,7 @@ export async function fetchDayForecast(tripId: string, day: string, stops: Forec
   for (const s of usable) {
     const entry = pickEntry(byKey.get(pointKey(s.lat, s.lon)) ?? [], s.at)
     const w = entry && stopWeather(s.itemId, entry)
-    if (w) out.push(w)
+    if (w) out.push({ ...w, at: s.at.toISOString() })
   }
   // The oldest model time, so the screen never makes it look newer than it is.
   const updatedAt = updated.sort((a, b) => Date.parse(a) - Date.parse(b))[0]
