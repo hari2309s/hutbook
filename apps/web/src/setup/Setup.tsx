@@ -50,7 +50,7 @@ export function Welcome({ device }: { device: Device }) {
       {/* Design 01: the planner from the icon, on the fade. */}
       <img className="block mx-auto -mt-0.5" src="/icons/planner-512.png" alt="" width="230" height="230" />
       <h1 className="headline">
-        <span className="line">Plan trips that</span> <span className="line">still work</span> <span className="line serif">with no signal</span>
+        <span className="block">Plan trips that</span> <span className="block">still work</span> <span className="block serif">with no signal</span>
       </h1>
       <dl className="mt-5 mb-0 border-b border-line-soft">
         {FACTS.map(([name, text]) => (

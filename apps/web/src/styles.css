@@ -4463,10 +4463,6 @@ h1[tabindex="-1"]:focus-visible {
   flex: 1;
 }
 
-.headline .serif.own-line {
-  display: block;
-}
-
 .app:has(.setup) .headline {
   margin-bottom: 0;
   font-size: 46px;
@@ -4546,10 +4542,6 @@ h1[tabindex="-1"]:focus-visible {
 .app:has(.setup) .welcome .headline {
   margin-top: 20px;
   font-size: 50px;
-}
-
-.welcome .headline .line {
-  display: block;
 }
 
 /* ---------------------------------------------------------------- your trips (designs 08 and 09, D31) */
