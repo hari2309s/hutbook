@@ -101,6 +101,19 @@ export function tripWhen(dates: PlanDoc["dates"], today: string): { when: TripWh
   return { when: "coming", label }
 }
 
+/**
+ * The line under a trip's name in Your trips (D49): when it is, then who's
+ * going. "Day 3 of 5, with Carol", "In 6 weeks, with Lena", "Ended 6 weeks
+ * ago, just you". `people` is "Just you" or the others' names.
+ */
+export function tripLine(when: TripWhen, label: string, people: string): string {
+  if (when === "undated") return people
+  const who = people === "Just you" ? "just you" : `with ${people}`
+  // Under the "Now" heading, "Now," would be said twice.
+  const time = when === "now" ? label.replace(/^Now, d/, "D") : label
+  return `${time}, ${who}`
+}
+
 // Moments (an ISO time or milliseconds), in this phone's time zone. Each
 // line below has its own shape on screen; they share these pieces.
 

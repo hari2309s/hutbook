@@ -5,46 +5,70 @@
   "lon": 13.369448,
   "source": "OpenStreetMap"
  },
- "copenhagenH": {
-  "name": "København H",
-  "lat": 55.6724527,
-  "lon": 12.5653736,
+ "amsterdamCentraal": {
+  "name": "Amsterdam Centraal",
+  "lat": 52.3791977,
+  "lon": 4.9009058,
   "source": "OpenStreetMap"
  },
- "vesterbro": {
-  "name": "Vesterbro, Copenhagen",
-  "lat": 55.6660331,
-  "lon": 12.552312,
+ "amsterdam": {
+  "name": "Amsterdam",
+  "lat": 52.3730796,
+  "lon": 4.8924534,
   "source": "OpenStreetMap"
  },
- "nyhavn": {
-  "name": "Nyhavn",
-  "lat": 55.679736,
-  "lon": 12.5908855,
+ "jordaan": {
+  "name": "Jordaan, Amsterdam",
+  "lat": 52.3754157,
+  "lon": 4.8810958,
   "source": "OpenStreetMap"
  },
- "torvehallerne": {
-  "name": "Torvehallerne",
-  "lat": 55.6838669,
-  "lon": 12.5695512,
+ "foodhallen": {
+  "name": "Foodhallen",
+  "lat": 52.367245,
+  "lon": 4.8680347,
   "source": "OpenStreetMap"
  },
- "louisiana": {
-  "name": "Louisiana Museum of Modern Art",
-  "lat": 55.969352,
-  "lon": 12.5431572,
+ "vondelpark": {
+  "name": "Vondelpark",
+  "lat": 52.3571974,
+  "lon": 4.864119,
   "source": "OpenStreetMap"
  },
- "christiania": {
-  "name": "Christiania",
-  "lat": 55.6772107,
-  "lon": 12.610452,
+ "keukenhof": {
+  "name": "Keukenhof",
+  "lat": 52.2698728,
+  "lon": 4.5472566,
   "source": "OpenStreetMap"
  },
- "tivoli": {
-  "name": "Tivoli Gardens",
-  "lat": 55.6734161,
-  "lon": 12.5691819,
+ "lisse": {
+  "name": "Lisse",
+  "lat": 52.2576098,
+  "lon": 4.5630329,
+  "source": "OpenStreetMap"
+ },
+ "zaanseSchans": {
+  "name": "Zaanse Schans",
+  "lat": 52.4750534,
+  "lon": 4.8179761,
+  "source": "OpenStreetMap"
+ },
+ "zaandijk": {
+  "name": "Zaandijk Zaanse Schans station",
+  "lat": 52.4692791,
+  "lon": 4.8051566,
+  "source": "OpenStreetMap"
+ },
+ "innsbruck": {
+  "name": "Innsbruck",
+  "lat": 47.2654296,
+  "lon": 11.3927685,
+  "source": "OpenStreetMap"
+ },
+ "neustift": {
+  "name": "Neustift im Stubaital",
+  "lat": 47.1106408,
+  "lon": 11.307579,
   "source": "OpenStreetMap"
  },
  "munichHbf": {

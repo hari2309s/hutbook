@@ -17,15 +17,20 @@ const OUT = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "demo", "
 
 /** id: [what to search for, the name shown, near lat, near lon, OpenStreetMap kind wanted]. */
 const PLACES = {
-  // Copenhagen, last month
+  // Amsterdam, the tulips and the windmills, last month
   berlinHbf: ["Berlin Hauptbahnhof", "Berlin Hauptbahnhof", 52.52, 13.37],
-  copenhagenH: ["København H", "København H", 55.67, 12.56, "railway:station"],
-  vesterbro: ["Vesterbro", "Vesterbro, Copenhagen", 55.67, 12.55],
-  nyhavn: ["Nyhavn", "Nyhavn", 55.68, 12.59],
-  torvehallerne: ["Torvehallerne", "Torvehallerne", 55.68, 12.57],
-  louisiana: ["Louisiana Museum of Modern Art", "Louisiana Museum of Modern Art", 55.97, 12.54],
-  christiania: ["Christiania", "Christiania", 55.67, 12.6, "place"],
-  tivoli: ["Tivoli", "Tivoli Gardens", 55.67, 12.57],
+  amsterdamCentraal: ["Amsterdam Centraal", "Amsterdam Centraal", 52.379, 4.9, "railway:station"],
+  amsterdam: ["Amsterdam", "Amsterdam", 52.37, 4.89, "place:city"],
+  jordaan: ["Jordaan", "Jordaan, Amsterdam", 52.375, 4.88, "place"],
+  foodhallen: ["Foodhallen", "Foodhallen", 52.367, 4.868],
+  vondelpark: ["Vondelpark", "Vondelpark", 52.358, 4.868, "leisure:park"],
+  keukenhof: ["Keukenhof", "Keukenhof", 52.27, 4.546, "leisure:garden"],
+  lisse: ["Lisse", "Lisse", 52.258, 4.557, "place"],
+  zaanseSchans: ["Zaanse Schans", "Zaanse Schans", 52.474, 4.818],
+  zaandijk: ["Zaandijk Zaanse Schans", "Zaandijk Zaanse Schans station", 52.471, 4.807, "railway:station"],
+  // The Alps, last summer, archived
+  innsbruck: ["Innsbruck", "Innsbruck", 47.26, 11.39, "place:city"],
+  neustift: ["Neustift im Stubaital", "Neustift im Stubaital", 47.11, 11.31, "place"],
   // Zell am See, now
   munichHbf: ["München Hauptbahnhof", "München Hauptbahnhof", 48.14, 11.56],
   zellStation: ["Zell am See", "Zell am See station", 47.32, 12.8, "railway:station"],

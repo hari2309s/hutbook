@@ -8,7 +8,7 @@ import { keep } from "../sync/saving.js"
 import { useSetup } from "../platform/setup.js"
 import { hrefFor } from "../nav.js"
 import { archiveTrip, useDoc, useTripLists } from "../sync/trips.js"
-import { formatDay, formatDayNumber, formatMonthShort, formatRange, formatWeekday, todayString, tripWhen, type TripWhen } from "./format.js"
+import { formatDay, formatDayNumber, formatMonthShort, formatRange, formatWeekday, todayString, tripLine, tripWhen, type TripWhen } from "./format.js"
 import { OpenTripFile, SaveAllTrips } from "./TripFiles.js"
 import { Overview } from "../maps/Overview.js"
 import type { OverviewPlace } from "../maps/OverviewMap.js"
@@ -43,7 +43,6 @@ export function Home({ device }: { device: Device }) {
       return a.timing.when === "past" ? s(b).localeCompare(s(a)) : s(a).localeCompare(s(b))
     })
   const next = sorted.find((t) => t.timing.when === "now") ?? sorted.find((t) => t.timing.when === "coming")
-  const nextId = next?.id
   const archivedList = archivedCount > 0 && <ArchivedTrips device={device} count={archivedCount} />
 
 
@@ -79,11 +78,23 @@ export function Home({ device }: { device: Device }) {
       <a className="home-search-field hidden tablet:flex items-center h-12 mt-4 mb-3 pt-nudge px-[14px] border border-field-edge rounded text-16 no-underline hover:border-ink" href={hrefFor("search")}>
         Search trips, places, bookings
       </a>
-      <ul className="mt-[14px] mb-0 p-0 list-none border-b border-line-soft">
-        {sorted.map(({ id, plan, timing }, n) => (
-          <TripRow key={id} id={id} plan={plan} label={timing.label} when={timing.when} me={device.identity.deviceId} n={n} next={id === nextId} />
-        ))}
-      </ul>
+      {/* One list per kind of trip, each under its own small heading (D49). */}
+      {GROUPS.map(([when, heading]) => [when, heading, sorted.filter((t) => t.timing.when === when)] as const)
+        .filter(([, , group]) => group.length > 0)
+        .map(([when, heading, group], g) => {
+          const start = sorted.indexOf(group[0]!)
+          return (
+            <section key={when} aria-label={heading} className={g === 0 ? "mt-[14px]" : "mt-7"}>
+              <h2 className="m-0 pb-2 pt-nudge text-15 font-normal text-muted">{heading}</h2>
+              {/* Going on now, the row is highlighted, so it needs no line under it. */}
+              <ul className={`m-0 p-0 list-none${when === "now" ? "" : " border-b border-line-soft"}`}>
+                {group.map(({ id, plan, timing }, n) => (
+                  <TripRow key={id} id={id} plan={plan} label={timing.label} when={timing.when} me={device.identity.deviceId} n={start + n} />
+                ))}
+              </ul>
+            </section>
+          )
+        })}
       {unreadable}
       <StoredLine className="home-saved text-14 leading-[1.35] tablet:hidden" />
       <div className="stack">
@@ -159,7 +170,11 @@ function ArchivedList({ device }: { device: Device }) {
       <ul className="plain-list">
         {archivedTrips(personal).map(({ id }) => (
           <li key={id} className="archived-row">
-            <span>{plans.get(id)?.name ?? (unreadable.has(id) ? `A trip this ${deviceWord()} can’t read` : `A trip not on this ${deviceWord()}`)}</span>
+            {/* Archived trips are quiet: the name and dates in the quieter colour (D49). */}
+            <span className="text-muted">
+              <span className="block">{plans.get(id)?.name ?? (unreadable.has(id) ? `A trip this ${deviceWord()} can’t read` : `A trip not on this ${deviceWord()}`)}</span>
+              {plans.get(id) && <span className="block text-14 leading-[1.35]">{formatRange(plans.get(id)!.dates)}</span>}
+            </span>
             <button type="button" className="outline-button" onClick={() => restore(id)}>
               Bring back
             </button>
@@ -204,22 +219,38 @@ export function peopleWords(names: string[]): string {
   return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`
 }
 
-function TripRow({ id, plan, label, when, me, n, next }: { id: string; plan: PlanDoc; label: string; when: TripWhen; me: string; n: number; next: boolean }) {
+/** The kinds of trip in the list, in order, each under its heading (D49). */
+const GROUPS: [TripWhen, string][] = [
+  ["now", "Now"],
+  ["coming", "Coming up"],
+  ["undated", "No dates yet"],
+  ["past", "Finished"],
+]
+
+/**
+ * One trip in the list (D49). Going on now, the row is highlighted and its
+ * line is in ink. Finished, it is quieter: its date and name in the quieter
+ * colour, and its places outlined instead of filled.
+ */
+function TripRow({ id, plan, label, when, me, n }: { id: string; plan: PlanDoc; label: string; when: TripWhen; me: string; n: number }) {
   const others = Object.entries(plan.members)
     .filter(([person]) => person !== me)
     .map(([, m]) => m.name)
     .filter(Boolean)
-  const people = peopleWords(others)
-  const sub = when === "past" ? label : next ? `${when === "now" ? "Under way" : "Next"}, ${people}` : people
+  const sub = tripLine(when, label, peopleWords(others))
   const places = placeTags(plan)
+  const now = when === "now"
+  const past = when === "past"
   return (
     <motion.li layout {...stagger(n)}>
       <a
-        className="grid grid-cols-[48px_52px_minmax(0,1fr)] grid-rows-[auto_auto_auto] content-start min-h-[76px] pt-[17px] pb-2 border-t border-line-soft no-underline"
+        className={`grid grid-cols-[48px_52px_minmax(0,1fr)] grid-rows-[auto_auto_auto] content-start min-h-[76px] pt-[17px] pb-2 no-underline ${
+          now ? "-mx-3 px-3 pb-3 rounded bg-highlight" : "border-t border-line-soft"
+        }`}
         href={tripHref(id)}
         aria-label={`${plan.name}, ${formatRange(plan.dates)}.${places.length ? ` ${places.join(", ")}.` : ""} ${sub}`}
       >
-        <span className="row-[1/span_3] pt-[3px] font-serif font-light text-40 leading-none tracking-[-0.03em] text-figure" aria-hidden="true">
+        <span className={`row-[1/span_3] pt-[3px] font-serif font-light text-40 leading-none tracking-[-0.03em] ${past ? "text-muted" : "text-figure"}`} aria-hidden="true">
           {plan.dates ? formatDayNumber(plan.dates.start) : "–"}
         </span>
         <span className="row-[1/span_3] flex flex-col pt-[3px] text-muted text-14 leading-page" aria-hidden="true">
@@ -232,17 +263,22 @@ function TripRow({ id, plan, label, when, me, n, next }: { id: string; plan: Pla
             <span>No dates</span>
           )}
         </span>
-        <span className="col-[3] text-20 leading-[1.35] overflow-hidden text-ellipsis whitespace-nowrap">{plan.name}</span>
+        <span className={`col-[3] text-20 leading-[1.35] overflow-hidden text-ellipsis whitespace-nowrap ${past ? "text-muted" : "text-ink"}`}>{plan.name}</span>
         {places.length > 0 && (
           <span className="col-[3] flex flex-wrap gap-[6px] mt-[3px] mb-[5px]" aria-hidden="true">
             {places.map((p) => (
-              <span key={p} className="pt-[3px] px-2 pb-px rounded bg-highlight text-ink text-14 leading-[1.35] whitespace-nowrap">
+              <span
+                key={p}
+                className={`pt-[3px] px-2 pb-px rounded text-14 leading-[1.35] whitespace-nowrap ${
+                  past ? "border border-line-soft text-muted" : now ? "bg-page text-ink" : "bg-highlight text-ink"
+                }`}
+              >
                 {p}
               </span>
             ))}
           </span>
         )}
-        <span className="col-[3] text-muted text-14 leading-[1.35]">{sub}</span>
+        <span className={`col-[3] text-14 leading-[1.35] ${now ? "text-ink" : "text-muted"}`}>{sub}</span>
       </a>
     </motion.li>
   )
