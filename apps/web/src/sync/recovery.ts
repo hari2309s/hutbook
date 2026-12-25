@@ -1,5 +1,6 @@
 import type { DocumentId } from "@automerge/automerge-repo"
-import { APP_NAME, archivedTrips, type PlanDoc, decodeRecoveryFile, encodeRecoveryFile, myTrips, TRIP_FILE_EXTENSION } from "@hutbook/core"
+import { APP_NAME, archivedTrips, type PlanDoc, decodeRecoveryFile, encodeRecoveryFile, myTrips, recoveryFileLocked, TRIP_FILE_EXTENSION } from "@hutbook/core"
+import { lockFile, unlockFile } from "./fileLock.js"
 import { readSeed, replaceSeed } from "../platform/identity.js"
 import { loadSharedWith, mergeSharedWith } from "../platform/sharedWith.js"
 import { finishSetup } from "../platform/setup.js"
@@ -10,15 +11,16 @@ import { fileStore } from "./tickets.js"
 
 // The recovery file: this phone's key and every trip on it (decision 10).
 
-export async function makeRecoveryFile(device: Device, now = new Date()): Promise<File> {
-  return (await recoveryFile(device, now)).file
+export async function makeRecoveryFile(device: Device, passphrase?: string, now = new Date()): Promise<File> {
+  return (await recoveryFile(device, passphrase, now)).file
 }
 
 /**
  * The recovery file, and how many trips in your list it left out because
- * they aren't on this phone (listed, but never arrived).
+ * they aren't on this phone (listed, but never arrived). With a passphrase,
+ * the trips and the key inside are locked with it (D40).
  */
-export async function recoveryFile(device: Device, now = new Date()): Promise<{ file: File; skipped: number }> {
+export async function recoveryFile(device: Device, passphrase?: string, now = new Date()): Promise<{ file: File; skipped: number }> {
   const personal = device.personal.doc()
   const tripIds = [...myTrips(personal), ...archivedTrips(personal)].map((t) => t.id as DocumentId)
   await device.repo.flush([PERSONAL_ID, SHARED_LIST_ID, ...tripIds])
@@ -54,12 +56,13 @@ export async function recoveryFile(device: Device, now = new Date()): Promise<{ 
       }
     }
   }
-  const bytes = encodeRecoveryFile(
+  const plain = encodeRecoveryFile(
     // Who each trip was given to or came from (D36), so a restored phone
     // keeps syncing with the same people.
     { seed: await readSeed(device.slot), documents, files, sharedWith: loadSharedWith(device.slot) },
     { exportedAt: now.toISOString(), from: device.identity.displayName },
   )
+  const bytes = passphrase ? await lockFile(plain, passphrase) : plain
   const day = now.toISOString().slice(0, 10)
   const file = new File([bytes as BlobPart], `${APP_NAME.toLowerCase()}-recovery-${day}${TRIP_FILE_EXTENSION}`, {
     type: "application/octet-stream",
@@ -67,12 +70,19 @@ export async function recoveryFile(device: Device, now = new Date()): Promise<{ 
   return { file, skipped }
 }
 
+/** True when the file is locked with a passphrase (D40), so the screen can ask for it. */
+export async function needsPassphrase(file: Blob): Promise<boolean> {
+  return recoveryFileLocked(new Uint8Array(await file.arrayBuffer()))
+}
+
 /**
  * Brings back everything in a recovery file, then reopens the app as the
- * phone that saved it. Every check runs before anything changes.
+ * phone that saved it. Every check runs before anything changes. A locked
+ * file needs its passphrase: without one this throws `PassphraseNeeded`.
  */
-export async function restoreFromFile(device: Device, file: Blob): Promise<{ trips: number }> {
-  const contents = decodeRecoveryFile(new Uint8Array(await file.arrayBuffer()))
+export async function restoreFromFile(device: Device, file: Blob, passphrase?: string): Promise<{ trips: number }> {
+  const raw = new Uint8Array(await file.arrayBuffer())
+  const contents = decodeRecoveryFile(passphrase ? await unlockFile(raw, passphrase) : raw)
   for (const d of contents.documents) {
     await device.repo.import(d.bytes, { docId: d.id as DocumentId })
   }

@@ -61,9 +61,20 @@ export function encodeRecoveryFile(c: RecoveryContents, meta: { exportedAt: stri
   return encodeTripFile({ documentId: "recovery", exportedAt: meta.exportedAt, from: meta.from, kind: "recovery" }, payload)
 }
 
+/** A recovery file locked with a passphrase (D40): unlock it first. */
+export class PassphraseNeeded extends TripFileError {
+  override name = "PassphraseNeeded"
+}
+
+/** True for a recovery file locked with a passphrase. Throws a TripFileError for one that isn't a trip file at all. */
+export function recoveryFileLocked(file: Uint8Array): boolean {
+  return readTripFile(file).header.lock !== undefined
+}
+
 export function decodeRecoveryFile(file: Uint8Array): RecoveryContents & { exportedAt: string; from: string } {
   const { header, document: payload } = readTripFile(file)
   if (header.kind !== "recovery") throw new TripFileError("This isn’t a recovery file.")
+  if (header.lock) throw new PassphraseNeeded("This recovery file is locked. Type its passphrase to open it.")
   const damaged = () => new TripFileError("This recovery file is damaged.")
   if (payload.length < 4) throw damaged()
   const view = new DataView(payload.buffer, payload.byteOffset, payload.byteLength)
