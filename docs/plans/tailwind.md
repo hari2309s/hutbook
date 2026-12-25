@@ -113,7 +113,7 @@ Tailwind also finds ordinary words in the code (`hidden`, `block`, `fixed`, `tab
 
 ## The theme
 
-Defined with `@theme inline` in `tailwind.css`. "inline" means each utility uses the CSS variable itself (`bg-page` is `background-color: var(--page)`), so the dark theme, the trail screens and stretch mode keep working through the same variables in `styles.css`. The variables in `styles.css` stay the source of truth: change a colour there, never in the theme.
+Defined with `@theme inline` in `tailwind.css`. "inline" means each utility uses the CSS variable itself (`bg-page` is `background-color: var(--page)`), so the dark theme and stretch mode keep working through the same variables in `styles.css`. The variables in `styles.css` stay the source of truth: change a colour there, never in the theme.
 
 ### Colours
 
@@ -195,8 +195,8 @@ Tailwind's own width variants (`sm:`, `md:`, `lg:` ...) are removed: they don't 
 | `tablet-portrait:` | a tablet standing up | `@media (min-width: 700px) and (orientation: portrait)` |
 | `tablet:` | a tablet lying down: the side menu, screens beside a map | `@media (min-width: 1000px) and (orientation: landscape)` |
 | `two-columns:` | inside a screen that gets two columns, on a tablet lying down | `.app.two-columns ...` inside the landscape media query |
-| `dark:` | the dark theme, the trail screens and stretch mode included | `:root[data-theme="dark"] ...` |
-| `trail:` | true black: stretch mode, or the trail screens in the dark theme | `:root[data-stretch="on"]`, `:root[data-theme="dark"][data-trail="on"]` |
+| `dark:` | the dark theme, stretch mode included | `:root[data-theme="dark"] ...` |
+| `stretch:` | true black: stretch mode, in either theme. (It was `trail:`, which also covered the trail screens in dark; they keep the dark theme since D43.) | `:root[data-stretch="on"]` |
 
 - Screens that get two columns are listed in `App.tsx` (`TWO_COLUMNS`). The variant only applies there, and only lying down, as before.
 - **Colours need no `dark:` or `trail:`.** The variables already change, so `bg-page` is right in every theme. Use these variants only for something else that differs, such as a border shown only in the dark.

@@ -71,9 +71,10 @@ const DARK: typeof LIGHT = {
 }
 
 /**
- * True black, for the trail screens and stretch mode in the dark theme
- * (D31): design 38 in dark. Water edges and rivers take its lake edge.
- * What design 38 doesn't draw keeps the dark map's colour.
+ * True black, for stretch mode in the dark theme (D31), drawn as design 38
+ * in dark. Water edges and rivers take its lake edge. What design 38
+ * doesn't draw keeps the dark map's colour. The trail screens keep the
+ * dark map since D43.
  */
 const TRAIL: typeof LIGHT = {
   ...DARK,
@@ -91,7 +92,7 @@ export type MapTheme = "light" | "dark" | "trail"
 function mapTheme(): MapTheme {
   const d = document.documentElement.dataset
   if (d.theme !== "dark") return "light"
-  return d.stretch === "on" || d.trail === "on" ? "trail" : "dark"
+  return d.stretch === "on" ? "trail" : "dark"
 }
 
 /** The map's theme, for remaking a map when it changes. Stretch mode turns the map true black. */

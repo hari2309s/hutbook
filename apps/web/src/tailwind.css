@@ -6,8 +6,8 @@
    old rules they win over utilities on the same element.
 
    Every value comes from the CSS variables in styles.css (:root, the dark
-   theme, and the true-black trail and stretch block). "inline" makes each
-   utility use the variable itself, so the dark and trail themes keep
+   theme, and the true-black stretch block). "inline" makes each utility
+   use the variable itself, so the dark theme and stretch mode keep
    working with no dark: classes. */
 
 @layer theme, base, components, utilities;
@@ -128,11 +128,11 @@
   }
 }
 
-/* The dark theme, the trail screens and stretch mode included. Colours need
+/* The dark theme, stretch mode included. Colours need
    none of these: the variables already change. They are for anything else
    that differs, such as a border shown only in the dark. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* True black: the trail screens in the dark theme (designs 41 to 43), and
-   stretch mode (design 36) in either theme. */
-@custom-variant trail (&:where([data-stretch="on"], [data-stretch="on"] *, [data-theme="dark"][data-trail="on"], [data-theme="dark"][data-trail="on"] *));
+/* True black: stretch mode (design 36), in either theme. The trail screens
+   keep the warm dark theme since D43. */
+@custom-variant stretch (&:where([data-stretch="on"], [data-stretch="on"] *));
