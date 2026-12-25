@@ -21,7 +21,8 @@ export type StopWeather = {
   time: string // ISO instant the numbers are for
   tempC: number // rounded to whole degrees
   rainChance?: number // 0-100, only when MET gave one
-  rainMm?: number
+  rainMm?: number // rain expected over `hours`, as MET gives it
+  hours?: 1 | 6 // the period the chance and amount are for: one hour for about 2½ days ahead, then six
   sky: Sky
   wet: boolean // rain or snow is likely at that time
   words: string // short plain words for a day line. Never claims more than the data says.
@@ -172,7 +173,7 @@ function stopWeather(itemId: string, e: SeriesEntry): StopWeather | undefined {
   const sky = skyOf(e.symbol)
   if (!sky) return undefined
   const { wet, words } = describe(sky, e.rainChance, e.rainMm, e.tempC)
-  const w: StopWeather = { itemId, time: new Date(e.time).toISOString(), tempC: Math.round(e.tempC) || 0, sky, wet, words }
+  const w: StopWeather = { itemId, time: new Date(e.time).toISOString(), tempC: Math.round(e.tempC) || 0, hours: e.hours, sky, wet, words }
   if (e.rainChance !== undefined) w.rainChance = e.rainChance
   if (e.rainMm !== undefined) w.rainMm = e.rainMm
   return w

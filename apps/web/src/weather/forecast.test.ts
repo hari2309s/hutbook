@@ -58,9 +58,9 @@ describe("the forecast for a day", () => {
     expect(f.updatedAt).toBe("2026-12-25T06:00:00Z") // the older of the two
     expect(f.checkedAt).toBe(NOW.toISOString())
     expect(f.stops).toEqual([
-      { itemId: "a", at: "2026-12-26T09:10:00.000Z", time: "2026-12-26T09:00:00.000Z", tempC: 4, rainMm: 0, sky: "cloudy", wet: false, words: "cloudy, still dry" },
-      { itemId: "b", at: "2026-12-26T10:05:00.000Z", time: "2026-12-26T10:00:00.000Z", tempC: 4, rainMm: 0.8, sky: "light rain", wet: true, words: "light rain" },
-      { itemId: "c", at: "2026-12-26T15:00:00.000Z", time: "2026-12-26T12:00:00.000Z", tempC: 0, rainChance: 10, rainMm: 0, sky: "clear", wet: false, words: "dry" },
+      { itemId: "a", at: "2026-12-26T09:10:00.000Z", time: "2026-12-26T09:00:00.000Z", tempC: 4, hours: 1, rainMm: 0, sky: "cloudy", wet: false, words: "cloudy, still dry" },
+      { itemId: "b", at: "2026-12-26T10:05:00.000Z", time: "2026-12-26T10:00:00.000Z", tempC: 4, hours: 1, rainMm: 0.8, sky: "light rain", wet: true, words: "light rain" },
+      { itemId: "c", at: "2026-12-26T15:00:00.000Z", time: "2026-12-26T12:00:00.000Z", tempC: 0, hours: 6, rainChance: 10, rainMm: 0, sky: "clear", wet: false, words: "dry" },
     ])
     expect(isStale(f, new Date(NOW.getTime() + 3 * 3_600_000))).toBe(false)
     expect(isStale(f, new Date(NOW.getTime() + 3 * 3_600_000 + 1))).toBe(true)

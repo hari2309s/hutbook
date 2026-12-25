@@ -9,7 +9,7 @@ import type { Device } from "../sync/device.js"
 import { useDoc, usePlan, type TripHandle } from "../sync/trips.js"
 import { suggestTime } from "../trips/dayTimes.js"
 import { planClock, savedWhen, todayString } from "../trips/format.js"
-import { placeWords, riskiest, stillPlanned, stopSpots, swapSuggestion, useDayWeather, useIndoor, type StopSpot } from "./dayWeather.js"
+import { mmFigure, placeWords, rainBar, riskiest, stillPlanned, stopSpots, swapSuggestion, useDayWeather, useIndoor, type StopSpot } from "./dayWeather.js"
 import {
   fetchClimate,
   fillsInFrom,
@@ -183,15 +183,32 @@ function fallingWord(w: StopWeather): string {
   return "Rain"
 }
 
-/** The day's lines with their weather (screens 60 and 62). The chance of rain only where MET gives one. */
+/**
+ * What the rain column holds: the chance where MET gives one (its Nordic
+ * area), else the amount it expects, over the hour or six hours it gives.
+ */
+function rainColumn(stops: StopWeather[]): { heading: string; sixMarked: boolean } | undefined {
+  const chance = stops.filter((s) => s.rainChance !== undefined)
+  const amount = stops.filter((s) => s.rainChance === undefined && s.rainMm !== undefined)
+  if (chance.length === 0 && amount.length === 0) return undefined
+  if (amount.length === 0) return { heading: "Chance of rain", sixMarked: false }
+  const six = amount.filter((s) => s.hours === 6).length
+  // One length of time for every amount: the heading says it. Mixed: each six-hour amount says so itself.
+  if (chance.length === 0 && six === 0) return { heading: "Rain in that hour", sixMarked: false }
+  if (chance.length === 0 && six === amount.length) return { heading: "Rain in the next 6 hours", sixMarked: false }
+  return { heading: chance.length === 0 ? "Rain in that hour" : "Rain", sixMarked: six > 0 }
+}
+
+/** The day's lines with their weather (screens 60 and 62). The chance of rain only where MET gives one; elsewhere the amount. */
 function Rows({ items, spots, forecast, riskId }: { items: PlanItem[]; spots: Map<string, StopSpot>; forecast: DayForecast; riskId: string | undefined }) {
   const byItem = new Map(forecast.stops.map((s) => [s.itemId, s]))
   const timed = items.filter((i) => i.time)
-  const chances = forecast.stops.some((s) => s.rainChance !== undefined)
+  const column = rainColumn(forecast.stops)
+  const chances = !!column
   if (timed.length === 0) return null
   return (
     <>
-      {chances && <p className="mb-2 mt-3 pr-[62px] text-right text-14">Chance of rain</p>}
+      {column && <p className="mb-2 mt-3 pr-[62px] text-right text-14">{column.heading}</p>}
       <ul className={`m-0 list-none border-b border-line-soft p-0 ${chances ? "" : "mt-5"}`} aria-label="Weather at each stop">
         {timed.map((item, i) => {
           const w = byItem.get(item.id)
@@ -208,12 +225,19 @@ function Rows({ items, spots, forecast, riskId }: { items: PlanItem[]; spots: Ma
                 <span className="block text-14">{w ? placeWords(item, spots.get(item.id), w) : "No forecast for this time"}</span>
               </span>
               {chances ? (
-                <span className="w-[62px] text-right">
-                  {w?.rainChance !== undefined && (
+                <span className="block min-w-[62px] text-right">
+                  {w && (w.rainChance !== undefined || w.rainMm !== undefined) && (
                     <>
-                      <span className="block text-14">{w.rainChance}%</span>
-                      <span className="mt-[2px] block h-2 overflow-hidden rounded border border-line" aria-hidden="true">
-                        <motion.span className="block h-full bg-action" initial={{ width: 0 }} animate={{ width: `${w.rainChance}%` }} transition={{ ...quick, duration: 0.5, delay: 0.1 + i * 0.04 }} />
+                      <span className="block whitespace-nowrap text-14">
+                        {w.rainChance !== undefined ? `${w.rainChance}%` : `${mmFigure(w.rainMm!)} mm${column?.sixMarked && w.hours === 6 ? " in 6 h" : ""}`}
+                      </span>
+                      <span className="ml-auto mt-[2px] block h-2 w-[62px] overflow-hidden rounded border border-line" aria-hidden="true">
+                        <motion.span
+                          className="block h-full bg-action"
+                          initial={{ width: 0 }}
+                          animate={{ width: `${w.rainChance !== undefined ? w.rainChance : Math.round(rainBar(w) * 100)}%` }}
+                          transition={{ ...quick, duration: 0.5, delay: 0.1 + i * 0.04 }}
+                        />
                       </span>
                     </>
                   )}

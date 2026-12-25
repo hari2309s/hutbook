@@ -79,9 +79,28 @@ export function riskiest(f: DayForecast | undefined): StopWeather | undefined {
   return wet.sort((a, b) => (b.rainChance ?? -1) - (a.rainChance ?? -1) || (b.rainMm ?? 0) - (a.rainMm ?? 0))[0]
 }
 
-/** "17°, dry" for a day line. */
+/** "1.2", "0.4", "0", "12": MET's amount, as a person reads it. */
+export function mmFigure(mm: number): string {
+  if (mm < 0.05) return "0"
+  if (mm < 10) return String(Math.round(mm * 10) / 10)
+  return String(Math.round(mm))
+}
+
+/**
+ * How full a rain bar is, 0 to 1: full at 4 mm an hour, which is heavy rain.
+ * A six-hour amount is spread over its six hours, so it isn't drawn six times as heavy.
+ */
+export function rainBar(w: Pick<StopWeather, "rainMm" | "hours">): number {
+  return Math.min(1, (w.rainMm ?? 0) / (w.hours ?? 1) / 4)
+}
+
+/**
+ * "17°, dry" for a day line. Where MET gives no chance of rain (outside its
+ * Nordic area), a wet stop adds the amount it expects: "20°, rain, about 1.2 mm".
+ */
 export function lineWords(w: StopWeather): string {
-  return `${w.tempC}°, ${w.words}`
+  const amount = w.wet && w.rainChance === undefined && w.rainMm !== undefined && w.rainMm >= 0.05 ? `, about ${mmFigure(w.rainMm)} mm${w.hours === 6 ? " in 6 hours" : ""}` : ""
+  return `${w.tempC}°, ${w.words}${amount}`
 }
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
