@@ -117,52 +117,65 @@
   --fade-mid: #140e0b;
 }
 
-* {
-  box-sizing: border-box;
-}
+/* ---------------------------------------------------------------- base */
 
-html {
-  /* Keep anything scrolled into view clear of the menu. */
-  scroll-padding-top: calc(16px + env(safe-area-inset-top));
-  scroll-padding-bottom: calc(var(--nav) + 8px + env(safe-area-inset-bottom));
-}
+/* The app's own small reset, standing in for Tailwind's preflight. In the
+   base layer, so every utility beats it, and so does every rule below that
+   is not in a layer. */
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
 
-body {
-  margin: 0;
-}
+  html {
+    /* Keep anything scrolled into view clear of the menu. */
+    scroll-padding-top: calc(16px + env(safe-area-inset-top));
+    scroll-padding-bottom: calc(var(--nav) + 8px + env(safe-area-inset-bottom));
+  }
 
-a {
-  color: var(--ink);
-}
+  body {
+    margin: 0;
+  }
 
-button,
-input,
-textarea {
-  font: inherit;
-  color: inherit;
-}
+  a {
+    color: var(--ink);
+  }
 
-button {
-  -webkit-appearance: none;
-  appearance: none;
-}
+  button,
+  input,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
 
-:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
+  button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
 
-p {
-  margin: 0;
-}
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
 
-code {
-  font-family: var(--mono);
-  font-size: 15px;
-}
+  /* Focus moves to the headline on a new screen, for screen readers: no ring. */
+  h1[tabindex="-1"]:focus,
+  h1[tabindex="-1"]:focus-visible {
+    outline: none;
+  }
 
-[hidden] {
-  display: none !important;
+  p {
+    margin: 0;
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: 15px;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
 }
 
 /* ---------------------------------------------------------------- frame */
@@ -208,12 +221,6 @@ code {
   letter-spacing: -0.03em;
   color: var(--ink);
   overflow-wrap: break-word;
-}
-
-/* Focus moves to the headline on a new screen, for screen readers: no ring. */
-h1[tabindex="-1"]:focus,
-h1[tabindex="-1"]:focus-visible {
-  outline: none;
 }
 
 /* Longer headlines are set smaller, as in the designs. */
