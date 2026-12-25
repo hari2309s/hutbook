@@ -27,9 +27,14 @@ function areaFile(): Uint8Array {
 }
 const AREA = areaFile()
 const TILES = pmtilesFixture({ tiles: tilesIn(AROUND, 0, 14), bounds: AROUND, name: "Basemap" })
+/** An area file that does cover the trip's place, for test 9 only. */
+const AROUND_FILE = pmtilesFixture({ bounds: AROUND, name: "Innsbruck Area" })
 
 const CATALOGUE = {
-  areas: [{ id: "test-valley", name: "Test Valley", about: "A small test area", bounds: VALLEY, bytes: BYTES, builtAt: "2026-12-01", source: "OpenStreetMap", file: "test-valley.pmtiles" }],
+  areas: [
+    { id: "test-valley", name: "Test Valley", about: "A small test area", bounds: VALLEY, bytes: BYTES, builtAt: "2026-12-01", source: "OpenStreetMap", file: "test-valley.pmtiles" },
+    { id: "innsbruck-area", name: "Innsbruck Area", about: "Around the trip's place", bounds: AROUND, bytes: AROUND_FILE.length, builtAt: "2026-12-01", source: "OpenStreetMap", file: "innsbruck-area.pmtiles" },
+  ],
 }
 
 /** Answers a request for part of a file, as our storage does. */
@@ -87,6 +92,10 @@ async function routeMaps(context: BrowserContext, opts: { fileGated?: boolean; t
   await context.route("**/maps/**", async (route) => {
     const path = new URL(route.request().url()).pathname
     if (path === "/maps/areas.json") return quietly(() => route.fulfill({ json: CATALOGUE }))
+    if (path === "/maps/innsbruck-area.pmtiles") {
+      await maps.fileGate.opened
+      return quietly(() => serve(route, AROUND_FILE))
+    }
     if (path !== "/maps/test-valley.pmtiles") return quietly(() => route.fulfill({ status: 404, body: "" }))
     if (maps.offline) return quietly(() => route.abort("internetdisconnected"))
     const n = maps.file.push(route.request().headers()["range"])
@@ -109,13 +118,13 @@ async function menu(page: Page, place: "Trips" | "Here" | "Sync" | "Settings") {
   await page.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name: place, exact: true }).click()
 }
 
-/** Offline maps, the list fetched, Test Valley picked: its Download button showing. */
-async function pickArea(page: Page) {
+/** Offline maps, the list fetched, an area picked (Test Valley unless named): its Download button showing. */
+async function pickArea(page: Page, name = "Test Valley") {
   await menu(page, "Settings")
   await page.getByRole("link", { name: /Offline maps/ }).click()
   await expect(page.getByRole("heading", { level: 1, name: "Offline maps" })).toBeVisible()
   await page.getByRole("button", { name: "Save another area" }).click()
-  await page.getByRole("button", { name: /Test Valley/ }).click()
+  await page.getByRole("button", { name: new RegExp(name) }).click()
   await expect(page.getByRole("button", { name: "Download", exact: true })).toBeVisible()
 }
 
@@ -282,6 +291,30 @@ test("6. removing a trip map while it saves stops it, and it stays gone after a 
   await expect(page.getByText("No map areas saved.")).toBeVisible()
   await menu(page, "Trips")
   await expect(page.locator(".download-notices .frame-notice")).toHaveCount(0)
+})
+
+test("9. a saved map arriving on the open trip leaves focus on the same control", async ({ page, context }) => {
+  const maps = await routeMaps(context, { fileGated: true })
+  const trip = await innsbruckTrip(page)
+  await pickArea(page, "Innsbruck Area")
+  await page.getByRole("button", { name: "Download", exact: true }).click()
+  await menu(page, "Trips")
+  // The trip in the list, not the download's line, whose name says Innsbruck too.
+  await page.locator(`main a[href="${trip}"]`).first().click()
+  await expect(page.getByRole("heading", { level: 1, name: "Innsbruck" })).toBeVisible()
+  // No map covers the trip yet: the world map and the offer to save one.
+  await expect(page.locator(".map-offer")).toBeVisible()
+
+  // A day square, marked, so a new copy of it drawn in its place wouldn't pass.
+  const day = page.getByRole("group", { name: "Days of the trip" }).getByRole("button").nth(1)
+  await day.focus()
+  await page.evaluate(() => ((document.activeElement as HTMLElement).dataset.probe = "kept"))
+
+  maps.fileGate.open()
+  await expect(page.getByRole("group", { name: "Map of Innsbruck Area" })).toBeVisible()
+  await expect(page.locator(".map-offer")).toHaveCount(0)
+  await expect(day).toBeFocused()
+  expect(await page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.probe)).toBe("kept")
 })
 
 test("8. another device slot doesn't see this one's download", async ({ page, context }) => {
