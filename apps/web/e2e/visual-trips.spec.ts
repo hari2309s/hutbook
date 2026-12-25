@@ -92,7 +92,8 @@ for (const theme of ["light", "dark"] as const) {
     await page.getByLabel("Last day").fill("2027-08-03")
     await page.getByRole("checkbox", { name: /By train/ }).click()
     await page.getByRole("button", { name: "Start planning" }).click()
-    await expect(page.getByRole("alert")).toHaveText("The last day is before the first day.")
+    await expect(page.locator(".date-pair + p")).toHaveText("The last day is before the first day.")
+    await expect(page.getByRole("alert")).toHaveText("Check the days under “When”.")
     await shot(page, `${theme}-new-error`)
 
     // A full day (design 03): times, a ticket, two ideas to pick from, a

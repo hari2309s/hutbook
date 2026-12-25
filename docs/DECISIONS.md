@@ -521,3 +521,14 @@ Recommended, 24 December 2026. Fixes a sharing hole found in review. Four follow
 - **Place results are nearest first (recommendation).** When the day has a place, `\place` lists results by straight-line distance from it, whichever source they came from. A place found twice keeps the saved map's copy. Each source offers up to six, so the six shown can all come from one. The town list now looks at every town that matches, so a small town close by beats a big one far away. For example, "Kop" near Trieste now starts with Koper, about 20 km away, where it used to show Kopeysk in Russia and two towns in India. With no place in the day or the trip, the order is as before.
 - **Not changed:** online suggestions still send only the words typed (D9), so the six that OpenStreetMap returns are the best matches anywhere, sorted on the phone. Asking it for places near the day would mean sending the day's position to our server, which needs the owner's decision.
 - **Not checked:** the dark theme on a real phone in sunlight; the highlight on a real iPhone and Android phone.
+
+## D44. A day belongs to one trip only
+
+*25 December 2026. The rule is agreed by the owner; the details are recommendations.*
+
+- **No two trips share a day (agreed by the owner).** Planning a trip, or changing a trip's dates, can't use a day another of your trips already has. Archived trips have no days. A trip that is changed doesn't block itself.
+- **Caught as soon as it's picked.** The dates still use the phone's own date boxes, which can't grey out single days. So a day another trip has is said under the boxes the moment it's picked, with that trip's name and dates. "Start planning" and "Save changes" then refuse it, and the words by the button point to the dates. Once the first day is picked, the last-day box can't go past the day before the next trip, on phones that respect limits.
+- **The last day can't be before the first.** The last-day box starts at the first day, as before. A first day moved past the last day now clears the last day, to be picked again. Some phones ignore the box's limits, so a last day before the first is said at once, not only on saving.
+- **Trips that already share days** (from before this rule, or a friend's change that arrived) aren't flagged until their dates are changed, so they can still be renamed. Nothing is changed in the trips themselves: this is a check on the screens, not in the shared data, since two phones can still pick the same days apart.
+- **A calendar of our own** could grey out taken days and show which trip has them. A design brief for it (screens 65 to 72) was written for the owner to look at first.
+- **Not checked:** an iPhone or Android phone's own date picker.
