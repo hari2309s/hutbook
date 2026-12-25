@@ -60,7 +60,7 @@ export function Install() {
 
       <p className="setup-text small">Still keep a recovery file. A home screen icon isn’t a backup.</p>
 
-      <div className="setup-end">
+      <div className="grid gap-3 mt-auto pt-6">
         <button className="button" onClick={() => goTo("settings")}>
           I’ve done this
         </button>

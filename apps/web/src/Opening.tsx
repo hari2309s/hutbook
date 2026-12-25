@@ -18,16 +18,16 @@ export function Opening() {
       <h1 className="headline opening-title">
         Opening <span className="serif">your trips</span>
       </h1>
-      <p className="opening-sub" role="status">
+      <p className="opening-sub text-muted text-15" role="status">
         From this {deviceWord()}, no internet needed
       </p>
-      <div className="opening-rows" aria-hidden="true">
+      <div className="mt-3.5" aria-hidden="true">
         {rows.map(([a, b], i) => (
-          <div className="skeleton-row" key={i}>
-            <span className="skeleton-date" />
-            <span className="skeleton-text">
-              <span className="bone" style={{ width: a, height: 16 }} />
-              <span className="bone" style={{ width: b, height: 12 }} />
+          <div className="h-[76px] grid grid-cols-[62px_1fr] gap-[38px] items-center border-t border-line-soft" key={i}>
+            <span className="w-[62px] h-10 rounded bg-bone" />
+            <span className="grid gap-2.5">
+              <span className="block max-w-full rounded bg-bone" style={{ width: a, height: 16 }} />
+              <span className="block max-w-full rounded bg-bone" style={{ width: b, height: 12 }} />
             </span>
           </div>
         ))}
