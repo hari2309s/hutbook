@@ -28,7 +28,7 @@ export function SearchView({ device }: { device: Device }) {
         <input className="input appearance-none [&::-webkit-search-cancel-button]:hidden" type="search" value={q} autoFocus enterKeyHint="search" onChange={(e) => setQ(e.target.value)} />
       </label>
       {words && (
-        <p className="search-count min-h-5 text-muted text-15" role="status">
+        <p className="mt-3 min-h-5 text-muted text-15" role="status">
           {hits.length === 0 ? "" : hits.length === 1 ? "1 result" : `${hits.length} results`}
         </p>
       )}
@@ -49,8 +49,8 @@ export function SearchView({ device }: { device: Device }) {
           ))}
         </ul>
       )}
-      {words && hits.length === 0 && <p className="search-none text-16 leading-[1.4]">Nothing on this {deviceWord()} matches. Try a shorter word, or a place or person’s name.</p>}
-      <p className="search-foot text-muted text-14 leading-[1.4]">Searches your trips, bookings, notes and people on this {deviceWord()}. It works offline, and nobody sees what you look for.</p>
+      {words && hits.length === 0 && <p className="mt-4 text-16 leading-[1.4]">Nothing on this {deviceWord()} matches. Try a shorter word, or a place or person’s name.</p>}
+      <p className="mt-6 text-muted text-14 leading-[1.4]">Searches your trips, bookings, notes and people on this {deviceWord()}. It works offline, and nobody sees what you look for.</p>
     </section>
   )
 }

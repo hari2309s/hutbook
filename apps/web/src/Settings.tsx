@@ -216,10 +216,10 @@ export function Settings({ device, visible }: { device: Device; visible: boolean
       {/* Tablet design 31: a line, then what this device keeps for itself. */}
       <div className={wide ? "settings-detail tablet:pl-9 tablet:border-l tablet:border-line-soft" : "settings-detail contents"}>
         <h2 className={wide ? "tablet:m-0 tablet:text-28 tablet:font-light tablet:leading-[1.25]" : "hidden"}>Battery and location</h2>
-        <p className={wide ? "settings-detail-sub tablet:text-muted tablet:text-15 tablet:leading-[1.35]" : "hidden"}>These settings are for this {deviceWord()}. Other devices keep their own.</p>
+        <p className={wide ? "tablet:mt-1.5 tablet:mb-3.5 tablet:text-muted tablet:text-15 tablet:leading-[1.35]" : "hidden"}>These settings are for this {deviceWord()}. Other devices keep their own.</p>
         {switchBlock}
         <h3 className={wide ? "tablet:mt-[26px] tablet:mb-0 tablet:text-20 tablet:font-normal tablet:leading-page" : "hidden"}>Why it’s set up this way</h3>
-        <p className={wide ? "settings-why-text tablet:text-16 tablet:leading-[1.4]" : "hidden"}>
+        <p className={wide ? "tablet:mt-2 tablet:mb-6 tablet:text-16 tablet:leading-[1.4]" : "hidden"}>
           Finding your position and looking for other devices use the most battery. {APP_NAME} does neither until you ask, unless you turn off Location only when I tap.
         </p>
         <ColourChoice />

@@ -78,7 +78,7 @@ function TripContent({ device, tripId, handle, plan }: { device: Device; tripId:
   const between = (
     <>
       <Headline text={plan.name || "This trip"} scroll />
-      {days.length > 0 ? <DayStrip days={days} picked={picked} onPick={pick} titles={plan.dayTitles} /> : <p className="trip-nodates text-muted text-15">No dates yet</p>}
+      {days.length > 0 ? <DayStrip days={days} picked={picked} onPick={pick} titles={plan.dayTitles} /> : <p className="mt-3 text-muted text-15">No dates yet</p>}
       <DayPanel tripId={tripId} plan={plan} me={me} day={days.length > 0 ? picked : null} />
       <ul className="link-rows trip-more" aria-label="More for this trip">
         {more.map(([href, name, value]) => (
@@ -210,13 +210,13 @@ function DayPanel({ tripId, plan, me, day }: { tripId: string; plan: PlanDoc; me
     <div className="day-panel mt-5 pt-[15px] border-t border-line-soft">
       <motion.div key={day ?? "none"} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }}>
         <h2 className="day-panel-title m-0 text-[25px] font-light leading-[1.35]">{title}</h2>
-        <p className="day-panel-sub text-muted text-15 leading-[1.35]">{sub}</p>
+        <p className="mt-[3px] text-muted text-15 leading-[1.35]">{sub}</p>
         {notes.map((i) => (
-          <p key={i.id} className="day-panel-sub text-muted text-15 leading-[1.35]">
+          <p key={i.id} className="mt-[3px] text-muted text-15 leading-[1.35]">
             {whoAdded(plan, i, me)}: {i.text || i.place?.name || "(no words)"}
           </p>
         ))}
-        {stays.length > 0 && <p className="day-panel-stay text-15 leading-[1.35]">{stayWords(plan, stays, me, tripId, day)}</p>}
+        {stays.length > 0 && <p className="mt-[3px] text-15 leading-[1.35]">{stayWords(plan, stays, me, tripId, day)}</p>}
         {/* The whole day, shown only on a tablet lying down (tablet design 12). */}
         {items.length > 0 && (
           <ul className="day-panel-items hidden" aria-label="The whole day">

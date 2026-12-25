@@ -52,7 +52,7 @@ export function Home({ device }: { device: Device }) {
       <motion.section aria-label="Your trips" className="home empty-trips" {...appear}>
         <Overview places={[]} label="World map, no trips yet" locate={false} />
         <Headline plain="No" serif="trips yet" />
-        <p className="home-lead text-17 leading-[1.4]">Start with a place, or just a month and an idea. You can fill in the rest later.</p>
+        <p className="mt-3 text-17 leading-[1.4]">Start with a place, or just a month and an idea. You can fill in the rest later.</p>
         <div className="grid gap-3 mt-8">
           <button className="button" onClick={() => goTo("new")}>
             Plan a trip

@@ -144,7 +144,7 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
       <p className={saving.failedAt ? "saving error-text" : "saving"} aria-live="polite">
         {saving.failedAt || saving.pending > 0 ? saveLine(saving) : ""}
       </p>
-      <p className="day-note text-muted text-14 leading-[1.35]">Times are your plan, not a live timetable.</p>
+      <p className="mt-[18px] text-muted text-14 leading-[1.35]">Times are your plan, not a live timetable.</p>
 
       {archived.length > 0 && (
         <details className="archived">
@@ -288,7 +288,7 @@ function Choice({ plan, item, me, pick }: { plan: PlanDoc; item: PlanItem; me: s
   const mine = item.picks?.[me]
   return (
     <div className="mb-3 ml-[86px]" role="group" aria-label={`Pick one for ${item.text}`}>
-      <p className="pick-one-lead text-16">{ideas.length === 1 ? "One idea so far." : `${ideas.length === 2 ? "Two" : ideas.length} ideas. Pick one.`}</p>
+      <p className="mb-2 text-16">{ideas.length === 1 ? "One idea so far." : `${ideas.length === 2 ? "Two" : ideas.length} ideas. Pick one.`}</p>
       <div className="grid grid-cols-[repeat(auto-fit,minmax(120px,1fr))] gap-[10px]">
         {ideas.map((o) => {
           const who = Object.entries(item.picks ?? {})

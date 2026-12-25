@@ -117,7 +117,7 @@ export function KindChoices({ f, set }: { f: TripFields; set: (f: TripFields) =>
           </button>
         ))}
       </div>
-      <p className="kinds-sum text-muted text-14 leading-[1.35]" aria-live="polite">
+      <p className="mt-[13px] text-muted text-14 leading-[1.35]" aria-live="polite">
         {f.kinds.length === 0 ? "Nothing chosen: you get a plain plan" : `${f.kinds.length} ${f.kinds.length === 1 ? "kind" : "kinds"} chosen`}. You can change this at any time.
       </p>
     </fieldset>

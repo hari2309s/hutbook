@@ -750,12 +750,6 @@
   font-size: 42px;
 }
 
-/* The rest is Tailwind utilities in Opening.tsx. A margin on a paragraph
-   stays here: the global `p` rule would beat a margin utility. */
-.opening-sub {
-  margin-top: 6px;
-}
-
 /* ---------------------------------------------------------------- test page */
 
 .status {
@@ -957,11 +951,6 @@
 .kinds-list {
   margin-top: 12px;
   border-bottom: 1px solid var(--line-soft);
-}
-
-/* A paragraph's margin stays here: p { margin: 0 } is unlayered and beats a utility. */
-.kinds-sum {
-  margin-top: 13px;
 }
 
 .row.choice {
@@ -1292,11 +1281,6 @@
 }
 
 /* ---------------------------------------------------------------- offline check (design 06) */
-
-/* The check itself is in OfflineCheck.tsx; this beats p { margin: 0 }. */
-.offline-sub {
-  margin: 2px 0 0;
-}
 
 .check-lines {
   margin: 12px 0 0;
@@ -1854,12 +1838,6 @@
 
 /* ---------------------------------------------------------------- account (D21) */
 
-/* The account screen is Tailwind utilities in AccountScreen.tsx. The "or"
-   line's margin stays here: the global `p` rule would beat a utility. */
-.or-line {
-  margin: 18px 0 12px;
-}
-
 .stack.tight {
   margin-top: 0;
 }
@@ -1952,13 +1930,7 @@
   font-size: 46px;
 }
 
-/* The trip's days and the picked day are in TripView.tsx. What stays here
-   beats an unlayered rule: p { margin: 0 }, a { color } and button { font;
-   color }. */
-.trip-nodates {
-  margin-top: 12px;
-}
-
+/* The trip's days and the picked day are in TripView.tsx. */
 .day-square {
   color: var(--on-clay);
   font-size: 17px;
@@ -1976,11 +1948,6 @@
 /* Shown only on a tablet lying down (tablet designs 09, 12 and 24). */
 .story-dates {
   display: none;
-}
-
-.day-panel-sub,
-.day-panel-stay {
-  margin-top: 3px;
 }
 
 .day-clash {
@@ -2434,15 +2401,6 @@
 
 /* ---------------------------------------------------------------- invite (design 09) */
 
-/* The rest is in InviteView.tsx. These beat p { margin: 0 }. */
-.invite-ask {
-  margin: 4px 0 14px;
-}
-
-.invite-hint {
-  margin: 12px 0 0;
-}
-
 .choice {
   position: relative;
   display: grid;
@@ -2715,10 +2673,6 @@
 /* Your trips is in Home.tsx. What stays here beats an unlayered rule:
    p { margin: 0 }, a { color }, and .error-text's red, which the saved
    line kept muted. */
-.home-lead {
-  margin-top: 12px;
-}
-
 .home-search-field {
   color: var(--muted);
 }
@@ -2742,18 +2696,6 @@
    beats a utility only from here. */
 .app:has(.search) .headline {
   font-size: 45px;
-}
-
-.search-count {
-  margin-top: 12px;
-}
-
-.search-none {
-  margin-top: 16px;
-}
-
-.search-foot {
-  margin-top: 24px;
 }
 
 .file-pick {
@@ -2840,10 +2782,6 @@
 }
 
 /* The day's plan is in DayView.tsx. */
-.day-note {
-  margin-top: 18px;
-}
-
 /* ---------------------------------------------------------------- ticket (design 16) */
 
 .app:has(.ticket-view) .top-fade {
@@ -2856,10 +2794,6 @@
 }
 
 /* The rest of the ticket is in TicketView.tsx. */
-.ticket-sub {
-  margin-top: 4px;
-}
-
 /* Read by screen readers, not shown. */
 .sr-only {
   position: absolute;
@@ -2988,12 +2922,6 @@ section[aria-label="Sync"] .button-pair {
   margin-top: 22px;
 }
 
-.sync-lead {
-  margin: 0 0 18px;
-  font-size: 16px;
-  line-height: 1.4;
-}
-
 .sync-heading {
   margin: 0;
   padding-bottom: 8px;
@@ -3101,10 +3029,6 @@ section[aria-label="Sync"] .button-pair {
 /* The lock screen is Tailwind utilities in LockScreen.tsx. A margin on a
    paragraph stays here (the global `p` rule would beat a utility), and so do
    the rules that change shared buttons and the switch block. */
-.lock-note {
-  margin: 12px 0 0;
-}
-
 .lock-emergency.button {
   border-color: var(--red);
   color: var(--red);
@@ -3387,11 +3311,7 @@ section[aria-label="Sync"] .button-pair {
   line-height: 1.35;
 }
 
-/* Pick one (DayView.tsx): these beat p { margin: 0 } and button { color }. */
-.pick-one-lead {
-  margin: 0 0 8px;
-}
-
+/* Pick one (DayView.tsx): the picked colour. */
 .pick-one-option[aria-pressed="true"] {
   color: var(--on-action);
 }
@@ -3443,11 +3363,6 @@ section[aria-label="Sync"] .button-pair {
 }
 
 /* ---------------------------------------------------------------- getting your trip (design 06) */
-
-/* The rest is in GettingView.tsx; this beats p { margin: 0 }. */
-.getting-lead {
-  margin: 0 0 22px;
-}
 
 .button[aria-disabled="true"] {
   opacity: 0.45;
@@ -4097,19 +4012,10 @@ section[aria-label="Sync"] .button-pair {
     padding-right: 40px;
   }
 
-  /* The columns and the titles are Tailwind utilities in Settings.tsx. The
-     margins of paragraphs stay here: the global `p` rule would beat a
-     utility. So does the rule that changes the shared switch block. */
-  .settings-detail-sub {
-    margin: 6px 0 14px;
-  }
-
+  /* The rest of settings is Tailwind utilities in Settings.tsx. This rule
+     changes the shared switch block, whose own rule would beat a utility. */
   .settings-detail .switch-block {
     margin: 0;
-  }
-
-  .settings-why-text {
-    margin: 8px 0 24px;
   }
 
   .settings-list .link-row {

@@ -56,7 +56,7 @@ export function LockScreen({ slot, device }: { slot: string | undefined; device?
             {/* No `accept` filter: iPhones grey out file types they don't know. */}
             <input type="file" aria-label="My recovery file" disabled={busy} onChange={(e) => e.target.files?.[0] && void go(() => unlockWithRecoveryFile(slot, e.target.files![0]!))} />
           </label>
-          <p className="lock-note text-muted text-14 leading-[1.4]">With no recovery file, the trips on this {deviceWord()} can’t be opened here. Anything shared still lives on the other phones.</p>
+          <p className="mt-3 text-muted text-14 leading-[1.4]">With no recovery file, the trips on this {deviceWord()} can’t be opened here. Anything shared still lives on the other phones.</p>
         </>
       ) : (
         <p className="text-16 leading-[1.4]">Your trips are on this {deviceWord()}. The lock keeps others out of the app; it doesn’t encrypt what’s stored.</p>

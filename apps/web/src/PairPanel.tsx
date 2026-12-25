@@ -187,7 +187,7 @@ export function PairPanel() {
         {/* Design 30: what to check before trying again. */}
         {phase.kind === "help" && (
           <motion.div key="help" {...appear}>
-            <p className="sync-lead">Nothing is lost. Your changes stay on this {deviceWord()}.</p>
+            <p className="mb-[18px] text-16 leading-[1.4]">Nothing is lost. Your changes stay on this {deviceWord()}.</p>
             <h2 className="sync-heading">Check these, then try again</h2>
             <Steps
               steps={["Both on the same hotspot or Wi-Fi", `${APP_NAME} is open on both screens`, `If your ${deviceWord()} asks to find nearby devices, choose Allow`, "Stand close, within a few metres"]}
@@ -298,7 +298,7 @@ function SyncingView({ arrivals, peer }: { arrivals: Syncing; peer: string }) {
   const oneTrip = new Set(recent.map((a) => a.trip)).size <= 1
   return (
     <div className="syncing">
-      <p className="sync-lead">Keep both phones close, with {APP_NAME} open.</p>
+      <p className="mb-[18px] text-16 leading-[1.4]">Keep both phones close, with {APP_NAME} open.</p>
       <div className="syncing-count flex items-baseline justify-between gap-3 border-y border-line-soft py-5 text-17" role="status">
         <span>From {peer}</span>
         <span className="serif-half">{arrivals.count === 0 ? "nothing yet" : `${arrivals.count} ${arrivals.count === 1 ? "change" : "changes"}`}</span>

@@ -18,7 +18,7 @@ export function Opening() {
       <h1 className="headline opening-title">
         Opening <span className="serif">your trips</span>
       </h1>
-      <p className="opening-sub text-muted text-15" role="status">
+      <p className="mt-1.5 text-muted text-15" role="status">
         From this {deviceWord()}, no internet needed
       </p>
       <div className="mt-3.5" aria-hidden="true">
