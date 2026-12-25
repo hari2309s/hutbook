@@ -104,4 +104,15 @@ test("photos in a finished trip's book", async ({ page }) => {
   await expect(page.getByRole("img", { name: "The first field past Lisse" })).toBeVisible()
   await page.getByRole("link", { name: "Back to the book" }).click()
   await expect(page.getByRole("link", { name: /Photo 1 of 1, Wed 15 April/ })).toBeVisible()
+
+  // The book (D52): read it first, then download it as one file. Never "saved".
+  await page.getByRole("link", { name: "Read the book" }).click()
+  await expect(page.locator("iframe[title='The book, as it will be saved']")).toBeVisible({ timeout: 60_000 })
+  await page.getByRole("button", { name: "Save the book" }).click()
+  await expect(page.getByText(/^One file, /)).toBeVisible({ timeout: 60_000 })
+  const download = page.waitForEvent("download")
+  await page.getByRole("button", { name: "Download the book" }).click()
+  expect((await download).suggestedFilename()).toBe("Amsterdam, tulips and windmills.html")
+  await expect(page.getByText("Downloading.")).toBeVisible()
+  await expect(page.getByRole("button", { name: "Download again" })).toBeVisible()
 })

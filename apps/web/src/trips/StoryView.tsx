@@ -22,10 +22,8 @@ import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useState } from "react"
 import { appear, expand, press, stagger } from "../motion.js"
-import { goToTrip, storyPhotoHref } from "../nav.js"
+import { goToTrip, storyBookHref, storyPhotoHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
-import { makeTripPage } from "../sync/exportPage.js"
-import { sendFile } from "../sync/tripFile.js"
 import { changePlan, createTrip, useDoc, usePlan } from "../sync/trips.js"
 import { formatDay, formatDayNumber, formatMidDay, formatWeekday } from "./format.js"
 import { listWords } from "./money.js"
@@ -67,20 +65,6 @@ function Story({ device, tripId, plan, handle }: { device: Device; tripId: strin
   const archived = archivedPhotos(plan)
   const shown = wide ? SHOWN.tablet : SHOWN.phone
   const points = wide ? tripPoints(plan) : []
-
-  const [said, setSaid] = useState<string>()
-  const book = async () => {
-    setError(undefined)
-    setSaid(undefined)
-    try {
-      const file = makeTripPage(device, plan)
-      const result = await sendFile(file)
-      // Never "saved": the browser says when the download has finished.
-      setSaid(result === "shared" ? "Book passed on. Check that it arrived." : result === "downloading" ? `Downloading ${file.name}. It opens in any browser, ready to print.` : "The book wasn’t passed on.")
-    } catch (e) {
-      setError(`No book made: ${words(e)}`)
-    }
-  }
 
   const run = (fn: PlanChange) => {
     setError(undefined)
@@ -128,9 +112,9 @@ function Story({ device, tripId, plan, handle }: { device: Device; tripId: strin
       >
         Add photos
       </motion.button>
-      <motion.button type="button" className="button m-0" onClick={() => void book()} {...press}>
+      <motion.a className="button m-0 no-underline" href={storyBookHref(tripId)} {...press}>
         Read the book
-      </motion.button>
+      </motion.a>
     </div>
   )
 
@@ -245,7 +229,7 @@ function Story({ device, tripId, plan, handle }: { device: Device; tripId: strin
           </section>
         )}
 
-        {(photos.status || photos.error || error || said) && (
+        {(photos.status || photos.error || error) && (
           <div className="mt-4 grid gap-2">
             {photos.status && (
               <p className="m-0 text-15 text-muted" role="status">
@@ -255,11 +239,6 @@ function Story({ device, tripId, plan, handle }: { device: Device; tripId: strin
             {(photos.error || error) && (
               <p className="alert m-0" role="alert">
                 {photos.error || error}
-              </p>
-            )}
-            {said && (
-              <p className="m-0 text-15 leading-page text-muted" role="status">
-                {said}
               </p>
             )}
           </div>

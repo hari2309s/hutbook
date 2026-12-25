@@ -666,3 +666,32 @@ Recommended, 24 December 2026. Fixes a sharing hole found in review. Four follow
 - **The finished trip's screen follows design 80:** the headline, "Amsterdam, tulips and windmills, 12 to 16 April, with Anastasiia", then each day with its title, every line written for it with the writer's name, and its photos: 3 and "+N" on a phone, 4 on a tablet. The room line and the two buttons stay above the menu on a phone. On a tablet lying down, the side menu stays, with the headline, the map and the buttons on the left and the days on the right. The old "open book on clay" layout is gone.
 - **"Read the book"** still makes the old printable page until step 2. It now says "Downloading", never "saved".
 - **Not checked:** a real phone, in particular iPhone photos in HEIC (Safari turns them into JPEG when picked, but that wasn't tried); photos straight from the camera; very large photos; running out of storage.
+
+## D52. The finished trip's book, as one page that prints and reads on a phone
+
+*26 December 2026. Step 2 of D51, from designs 83 to 91 (`design/v5/hutbook-trip-book/`). The owner chose maps made on the phone, with heights fetched online and kept on the phone. There is still no money in the book.*
+
+- **The screens (83, 84, 84b).** "Read the book" opens "Read it first": the real pages in a frame, the phone's long page on a phone and the paper sheets, scaled down, on a tablet. Under them are "Print" and "Save the book". "Save the book" shows the file's name and size ("One file, about 2 MB"), then:
+  - "Download the book", after which a box says "Downloading." and "Your browser shows when it’s done. Look in its downloads." It never says saved (rule 2);
+  - "Share it", which passes the file itself to the share sheet, and says when this browser can't;
+  - "Print it", with the page count.
+  Photos added on another phone that haven't reached this one can't be in the book, and both screens say how many are left out.
+- **One file, nothing loaded.** The download is a single HTML page with its fonts, photos and maps inside it, and a content policy that lets it load nothing from anywhere. It has no script. It is only ever handed over as a file, never opened in a tab of the app. The app's preview is the same page in a frame that runs no scripts; it links the app's fonts and photos instead of carrying copies.
+- **Paper.** Each sheet is 182 by 246 mm inside 14 mm margins, which fits A4 and US Letter, so both have the same page numbers; A4 has a little more space at the bottom. Every sheet but the cover has "trip name" and "Page N of M". Blocks are measured with the book's own fonts in a hidden frame before the sheets are cut, so no plan line, map or photo is split.
+- **The pages.**
+  - The cover has the cover photo (D51), or the clay fade without one, then the title, the dates with the year and the people.
+  - "Five days, one trip" has the maps, their sources and a line per day, with the walk ("4.3 km, 599 m up", "17.1 km, 1,781 to 2,060 m", "11 km, flat") or "Celebration".
+  - A day has its date, title, plan lines (time as the phone shows it; the line's note, or how long it lasts, on the right) and the lines people wrote, with their names.
+  - A hiking day also has the walk's name and summary, its map and its climb profile, and its photos on the next sheet.
+  - The closing page has who wrote it, the day it was made, the app's name and tagline.
+- **Photos on paper.** They stay in the order taken and are never cropped. Photos in a row share a height. Of every way to cut them into rows, the book uses the one whose smallest photo is largest, then the largest in all. Photos smaller than about 40 mm go to the next sheet, with the day's date and title again. Up to six go on each further sheet, shared evenly, so 8 photos with 3 on the first sheet leave 5 on the second. On a phone each photo has the full width, and two upright photos in a row sit side by side.
+- **Maps, true (rule 3).**
+  - Natural Earth's land, lakes and borders come with the app.
+  - Water comes from a map saved on this phone, only where one saved map covers the whole view; a map is never part saved data and part guess.
+  - Tracks are drawn point for point.
+  - Contours are traced from Terrain Tiles fetched through our own `/heights/`. Each tile is kept on this phone, so a book made again with no signal still has them. Without the tiles there are no contours, never a gap filled in.
+  - Lines between stops are straight and dashed, and the page says so.
+  - Faraway places on travel lines (over 80 km off) go on their own small map, with a straight line to the trip.
+  - A day with three or more places too close together to tell apart on the trip's map gets its own map.
+  - Each map's credit names only the sources it really used.
+- **Not checked:** a real phone, in particular the download and share sheet on iPhone and Android, and printing from Safari on iPhone, which may print the app instead of the frame. Not checked either: a book with a saved trip map (the water), very long trips, and books over about 20 MB.

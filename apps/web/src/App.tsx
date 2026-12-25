@@ -10,7 +10,7 @@ import { DownloadNotice } from "./DownloadNotice.js"
 import { openAccount } from "./platform/account.js"
 import { BottomNav } from "./BottomNav.js"
 import { SideMenu } from "./SideMenu.js"
-import { historyHref, hrefFor, hutHref, moneyHref, peopleHref, storyHref, tripHref, useRoute, type Screen, navigate } from "./nav.js"
+import { historyHref, hrefFor, hutHref, moneyHref, peopleHref, storyBookHref, storyHref, tripHref, useRoute, type Screen, navigate } from "./nav.js"
 import { Opening } from "./Opening.js"
 import { UpdateBanner } from "./UpdateBanner.js"
 import { useLoaded } from "./loading.js"
@@ -214,7 +214,8 @@ function backFor(route: ReturnType<typeof useRoute>, setupDone: boolean): { href
   if (route.screen === "climb" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "drive" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "story" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
-  if ((route.screen === "storyPicked" || route.screen === "storyPhoto") && route.tripId) return { href: storyHref(route.tripId), label: "Back to the book" }
+  if ((route.screen === "storyPicked" || route.screen === "storyPhoto" || route.screen === "storyBook") && route.tripId) return { href: storyHref(route.tripId), label: "Back to the book" }
+  if (route.screen === "storySave" && route.tripId) return { href: storyBookHref(route.tripId), label: "Back to the pages" }
   if (route.screen === "clash" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "ideas" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }
   if (route.screen === "packing" && route.tripId) return { href: tripHref(route.tripId), label: "Back to the trip" }

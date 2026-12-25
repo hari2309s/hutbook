@@ -64,11 +64,13 @@ const HistoryView = lazy(() => import("./trips/HistoryView.js").then((m) => ({ d
 const StoryView = lazy(() => import("./trips/StoryView.js").then((m) => ({ default: m.StoryView })))
 const PickedPhotos = lazy(() => import("./photos/PickedPhotos.js").then((m) => ({ default: m.PickedPhotos })))
 const PhotoView = lazy(() => import("./photos/PhotoView.js").then((m) => ({ default: m.PhotoView })))
+const BookPreview = lazy(() => import("./book/BookScreens.js").then((m) => ({ default: m.BookPreview })))
+const SaveBook = lazy(() => import("./book/BookScreens.js").then((m) => ({ default: m.SaveBook })))
 const PlaceFound = lazy(() => import("./trips/PlaceFound.js").then((m) => ({ default: m.PlaceFound })))
 const WeatherView = lazy(() => import("./weather/WeatherView.js").then((m) => ({ default: m.WeatherView })))
 
 /** Screens that draw their own headline, under a map or in their own words. */
-const OWN_HEADLINE = new Set<Screen>(["calendar", "guests","people", "stop", "add", "savemap", "welcome", "trips", "trip", "day", "drive", "ticket", "money", "story", "storyPicked", "storyPhoto", "packing", "battery", "here", "checkin", "climb", "place", "weather", ...(__SHOW_DRAFTS__ ? (["emergency"] as const) : [])])
+const OWN_HEADLINE = new Set<Screen>(["calendar", "guests","people", "stop", "add", "savemap", "welcome", "trips", "trip", "day", "drive", "ticket", "money", "story", "storyPicked", "storyPhoto", "storyBook", "packing", "battery", "here", "checkin", "climb", "place", "weather", ...(__SHOW_DRAFTS__ ? (["emergency"] as const) : [])])
 /** Screens whose headline is the trip's name, the hut's, or the day's. */
 const TRIP_TITLED = new Set<Screen>(["ideas", "hut"])
 
@@ -108,6 +110,8 @@ const TITLES: Record<Screen, string> = {
   story: "The finished trip",
   storyPicked: "Photos,|by day",
   storyPhoto: "Photo",
+  storyBook: "Read it|first",
+  storySave: "Save|the book",
   maps: "Offline maps",
   emergency: "Emergency",
   card: "Emergency card",
@@ -321,6 +325,20 @@ export function Screens({ device, route, setupDone }: { device: Device; route: R
         <Screen key={`story-photo-${route.itemId}`}>
           <Later screen={screen}>
             <PhotoView device={device} tripId={route.tripId} photoId={route.itemId} />
+          </Later>
+        </Screen>
+      )}
+      {screen === "storyBook" && route.tripId && (
+        <Screen key={`story-book-${route.tripId}`}>
+          <Later screen={screen}>
+            <BookPreview device={device} tripId={route.tripId} />
+          </Later>
+        </Screen>
+      )}
+      {screen === "storySave" && route.tripId && (
+        <Screen key={`story-save-${route.tripId}`}>
+          <Later screen={screen}>
+            <SaveBook device={device} tripId={route.tripId} />
           </Later>
         </Screen>
       )}

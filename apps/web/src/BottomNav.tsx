@@ -43,6 +43,8 @@ const UNDER: Partial<Record<Screen, Place>> = {
   story: "trips",
   storyPicked: "trips",
   storyPhoto: "trips",
+  storyBook: "trips",
+  storySave: "trips",
   drive: "trips",
   invite: "trips",
   emergency: "trips",
