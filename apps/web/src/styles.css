@@ -1605,30 +1605,6 @@ h1[tabindex="-1"]:focus-visible {
 /* ---------------------------------------------------------------- maps */
 /* Designs 02, 07, 26 and 30. The map draws only saved, real geography. */
 
-.map {
-  margin: 16px 0 0;
-}
-
-.map-canvas {
-  height: 280px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  overflow: hidden;
-  background: var(--light);
-}
-
-.map-caption {
-  margin-top: 6px;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.map-here {
-  display: grid;
-  gap: 6px;
-  margin-top: 10px;
-}
-
 .map-here .hint {
   margin: 0;
   font-size: 14px;
@@ -1646,13 +1622,6 @@ h1[tabindex="-1"]:focus-visible {
 .no-map a:not(.button) {
   color: var(--muted);
   font-weight: 400;
-}
-
-.areas-sub {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.4;
 }
 
 .area-row .row-name {
@@ -1674,37 +1643,6 @@ h1[tabindex="-1"]:focus-visible {
   font-size: 15px;
 }
 
-.area-rows {
-  margin: 16px 0 0;
-  border-top: 1px solid var(--line-soft);
-  padding: 0;
-  list-style: none;
-}
-
-.area-row {
-  width: 100%;
-  min-height: 64px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 0;
-  border: 0;
-  border-bottom: 1px solid var(--line-soft);
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  text-align: left;
-}
-
-.area-row.pick {
-  cursor: pointer;
-}
-
-.download {
-  margin-top: 24px;
-}
-
 .download-count {
   margin: 16px 0 8px;
   font-size: 30px;
@@ -1724,27 +1662,8 @@ h1[tabindex="-1"]:focus-visible {
   background: var(--action);
 }
 
-/* The offer to save a trip's map: one even gap between every part, and a
-   little more above the button so it reads as the end of the box. */
-.map-offer {
-  display: grid;
-  gap: 8px;
-  line-height: 1.4;
-}
-
-.map-offer > * {
-  margin: 0;
-}
-
-.map-offer-lead {
-  color: var(--ink);
-  font-weight: 400;
-}
-
-.map-offer .bar {
-  margin: 4px 0;
-}
-
+/* The offer to save a trip's map: a little more above the button so it reads
+   as the end of the box. */
 .map-offer .button,
 .map-offer .outline-button {
   width: 100%;
@@ -2084,10 +2003,6 @@ h1[tabindex="-1"]:focus-visible {
   margin: 0;
 }
 
-.here-map {
-  margin: calc(-74px - env(safe-area-inset-top)) calc(-1 * var(--gutter)) 16px;
-}
-
 .here-map .map-canvas {
   height: calc(390px + env(safe-area-inset-top));
   border: 0;
@@ -2117,17 +2032,6 @@ h1[tabindex="-1"]:focus-visible {
   color: var(--ink);
 }
 
-.here-actions {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  gap: 8px;
-  margin-top: 20px;
-}
-
-.here-actions .button:only-child {
-  grid-column: 1 / -1;
-}
-
 .here-find {
   min-height: 64px;
   font-size: 19px;
@@ -2151,12 +2055,6 @@ h1[tabindex="-1"]:focus-visible {
   line-height: 1.4;
 }
 
-.here-last-when {
-  display: block;
-  color: var(--muted);
-  font-size: 14px;
-}
-
 .here .numbered strong {
   font-weight: 700;
 }
@@ -2165,12 +2063,6 @@ h1[tabindex="-1"]:focus-visible {
   margin: 12px 0 0;
   color: var(--muted);
   font-size: 14px;
-}
-
-.here-end {
-  display: grid;
-  gap: 8px;
-  margin-top: 28px;
 }
 
 .here-end .button-pair {
@@ -2199,36 +2091,6 @@ h1[tabindex="-1"]:focus-visible {
   pointer-events: none;
 }
 
-.overview-canvas {
-  width: 100%;
-  height: 100%;
-}
-
-.overview-source,
-.overview-note {
-  position: absolute;
-  bottom: 8px;
-  color: var(--muted);
-  font-size: 14px;
-  text-shadow: 0 0 3px var(--map-halo), 0 0 3px var(--map-halo);
-  pointer-events: none;
-}
-
-.overview-source {
-  z-index: 1;
-  bottom: 60px;
-  right: 20px;
-  margin: 0;
-  color: var(--ink);
-}
-
-.overview-note {
-  z-index: 1;
-  bottom: 80px;
-  right: 20px;
-  color: var(--ink);
-}
-
 .overview .maplibregl-ctrl-scale {
   margin: 0 0 8px 16px;
   border: 0;
@@ -2244,73 +2106,13 @@ h1[tabindex="-1"]:focus-visible {
   margin-top: 16px;
 }
 
-/* Where am I, on the overview map: top right, like the search button. */
-.overview-locate {
-  position: absolute;
-  z-index: 2;
-  top: calc(20px + env(safe-area-inset-top));
-  right: 20px;
-}
-
+/* Where am I, on a map (top right, like the search button), while it looks:
+   the icon button's own colour would win over a utility. */
 .overview-locate:disabled {
   color: var(--muted);
 }
 
-.overview-status {
-  position: absolute;
-  top: calc(30px + env(safe-area-inset-top));
-  right: 72px;
-  left: 16px;
-  color: var(--ink);
-  font-size: 14px;
-  text-align: right;
-  text-shadow: 0 0 3px var(--map-halo), 0 0 3px var(--map-halo), 0 0 3px var(--map-halo);
-}
-
-/* A map saved on this phone, at the top of a trip (designs 12, 26, 53, 54):
-   laid out like the world map, with no box. Its credit sits inside it, top
-   right under Where am I; your position, bottom left, above the fade. */
-.saved-map-credit,
-.saved-map-status {
-  position: absolute;
-  z-index: 1;
-  margin: 0;
-  color: var(--ink);
-  text-shadow:
-    -1.5px -1.5px 0 var(--map-halo), 0 -1.75px 0 var(--map-halo), 1.5px -1.5px 0 var(--map-halo), 1.75px 0 0 var(--map-halo),
-    1.5px 1.5px 0 var(--map-halo), 0 1.75px 0 var(--map-halo), -1.5px 1.5px 0 var(--map-halo), -1.75px 0 0 var(--map-halo);
-  pointer-events: none;
-}
-
-.saved-map-credit {
-  top: calc(74px + env(safe-area-inset-top));
-  right: 20px;
-  left: 96px;
-  font-size: 14px;
-  line-height: 1.35;
-  text-align: right;
-}
-
-.saved-map-status {
-  bottom: 34px;
-  left: 20px;
-  right: 20px;
-  max-width: 340px;
-  font-size: 14px;
-  line-height: 1.35;
-}
-
 /* ---------------------------------------------------------------- motion */
-
-/* The map offer's parts stack with the same gap as the box itself. */
-.map-offer-part {
-  display: grid;
-  gap: 8px;
-}
-
-.map-offer-part > * {
-  margin: 0;
-}
 
 .title-text {
   display: inline-block;
@@ -5337,48 +5139,7 @@ section[aria-label="Sync"] .button-pair {
 
 /* ---------------------------------------------------------------- downloads (designs 34, 48, 49) */
 
-.squares {
-  display: grid;
-  grid-template-columns: repeat(17, minmax(0, 1fr));
-  gap: 3px;
-  margin: 14px 0 0;
-}
-
-.square {
-  aspect-ratio: 1;
-  border: 1px solid var(--ink);
-  border-radius: var(--radius);
-  background: var(--page);
-}
-
-.square.on {
-  background: var(--ink);
-}
-
-.square.part {
-  background: linear-gradient(to top, var(--ink) 50%, var(--page) 50%);
-}
-
-/* The squares fill as parts arrive, and the one being saved breathes, so a
-   download looks alive without claiming more than the count beside it. */
-@media (prefers-reduced-motion: no-preference) {
-  .square {
-    transition: background-color 0.5s ease-out;
-  }
-
-  .square.on {
-    animation: square-in 0.5s ease-out;
-  }
-
-  .square.part {
-    animation: square-saving 1.6s ease-in-out infinite;
-  }
-
-  .squares:not(.running) .square.part {
-    animation: none;
-  }
-}
-
+/* The squares fill and breathe (Squares.tsx). */
 @keyframes square-in {
   from {
     background-color: var(--page);
@@ -5389,19 +5150,6 @@ section[aria-label="Sync"] .button-pair {
   50% {
     opacity: 0.45;
   }
-}
-
-.download-title {
-  margin: 0;
-  color: var(--ink);
-  font-size: 40px;
-  font-weight: 300;
-  line-height: 1.08;
-  letter-spacing: -0.03em;
-}
-
-.download-title .serif-half {
-  color: var(--serif);
 }
 
 .download-name {
@@ -5447,10 +5195,6 @@ section[aria-label="Sync"] .button-pair {
 
 .download-steps {
   margin-top: 10px;
-}
-
-.map-offer .squares {
-  margin: 0;
 }
 
 /* ---------------------------------------------------------------- app lock (designs 02, 31, 32) */
@@ -5508,19 +5252,9 @@ section[aria-label="Sync"] .button-pair {
 
 /* ---------------------------------------------------------------- saving a trip's map (designs 47 to 52) */
 
-.savemap {
-  display: flex;
-  flex-direction: column;
-}
-
 .savemap-choice {
   grid-template-columns: 38px minmax(0, 1fr) auto;
   min-height: 64px;
-}
-
-.savemap-size {
-  font-size: 19px;
-  white-space: nowrap;
 }
 
 .savemap-facts {
@@ -5535,25 +5269,11 @@ section[aria-label="Sync"] .button-pair {
   margin-top: 16px;
 }
 
-.savemap-end {
-  display: grid;
-  gap: 8px;
-  margin-top: 28px;
-}
-
 .map-offer .squares {
   margin: 4px 0 8px;
 }
 
 /* ---------------------------------------------------------------- map loading and no map here (designs 53, 54) */
-
-.map-state {
-  display: grid;
-  gap: 12px;
-  margin: 24px 0 32px;
-  padding-bottom: 24px;
-  border-bottom: 1px solid var(--line-soft);
-}
 
 .map-state > * {
   margin: 0;
@@ -5681,10 +5401,6 @@ section[aria-label="Sync"] .button-pair {
 }
 
 /* ---------------------------------------------------------------- a map loading (design 53's squares) */
-
-.map-box {
-  position: relative;
-}
 
 .map-veil {
   position: absolute;
@@ -6401,18 +6117,6 @@ a.change-link {
   .trip-view #trip-map .overview::after,
   .tablet-map > .overview::after {
     display: none;
-  }
-
-  .overview-source {
-    top: calc(20px + env(safe-area-inset-top));
-    bottom: auto;
-    right: 24px;
-  }
-
-  .overview-note {
-    top: calc(44px + env(safe-area-inset-top));
-    bottom: auto;
-    right: 24px;
   }
 
   .overview .maplibregl-ctrl-bottom-left {
@@ -7222,13 +6926,4 @@ a.change-link {
   display: block;
   font-size: 14px;
   line-height: 1.2;
-}
-
-/* Offline maps rows: Carry on beside Remove (D37). */
-.area-row-buttons {
-  flex: none;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
 }

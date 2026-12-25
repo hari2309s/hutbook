@@ -110,7 +110,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
   if (area?.complete && area.tiles?.checkedAt) {
     const end = plan.dates?.end
     return (
-      <motion.section aria-label="Map is ready" className="savemap" {...appear}>
+      <motion.section aria-label="Map is ready" className="flex flex-col" {...appear}>
         {overview}
         <Headline text="Map|is ready" />
         <Squares done={1} total={1} label="Map saved" />
@@ -143,7 +143,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
             </label>
           </div>
         )}
-        <div className="savemap-end">
+        <div className="mt-7 grid gap-2">
           <a className="button" href={tripHref(tripId)}>
             Back to the trip
           </a>
@@ -158,7 +158,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
     const n = area.tiles.bad
     const total = area.tiles.total
     return (
-      <motion.section aria-label="Damaged parts" className="savemap" {...appear}>
+      <motion.section aria-label="Damaged parts" className="flex flex-col" {...appear}>
         <Headline text={n === 1 ? "One part\nis damaged" : `${n} parts\nare damaged`} />
         <p className="download-text">
           The rest of the map is fine. {n === 1 ? "This one didn’t" : "These didn’t"} survive the download, or changed on this {deviceWord()} since.
@@ -166,7 +166,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
         <Squares done={total - n} total={total} label="Parts that are fine" />
         <p className="download-text warn">Don’t set off yet. The map has {n === 1 ? "a hole" : "holes"} where {n === 1 ? "that part is" : "those parts are"}.</p>
         {errorLine}
-        <div className="savemap-end">
+        <div className="mt-7 grid gap-2">
           <button type="button" className="button" onClick={() => void run(() => mapJobs(device).fixDamaged(id))}>
             Fetch {n === 1 ? "that one" : `those ${n}`} again
           </button>
@@ -185,7 +185,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
     const done = checking ? (job.progress?.done ?? 0) : 0
     const waiting = job && !checking && !isEnded(job.state) && job.state !== "queued" && job.state !== "preparing"
     return (
-      <motion.section aria-label="Checking the map" className="savemap" {...appear}>
+      <motion.section aria-label="Checking the map" className="flex flex-col" {...appear}>
         <Headline text="Checking|the map" />
         <p className="download-text">Everything arrived. Now every part is read back from this {deviceWord()} and compared with what arrived.</p>
         <Squares done={done} total={total || 1} label="Parts checked" running={checking} />
@@ -211,7 +211,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
         {job?.state === "failed" && job.words && <p className="download-text warn">{job.words}</p>}
         {errorLine}
         {job && (lineAction(job) === "carryOn" || job.state === "failed") && (
-          <div className="savemap-end">
+          <div className="mt-7 grid gap-2">
             <button type="button" className="button" onClick={() => void run(() => mapJobs(device).carryOn(id).then(() => undefined))}>
               {job.state === "failed" ? "Try again now" : "Carry on"}
             </button>
@@ -234,7 +234,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
     const stored = job?.progress?.stored ?? area.stored
     const canPause = !!job && !isEnded(job.state) && state !== "paused" && lineAction(job) !== "carryOn"
     return (
-      <motion.section aria-label="Saving the map" className="savemap" {...appear}>
+      <motion.section aria-label="Saving the map" className="flex flex-col" {...appear}>
         <Headline text={full ? `This ${deviceWord()}|is full` : failed ? "Connection|lost" : running ? `${done} of|${total} parts` : "Map not|finished"} />
         <p className="download-name">{plan.name}</p>
         <p className="download-about">
@@ -267,7 +267,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
         )}
         {running && <SaveFacts from={`OpenStreetMap, ${new Date(area.builtAt).toLocaleDateString(undefined, { day: "numeric", month: "long" })}`} />}
         {errorLine}
-        <div className="savemap-end">
+        <div className="mt-7 grid gap-2">
           {canPause ? (
             <button type="button" className="button" onClick={() => void mapJobs(device).pause(id)}>
               Pause
@@ -288,7 +288,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
   // ---------------------------------------------------------------- 47 and 48: choose
   if (!plans) {
     return (
-      <motion.section aria-label="Choose an area" className="savemap" {...appear}>
+      <motion.section aria-label="Choose an area" className="flex flex-col" {...appear}>
         <Headline text="Choose|an area" />
         <p className="download-text">Pick a place from the suggestions for Where, or add a Place to a day, and the trip can have an offline map.</p>
       </motion.section>
@@ -300,7 +300,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
 
   if (asking) {
     return (
-      <motion.section aria-label="Before a big download" className="savemap" {...appear}>
+      <motion.section aria-label="Before a big download" className="flex flex-col" {...appear}>
         <Headline text="Are you|on Wi-Fi?" />
         <p className="download-text">This map is about {MB(picked.estimate)}. That’s a lot on mobile data, and it can cost extra abroad.</p>
         <div className="notice download-why">
@@ -322,7 +322,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
           ))}
         </ol>
         {errorLine}
-        <div className="savemap-end">
+        <div className="mt-7 grid gap-2">
           <button type="button" className="button" onClick={() => void start()}>
             Yes, download now
           </button>
@@ -335,7 +335,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
   }
 
   return (
-    <motion.section aria-label="Choose an area" className="savemap" {...appear}>
+    <motion.section aria-label="Choose an area" className="flex flex-col" {...appear}>
       {overview}
       <Headline text="Choose|an area" />
       <p className="download-text">{plan.name}. The map works offline only inside what you save.</p>
@@ -353,7 +353,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
               <span className="choice-name">{k === "strip" ? (tracks.length > 0 ? "Along the trail" : "Along the route") : "The whole area"}</span>
               <span className="choice-sub">{k === "strip" ? (tracks.length > 0 ? "A strip either side of your tracks" : "A strip either side of the line between stops") : "Room for a detour"}</span>
             </span>
-            <span className="figure savemap-size">{plans[k].tiles.length > MAX_TILES ? "Too big" : `about ${MB(plans[k].estimate)}`}</span>
+            <span className="figure text-19 whitespace-nowrap">{plans[k].tiles.length > MAX_TILES ? "Too big" : `about ${MB(plans[k].estimate)}`}</span>
           </label>
         ))}
       </div>
@@ -370,7 +370,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
       </dl>
       <SaveFacts remaining={picked.estimate} from="OpenStreetMap" />
       {errorLine}
-      <div className="savemap-end">
+      <div className="mt-7 grid gap-2">
         <button type="button" className="button" disabled={tooBig} onClick={() => (picked.estimate > BIG ? setAsking(true) : void start())}>
           {tooBig ? "Too big for one map" : `Download about ${MB(picked.estimate)}`}
         </button>

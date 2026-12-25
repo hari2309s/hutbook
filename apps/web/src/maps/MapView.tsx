@@ -16,9 +16,18 @@ import { addLabels, labelGoesLeft, labelMarker } from "./labels.js"
 import { clock, lastPosition, locate, useMyPosition } from "./myPosition.js"
 import { mapColours, mapStyle, useMapTheme } from "./style.js"
 import { worldUrl } from "./world.js"
-import { MapVeil } from "./MapVeil.js"
+import { MAP, MAP_CANVAS, MAP_CAPTION, MapVeil } from "./MapVeil.js"
 import { moveTo, park, takeAway } from "./parking.js"
 import { deviceWord } from "../deviceWord.js"
+
+/**
+ * Words over a saved map at the top of a trip (designs 12, 26, 53, 54), laid
+ * out like the world map, with no box: the credit top right under Where am I,
+ * your position bottom left above the fade. A thin halo all round, so they
+ * read over land, water and lines alike.
+ */
+const ON_MAP =
+  "pointer-events-none absolute z-1 m-0 text-14 leading-[1.35] text-ink [text-shadow:-1.5px_-1.5px_0_var(--map-halo),0_-1.75px_0_var(--map-halo),1.5px_-1.5px_0_var(--map-halo),1.75px_0_0_var(--map-halo),1.5px_1.5px_0_var(--map-halo),0_1.75px_0_var(--map-halo),-1.5px_1.5px_0_var(--map-halo),-1.75px_0_0_var(--map-halo)]"
 
 const NO_LINES: MapLine[] = []
 const NO_STOPS: [number, number][] = []
@@ -561,10 +570,10 @@ export default function MapView({
   if (top) {
     return (
       <figure className={`overview saved-map${short ? " short" : ""}`}>
-        <div ref={box} className="overview-canvas" role="group" aria-label={`Map of ${area.name}`} />
+        <div ref={box} className="h-full w-full" role="group" aria-label={`Map of ${area.name}`} />
         {/* A partly saved map shows its own squares, for the parts still to come. */}
         {!holes?.length && <MapVeil drawn={drawn} />}
-        <figcaption className="saved-map-credit">
+        <figcaption className={`${ON_MAP} top-[calc(74px+env(safe-area-inset-top))] right-5 left-24 text-right`}>
           Map: © OpenStreetMap contributors
           <br />
           Past the dashed line: Natural Earth
@@ -578,7 +587,7 @@ export default function MapView({
           )}
         </figcaption>
         {showFindMe && (
-          <button type="button" className="icon-button overview-locate" aria-label="Where am I" disabled={looking} onClick={findMe}>
+          <button type="button" className="icon-button overview-locate absolute top-[calc(20px+env(safe-area-inset-top))] right-5 z-2" aria-label="Where am I" disabled={looking} onClick={findMe}>
             <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <circle cx="12" cy="12" r="6" />
               <path d="M12 2V6M12 18V22M2 12H6M18 12H22" />
@@ -587,7 +596,7 @@ export default function MapView({
           </button>
         )}
         {showFindMe && (
-          <p className="saved-map-status" role="status">
+          <p className={`${ON_MAP} right-5 bottom-[34px] left-5 max-w-[340px]`} role="status">
             {status}
           </p>
         )}
@@ -596,16 +605,16 @@ export default function MapView({
   }
 
   return (
-    <figure className="map">
-      <div className="map-box">
-        <div ref={box} className="map-canvas" role="group" aria-label={`Map of ${area.name}`} />
+    <figure className={MAP}>
+      <div className="map-box relative">
+        <div ref={box} className={MAP_CANVAS} role="group" aria-label={`Map of ${area.name}`} />
         {!holes?.length && <MapVeil drawn={drawn} />}
       </div>
-      <figcaption className="map-caption">
+      <figcaption className={MAP_CAPTION}>
         Map from {area.source}, built {builtLabel(area.builtAt)}. Saved on this {deviceWord()}. © OpenStreetMap contributors.
         {line.length > 1 && " Lines between stops are straight, not the route."}
       </figcaption>
-      {showFindMe && <div className="map-here">
+      {showFindMe && <div className="map-here mt-2.5 grid gap-1.5">
         <button type="button" className="outline-button" disabled={looking} onClick={findMe}>
           {looking ? "Looking for satellites…" : "Where am I"}
         </button>

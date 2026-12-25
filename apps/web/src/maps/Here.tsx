@@ -14,7 +14,7 @@ import type { Device } from "../sync/device.js"
 import { useMyTrips } from "../sync/trips.js"
 import { todayString } from "../trips/format.js"
 import { usableAt, useSavedAreas } from "./areas.js"
-import { MapVeil } from "./MapVeil.js"
+import { MAP, MAP_CANVAS, MapVeil } from "./MapVeil.js"
 import { ageWords, clock, lastPosition, locate, useMyPosition } from "./myPosition.js"
 import { TabletMap, TripTabletMap } from "./TabletMap.js"
 import { deviceWord } from "../deviceWord.js"
@@ -37,9 +37,9 @@ export function Here({ device }: { device: Device }) {
   const area = p ? usableAt(areas, p.lat, p.lon) : undefined
   // While the map's code loads: its squares already, so the box is never empty.
   const loading = (
-    <figure className="map">
-      <div className="map-box">
-        <div className="map-canvas" aria-label="Opening the map" />
+    <figure className={MAP}>
+      <div className="map-box relative">
+        <div className={MAP_CANVAS} aria-label="Opening the map" />
         <MapVeil drawn={false} />
       </div>
     </figure>
@@ -68,7 +68,7 @@ export function Here({ device }: { device: Device }) {
     <section aria-label="Here" className="here">
       {!drawn && (trip ? <TripTabletMap plan={trip.plan} /> : <TabletMap places={[]} label="World map" />)}
       {drawn && (
-        <div className="here-map">
+        <div className="here-map -mx-gutter mt-[calc(-74px-env(safe-area-inset-top))] mb-4">
           {area ? (
             <Suspense fallback={loading}>
               <MapView device={device} area={area} points={[{ lat: p.lat, lon: p.lon, label: "You" }]} findMe={false} lines={lines} />
@@ -131,8 +131,8 @@ export function Here({ device }: { device: Device }) {
         {looking ? "Looking for satellites, this can take minutes" : p ? `From ${p.source} at ${clock(p.at)}, within ${Math.round(p.accuracy)} m.` : me.state === "failed" ? me.message : ""}
       </p>
       <CheckInLink device={device} />
-      <div className="here-actions">
-        <button type="button" className="button here-find" aria-disabled={looking || undefined} onClick={() => !looking && void locate()}>
+      <div className="mt-5 grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-2">
+        <button type="button" className="button here-find only:col-span-full" aria-disabled={looking || undefined} onClick={() => !looking && void locate()}>
           {looking ? "Looking…" : "Find me"}
         </button>
         {__SHOW_DRAFTS__ && (
@@ -168,7 +168,7 @@ function LocationOff({ device, last }: { device: Device; last?: { at: string; ac
       <p className="here-sub">Your {deviceWord()} isn’t letting {APP_NAME} see where you are. The map still works, but without your position.</p>
       {last && (
         <div className="notice here-last">
-          <span className="here-last-when">Last known, {clock(last.at)}</span>
+          <span className="block text-14 text-muted">Last known, {clock(last.at)}</span>
           Within {Math.round(last.accuracy)} m. You may have moved since.
         </div>
       )}
@@ -195,7 +195,7 @@ function LocationOff({ device, last }: { device: Device; last?: { at: string; ac
         ))}
       </ol>
       <p className="here-note">Names can differ a little on your {deviceWord()}.</p>
-      <div className="here-end">
+      <div className="here-end mt-7 grid gap-2">
         <button type="button" className="button" onClick={() => void locate()}>
           I’ve turned it on
         </button>
