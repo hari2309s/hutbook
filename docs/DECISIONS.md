@@ -565,4 +565,5 @@ Recommended, 24 December 2026. Fixes a sharing hole found in review. Four follow
   - The climb screen names the route and "OpenStreetMap contributors (ODbL)".
 - **Tracks stay out of trips:** the trails go into the demo's own track storage, as a loaded GPX file would, never into Automerge.
 - **The scripts are run by hand** while building the demo, never by the app. Their files, `src/demo/places.json` and `src/demo/trails.json`, are what the app reads.
-- **Not checked:** a real phone; signing in to an account from inside the demo (it would back up John's trips under the visitor's account).
+- **No account in the demo (agreed by the owner):** signing in there would back up John's made-up trips under the visitor's account. So the demo shows no account parts: no "Online copy" in Settings, and nothing signs in when it opens. Opened by its address, the account screen says "The demo has no account: its trips are made up. Leave the demo to plan your own."
+- **Not checked:** a real phone.

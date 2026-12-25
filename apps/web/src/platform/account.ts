@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { useSyncExternalStore } from "react"
-import { deviceSlot, slotName } from "./slot.js"
+import { deviceSlot, isDemo, slotName } from "./slot.js"
 import { localStore, sessionStore } from "./local.js"
 
 // An optional account, only to keep a copy of your trips online (D21). The
@@ -13,8 +13,12 @@ import { localStore, sessionStore } from "./local.js"
 
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 
-/** False until the server is set up (docs/SUPABASE.md); the account parts stay hidden. */
-export const accountsOn = Boolean(KEY)
+/**
+ * False until the server is set up (docs/SUPABASE.md); the account parts stay
+ * hidden. Always false in the demo (D46): signing in there would back up
+ * John's made-up trips as the visitor's own.
+ */
+export const accountsOn = Boolean(KEY) && !isDemo()
 
 // Kept per device slot, as the lock and the key are: a test slot never
 // starts out signed in to the real device's account.
