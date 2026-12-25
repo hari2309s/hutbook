@@ -15,6 +15,7 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 | 27 Ticket | "Open the original PDF" link | Not checked for PDFs yet |
 | 03 Day | Two ideas side by side to pick one ("Dinner, two ideas") | Not built (votes) |
 | 07 Here | Position age ("Position is 2 minutes old"), forecast age, "Tell Clara you're OK" | Position time and accuracy only. Forecasts are built for a day's stops (`\weather`, D42), but not shown on Here yet |
+| 38 to 43, dark | Where am I, the climb, the hut and the hut book in true black | The usual warm dark theme, as every other screen (D43). True black is only for stretch mode |
 | 57 \ commands | One line with a time and words; plain words stay a note | The same, with Note, Stay and Travel under plain words, because this line is now the only way to add a stay or travel. Place turns it into `\place` |
 | 59 Place found | Opening hours | Not shown: no source gives them yet |
 | 60, 61 Weather | Chance of rain at every stop | Only where MET Norway gives one, in the Nordic area. Elsewhere the rain MET expects, in mm, with the bar full at 4 mm an hour |
