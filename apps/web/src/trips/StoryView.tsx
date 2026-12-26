@@ -30,7 +30,7 @@ import { changePlan, createTrip, useDoc, usePlan } from "../sync/trips.js"
 import { formatDay, formatDayNumber, formatMidDay, formatWeekday } from "./format.js"
 import { listWords } from "./money.js"
 import { Headline } from "../Headline.js"
-import { BUTTON, BUTTON_SECONDARY } from "../ui/classes.js"
+import { BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, INPUT } from "../ui/classes.js"
 import { useLyingDown } from "../lyingDown.js"
 import { Overview } from "../maps/Overview.js"
 import { tripPoints, tripStops } from "./points.js"
@@ -307,9 +307,9 @@ function LineEditor({ day, plan, me, onSave }: { day: string; plan: PlanDoc; me:
         onSave(text, outOfBook)
       }}
     >
-      <label className="field">
-        <span className="field-label">Your line for {formatDay(day)}</span>
-        <input className="input" value={text} placeholder="Dinner by the river, in the rain" onChange={(e) => setText(e.target.value)} autoFocus enterKeyHint="done" maxLength={140} />
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>Your line for {formatDay(day)}</span>
+        <input className={INPUT} value={text} placeholder="Dinner by the river, in the rain" onChange={(e) => setText(e.target.value)} autoFocus enterKeyHint="done" maxLength={140} />
       </label>
       <label className="flex min-h-touch w-full cursor-pointer items-center gap-3">
         <input type="checkbox" className="h-[22px] w-[22px] flex-none accent-action" checked={outOfBook} onChange={(e) => setOutOfBook(e.target.checked)} />

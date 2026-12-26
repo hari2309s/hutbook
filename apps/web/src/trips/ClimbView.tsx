@@ -13,7 +13,7 @@ import type { Device } from "../sync/device.js"
 import { useDoc, usePlan } from "../sync/trips.js"
 import { dayWhen, formatDay, kmWords } from "./format.js"
 import { deviceWord } from "../deviceWord.js"
-import { BUTTON, BUTTON_SECONDARY, STACK, TEXT_BUTTON_WIDE } from "../ui/classes.js"
+import { BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, INPUT, STACK, TEXT_BUTTON_WIDE } from "../ui/classes.js"
 
 // Design 41: the day's climb, from a GPX track someone loaded and heights
 // read once while online (Terrain Tiles). The line is drawn through the real
@@ -530,10 +530,10 @@ function NoteForm({
         onKeep(editing)
       }}
     >
-      <label className="field">
-        <span className="field-label">How far along, in km (0 to {kmWords(total).replace(" km", "")})</span>
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>How far along, in km (0 to {kmWords(total).replace(" km", "")})</span>
         <input
-          className="input"
+          className={INPUT}
           type="number"
           inputMode="decimal"
           min={0}
@@ -543,10 +543,10 @@ function NoteForm({
           onChange={(e) => onChange({ ...editing, atKm: e.target.valueAsNumber })}
         />
       </label>
-      <label className="field">
-        <span className="field-label">Note</span>
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>Note</span>
         <input
-          className="input"
+          className={INPUT}
           value={editing.text}
           maxLength={200}
           placeholder="Cross early, before the snow melts"

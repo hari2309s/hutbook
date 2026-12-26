@@ -1,5 +1,5 @@
 import { words } from "../errorWords.js"
-import { OUTLINE_BUTTON_WIDE, TEXT_BUTTON_LINK } from "../ui/classes.js"
+import { FILE_PICK, OUTLINE_BUTTON_WIDE, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { TripFileError } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useRef, useState } from "react"
@@ -106,7 +106,7 @@ export function OpenTripFile({ device, label = "Open a trip file" }: { device: D
   }
   return (
     <>
-      <label className="file-pick">
+      <label className={FILE_PICK}>
         {label}
         {/* No `accept` filter: iPhones grey out file types they don't know. */}
         <input ref={input} type="file" onChange={(e) => void open(e.target.files?.[0])} />

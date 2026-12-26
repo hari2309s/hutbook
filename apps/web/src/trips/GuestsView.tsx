@@ -18,7 +18,7 @@ import {
 import type { TripHandle } from "../sync/trips.js"
 import { useId, useRef, useState } from "react"
 import { Headline } from "../Headline.js"
-import { BUTTON, BUTTON_SECONDARY, OUTLINE_BUTTON, TEXT_BUTTON_LINK } from "../ui/classes.js"
+import { BUTTON, BUTTON_SECONDARY, INPUT, OUTLINE_BUTTON, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { drawMap } from "../safety/latePage.js"
 import type { Device } from "../sync/device.js"
 import { sendFile, sendText } from "../sync/tripFile.js"
@@ -285,7 +285,7 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
       <h2 className={HEADING}>Paste a reply</h2>
       <textarea
         ref={pasteRef}
-        className="input guests-paste"
+        className={`${INPUT} guests-paste`}
         rows={3}
         aria-label="Paste a reply"
         placeholder="The message a guest sent you"
@@ -313,7 +313,7 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
           })
         }}
       >
-        <input className="input" aria-label="Guest’s name" placeholder="Nora" value={name} onChange={(e) => setName(e.target.value)} />
+        <input className={INPUT} aria-label="Guest’s name" placeholder="Nora" value={name} onChange={(e) => setName(e.target.value)} />
         <button className={OUTLINE_BUTTON} disabled={!name.trim()}>
           Add
         </button>

@@ -6,7 +6,7 @@ import { appear } from "../motion.js"
 import { goTo, navigate } from "../nav.js"
 import { accountsOn } from "../platform/account.js"
 import { canLock, LockError, turnOffLock, turnOnLock, useLock } from "../platform/lock.js"
-import { BUTTON, BUTTON_SECONDARY, OR_LINE, STACK, STACK_TIGHT, TEXT_BUTTON_LINK } from "../ui/classes.js"
+import { BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, FILE_PICK, INPUT, OR_LINE, STACK, STACK_TIGHT, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { Switch } from "../ui/Switch.js"
 import { finishSetup, noteRecoverySaved, useSetup } from "../platform/setup.js"
 import { setDisplayName, type Device } from "../sync/device.js"
@@ -75,7 +75,7 @@ export function Welcome({ device }: { device: Device }) {
         </button>
         {!added && (
           <div className="button-pair">
-            <label className="file-pick">
+            <label className={FILE_PICK}>
               I have an invite
               {/* No `accept` filter: iPhones grey out file types they don't know. */}
               <input ref={input} type="file" onChange={(e) => void open(e.target.files?.[0])} />
@@ -187,9 +187,9 @@ export function NameStep({ device }: { device: Device }) {
         void next()
       }}
     >
-      <label className="field">
-        <span className="field-label">Your name</span>
-        <input className="input" value={draft} autoComplete="nickname" maxLength={60} onChange={(e) => setDraft(e.target.value)} />
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>Your name</span>
+        <input className={INPUT} value={draft} autoComplete="nickname" maxLength={60} onChange={(e) => setDraft(e.target.value)} />
       </label>
       <p className="setup-text quiet">This is all others see. You can change it later.</p>
       <h2 className={`${HEADING} mt-7`}>How the app knows it’s you</h2>
@@ -407,7 +407,7 @@ export function Restore({ device }: { device: Device }) {
       </div>
       <p className="setup-text quiet">Not ready yet in this version. Use a recovery file.</p>
       <div className={STACK}>
-        <label className="file-pick">
+        <label className={FILE_PICK}>
           {busy ? "Opening…" : "My recovery file"}
           <input ref={input} type="file" aria-label="My recovery file" disabled={busy} onChange={(e) => void open(e.target.files?.[0])} />
         </label>

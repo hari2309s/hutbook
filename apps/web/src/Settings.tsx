@@ -1,5 +1,5 @@
 import { words } from "./errorWords.js"
-import { BUTTON, BUTTON_SECONDARY, OUTLINE_BUTTON } from "./ui/classes.js"
+import { BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, INLINE_FORM, INPUT, OUTLINE_BUTTON } from "./ui/classes.js"
 import { APP_NAME, TAGLINE } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useId, useState } from "react"
@@ -388,11 +388,11 @@ export function NameField({ device }: { device: Device }) {
 
   return (
     <>
-      <form className="inline-form" onSubmit={save}>
-        <label className="field">
-          <span className="field-label">Your name</span>
+      <form className={INLINE_FORM} onSubmit={save}>
+        <label className={FIELD}>
+          <span className={FIELD_LABEL}>Your name</span>
           <input
-            className="input"
+            className={INPUT}
             value={draft}
             autoComplete="nickname"
             aria-describedby={status === "failed" ? failedId : undefined}

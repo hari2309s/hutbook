@@ -1,5 +1,5 @@
 import { words } from "../errorWords.js"
-import { BUTTON, BUTTON_SECONDARY, STACK, STACK_TIGHT, TEXT_BUTTON_LINK, TEXT_BUTTON_UNDERLINED } from "../ui/classes.js"
+import { BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, INPUT, STACK, STACK_TIGHT, TEXT_BUTTON_LINK, TEXT_BUTTON_UNDERLINED } from "../ui/classes.js"
 import {
   addCost,
   canChangeCurrency,
@@ -365,10 +365,10 @@ function CurrencyPick({ plan, onPick }: { plan: PlanDoc; onPick: (code: string) 
   const current = tripCurrency(plan)
   const list = choices.some((c) => c.code === current) ? choices : [{ code: current, name: current }, ...choices]
   return (
-    <label className="field spaced-top">
-      <span className="field-label">Costs on this trip are in</span>
+    <label className={`${FIELD} spaced-top`}>
+      <span className={FIELD_LABEL}>Costs on this trip are in</span>
       <span className="relative block">
-        <select className="input cursor-pointer appearance-none pr-10 [font-family:inherit]" value={current} onChange={(e) => onPick(e.target.value)}>
+        <select className={`${INPUT} cursor-pointer appearance-none [font-family:inherit]`} value={current} onChange={(e) => onPick(e.target.value)}>
           {list.map((c) => (
             <option key={c.code} value={c.code}>
               {c.name}
@@ -495,11 +495,11 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
           The old line stays. Saving adds a correction that undoes it, then this as a new line.
         </p>
       )}
-      <label className="field">
-        <span className="field-label">What for</span>
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>What for</span>
         <input
           ref={whatRef}
-          className="input"
+          className={INPUT}
           value={what}
           placeholder="Dinner in Ljubljana"
           aria-invalid={wrongHere("what") || undefined}
@@ -508,11 +508,11 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
           enterKeyHint="next"
         />
       </label>
-      <label className="field">
-        <span className="field-label">How much, in {currencyWords(currency)}</span>
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>How much, in {currencyWords(currency)}</span>
         <input
           ref={amountRef}
-          className="input cost-amount"
+          className={`${INPUT} cost-amount`}
           value={typed}
           inputMode="decimal"
           placeholder="0"
@@ -524,7 +524,7 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
       </label>
 
       <fieldset className="mt-3 mb-0 mx-0 p-0 border-0">
-        <legend className="field-label p-0">Who paid?</legend>
+        <legend className={`${FIELD_LABEL} p-0`}>Who paid?</legend>
         <div className="pick-row grid grid-cols-[repeat(auto-fit,minmax(96px,1fr))] gap-2 mt-px">
           {people.map((p) => (
             <button key={p} type="button" aria-pressed={paidBy === p} onClick={() => setPaidBy(p)}>
@@ -535,7 +535,7 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
       </fieldset>
 
       <fieldset ref={splitRef} className="mt-4.5 mb-0 mx-0 p-0 border-0" aria-describedby={wrongHere("split") ? errorId : undefined}>
-        <legend className="field-label p-0">Split between</legend>
+        <legend className={`${FIELD_LABEL} p-0`}>Split between</legend>
         <div className="kinds-list">
           {people.map((p) => (
             <button key={p} type="button" role="checkbox" aria-checked={split.includes(p)} aria-invalid={wrongHere("split") || undefined} className="tick-row short" onClick={() => toggle(p)}>

@@ -1,5 +1,5 @@
 import { words } from "../errorWords.js"
-import { BUTTON, BUTTON_SECONDARY, STACK, TEXT_BUTTON_LINK, TEXT_BUTTON_WIDE } from "../ui/classes.js"
+import { BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, INPUT, STACK, TEXT_BUTTON_LINK, TEXT_BUTTON_WIDE } from "../ui/classes.js"
 import { tripDays, type PlanDoc } from "@hutbook/core"
 import { Headline } from "../Headline.js"
 import { AnimatePresence, motion } from "motion/react"
@@ -92,17 +92,17 @@ function Setup({ device, tripId, plan, setup, onDone, onCancel }: { device: Devi
       <Headline text="Tell someone|you’re OK" />
       <h2 className="m-0 text-ink text-24 font-normal leading-page wrap-anywhere">Who should hear from you?</h2>
       <p className="text-muted text-16 leading-[1.4]">Your check-ins go to them from your own message app.</p>
-      <label className="field">
-        <span className="field-label">Their name</span>
-        <input className="input" value={name} maxLength={60} aria-invalid={error && errorFor === "name" ? true : undefined} aria-describedby={error && errorFor === "name" ? errorId : undefined} onChange={(e) => setName(e.target.value)} />
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>Their name</span>
+        <input className={INPUT} value={name} maxLength={60} aria-invalid={error && errorFor === "name" ? true : undefined} aria-describedby={error && errorFor === "name" ? errorId : undefined} onChange={(e) => setName(e.target.value)} />
       </label>
-      <label className="field">
-        <span className="field-label">Their phone number</span>
-        <input className="input" type="tel" value={number} maxLength={30} placeholder="+49 30 1234 567" onChange={(e) => setNumber(e.target.value)} />
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>Their phone number</span>
+        <input className={INPUT} type="tel" value={number} maxLength={30} placeholder="+49 30 1234 567" onChange={(e) => setNumber(e.target.value)} />
       </label>
-      <label className="field">
-        <span className="field-label">When you plan to be back</span>
-        <input className="input" type="datetime-local" value={back} aria-invalid={error && errorFor === "back" ? true : undefined} aria-describedby={error && errorFor === "back" ? errorId : undefined} onChange={(e) => setBack(e.target.value)} />
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>When you plan to be back</span>
+        <input className={INPUT} type="datetime-local" value={back} aria-invalid={error && errorFor === "back" ? true : undefined} aria-describedby={error && errorFor === "back" ? errorId : undefined} onChange={(e) => setBack(e.target.value)} />
       </label>
       <p className="mt-3.5 text-muted text-15 leading-page">Kept on this {deviceWord()} only. The app doesn’t tell them this time, and doesn’t alert anyone if you’re late.</p>
       {error && (
@@ -265,9 +265,9 @@ function CheckIn({ device, tripId, plan, setup, onEdit }: { device: Device; trip
       </div>
       <AnimatePresence initial={false}>
         {back === "other" && (
-          <motion.label className="field" {...expand} style={{ overflow: "hidden" }}>
-            <span className="field-label">Back by</span>
-            <input className="input" type="datetime-local" value={other} onChange={(e) => setOther(e.target.value)} />
+          <motion.label className={FIELD} {...expand} style={{ overflow: "hidden" }}>
+            <span className={FIELD_LABEL}>Back by</span>
+            <input className={INPUT} type="datetime-local" value={other} onChange={(e) => setOther(e.target.value)} />
           </motion.label>
         )}
       </AnimatePresence>

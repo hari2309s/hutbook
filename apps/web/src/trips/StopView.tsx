@@ -19,7 +19,7 @@ import {
 import type { TripHandle } from "../sync/trips.js"
 import { useMemo, useState } from "react"
 import { Headline } from "../Headline.js"
-import { BUTTON, BUTTON_SECONDARY, OUTLINE_BUTTON } from "../ui/classes.js"
+import { BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, FILE_PICK, INPUT, OUTLINE_BUTTON } from "../ui/classes.js"
 import { tripHref, navigate } from "../nav.js"
 import { PlaceInput } from "../places/PlaceInput.js"
 import type { Device } from "../sync/device.js"
@@ -142,13 +142,13 @@ function StopForm({
     >
       <TripTabletMap plan={plan} />
       <Headline text="Change|this stop" />
-      <label className="field">
-        <span className="field-label">What</span>
-        <input className="input" value={text} onChange={(e) => setText(e.target.value)} />
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>What</span>
+        <input className={INPUT} value={text} onChange={(e) => setText(e.target.value)} />
       </label>
 
-      <div className="field">
-        <span className="field-label" id="stop-day">
+      <div className={FIELD}>
+        <span className={FIELD_LABEL} id="stop-day">
           Day
         </span>
         <div className="flex gap-2 overflow-x-auto pb-0.5" role="group" aria-labelledby="stop-day">
@@ -185,13 +185,13 @@ function StopForm({
       </div>
 
       <div className="grid grid-cols-[1fr_1fr] gap-3">
-        <label className="field">
-          <span className="field-label">From</span>
-          <input className="input" type="time" value={from} onChange={(e) => setFrom(e.target.value)} />
+        <label className={FIELD}>
+          <span className={FIELD_LABEL}>From</span>
+          <input className={INPUT} type="time" value={from} onChange={(e) => setFrom(e.target.value)} />
         </label>
-        <label className="field">
-          <span className="field-label">To</span>
-          <input className="input" type="time" value={to} onChange={(e) => setTo(e.target.value)} />
+        <label className={FIELD}>
+          <span className={FIELD_LABEL}>To</span>
+          <input className={INPUT} type="time" value={to} onChange={(e) => setTo(e.target.value)} />
         </label>
       </div>
 
@@ -211,15 +211,15 @@ function StopForm({
       />
       {item.place && !place && where === "" && <p className="hint">Saving takes this stop off the map.</p>}
 
-      <label className="field">
-        <span className="field-label">Note for everyone</span>
-        <input className="input" value={note} onChange={(e) => setNote(e.target.value)} />
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>Note for everyone</span>
+        <input className={INPUT} value={note} onChange={(e) => setNote(e.target.value)} />
       </label>
       {last && <p className="hint stop-last">{last}</p>}
 
       {/* Design 13: two or more ideas for this time, to pick one. */}
-      <div className="field stop-ideas">
-        <span className="field-label">Ideas to pick from</span>
+      <div className={`${FIELD} stop-ideas`}>
+        <span className={FIELD_LABEL}>Ideas to pick from</span>
         {ideas.map((o) => (
           <div key={o.id} className="stop-idea flex items-center justify-between gap-[10px] min-h-touch border-b border-line-soft text-16">
             <span>
@@ -231,7 +231,7 @@ function StopForm({
           </div>
         ))}
         <div className="stop-idea-add">
-          <input className="input" aria-label="Another idea" placeholder={ideas.length ? "Another idea" : "Fish by the harbour"} value={idea} onChange={(e) => setIdea(e.target.value)} />
+          <input className={INPUT} aria-label="Another idea" placeholder={ideas.length ? "Another idea" : "Fish by the harbour"} value={idea} onChange={(e) => setIdea(e.target.value)} />
           <button
             type="button"
             className={OUTLINE_BUTTON}
@@ -251,7 +251,7 @@ function StopForm({
         {ideas.length === 1 && <p className="hint">Add one more, and everyone can pick on the day.</p>}
       </div>
 
-      <label className="file-pick outline">
+      <label className={`${FILE_PICK} outline`}>
         {file === "saving" ? `Saving the file on this ${deviceWord()}…` : itemFiles(item).length ? "Add another ticket or photo" : "Save a ticket or photo"}
         <input
           type="file"

@@ -1,5 +1,5 @@
 import { words } from "../errorWords.js"
-import { BUTTON, STACK } from "../ui/classes.js"
+import { BUTTON, FIELD, FIELD_LABEL, INPUT, STACK } from "../ui/classes.js"
 import { companions, dayLegs, isRemoved, tripPeople, placedStops, setDriveLeg, type Leg, type PlanDoc } from "@hutbook/core"
 import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
@@ -159,9 +159,9 @@ function LegEditor({
           ))}
         </div>
       </fieldset>
-      <label className="field">
-        <span className="field-label">A note, if you like</span>
-        <input className="input" value={note} placeholder="Lunch while it charges" maxLength={80} onChange={(e) => setNote(e.target.value)} />
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>A note, if you like</span>
+        <input className={INPUT} value={note} placeholder="Lunch while it charges" maxLength={80} onChange={(e) => setNote(e.target.value)} />
       </label>
       <button className={BUTTON}>Keep</button>
     </motion.form>

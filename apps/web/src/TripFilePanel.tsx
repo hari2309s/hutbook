@@ -1,5 +1,5 @@
 import { words } from "./errorWords.js"
-import { BUTTON, STACK } from "./ui/classes.js"
+import { BUTTON, FILE_PICK, STACK } from "./ui/classes.js"
 import { TripFileError } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useRef, useState } from "react"
@@ -56,7 +56,7 @@ export function TripFilePanel() {
         <button className={BUTTON} onClick={() => void send()}>
           Save or share trip file
         </button>
-        <label className="file-pick">
+        <label className={FILE_PICK}>
           Open a trip file
           {/* No `accept` filter: iPhones grey out file types they don't know. */}
           <input ref={input} type="file" onChange={(e) => void open(e.target.files?.[0])} />

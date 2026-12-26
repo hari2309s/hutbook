@@ -9,7 +9,7 @@ import { changePhotoBook, usePhotoBook, usePhotoUrl } from "../platform/photoSto
 import type { Device } from "../sync/device.js"
 import { useDoc, usePlan } from "../sync/trips.js"
 import { formatDayNumber, formatMidDay, formatWeekday } from "../trips/format.js"
-import { BUTTON, OUTLINE_BUTTON } from "../ui/classes.js"
+import { BUTTON, FIELD, FIELD_LABEL, INPUT, OUTLINE_BUTTON } from "../ui/classes.js"
 import { bookOrder, numberWord, personName, useHikeDays } from "./photoParts.js"
 
 // Designs 82, 82b and 82c (D51): one photo of this phone's book (D52). Its
@@ -116,10 +116,10 @@ function Photo({ device, tripId, plan, book, photo }: { device: Device; tripId: 
               </motion.div>
             ) : (
               <motion.div key="in" {...appear}>
-                <label className="field">
-                  <span className="field-label">Caption</span>
+                <label className={FIELD}>
+                  <span className={FIELD_LABEL}>Caption</span>
                   <input
-                    className="input"
+                    className={INPUT}
                     value={caption}
                     placeholder="A few words for the book"
                     maxLength={120}

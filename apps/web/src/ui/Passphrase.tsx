@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { BUTTON, STACK } from "./classes.js"
+import { BUTTON, FIELD, FIELD_LABEL, INPUT, STACK } from "./classes.js"
 
 // Passphrase fields for locked recovery files and the online copy (D40).
 // Hidden as typed, with a choice to show it, in the monospace font codes use,
@@ -23,13 +23,13 @@ export function NewPassphrase({
   const kind = shown ? "text" : "password"
   return (
     <div className="passphrase">
-      <label className="field">
-        <span className="field-label">Passphrase</span>
-        <input className={`input${shown ? " typed-code" : ""}`} type={kind} autoComplete="new-password" autoCapitalize="none" spellCheck={false} value={first} disabled={disabled} onChange={(e) => onFirst(e.target.value)} />
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>Passphrase</span>
+        <input className={`${INPUT}${shown ? " typed-code" : ""}`} type={kind} autoComplete="new-password" autoCapitalize="none" spellCheck={false} value={first} disabled={disabled} onChange={(e) => onFirst(e.target.value)} />
       </label>
-      <label className="field spaced-top">
-        <span className="field-label">Type it again</span>
-        <input className={`input${shown ? " typed-code" : ""}`} type={kind} autoComplete="new-password" autoCapitalize="none" spellCheck={false} value={again} disabled={disabled} onChange={(e) => onAgain(e.target.value)} />
+      <label className={`${FIELD} spaced-top`}>
+        <span className={FIELD_LABEL}>Type it again</span>
+        <input className={`${INPUT}${shown ? " typed-code" : ""}`} type={kind} autoComplete="new-password" autoCapitalize="none" spellCheck={false} value={again} disabled={disabled} onChange={(e) => onAgain(e.target.value)} />
       </label>
       <label className="passphrase-show">
         <input type="checkbox" checked={shown} onChange={(e) => setShown(e.target.checked)} />
@@ -51,10 +51,10 @@ export function AskPassphrase({ busy, onOpen, cta = "Open" }: { busy?: boolean; 
         if (value) onOpen(value)
       }}
     >
-      <label className="field">
-        <span className="field-label">Passphrase</span>
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>Passphrase</span>
         <input
-          className={`input${shown ? " typed-code" : ""}`}
+          className={`${INPUT}${shown ? " typed-code" : ""}`}
           type={shown ? "text" : "password"}
           autoComplete="current-password"
           autoCapitalize="none"

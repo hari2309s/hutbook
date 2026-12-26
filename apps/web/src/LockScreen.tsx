@@ -1,5 +1,5 @@
 import { APP_NAME } from "@hutbook/core"
-import { BUTTON, BUTTON_SECONDARY, STACK, TEXT_BUTTON_WIDE } from "./ui/classes.js"
+import { BUTTON, BUTTON_SECONDARY, FILE_PICK, STACK, TEXT_BUTTON_WIDE } from "./ui/classes.js"
 import { motion } from "motion/react"
 import { useState } from "react"
 import { Headline } from "./Headline.js"
@@ -65,7 +65,7 @@ export function LockScreen({ slot, device }: { slot: string | undefined; device?
       {showing === "stuck" ? (
         <>
           <p className="text-16 leading-[1.4]">Open your recovery file. It holds this {deviceWord()}’s key, so it proves it’s you. The lock turns off, and nothing else changes.</p>
-          <label className="file-pick mt-5">
+          <label className={`${FILE_PICK} mt-5`}>
             {busy ? "Checking…" : "My recovery file"}
             {/* No `accept` filter: iPhones grey out file types they don't know. */}
             <input type="file" aria-label="My recovery file" disabled={busy} onChange={(e) => {

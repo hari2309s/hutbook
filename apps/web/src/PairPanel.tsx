@@ -1,5 +1,5 @@
 import { APP_NAME } from "@hutbook/core"
-import { BUTTON, BUTTON_SECONDARY, OUTLINE_BUTTON, STACK, TEXT_BUTTON_LINK, TEXT_BUTTON_WIDE } from "./ui/classes.js"
+import { BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, OUTLINE_BUTTON, STACK, TEXTAREA, TEXT_BUTTON_LINK, TEXT_BUTTON_WIDE } from "./ui/classes.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useRef, useState } from "react"
 import { appear, expand, quick, settle } from "./motion.js"
@@ -408,9 +408,9 @@ function CopyFallback({ label, code }: { label: string; code: string }) {
   const [copied, setCopied] = useState<string>()
   return (
     <Fallback summary="Can't scan? Copy the code">
-      <label className="field mt-1">
-        <span className="field-label">{label}</span>
-        <textarea className="textarea" rows={3} readOnly value={code} onFocus={(e) => e.currentTarget.select()} />
+      <label className={`${FIELD} mt-1`}>
+        <span className={FIELD_LABEL}>{label}</span>
+        <textarea className={TEXTAREA} rows={3} readOnly value={code} onFocus={(e) => e.currentTarget.select()} />
       </label>
       <div className="mt-2 flex items-center gap-3 text-15">
         <button
@@ -436,9 +436,9 @@ function PasteFallback(props: { label: string; button: string; onCode: (code: st
   const [text, setText] = useState("")
   return (
     <Fallback summary="Can't scan? Paste the code">
-      <label className="field mt-1">
-        <span className="field-label">{props.label}</span>
-        <textarea className="textarea" rows={3} value={text} onChange={(e) => setText(e.target.value)} />
+      <label className={`${FIELD} mt-1`}>
+        <span className={FIELD_LABEL}>{props.label}</span>
+        <textarea className={TEXTAREA} rows={3} value={text} onChange={(e) => setText(e.target.value)} />
       </label>
       <button className={`${OUTLINE_BUTTON} mt-2`} onClick={() => props.onCode(text)}>
         {props.button}

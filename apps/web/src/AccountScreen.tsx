@@ -23,7 +23,7 @@ import {
 import { useNetwork } from "./platform/network.js"
 import { isDemo } from "./platform/slot.js"
 import { finishSetup, useSetup } from "./platform/setup.js"
-import { BUTTON, BUTTON_SECONDARY, OR_LINE, STACK, TEXT_BUTTON_LINK } from "./ui/classes.js"
+import { BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, INPUT, OR_LINE, STACK, TEXT_BUTTON_LINK } from "./ui/classes.js"
 import type { Device } from "./sync/device.js"
 import { makeRecoveryFile, needsPassphrase, restoreFromFile } from "./sync/recovery.js"
 import { passphraseProblem } from "./sync/passphraseRules.js"
@@ -81,11 +81,11 @@ function NewPasswordFields({
   const colour = strength.level === "weak" ? "bg-red" : strength.level === "fair" ? "bg-figure" : "bg-ink"
   // Said only once the second box is as long as the first, or already differs.
   const tell = again.length > 0 && (again.length >= password.length || !password.startsWith(again))
-  const input = `input${shown ? " typed-code" : ""}`
+  const input = `${INPUT}${shown ? " typed-code" : ""}`
   return (
     <>
-      <label className="field spaced-top">
-        <span className="field-label">{label}</span>
+      <label className={`${FIELD} spaced-top`}>
+        <span className={FIELD_LABEL}>{label}</span>
         <input
           ref={inputRef}
           className={input}
@@ -107,8 +107,8 @@ function NewPasswordFields({
       <p id={strengthId} className={`mt-1.5 mb-0 text-14 leading-[1.35] ${strength.level === "weak" ? "text-red" : "text-muted"}`} aria-live="polite">
         {strength.words}
       </p>
-      <label className="field spaced-top">
-        <span className="field-label">Type it again</span>
+      <label className={`${FIELD} spaced-top`}>
+        <span className={FIELD_LABEL}>Type it again</span>
         <input className={input} type={shown ? "text" : "password"} autoComplete="new-password" autoCapitalize="none" spellCheck={false} value={again} onChange={(e) => onAgain(e.target.value)} />
       </label>
       <p className={`mt-1.5 mb-0 min-h-[19px] text-14 leading-[1.35] ${tell && again !== password ? "text-red" : "text-muted"}`} aria-live="polite">
@@ -297,9 +297,9 @@ function SignInForm({ startMode }: { startMode: AccountMode }) {
       </p>
 
       <form onSubmit={submit} noValidate>
-        <label className="field">
-          <span className="field-label">Email</span>
-          <input ref={emailRef} className="input" type="email" autoComplete="email" inputMode="email" value={email} {...tie("email")} onChange={(e) => setEmail(e.target.value)} />
+        <label className={FIELD}>
+          <span className={FIELD_LABEL}>Email</span>
+          <input ref={emailRef} className={INPUT} type="email" autoComplete="email" inputMode="email" value={email} {...tie("email")} onChange={(e) => setEmail(e.target.value)} />
         </label>
         {mode === "signup" ? (
           <NewPasswordFields
@@ -314,9 +314,9 @@ function SignInForm({ startMode }: { startMode: AccountMode }) {
             errorId={errorId}
           />
         ) : (
-          <label className="field spaced-top">
-            <span className="field-label">Password</span>
-            <input ref={passwordRef} className="input" type="password" {...tie("password")} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <label className={`${FIELD} spaced-top`}>
+            <span className={FIELD_LABEL}>Password</span>
+            <input ref={passwordRef} className={INPUT} type="password" {...tie("password")} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
           </label>
         )}
         <div className={STACK}>

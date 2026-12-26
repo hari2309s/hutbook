@@ -1,5 +1,5 @@
 import { TRIP_KINDS, type Place, type TripKind } from "@hutbook/core"
-import { BUTTON, STACK } from "../ui/classes.js"
+import { BUTTON, FIELD, FIELD_LABEL, INPUT, STACK } from "../ui/classes.js"
 import { useEffect, useMemo, useState } from "react"
 import { goToTrip } from "../nav.js"
 import { clearPlanned, plannedDates } from "./plannedDates.js"
@@ -39,10 +39,10 @@ export const emptyFields: TripFields = { name: "", place: "", start: "", end: ""
 /** The trip's own name. Empty means "use the place". */
 export function NameField({ f, set }: { f: TripFields; set: (f: TripFields) => void }) {
   return (
-    <label className="field">
-      <span className="field-label">Trip name</span>
+    <label className={FIELD}>
+      <span className={FIELD_LABEL}>Trip name</span>
       <input
-        className="input"
+        className={INPUT}
         value={f.name}
         maxLength={80}
         placeholder={f.place.trim().split(",")[0] || "Summer in the Alps"}
@@ -128,13 +128,13 @@ export function DateFields({ f, set, taken = [] }: { f: TripFields; set: (f: Tri
   const next = f.start ? taken.filter((t) => t.start > f.start).sort((a, b) => (a.start < b.start ? -1 : 1))[0] : undefined
   const problem = datesProblem(f, taken)
   return (
-    <div className="field in-[.new-trip]:mt-[13px]" role="group" aria-labelledby="when-label">
-      <span className="field-label" id="when-label">
+    <div className={`${FIELD} in-[.new-trip]:mt-[13px]`} role="group" aria-labelledby="when-label">
+      <span className={FIELD_LABEL} id="when-label">
         When
       </span>
       <div className="date-pair grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
         <input
-          className="input"
+          className={INPUT}
           type="date"
           aria-label="First day"
           value={f.start}
@@ -146,7 +146,7 @@ export function DateFields({ f, set, taken = [] }: { f: TripFields; set: (f: Tri
           to
         </span>
         <input
-          className="input"
+          className={INPUT}
           type="date"
           aria-label="Last day"
           value={f.end}

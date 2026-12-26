@@ -1,5 +1,5 @@
 import { words } from "../errorWords.js"
-import { BUTTON, BUTTON_SECONDARY, STACK, TEXT_BUTTON_WIDE } from "../ui/classes.js"
+import { BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, INPUT, STACK, TEXT_BUTTON_WIDE } from "../ui/classes.js"
 import { bookPages, HUT_FIELDS, hutDetails, hutLastChecked, setHutDetail, straightKm, type HutField, type PlanDoc, type PlanItem } from "@hutbook/core"
 import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
@@ -178,9 +178,9 @@ function HutEditor({ details, onKeep, onCancel }: { details: ReturnType<typeof h
       }}
     >
       {HUT_FIELDS.map((f, n) => (
-        <label key={f} className="field">
-          <span className="field-label">{LABELS[f]}</span>
-          <input className="input" value={texts[f]} placeholder={EXAMPLES[f]} maxLength={120} autoFocus={n === 0} onChange={(e) => setTexts({ ...texts, [f]: e.target.value })} />
+        <label key={f} className={FIELD}>
+          <span className={FIELD_LABEL}>{LABELS[f]}</span>
+          <input className={INPUT} value={texts[f]} placeholder={EXAMPLES[f]} maxLength={120} autoFocus={n === 0} onChange={(e) => setTexts({ ...texts, [f]: e.target.value })} />
         </label>
       ))}
       <p className="hint">Only what changed is kept, with your name and today’s date.</p>

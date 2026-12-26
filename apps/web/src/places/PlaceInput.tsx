@@ -3,6 +3,7 @@ import type { Place } from "@hutbook/core"
 import { searchOnline, searchTowns, warmTowns, type PlaceHit } from "./search.js"
 import { AnimatePresence, motion } from "motion/react"
 import { quick } from "../motion.js"
+import { FIELD, FIELD_LABEL, INPUT } from "../ui/classes.js"
 
 // A text field that suggests places as you type. The text stays exactly as
 // typed unless a suggestion is picked. Towns come from the phone; other
@@ -129,11 +130,11 @@ export function PlaceInput({
         }, 150)
       }}
     >
-      <label className="field">
-        <span className="field-label">{label}</span>
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>{label}</span>
         <input
           id={id}
-          className="input"
+          className={INPUT}
           value={value}
           autoComplete="off"
           role="combobox"

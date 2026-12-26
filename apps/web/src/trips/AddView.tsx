@@ -1,5 +1,5 @@
 import { addPlanItem, itemsOn, straightKm, tripDays, type Place, type PlanDoc } from "@hutbook/core"
-import { BUTTON, BUTTON_SECONDARY } from "../ui/classes.js"
+import { BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, INPUT } from "../ui/classes.js"
 import type { TripHandle } from "../sync/trips.js"
 import { useEffect, useState } from "react"
 import { Headline } from "../Headline.js"
@@ -115,9 +115,9 @@ function AddBody({ device, tripId, from, handle }: { device: Device; tripId: str
     >
       <TripTabletMap plan={plan} />
       <Headline text="Add|to the trip" />
-      <label className="field">
-        <span className="field-label">Write it any way you like</span>
-        <textarea className="input add-words" rows={2} value={text} autoFocus onChange={(e) => setText(e.target.value)} placeholder="Castle on Thursday morning, then a swim" />
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>Write it any way you like</span>
+        <textarea className={`${INPUT} add-words`} rows={2} value={text} autoFocus onChange={(e) => setText(e.target.value)} placeholder="Castle on Thursday morning, then a swim" />
       </label>
 
       {text.trim() && (

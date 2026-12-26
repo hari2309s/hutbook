@@ -437,23 +437,22 @@
 
 /* ---------------------------------------------------------------- forms */
 
-.field {
+/* Fields are utilities from src/ui/classes.ts (FIELD, INPUT and the rest),
+   with their old class names kept as markers. These three rules are only
+   for the emergency card, which keeps its look exactly (rule 4). */
+
+:where(.card) .field {
   display: block;
 }
 
-.field-label {
+:where(.card) .field-label {
   display: block;
   margin-bottom: 3px;
   color: var(--muted);
   font-size: 14px;
 }
 
-.field + .field {
-  margin-top: 12px;
-}
-
-.input,
-.textarea {
+:where(.card) .input {
   width: 100%;
   min-height: 50px;
   padding: var(--nudge) 14px 0;
@@ -464,24 +463,15 @@
   font-size: 18px;
 }
 
-.textarea {
-  padding: 10px 14px;
-  font-family: var(--mono);
-  font-size: 15px;
-  word-break: break-all;
-  resize: vertical;
-}
-
-.input:focus,
-.textarea:focus {
+:where(.card) .input:focus {
   outline: 2px solid var(--ink);
   outline-offset: -1px;
 }
 
-.inline-form {
-  display: flex;
-  gap: 8px;
-  align-items: flex-end;
+/* Two fields one after the other. A sibling has no fair utility, and the
+   screens' own rules below change this space. */
+.field + .field {
+  margin-top: 12px;
 }
 
 .inline-form .field {
@@ -509,34 +499,6 @@
   font-size: 17px;
   font-weight: 400;
   cursor: pointer;
-}
-
-.file-pick {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 54px;
-  padding-top: var(--nudge);
-  border: 1px solid var(--field-edge);
-  border-radius: var(--radius);
-  color: var(--ink);
-  font-size: 17px;
-  font-weight: 400;
-  cursor: pointer;
-}
-
-.file-pick input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.file-pick:focus-within {
-  outline: 3px solid var(--muted);
-  outline-offset: 2px;
 }
 
 /* ---------------------------------------------------------------- list rows */
@@ -2633,9 +2595,9 @@
   text-align: center;
 }
 
-/* A secondary button in a pair stays its own height, 48 px, as when its own
-   rule outweighed this one. :where() keeps the weight it had. */
-.button-pair > :where(:not(.button.secondary)) {
+/* A secondary button or a file button in a pair stays its own height, 48 px,
+   as when its own rule outweighed this one. :where() keeps the weight it had. */
+.button-pair > :where(:not(.button.secondary, .file-pick)) {
   min-height: 56px;
 }
 
@@ -2703,11 +2665,6 @@
    beats a utility only from here. */
 .app:has(.search) .headline {
   font-size: 45px;
-}
-
-.file-pick {
-  min-height: 48px;
-  font-size: 16px;
 }
 
 /* ---------------------------------------------------------------- plan a trip (design 11) */

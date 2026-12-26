@@ -1,5 +1,5 @@
 import { words } from "../errorWords.js"
-import { BUTTON, STACK } from "../ui/classes.js"
+import { BUTTON, FIELD, FIELD_LABEL, INPUT, STACK } from "../ui/classes.js"
 import { addPlanItem, itemsOn, tripPeople, moveToSlot, setVote, tripDays, type PlanChange, type PlanDoc, type PlanItem } from "@hutbook/core"
 import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
@@ -97,9 +97,9 @@ function Ideas({ device, tripId, plan, handle }: { device: Device; tripId: strin
       </ul>
 
       <form onSubmit={add} className="ideas-add mt-4.5">
-        <label className="field">
-          <span className="field-label">Add your own idea</span>
-          <input className="input" value={text} placeholder="A place, a meal, anything" onChange={(e) => setText(e.target.value)} enterKeyHint="done" />
+        <label className={FIELD}>
+          <span className={FIELD_LABEL}>Add your own idea</span>
+          <input className={INPUT} value={text} placeholder="A place, a meal, anything" onChange={(e) => setText(e.target.value)} enterKeyHint="done" />
         </label>
       </form>
       <p className="mt-3 text-muted text-15 leading-page">Works offline. Everyone’s choices are joined when you next sync, so nobody’s vote is lost.</p>

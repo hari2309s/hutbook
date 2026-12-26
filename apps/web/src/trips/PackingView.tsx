@@ -1,5 +1,5 @@
 import { words } from "../errorWords.js"
-import { BUTTON, OUTLINE_BUTTON, STACK, TEXT_BUTTON_LINK } from "../ui/classes.js"
+import { BUTTON, FIELD, FIELD_LABEL, INPUT, OUTLINE_BUTTON, STACK, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { addCompanion, addPackItem, tripPeople, companions, packItems, setPackArchived, setPacked, type PackItem, type PlanChange, type PlanDoc } from "@hutbook/core"
 import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
@@ -196,13 +196,13 @@ function AddThing({ plan, me, people, onDone, run }: { plan: PlanDoc; me: string
 
   return (
     <motion.form className="packing-add" aria-label="Add something to pack" onSubmit={add} noValidate {...expand} style={{ overflow: "hidden" }}>
-      <label className="field spaced-top">
-        <span className="field-label">What to pack</span>
-        <input id="new-pack-item" className="input" value={text} placeholder="Head torches" onChange={(e) => setText(e.target.value)} autoFocus enterKeyHint="done" />
+      <label className={`${FIELD} spaced-top`}>
+        <span className={FIELD_LABEL}>What to pack</span>
+        <input id="new-pack-item" className={INPUT} value={text} placeholder="Head torches" onChange={(e) => setText(e.target.value)} autoFocus enterKeyHint="done" />
       </label>
-      <label className="field spaced-top">
-        <span className="field-label">A note, if you like</span>
-        <input className="input" value={note} placeholder="Spare batteries too" onChange={(e) => setNote(e.target.value)} />
+      <label className={`${FIELD} spaced-top`}>
+        <span className={FIELD_LABEL}>A note, if you like</span>
+        <input className={INPUT} value={note} placeholder="Spare batteries too" onChange={(e) => setNote(e.target.value)} />
       </label>
       <fieldset className="mt-6 mb-0 mx-0 p-0 border-0">
         <legend className="heading p-0">Who brings it?</legend>
@@ -215,9 +215,9 @@ function AddThing({ plan, me, people, onDone, run }: { plan: PlanDoc; me: string
         </div>
       </fieldset>
       {who === NEW && (
-        <label className="field spaced-top">
-          <span className="field-label">Their name</span>
-          <input className="input" value={newName} placeholder="Lotte" onChange={(e) => setNewName(e.target.value)} />
+        <label className={`${FIELD} spaced-top`}>
+          <span className={FIELD_LABEL}>Their name</span>
+          <input className={INPUT} value={newName} placeholder="Lotte" onChange={(e) => setNewName(e.target.value)} />
           <span className="hint field-hint">Anyone on the trip can tick their things.</span>
         </label>
       )}

@@ -1,5 +1,5 @@
 import { words } from "./errorWords.js"
-import { OUTLINE_BUTTON, TEXT_BUTTON } from "./ui/classes.js"
+import { FIELD, FIELD_LABEL, INLINE_FORM, INPUT, OUTLINE_BUTTON, TEXT_BUTTON } from "./ui/classes.js"
 import type { ListItem } from "@hutbook/core"
 import { AnimatePresence, Reorder, motion, useDragControls } from "motion/react"
 import { useEffect, useRef, useState } from "react"
@@ -128,7 +128,7 @@ function AddForm({ onAdd }: { onAdd: (text: string) => Promise<boolean> }) {
   const [text, setText] = useState("")
   return (
     <form
-      className="inline-form add-form"
+      className={`${INLINE_FORM} add-form`}
       onSubmit={(e) => {
         e.preventDefault()
         const value = text.trim()
@@ -138,9 +138,9 @@ function AddForm({ onAdd }: { onAdd: (text: string) => Promise<boolean> }) {
         void onAdd(value).then((ok) => ok || setText((current) => current || value))
       }}
     >
-      <label className="field">
-        <span className="field-label">New item</span>
-        <input id="new-item" className="input" value={text} onChange={(e) => setText(e.target.value)} enterKeyHint="done" />
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>New item</span>
+        <input id="new-item" className={INPUT} value={text} onChange={(e) => setText(e.target.value)} enterKeyHint="done" />
       </label>
       <button type="submit" className="add-button">
         Add
@@ -223,7 +223,7 @@ function Row(props: {
           <motion.div className="overflow-hidden" {...expand}>
             {editing ? (
               <form
-                className="inline-form flex flex-wrap gap-2 pt-0.5 pr-0 pb-3.5 pl-[38px]"
+                className={`${INLINE_FORM} flex-wrap pt-0.5 pr-0 pb-3.5 pl-[38px]`}
                 onSubmit={(e) => {
                   e.preventDefault()
                   const value = draft.trim()
@@ -231,9 +231,9 @@ function Row(props: {
                   setEditing(false)
                 }}
               >
-                <label className="field">
-                  <span className="field-label">New name for {item.text}</span>
-                  <input className="input" autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} />
+                <label className={FIELD}>
+                  <span className={FIELD_LABEL}>New name for {item.text}</span>
+                  <input className={INPUT} autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} />
                 </label>
                 <button type="submit" className={OUTLINE_BUTTON}>
                   Save

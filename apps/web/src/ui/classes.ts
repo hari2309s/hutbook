@@ -54,6 +54,33 @@ export const STACK = "stack grid gap-3 mt-6"
 /** The same, with no space above. */
 export const STACK_TIGHT = "stack grid gap-3"
 
+// ---------------------------------------------------------------- fields
+//
+// As with buttons, each keeps its old class name as a marker. The space
+// between two fields one after the other stays in styles.css (.field +
+// .field), as do the screens' own rules that change it.
+
+/** A label that holds a field's name and the field itself. */
+export const FIELD = "field block"
+
+/** The field's name, above it. */
+export const FIELD_LABEL = "field-label block mb-[3px] text-muted text-14"
+
+/** A text box. */
+export const INPUT =
+  "input w-full min-h-[50px] pt-nudge px-3.5 pb-0 border border-field-edge rounded bg-page text-ink text-18 focus:outline-2 focus:outline-ink focus:-outline-offset-1"
+
+/** A box for a pasted code: the code font, so I and l differ, and it breaks anywhere. */
+export const TEXTAREA =
+  "textarea w-full min-h-[50px] py-2.5 px-3.5 border border-field-edge rounded bg-page text-ink font-mono text-15 break-all resize-y focus:outline-2 focus:outline-ink focus:-outline-offset-1"
+
+/** A field and its button side by side. Its field and button sizes stay in styles.css. */
+export const INLINE_FORM = "inline-form flex gap-2 items-end"
+
+/** A button that opens the phone's file picker: the real file input covers it, unseen. */
+export const FILE_PICK =
+  "file-pick relative flex items-center justify-center min-h-12 pt-nudge border border-field-edge rounded text-ink text-16 font-normal cursor-pointer [&_input]:absolute [&_input]:inset-0 [&_input]:w-full [&_input]:opacity-0 [&_input]:cursor-pointer focus-within:outline-3 focus-within:outline-muted focus-within:outline-offset-2"
+
 /** "or ...", between two thin lines: on the account screen and in setup. */
 export const OR_LINE =
   "flex items-center gap-3 mt-[18px] mb-3 text-muted text-15 before:flex-1 before:border-t before:border-line-soft after:flex-1 after:border-t after:border-line-soft"

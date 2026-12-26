@@ -28,7 +28,7 @@ import { Overview } from "../maps/Overview.js"
 import { addHref, costHref, hutHref, navigate, placeHref, stopHref, ticketHref, weatherHref } from "../nav.js"
 import { nameOf } from "./money.js"
 import { Headline } from "../Headline.js"
-import { BUTTON, OUTLINE_BUTTON, OUTLINE_BUTTON_WIDE, TEXT_BUTTON_LINK } from "../ui/classes.js"
+import { BUTTON, FIELD, FIELD_LABEL, INLINE_FORM, INPUT, OUTLINE_BUTTON, OUTLINE_BUTTON_WIDE, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { TripTabletMap } from "../maps/TabletMap.js"
 import { deviceWord } from "../deviceWord.js"
 import { useLyingDown } from "../lyingDown.js"
@@ -402,16 +402,16 @@ function DayTitle({ title, onSave }: { title: string; onSave: (t: string) => voi
   }
   return (
     <form
-      className="inline-form"
+      className={INLINE_FORM}
       onSubmit={(e) => {
         e.preventDefault()
         onSave(draft.trim())
         setEditing(false)
       }}
     >
-      <label className="field">
-        <span className="field-label">Title for this day</span>
-        <input className="input" autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Ljubljana to Trieste" />
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>Title for this day</span>
+        <input className={INPUT} autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Ljubljana to Trieste" />
       </label>
       <div className="button-row">
         <button className={BUTTON}>Save title</button>
