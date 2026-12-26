@@ -38,9 +38,9 @@ About eight PRs. Each one leaves the app looking exactly as before.
 
 The files in `apps/web/src/safety/` (the emergency page, the emergency card, the late page) keep their fonts and their look exactly. Their wording is never touched (rule 4 in CLAUDE.md). They are converted last, or not at all, and only with the owner's go-ahead. Bold Overpass stays: never the thin serif there.
 
-## Where it stands (25 December 2026)
+## Where it stands (26 December 2026)
 
-Done, in this order: setup (#129), the frame, setup, lock, settings and account (#130), maps and sync (#131), the core trip screens (#134), the trip tools (#135), and part 1 of the final pass (`tw-final`). `styles.css` went from 7,450 lines to about 4,000.
+Done, in this order: setup (#129), the frame, setup, lock, settings and account (#130), maps and sync (#131), the core trip screens (#134), the trip tools (#135), and the final pass in three parts (`tw-final`, #163, `tw-part3`). `styles.css` went from 7,450 lines to 3,608.
 
 ### The final pass, part 1
 
@@ -63,13 +63,22 @@ Done, in this order: setup (#129), the frame, setup, lock, settings and account 
 - `underline` is still blocked, so `TEXT_BUTTON_UNDERLINED` uses `[text-decoration-line:underline]`. The `underline` classes still written in SaveTripMap, StoryView, DayLine and DayView do nothing, as before.
 - `styles.css` went from 4,089 lines to 3,895. Screenshots unchanged after each family.
 
-### Left for part 3
+### The final pass, part 3 (26 December 2026)
 
-- **The shared classes still in CSS:** `danger`, `icon-button`, `button-pair`, `button-row`, `field-hint`, `banner` and `floating`, `subtitle`, `meta`, `footer-note`, and `switch-block`, `toggle-row`, `segmented`, `numbered`, `choice`, `tick-row`, `facts`, `check-*`, `figure`, `pick-row`. Most of these are on the emergency screens too, or their look follows the input inside them, which a utility can't see without `:has()` or `peer`.
-- **Dead rules to delete:** `.row.choice` and its children, `.row.tall` and `.row.not-ready` have no element left. Check with a search before deleting.
-- **Why they are harder:** many other rules select on them (`.map-offer .button`, `.button-pair > *`, the tablet layouts, the press animation), and the emergency and card screens use the same classes. Plan: a `ui/` string or component per family, keep the class name as a marker where CSS or a test selects on it, and keep the old rule only for the safety screens, scoped with `:where()` so its weight doesn't change.
-- **Rules that change a shared class** (`.money .lead`, `.packing .stack`, `.lock-emergency.button` and the like) go with their shared class.
-- **States no screenshot reaches** (the climb's profile, two bookings, "Check that it went", paid back): add a screenshot before converting.
+- **New screenshots first** (`e2e/visual-states.spec.ts`): the climb's profile, check in's "Check that it went", and Money before and after "paid back", which needs a second phone on the trip. Two bookings has none: nothing in the app marks a stay booked yet, only the demo.
+- **Figures and small print:** `FIGURE`, `SUBTITLE`, `SUBTITLE_FIRST`, `META`, `FOOTER_NOTE`, `BUTTON_ROW`, `ICON_BUTTON` and `FACTS`.
+- **Choices and ticks:** `SEGMENTED`, `SEGMENTED_THREE`, `SEGMENT` with its fill and label, `PICK_ROW` and `PICK`, `TICK_ROW`, `TICK_ROW_SHORT` with its name and line. The tick box is utilities in `ui/Tick.tsx`.
+- **Numbered steps:** `NUMBERED`, `NUMBER`, `NUMBERED_TITLE` and `NUMBERED_DETAIL`. The emergency page keeps the old rules, scoped with `:where(.emergency)`. It is a draft, hidden in the screenshot build, so it was checked with a one-off picture built with drafts on: unchanged.
+- **Dead rules deleted:** the old ticked rows (`.row.choice`, `.check-box`, `.row.tall`, `.row.not-ready`, `box-first`) and their `tick-pop` animation.
+- `styles.css` went from 3,895 lines to 3,608. Screenshots unchanged after each family.
+
+### Still in CSS, and why
+
+- `button-pair` sets padding and height on its children, which already have their own padding utilities. Two utilities for one property can't be ordered, so it stays a rule.
+- `switch-block`, `toggle-row` and `choice` follow the input inside them (`:checked`, `:focus-visible`, `:disabled`, through `~` and `:has()`).
+- `.button.danger` is only on the emergency page.
+- `field-hint` sits beside `HINT` on the same element, and their margins would clash.
+- `banner` and `floating`, and the screen rules that change a shared class (`.money .lead`, `.packing .stack`, `.here-end .button-pair` and the like). They still win, because they are not in a layer. Move one only together with its screen.
 - `outline`, `underline` and `sr-only` stay blocked in `tailwind.css` until their old rules go.
 
 ### What stays in CSS for good
@@ -227,6 +236,7 @@ Tailwind's own width variants (`sm:`, `md:`, `lg:` ...) are removed: they don't 
 - **The pictures are never kept** (25 December 2026): not in the repo (`.gitignore`), and deleted from the Mac once the checks have run. Make them on main with `test:visual:update`, switch to the change and run `test:visual`, then delete `apps/web/e2e/*-snapshots/` and `apps/web/test-results/`.
 - Covered, in light and dark, on a phone (390 x 844) and a tablet lying down (1180 x 820): Your trips (empty and with two trips), a trip with the world map standing in for its map, a day with a note and a stay, money with one cost, wedding replies with three guests, settings, sync, Here (the world map on a tablet), offline maps, a day's climb (true black in dark), the bottom menu and the side menu. Stretch mode: Your trips and settings.
 - Made stable with a fixed clock (1 June 2027), reduced motion, animations off, no service worker, fonts loaded, and the device ID covered. The world map is drawn, except in stretch mode and on the dark phone picture of Your trips, where its thin lines varied from run to run.
-- Not covered yet: the emergency screens, the stop and add screens, tickets, packing, ideas, people and invites, setup, account, the lock screen, battery, saving a trip map, and a hut. Add a screen before converting it.
+- The area files cover more: `visual-trips` (new trip, stop, add, search, tickets, people, invites), `visual-tools` (money, costs, packing, ideas, drive, battery, check in, a hut, the book), `visual-maps` (Here, map downloads, saving a trip map, sync, trip files) and `visual-states` (the climb's profile, check in sent, paid back).
+- Not covered yet: the emergency screens (drafts, hidden in this build), setup, account, the lock screen, install, and two bookings. Add a screen before converting it.
 
 When a PR changes how a screen looks on purpose (the map and Your trips work, say), its author says in the PR which pictures changed and why.

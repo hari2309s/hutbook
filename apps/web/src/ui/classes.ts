@@ -124,8 +124,8 @@ export const SAVING = "saving min-h-5 mt-2 text-muted text-15"
 //
 // Markers again: the screens change rows inside them (.area-row .row-name,
 // .switch-block .row-sub, .link-rows.plain .link-row and the like), and the
-// press animation selects on .row.link. Switch rows, ticks and choice boxes
-// stay in styles.css: their looks follow the input inside them.
+// press animation selects on .row.link. Switch rows and choice boxes stay in
+// styles.css: their looks follow the input inside them.
 
 /** A list of rows, with no bullets. */
 export const ROWS = "rows m-0 p-0 list-none"
