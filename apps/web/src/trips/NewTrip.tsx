@@ -1,5 +1,5 @@
 import { TRIP_KINDS, type Place, type TripKind } from "@hutbook/core"
-import { BUTTON, ERROR_TEXT, FIELD, FIELD_LABEL, HINT, INPUT, STACK } from "../ui/classes.js"
+import { BUTTON, ERROR_TEXT, FIELD, FIELD_LABEL, HINT, INPUT, STACK, TICK_ROW, TICK_ROW_NAME, TICK_ROW_SUB } from "../ui/classes.js"
 import { useEffect, useMemo, useState } from "react"
 import { goToTrip } from "../nav.js"
 import { clearPlanned, plannedDates } from "./plannedDates.js"
@@ -170,10 +170,10 @@ export function KindChoices({ f, set }: { f: TripFields; set: (f: TripFields) =>
       <p className="text-muted text-14 leading-[1.35]">Pick any that fit. Each one adds its tools.</p>
       <div className="kinds-list">
         {TRIP_KINDS.map((k) => (
-          <button key={k} type="button" role="checkbox" aria-checked={f.kinds.includes(k)} className="tick-row" onClick={() => toggle(k)}>
+          <button key={k} type="button" role="checkbox" aria-checked={f.kinds.includes(k)} className={TICK_ROW} onClick={() => toggle(k)}>
             <span>
-              <span className="tick-row-name">{KIND_LABELS[k]}</span>
-              <span className="tick-row-sub">{KIND_DETAILS[k]}</span>
+              <span className={TICK_ROW_NAME}>{KIND_LABELS[k]}</span>
+              <span className={TICK_ROW_SUB}>{KIND_DETAILS[k]}</span>
             </span>
             <TickBox on={f.kinds.includes(k)} />
           </button>

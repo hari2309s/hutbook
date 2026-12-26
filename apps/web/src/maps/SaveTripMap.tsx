@@ -22,7 +22,7 @@ import { SaveFacts } from "./SaveFacts.js"
 import { Squares } from "./Squares.js"
 import { AreaTooBig, MAX_TILES, planArea, setRemoveAfter, type AreaPlan } from "./tripArea.js"
 import { deviceWord } from "../deviceWord.js"
-import { ALERT, BUTTON, BUTTON_SECONDARY, DOWNLOAD_ABOUT, DOWNLOAD_HEADING, DOWNLOAD_NAME, DOWNLOAD_TEXT, FACTS, FIGURE, NOTICE, ROW_NAME, ROW_SUB } from "../ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, DOWNLOAD_ABOUT, DOWNLOAD_HEADING, DOWNLOAD_NAME, DOWNLOAD_TEXT, FACTS, FIGURE, NOTICE, ROW_NAME, ROW_SUB, TICK_ROW_NAME, TICK_ROW_SHORT, TICK_ROW_SUB } from "../ui/classes.js"
 import { words } from "../errorWords.js"
 
 // Designs 47 to 52: saving a trip's map. Choose how much (47), a word about
@@ -439,10 +439,10 @@ function PlacesOnMap({ places, keys, set }: { places: MapPlace[]; keys: Readonly
         {open && (
           <motion.div key="places" id={id} role="group" aria-label="Places on the map" className="overflow-hidden" {...expand}>
             {places.map((p) => (
-              <button key={p.key} type="button" role="checkbox" aria-checked={keys.has(p.key)} className="tick-row short" onClick={() => set(p, !keys.has(p.key))}>
+              <button key={p.key} type="button" role="checkbox" aria-checked={keys.has(p.key)} className={TICK_ROW_SHORT} onClick={() => set(p, !keys.has(p.key))}>
                 <span>
-                  <span className="tick-row-name">{p.label}</span>
-                  <span className="tick-row-sub">{placeWords(p)}</span>
+                  <span className={TICK_ROW_NAME}>{p.label}</span>
+                  <span className={TICK_ROW_SUB}>{placeWords(p)}</span>
                 </span>
                 <TickBox on={keys.has(p.key)} />
               </button>

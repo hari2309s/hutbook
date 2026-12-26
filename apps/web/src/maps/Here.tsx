@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react"
-import { BUTTON, BUTTON_SECONDARY, NOTICE } from "../ui/classes.js"
+import { BUTTON, BUTTON_SECONDARY, NOTICE, SEGMENT, SEGMENTED, SEGMENT_FILL, SEGMENT_LABEL } from "../ui/classes.js"
 import { along, climbBetween, itemsOn, nearestPoint, straightKm, type PlanDoc } from "@hutbook/core"
 import { APP_NAME } from "@hutbook/core"
 import { lazy, Suspense, useMemo, useState } from "react"
@@ -182,11 +182,11 @@ function LocationOff({ device, last }: { device: Device; last?: { at: string; ac
           Within {Math.round(last.accuracy)} m. You may have moved since.
         </div>
       )}
-      <div className="segmented" role="group" aria-label={`Your ${deviceWord()}`}>
+      <div className={SEGMENTED} role="group" aria-label={`Your ${deviceWord()}`}>
         {(["iphone", "android"] as const).map((k) => (
-          <button key={k} type="button" aria-pressed={phone === k} onClick={() => setPhone(k)}>
-            {phone === k && <motion.span className="segment-fill" layoutId="phone-choice" transition={quick} />}
-            <span className="segment-label">{k === "iphone" ? "iPhone" : "Android"}</span>
+          <button key={k} type="button" className={SEGMENT} aria-pressed={phone === k} onClick={() => setPhone(k)}>
+            {phone === k && <motion.span className={SEGMENT_FILL} layoutId="phone-choice" transition={quick} />}
+            <span className={SEGMENT_LABEL}>{k === "iphone" ? "iPhone" : "Android"}</span>
           </button>
         ))}
       </div>

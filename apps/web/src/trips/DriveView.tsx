@@ -1,5 +1,5 @@
 import { words } from "../errorWords.js"
-import { ALERT, BUTTON, FIELD, FIELD_LABEL, INPUT, STACK } from "../ui/classes.js"
+import { ALERT, BUTTON, FIELD, FIELD_LABEL, INPUT, PICK, PICK_ROW, SEGMENT_LABEL, STACK } from "../ui/classes.js"
 import { companions, dayLegs, isRemoved, tripPeople, placedStops, setDriveLeg, type Leg, type PlanDoc } from "@hutbook/core"
 import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
@@ -151,10 +151,10 @@ function LegEditor({
     >
       <fieldset className="mt-6 mb-0 mx-0 p-0 border-0">
         <legend className="heading p-0">Who drives to {stopName(leg.to)}?</legend>
-        <div className="pick-row grid grid-cols-[repeat(auto-fit,minmax(96px,1fr))] gap-2 mt-px">
+        <div className={PICK_ROW}>
           {[...people, { id: "", label: "Not yet" }].map((p) => (
-            <button key={p.id || "nobody"} type="button" aria-pressed={driver === p.id} onClick={() => setDriver(p.id)}>
-              <span className="segment-label">{p.label}</span>
+            <button key={p.id || "nobody"} type="button" className={PICK} aria-pressed={driver === p.id} onClick={() => setDriver(p.id)}>
+              <span className={SEGMENT_LABEL}>{p.label}</span>
             </button>
           ))}
         </div>

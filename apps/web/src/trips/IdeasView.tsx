@@ -1,5 +1,5 @@
 import { words } from "../errorWords.js"
-import { ALERT, BUTTON, FIELD, FIELD_LABEL, INPUT, STACK } from "../ui/classes.js"
+import { ALERT, BUTTON, FIELD, FIELD_LABEL, INPUT, PICK, PICK_ROW, SEGMENT_LABEL, STACK } from "../ui/classes.js"
 import { addPlanItem, itemsOn, tripPeople, moveToSlot, setVote, tripDays, type PlanChange, type PlanDoc, type PlanItem } from "@hutbook/core"
 import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
@@ -127,10 +127,10 @@ function Ideas({ device, tripId, plan, handle }: { device: Device; tripId: strin
         {picking && (
           <motion.div key="days" {...expand} style={{ overflow: "hidden" }}>
             <p className="heading">Which day?</p>
-            <div className="pick-row grid grid-cols-[repeat(auto-fit,minmax(96px,1fr))] gap-2 mt-px">
+            <div className={PICK_ROW}>
               {days.map((d) => (
-                <motion.button key={d} type="button" onClick={() => void planOn(d)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={quick}>
-                  <span className="segment-label">{formatDay(d)}</span>
+                <motion.button key={d} type="button" className={PICK} onClick={() => void planOn(d)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={quick}>
+                  <span className={SEGMENT_LABEL}>{formatDay(d)}</span>
                 </motion.button>
               ))}
             </div>

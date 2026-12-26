@@ -184,6 +184,32 @@ export const ICON_BUTTON =
 export const FACTS =
   "facts mt-4 mx-0 mb-0 [&>div]:grid [&>div]:grid-cols-[110px_1fr] [&>div]:gap-0 [&>div]:pt-3 [&>div]:pb-[9px] [&>div]:leading-[1.35] [&>div]:border-t [&>div]:border-line-soft [&>div:last-child]:border-b [&_dt]:text-muted [&_dt]:text-15 [&_dd]:m-0 [&_dd]:text-16"
 
+// ---------------------------------------------------------------- choices and ticks
+
+/** Side-by-side choices (design 04): outlined buttons, the chosen one filled. */
+export const SEGMENTED = "segmented grid grid-cols-2 gap-2 mt-5"
+export const SEGMENTED_THREE = "segmented three grid grid-cols-3 gap-2 mt-0"
+/** One of those buttons, its moving fill, and its words over the fill. */
+export const SEGMENT =
+  "relative h-12 pt-nudge px-0 pb-0 border border-line rounded overflow-hidden bg-page text-ink text-16 font-normal cursor-pointer aria-pressed:text-on-day-picked"
+export const SEGMENT_FILL = "segment-fill absolute inset-0 bg-day-picked"
+export const SEGMENT_LABEL = "segment-label relative"
+
+/** Names to pick from, as many to a line as fit, and one of them. */
+export const PICK_ROW = "pick-row grid grid-cols-[repeat(auto-fit,minmax(96px,1fr))] gap-2 mt-px"
+export const PICK =
+  "min-h-12 pt-nudge px-2 pb-0 border border-line rounded bg-light text-ink text-16 font-normal cursor-pointer aria-pressed:border-day-picked aria-pressed:bg-day-picked aria-pressed:text-on-day-picked"
+
+const TICK_ROW_BASE =
+  "flex items-center justify-between gap-3 w-full border-x-0 border-b-0 border-t border-line-soft bg-transparent text-ink text-left leading-[1.3] cursor-pointer"
+
+/** A row you tick: words on the left, the box (ui/Tick.tsx) on the right (designs 11, 22). */
+export const TICK_ROW = `tick-row ${TICK_ROW_BASE} min-h-[66px] p-0`
+/** The same, shorter. */
+export const TICK_ROW_SHORT = `tick-row short ${TICK_ROW_BASE} min-h-[54px] pt-[5px] px-0 pb-1`
+export const TICK_ROW_NAME = "tick-row-name block pt-nudge text-17"
+export const TICK_ROW_SUB = "tick-row-sub block text-muted text-14"
+
 /** "or ...", between two thin lines: on the account screen and in setup. */
 export const OR_LINE =
   "flex items-center gap-3 mt-[18px] mb-3 text-muted text-15 before:flex-1 before:border-t before:border-line-soft after:flex-1 after:border-t after:border-line-soft"

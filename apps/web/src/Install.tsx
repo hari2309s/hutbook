@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react"
-import { BUTTON, BUTTON_SECONDARY } from "./ui/classes.js"
+import { BUTTON, BUTTON_SECONDARY, SEGMENT, SEGMENTED, SEGMENT_FILL, SEGMENT_LABEL } from "./ui/classes.js"
 import { useState } from "react"
 import { appear, quick } from "./motion.js"
 import { goTo } from "./nav.js"
@@ -34,11 +34,11 @@ export function Install() {
     <section aria-label="Install" className="setup">
       <p className="setup-text">In a browser tab, your phone may clear saved trips to free up space. Installed, they’re much safer.</p>
 
-      <div className="segmented" role="group" aria-label="Your phone">
+      <div className={SEGMENTED} role="group" aria-label="Your phone">
         {(["iphone", "android"] as const).map((p) => (
-          <button key={p} type="button" aria-pressed={phone === p} onClick={() => setPhone(p)}>
-            {phone === p && <motion.span className="segment-fill" layoutId="segment-fill" transition={quick} />}
-            <span className="segment-label">{p === "iphone" ? "iPhone" : "Android"}</span>
+          <button key={p} type="button" className={SEGMENT} aria-pressed={phone === p} onClick={() => setPhone(p)}>
+            {phone === p && <motion.span className={SEGMENT_FILL} layoutId="segment-fill" transition={quick} />}
+            <span className={SEGMENT_LABEL}>{p === "iphone" ? "iPhone" : "Android"}</span>
           </button>
         ))}
       </div>

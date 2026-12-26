@@ -35,7 +35,10 @@ export function Tick({ on }: { on: boolean }) {
 /** The square tick box from the designs: ink when ticked, with a light tick. */
 export function TickBox({ on }: { on: boolean }) {
   return (
-    <span className={`tick-box${on ? " on" : ""}`} aria-hidden="true">
+    <span
+      className={`tick-box flex flex-none items-center justify-center w-[26px] h-[26px] border-[1.5px] rounded transition-[background] duration-150 ease-[ease] ${on ? "on border-day-picked bg-day-picked [&_svg]:stroke-on-day-picked" : "border-ink bg-page [&_svg]:stroke-transparent"}`}
+      aria-hidden="true"
+    >
       <svg width="18" height="18" viewBox="0 0 18 18" fill="none" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
         <path d="M3 9.5L7.5 14L15 4.5" />
       </svg>

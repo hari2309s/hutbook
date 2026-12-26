@@ -1,5 +1,5 @@
 import { words } from "../errorWords.js"
-import { ALERT, ARCHIVED, BUTTON, FIELD, FIELD_LABEL, HINT, INPUT, OUTLINE_BUTTON, PLAIN_LIST, STACK, TEXT_BUTTON_LINK } from "../ui/classes.js"
+import { ALERT, ARCHIVED, BUTTON, FIELD, FIELD_LABEL, HINT, INPUT, OUTLINE_BUTTON, PICK, PICK_ROW, PLAIN_LIST, SEGMENT_LABEL, STACK, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { addCompanion, addPackItem, tripPeople, companions, packItems, setPackArchived, setPacked, type PackItem, type PlanChange, type PlanDoc } from "@hutbook/core"
 import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
@@ -206,10 +206,10 @@ function AddThing({ plan, me, people, onDone, run }: { plan: PlanDoc; me: string
       </label>
       <fieldset className="mt-6 mb-0 mx-0 p-0 border-0">
         <legend className="heading p-0">Who brings it?</legend>
-        <div className="pick-row grid grid-cols-[repeat(auto-fit,minmax(96px,1fr))] gap-2 mt-px">
+        <div className={PICK_ROW}>
           {choices.map((c) => (
-            <button key={c.id || "nobody"} type="button" aria-pressed={who === c.id} onClick={() => setWho(c.id)}>
-              <span className="segment-label">{c.label}</span>
+            <button key={c.id || "nobody"} type="button" className={PICK} aria-pressed={who === c.id} onClick={() => setWho(c.id)}>
+              <span className={SEGMENT_LABEL}>{c.label}</span>
             </button>
           ))}
         </div>
