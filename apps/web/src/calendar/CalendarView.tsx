@@ -1,4 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
+import { BUTTON, BUTTON_SECONDARY } from "../ui/classes.js"
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { PLAN_PICKED } from "../BottomNav.js"
 import { useLyingDown } from "../lyingDown.js"
@@ -175,10 +176,10 @@ function Picked({ words }: { words: [string, string, string] }) {
 function Buttons({ clear, plan, className = "" }: { clear: () => void; plan: () => void; className?: string }) {
   return (
     <div className={`flex gap-2.5 ${className}`}>
-      <button type="button" className="button secondary" style={{ width: 104, minHeight: 54, flex: "none" }} onClick={clear}>
+      <button type="button" className={BUTTON_SECONDARY} style={{ width: 104, minHeight: 54, flex: "none" }} onClick={clear}>
         Clear
       </button>
-      <button type="button" className="button" style={{ flex: 1, width: "auto" }} onClick={plan}>
+      <button type="button" className={BUTTON} style={{ flex: 1, width: "auto" }} onClick={plan}>
         Plan a trip
       </button>
     </div>
@@ -476,10 +477,10 @@ function TripNote({ trip, x, lift, look }: { trip: CalTrip; x: number; lift: boo
             {span(trip.a, trip.b)} is {trip.name}
           </p>
           <div className="flex gap-2">
-            <a className="button" href={tripHref(trip.id)} style={{ flex: 1, width: "auto", minHeight: 44, fontSize: 16 }}>
+            <a className={BUTTON} href={tripHref(trip.id)} style={{ flex: 1, width: "auto", minHeight: 44, fontSize: 16 }}>
               Open that trip
             </a>
-            <button type="button" className="button secondary" style={{ width: 92, minHeight: 44, flex: "none" }} onClick={look.close}>
+            <button type="button" className={BUTTON_SECONDARY} style={{ width: 92, minHeight: 44, flex: "none" }} onClick={look.close}>
               Close
             </button>
           </div>

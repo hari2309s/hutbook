@@ -1,4 +1,5 @@
 import { words } from "../errorWords.js"
+import { ALERT, BUTTON, NOTICE, STACK } from "../ui/classes.js"
 import { isRemoved, type PlanDoc } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useState } from "react"
@@ -29,7 +30,7 @@ const WARN: Record<Mode, string> = {
 export function InviteView({ device, tripId }: { device: Device; tripId: string }) {
   const opening = usePlan(device, tripId)
   const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   if (!plan) return null
   return <Invite device={device} tripId={tripId} plan={plan} />
 }
@@ -122,17 +123,17 @@ function Invite({ device, tripId, plan }: { device: Device; tripId: string; plan
       {others.length === 0 && <p className="mt-3 text-muted text-15 leading-page">Nobody else has opened this trip yet.</p>}
 
       {message && (
-        <p className="notice" role="status">
+        <p className={NOTICE} role="status">
           {message}
         </p>
       )}
       {error && (
-        <p className="alert" role="alert">
+        <p className={ALERT} role="alert">
           {error}
         </p>
       )}
-      <div className="stack">
-        <button type="button" className="button" disabled={busy} onClick={() => void send()}>
+      <div className={STACK}>
+        <button type="button" className={BUTTON} disabled={busy} onClick={() => void send()}>
           {mode === "plan" ? "Send the trip file" : "Send a page to look at"}
         </button>
       </div>

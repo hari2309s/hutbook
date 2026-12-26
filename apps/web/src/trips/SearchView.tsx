@@ -7,6 +7,7 @@ import type { Device } from "../sync/device.js"
 import { useMyTrips } from "../sync/trips.js"
 import { formatDay, formatRange } from "./format.js"
 import { deviceWord } from "../deviceWord.js"
+import { FIELD, FIELD_LABEL, INPUT } from "../ui/classes.js"
 
 // Design 10: search your trips. Only what's on this phone: trips, places,
 // bookings and notes. Nothing is sent anywhere, so it works offline.
@@ -23,9 +24,9 @@ export function SearchView({ device }: { device: Device }) {
   const hits = words && trips.state === "open" ? search(trips.value, words) : []
   return (
     <section aria-label="Search your trips" className="search">
-      <label className="field">
-        <span className="field-label">A place, person or booking</span>
-        <input className="input appearance-none [&::-webkit-search-cancel-button]:hidden" type="search" value={q} autoFocus enterKeyHint="search" onChange={(e) => setQ(e.target.value)} />
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>A place, person or booking</span>
+        <input className={`${INPUT} appearance-none [&::-webkit-search-cancel-button]:hidden`} type="search" value={q} autoFocus enterKeyHint="search" onChange={(e) => setQ(e.target.value)} />
       </label>
       {words && (
         <p className="mt-3 min-h-5 text-muted text-15" role="status">

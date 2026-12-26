@@ -22,7 +22,7 @@ import { SaveFacts } from "./SaveFacts.js"
 import { Squares } from "./Squares.js"
 import { AreaTooBig, MAX_TILES, planArea, setRemoveAfter, type AreaPlan } from "./tripArea.js"
 import { deviceWord } from "../deviceWord.js"
-import { DOWNLOAD_ABOUT, DOWNLOAD_HEADING, DOWNLOAD_NAME, DOWNLOAD_TEXT } from "../ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, DOWNLOAD_ABOUT, DOWNLOAD_HEADING, DOWNLOAD_NAME, DOWNLOAD_TEXT, NOTICE, ROW_NAME, ROW_SUB } from "../ui/classes.js"
 import { words } from "../errorWords.js"
 
 // Designs 47 to 52: saving a trip's map. Choose how much (47), a word about
@@ -42,7 +42,7 @@ const BIG = 100e6
 export function SaveTripMap({ device, tripId }: { device: Device; tripId: string }) {
   const opening = usePlan(device, tripId)
   const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   if (!plan) return null
   return <Flow device={device} tripId={tripId} plan={plan} />
 }
@@ -113,7 +113,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
     }
   }
   const errorLine = error && (
-    <p className="alert" role="alert">
+    <p className={ALERT} role="alert">
       {error}
     </p>
   )
@@ -148,8 +148,8 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
           <div className="switch-block savemap-remind">
             <label className="toggle-row">
               <span>
-                <span className="row-name">Remind me to remove it</span>
-                <span className="row-sub">After the trip, in Offline maps, to free up space</span>
+                <span className={ROW_NAME}>Remind me to remove it</span>
+                <span className={ROW_SUB}>After the trip, in Offline maps, to free up space</span>
               </span>
               <input type="checkbox" role="switch" checked={area.removeAfter === end} onChange={(e) => void setRemoveAfter(device, id, e.target.checked ? end : undefined)} />
               <Switch on={area.removeAfter === end} />
@@ -157,7 +157,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
           </div>
         )}
         <div className="mt-7 grid gap-2">
-          <a className="button" href={tripHref(tripId)}>
+          <a className={BUTTON} href={tripHref(tripId)}>
             Back to the trip
           </a>
         </div>
@@ -180,10 +180,10 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
         <p className={`${DOWNLOAD_TEXT} text-red`}>Don’t set off yet. The map has {n === 1 ? "a hole" : "holes"} where {n === 1 ? "that part is" : "those parts are"}.</p>
         {errorLine}
         <div className="mt-7 grid gap-2">
-          <button type="button" className="button" onClick={() => void run(() => mapJobs(device).fixDamaged(id))}>
+          <button type="button" className={BUTTON} onClick={() => void run(() => mapJobs(device).fixDamaged(id))}>
             Fetch {n === 1 ? "that one" : `those ${n}`} again
           </button>
-          <a className="button secondary" href={tripHref(tripId)}>
+          <a className={BUTTON_SECONDARY} href={tripHref(tripId)}>
             Finish later
           </a>
         </div>
@@ -205,15 +205,15 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
         <ul className="check-lines savemap-checks">
           <li>
             <span>
-              <span className="row-name">All {total} parts arrived</span>
-              <span className="row-sub">{MB(area.bytes)}</span>
+              <span className={ROW_NAME}>All {total} parts arrived</span>
+              <span className={ROW_SUB}>{MB(area.bytes)}</span>
             </span>
             <Tick on />
           </li>
           <li>
             <span>
-              <span className="row-name">No part is damaged</span>
-              <span className="row-sub">
+              <span className={ROW_NAME}>No part is damaged</span>
+              <span className={ROW_SUB}>
                 {done} of {total} compared with the original
               </span>
             </span>
@@ -225,7 +225,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
         {errorLine}
         {job && (lineAction(job) === "carryOn" || job.state === "failed") && (
           <div className="mt-7 grid gap-2">
-            <button type="button" className="button" onClick={() => void run(() => mapJobs(device).carryOn(id).then(() => undefined))}>
+            <button type="button" className={BUTTON} onClick={() => void run(() => mapJobs(device).carryOn(id).then(() => undefined))}>
               {job.state === "failed" ? "Try again now" : "Carry on"}
             </button>
           </div>
@@ -266,14 +266,14 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
           <ul className="check-lines savemap-checks">
             <li>
               <span>
-                <span className="row-name">Never from zero</span>
-                <span className="row-sub">Only the {total - done} missing parts are fetched.</span>
+                <span className={ROW_NAME}>Never from zero</span>
+                <span className={ROW_SUB}>Only the {total - done} missing parts are fetched.</span>
               </span>
             </li>
             <li>
               <span>
-                <span className="row-name">With {APP_NAME} closed or locked</span>
-                <span className="row-sub">It waits, and carries on when you open {APP_NAME} again.</span>
+                <span className={ROW_NAME}>With {APP_NAME} closed or locked</span>
+                <span className={ROW_SUB}>It waits, and carries on when you open {APP_NAME} again.</span>
               </span>
             </li>
           </ul>
@@ -282,15 +282,15 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
         {errorLine}
         <div className="mt-7 grid gap-2">
           {canPause ? (
-            <button type="button" className="button" onClick={() => void mapJobs(device).pause(id)}>
+            <button type="button" className={BUTTON} onClick={() => void mapJobs(device).pause(id)}>
               Pause
             </button>
           ) : (
-            <button type="button" className="button" onClick={() => void run(() => mapJobs(device).carryOn(id).then(() => undefined))}>
+            <button type="button" className={BUTTON} onClick={() => void run(() => mapJobs(device).carryOn(id).then(() => undefined))}>
               {failed ? "Try again now" : "Carry on"}
             </button>
           )}
-          <a className="button secondary" href={tripHref(tripId)}>
+          <a className={BUTTON_SECONDARY} href={tripHref(tripId)}>
             Finish later
           </a>
         </div>
@@ -317,8 +317,8 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
       <motion.section aria-label="Before a big download" className="flex flex-col" {...appear}>
         <Headline text="Are you|on Wi-Fi?" />
         <p className={DOWNLOAD_TEXT}>This map is about {MB(picked.estimate)}. That’s a lot on mobile data, and it can cost extra abroad.</p>
-        <div className="notice download-why">
-          <p className="row-name">Why we ask</p>
+        <div className={`${NOTICE} download-why`}>
+          <p className={ROW_NAME}>Why we ask</p>
           <p>Some phones, iPhones included, don’t tell web apps which connection they’re using. Look for the Wi-Fi sign at the top of your screen.</p>
         </div>
         <p className={DOWNLOAD_HEADING}>Before you start</p>
@@ -337,10 +337,10 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
         </ol>
         {errorLine}
         <div className="mt-7 grid gap-2">
-          <button type="button" className="button" onClick={() => void start()}>
+          <button type="button" className={BUTTON} onClick={() => void start()}>
             Yes, download now
           </button>
-          <button type="button" className="button secondary" onClick={() => setAsking(false)}>
+          <button type="button" className={BUTTON_SECONDARY} onClick={() => setAsking(false)}>
             Not now
           </button>
         </div>
@@ -398,7 +398,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
       <SaveFacts remaining={picked?.estimate ?? 0} from="OpenStreetMap" />
       {errorLine}
       <div className="mt-7 grid gap-2">
-        <button type="button" className="button" disabled={!picked || tooBig} onClick={() => (picked && picked.estimate > BIG ? setAsking(true) : void start())}>
+        <button type="button" className={BUTTON} disabled={!picked || tooBig} onClick={() => (picked && picked.estimate > BIG ? setAsking(true) : void start())}>
           {!picked ? "Tick a place to save its map" : tooBig ? "Too big for one map" : `Download about ${MB(picked.estimate)}`}
         </button>
       </div>

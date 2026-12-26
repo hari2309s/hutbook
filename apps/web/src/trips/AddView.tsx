@@ -1,4 +1,5 @@
 import { addPlanItem, itemsOn, straightKm, tripDays, type Place, type PlanDoc } from "@hutbook/core"
+import { ALERT, BUTTON, BUTTON_SECONDARY, ERROR_TEXT, FIELD, FIELD_LABEL, HINT, INPUT, ROW_NAME, ROW_SUB } from "../ui/classes.js"
 import type { TripHandle } from "../sync/trips.js"
 import { useEffect, useState } from "react"
 import { Headline } from "../Headline.js"
@@ -19,7 +20,7 @@ import { deviceWord } from "../deviceWord.js"
 export function AddView({ device, tripId, day }: { device: Device; tripId: string; day?: string }) {
   const opening = usePlan(device, tripId)
   if (opening.state === "opening") return null
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   return <AddBody device={device} tripId={tripId} from={day} handle={opening.value} />
 }
 
@@ -114,9 +115,9 @@ function AddBody({ device, tripId, from, handle }: { device: Device; tripId: str
     >
       <TripTabletMap plan={plan} />
       <Headline text="Add|to the trip" />
-      <label className="field">
-        <span className="field-label">Write it any way you like</span>
-        <textarea className="input add-words" rows={2} value={text} autoFocus onChange={(e) => setText(e.target.value)} placeholder="Castle on Thursday morning, then a swim" />
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>Write it any way you like</span>
+        <textarea className={`${INPUT} add-words`} rows={2} value={text} autoFocus onChange={(e) => setText(e.target.value)} placeholder="Castle on Thursday morning, then a swim" />
       </label>
 
       {text.trim() && (
@@ -127,8 +128,8 @@ function AddBody({ device, tripId, from, handle }: { device: Device; tripId: str
               <li key={r.key} className="border-t border-line-soft last:border-b">
                 <label className="flex items-center justify-between gap-3 min-h-[62px] cursor-pointer">
                   <span>
-                    <span className="row-name">{r.name}</span>
-                    <span className="row-sub">{r.sub}</span>
+                    <span className={ROW_NAME}>{r.name}</span>
+                    <span className={ROW_SUB}>{r.sub}</span>
                   </span>
                   <span className="tick">
                     <input type="checkbox" checked={on(r.key)} onChange={(e) => setOff({ ...off, [r.key]: !e.target.checked })} aria-label={`Use ${r.name}`} />
@@ -138,7 +139,7 @@ function AddBody({ device, tripId, from, handle }: { device: Device; tripId: str
               </li>
             ))}
           </ul>
-          <p className="hint">
+          <p className={HINT}>
             {rows.length === 0
               ? goesTo
                 ? `It goes on ${formatMidDay(goesTo)}, as you wrote it.`
@@ -149,15 +150,15 @@ function AddBody({ device, tripId, from, handle }: { device: Device; tripId: str
       )}
 
       {error && (
-        <p className="error-text" role="alert">
+        <p className={ERROR_TEXT} role="alert">
           {error}
         </p>
       )}
       <div className="stop-end">
-        <button className="button" disabled={!text.trim()}>
+        <button className={BUTTON} disabled={!text.trim()}>
           Add to trip
         </button>
-        <a className="button secondary" href={back}>
+        <a className={BUTTON_SECONDARY} href={back}>
           Cancel
         </a>
       </div>

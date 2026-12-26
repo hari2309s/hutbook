@@ -1,4 +1,5 @@
 import { itemFiles, type PlanDoc } from "@hutbook/core"
+import { BUTTON, HINT, ROW_NAME, ROW_SUB } from "../ui/classes.js"
 import { APP_NAME } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useState } from "react"
@@ -102,8 +103,8 @@ export function OfflineCheck({ device, tripId, plan }: { device: Device; tripId:
         {lines.map((l, n) => (
           <motion.li key={l.name} {...stagger(n)}>
             <span>
-              <span className="row-name">{l.name}</span>
-              <span className={l.ok ? "row-sub" : "row-sub warn"}>{l.detail}</span>
+              <span className={ROW_NAME}>{l.name}</span>
+              <span className={l.ok ? ROW_SUB : `${ROW_SUB} warn`}>{l.detail}</span>
             </span>
             <AnimatePresence mode="wait" initial={false}>
               <motion.span
@@ -121,17 +122,17 @@ export function OfflineCheck({ device, tripId, plan }: { device: Device; tripId:
         {__SHOW_DRAFTS__ && (
           <li>
             <a className="check-link" href={emergencyHref(tripId)}>
-              <span className="row-name">Emergency page</span>
-              <span className="row-sub">Draft, not reviewed. Not in the released app.</span>
+              <span className={ROW_NAME}>Emergency page</span>
+              <span className={ROW_SUB}>Draft, not reviewed. Not in the released app.</span>
             </a>
           </li>
         )}
       </ul>
-      <p className="hint">
+      <p className={HINT}>
         {APP_NAME} can’t check these yet: satellite beacon, {__SHOW_DRAFTS__ ? "" : "emergency numbers, "}someone who expects you back, weather.
       </p>
       {action && (
-        <button type="button" className="button mt-4" onClick={action.run}>
+        <button type="button" className={`${BUTTON} mt-4`} onClick={action.run}>
           {action.label}
         </button>
       )}

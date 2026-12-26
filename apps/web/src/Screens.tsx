@@ -43,6 +43,7 @@ import { Emergency } from "./safety/Emergency.js"
 import { Here } from "./maps/Here.js"
 import { SearchView } from "./trips/SearchView.js"
 import { deviceWord } from "./deviceWord.js"
+import { EMPTY } from "./ui/classes.js"
 
 // Everything that needs the trips, and so Automerge and its WASM. App.tsx
 // loads this after it has drawn the frame and the opening screen, so a cold
@@ -399,7 +400,7 @@ export function Screens({ device, route, setupDone }: { device: Device; route: R
       )}
       {screen === "emergency" && (
         <Screen key="emergency">
-          {__SHOW_DRAFTS__ ? <Emergency device={device} tripId={route.tripId} /> : <p className="empty">This page isn’t ready yet.</p>}
+          {__SHOW_DRAFTS__ ? <Emergency device={device} tripId={route.tripId} /> : <p className={EMPTY}>This page isn’t ready yet.</p>}
         </Screen>
       )}
       {screen === "search" && (

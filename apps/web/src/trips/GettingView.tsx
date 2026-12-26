@@ -1,4 +1,5 @@
 import { itemFiles, type PlanDoc } from "@hutbook/core"
+import { ALERT, BUTTON, BUTTON_SECONDARY, HINT, ROW_NAME, ROW_SUB, TEXT_BUTTON_UNDERLINED } from "../ui/classes.js"
 import type { TripHandle } from "../sync/trips.js"
 import { motion } from "motion/react"
 import { useEffect, useState } from "react"
@@ -118,7 +119,7 @@ export function GettingView({ device, tripId }: { device: Device; tripId: string
             : `${name}. The link to ${theirs} isn’t open. What arrived is kept, and the rest comes next time you sync.`}
       </p>
       {notKept && (
-        <p className="alert" role="alert">
+        <p className={ALERT} role="alert">
           This {deviceWord()} couldn’t store all of what arrived. Close the app, open it again and sync once more.
         </p>
       )}
@@ -129,31 +130,31 @@ export function GettingView({ device, tripId }: { device: Device; tripId: string
         {steps.map((s) => (
           <li key={s.name} className="grid grid-cols-[minmax(0,1fr)_26px] gap-3 items-center min-h-[68px] pt-[calc(10px+var(--nudge))] pb-[10px] border-t border-line-soft">
             <span>
-              <span className="row-name text-19">{s.name}</span>
-              <span className="row-sub">{s.sub}</span>
+              <span className={`${ROW_NAME} text-19`}>{s.name}</span>
+              <span className={ROW_SUB}>{s.sub}</span>
             </span>
             <StepIcon step={s.step} />
           </li>
         ))}
       </ul>
-      {!notKept && <p className="hint">You can stop at any point. What has arrived is kept, and the rest continues next time.</p>}
+      {!notKept && <p className={HINT}>You can stop at any point. What has arrived is kept, and the rest continues next time.</p>}
       {here && !mapped && points.length > 0 && !saving && net.state === "online" && (
-        <a className="text-button underline self-start mb-2" href={saveMapHref(tripId)}>
+        <a className={`${TEXT_BUTTON_UNDERLINED} self-start mb-2`} href={saveMapHref(tripId)}>
           Save the map for this trip
         </a>
       )}
       <div className="grid gap-3 mt-6">
         {here ? (
-          <a className="button" href={tripHref(tripId)}>
+          <a className={BUTTON} href={tripHref(tripId)}>
             Open the trip now
           </a>
         ) : (
-          <button type="button" className="button" disabled>
+          <button type="button" className={BUTTON} disabled>
             Open the trip now
           </button>
         )}
         {connected && (
-          <button type="button" className="button secondary" disabled={stopping} onClick={() => void stop()}>
+          <button type="button" className={BUTTON_SECONDARY} disabled={stopping} onClick={() => void stop()}>
             Stop for now
           </button>
         )}

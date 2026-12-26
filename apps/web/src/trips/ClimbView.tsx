@@ -13,6 +13,7 @@ import type { Device } from "../sync/device.js"
 import { useDoc, usePlan } from "../sync/trips.js"
 import { dayWhen, formatDay, kmWords } from "./format.js"
 import { deviceWord } from "../deviceWord.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, HINT, INPUT, STACK, TEXT_BUTTON_WIDE } from "../ui/classes.js"
 
 // Design 41: the day's climb, from a GPX track someone loaded and heights
 // read once while online (Terrain Tiles). The line is drawn through the real
@@ -24,7 +25,7 @@ export function ClimbView({ device, tripId, day }: { device: Device; tripId: str
   const opening = usePlan(device, tripId)
   const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
   const track = useTrack(device.slot, `${tripId}/${day}`)
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   if (!plan || track === undefined) return null
   return <Climb device={device} tripId={tripId} day={day} plan={plan} track={track} />
 }
@@ -138,12 +139,12 @@ function Climb({ device, tripId, day, plan, track }: { device: Device; tripId: s
   const messages = (
     <>
       {busy && (
-        <p className="hint" role="status">
+        <p className={HINT} role="status">
           {busy}
         </p>
       )}
       {error && (
-        <p className="alert" role="alert">
+        <p className={ALERT} role="alert">
           {error}
         </p>
       )}
@@ -158,8 +159,8 @@ function Climb({ device, tripId, day, plan, track }: { device: Device; tripId: s
         <p className="climb-sub">Load the day’s route as a GPX file. Most hiking sites and watches can save one. It stays on this {deviceWord()}.</p>
         <p className="climb-sub">The heights along it need internet once, so load it while you plan.</p>
         {messages}
-        <div className="stack">
-          <button type="button" className="button" disabled={!!busy} onClick={() => file.current?.click()}>
+        <div className={STACK}>
+          <button type="button" className={BUTTON} disabled={!!busy} onClick={() => file.current?.click()}>
             Load a GPX file
           </button>
         </div>
@@ -177,8 +178,8 @@ function Climb({ device, tripId, day, plan, track }: { device: Device; tripId: s
           The track “{track.file}” is on this {deviceWord()}, {kmWords(along(track.points, track.breaks).at(-1) ?? 0)} long. Get the heights while you have internet, and the climb works offline.
         </p>
         {messages}
-        <div className="stack">
-          <button type="button" className="button" disabled={!!busy} onClick={() => void getHeights(track)}>
+        <div className={STACK}>
+          <button type="button" className={BUTTON} disabled={!!busy} onClick={() => void getHeights(track)}>
             Get the heights
           </button>
         </div>
@@ -191,12 +192,12 @@ function Climb({ device, tripId, day, plan, track }: { device: Device; tripId: s
     <motion.section aria-label="The climb" className="climb" {...appear}>
       <Profile plan={plan} day={day} track={track as SavedTrack & { heights: number[] }} water={water} onNote={saveNote} />
       {messages}
-      <div className="stack climb-buttons">
-        <a className="button" href={tripHref(tripId)}>
+      <div className={`${STACK} climb-buttons`}>
+        <a className={BUTTON} href={tripHref(tripId)}>
           Back to the trip
         </a>
       </div>
-      <button type="button" className="text-button wide" disabled={!!busy} onClick={() => file.current?.click()}>
+      <button type="button" className={TEXT_BUTTON_WIDE} disabled={!!busy} onClick={() => file.current?.click()}>
         Load a different track
       </button>
       {picker}
@@ -475,17 +476,17 @@ function Profile({ plan, day, track, water, onNote }: { plan: PlanDoc; day: stri
       {editing ? (
         <NoteForm editing={editing} total={total} error={noteError} onChange={setEditing} onKeep={(e) => void keep(e)} onArchive={(e) => void keep(e, true)} onCancel={() => setEditing(undefined)} />
       ) : (
-        <button type="button" className="text-button wide" onClick={() => { setNoteError(undefined); setEditing({ atKm: Math.round(start * 10) / 10, text: "" }) }}>
+        <button type="button" className={TEXT_BUTTON_WIDE} onClick={() => { setNoteError(undefined); setEditing({ atKm: Math.round(start * 10) / 10, text: "" }) }}>
           Add a note to the track
         </button>
       )}
 
-      <div className="stack climb-locate">
-        <button type="button" className="button secondary" disabled={pos.state === "looking"} onClick={() => void locate()}>
+      <div className={`${STACK} climb-locate`}>
+        <button type="button" className={BUTTON_SECONDARY} disabled={pos.state === "looking"} onClick={() => void locate()}>
           {pos.state === "looking" ? "Finding where you are…" : here ? `Find again (last at ${clock(here.at)})` : "Find where I am"}
         </button>
       </div>
-      {pos.state === "failed" && <p className="hint">{pos.message}</p>}
+      {pos.state === "failed" && <p className={HINT}>{pos.message}</p>}
 
       <p className="climb-note">
         Track “{track.file}”, loaded {when(track.loadedAt)}. Heights from {track.heightsSource ?? HEIGHTS_SOURCE}, read {when(track.heightsAt ?? track.loadedAt)}. Heights and distances are estimates, so trust the ground over the screen.
@@ -529,10 +530,10 @@ function NoteForm({
         onKeep(editing)
       }}
     >
-      <label className="field">
-        <span className="field-label">How far along, in km (0 to {kmWords(total).replace(" km", "")})</span>
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>How far along, in km (0 to {kmWords(total).replace(" km", "")})</span>
         <input
-          className="input"
+          className={INPUT}
           type="number"
           inputMode="decimal"
           min={0}
@@ -542,10 +543,10 @@ function NoteForm({
           onChange={(e) => onChange({ ...editing, atKm: e.target.valueAsNumber })}
         />
       </label>
-      <label className="field">
-        <span className="field-label">Note</span>
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>Note</span>
         <input
-          className="input"
+          className={INPUT}
           value={editing.text}
           maxLength={200}
           placeholder="Cross early, before the snow melts"
@@ -555,19 +556,19 @@ function NoteForm({
         />
       </label>
       {error && (
-        <p className="alert" role="alert" id={errorId}>
+        <p className={ALERT} role="alert" id={errorId}>
           {error}
         </p>
       )}
-      <div className="stack">
-        <button className="button">Keep the note</button>
+      <div className={STACK}>
+        <button className={BUTTON}>Keep the note</button>
       </div>
       {editing.id && (
-        <button type="button" className="text-button wide" onClick={() => onArchive(editing)}>
+        <button type="button" className={TEXT_BUTTON_WIDE} onClick={() => onArchive(editing)}>
           Take the note off the track
         </button>
       )}
-      <button type="button" className="text-button wide" onClick={onCancel}>
+      <button type="button" className={TEXT_BUTTON_WIDE} onClick={onCancel}>
         Cancel
       </button>
     </form>

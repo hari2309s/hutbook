@@ -18,6 +18,7 @@ import {
 import type { TripHandle } from "../sync/trips.js"
 import { useId, useRef, useState } from "react"
 import { Headline } from "../Headline.js"
+import { ALERT, ARCHIVED, BUTTON, BUTTON_SECONDARY, ERROR_TEXT, HINT, INPUT, NOTICE, OUTLINE_BUTTON, PLAIN_LIST, ROW_NAME, ROW_SUB, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { drawMap } from "../safety/latePage.js"
 import type { Device } from "../sync/device.js"
 import { sendFile, sendText } from "../sync/tripFile.js"
@@ -34,7 +35,7 @@ import { deviceWord } from "../deviceWord.js"
 export function GuestsView({ device, tripId }: { device: Device; tripId: string }) {
   const opening = usePlan(device, tripId)
   if (opening.state === "opening") return null
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   return <Guests device={device} tripId={tripId} handle={opening.value} />
 }
 
@@ -162,12 +163,12 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
   const messages = (
     <>
       {said && (
-        <p className="notice" role="status">
+        <p className={NOTICE} role="status">
           {said}
         </p>
       )}
       {error && (
-        <p className="error-text" role="alert" id={errorId}>
+        <p className={ERROR_TEXT} role="alert" id={errorId}>
           {error}
         </p>
       )}
@@ -220,25 +221,25 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
         ))}
       </ul>
       {r.cantEat.length > 0 && (
-        <p className="hint">
+        <p className={HINT}>
           {r.cantEat.length === 1 ? "One of them" : `${r.cantEat.length} of them`} can’t eat something: {r.cantEat.map((c) => `${c.name} (${c.what})`).join(", ")}.
         </p>
       )}
-      <p className="hint">{r.lastArrived ? `Last reply put in ${rowWhen(r.lastArrived, " at ")}.` : "No replies put in yet."} Counts come from the replies pasted here.</p>
+      <p className={HINT}>{r.lastArrived ? `Last reply put in ${rowWhen(r.lastArrived, " at ")}.` : "No replies put in yet."} Counts come from the replies pasted here.</p>
 
       {at === "top" && messages}
 
       <div className="stop-end">
         {r.noReply.length > 0 && (
-          <button type="button" className="button" onClick={() => void remind()}>
+          <button type="button" className={BUTTON} onClick={() => void remind()}>
             Remind the {r.noReply.length} without a reply
           </button>
         )}
         <div className="button-pair">
-          <button type="button" className="button secondary" onClick={() => void kitchen()}>
+          <button type="button" className={BUTTON_SECONDARY} onClick={() => void kitchen()}>
             Kitchen list
           </button>
-          <button type="button" className="button secondary" aria-expanded={show === "names"} onClick={() => setShow(show === "names" ? "none" : "names")}>
+          <button type="button" className={BUTTON_SECONDARY} aria-expanded={show === "names"} onClick={() => setShow(show === "names" ? "none" : "names")}>
             Everyone by name
           </button>
         </div>
@@ -249,30 +250,30 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
           {list.map((g) => (
             <li key={g.id} className={ROW}>
               <span>
-                <span className="row-name">{g.name}</span>
-                <span className="row-sub">{answerWords(plan, g)}</span>
+                <span className={ROW_NAME}>{g.name}</span>
+                <span className={ROW_SUB}>{answerWords(plan, g)}</span>
               </span>
               <span className="flex flex-none gap-2">
-                <button type="button" className="outline-button flex-none whitespace-nowrap" disabled={parts.length === 0} onClick={() => void sendPage(g)}>
+                <button type="button" className={`${OUTLINE_BUTTON} flex-none whitespace-nowrap`} disabled={parts.length === 0} onClick={() => void sendPage(g)}>
                   Send page
                 </button>
-                <button type="button" className="outline-button flex-none whitespace-nowrap" onClick={() => archive(g, true)}>
+                <button type="button" className={`${OUTLINE_BUTTON} flex-none whitespace-nowrap`} onClick={() => archive(g, true)}>
                   Archive
                 </button>
               </span>
             </li>
           ))}
-          {list.length === 0 && <li className={`hint ${ROW}`}>No guests yet.</li>}
+          {list.length === 0 && <li className={`${HINT} ${ROW}`}>No guests yet.</li>}
         </ul>
       )}
       {show === "names" && archived.length > 0 && (
-        <details className="archived">
+        <details className={ARCHIVED}>
           <summary>Archived guests ({archived.length})</summary>
-          <ul className="plain-list">
+          <ul className={PLAIN_LIST}>
             {archived.map((g) => (
               <li key={g.id} className="archived-row">
                 <span>{g.name}</span>
-                <button type="button" className="outline-button" onClick={() => archive(g, false)}>
+                <button type="button" className={OUTLINE_BUTTON} onClick={() => archive(g, false)}>
                   Bring back
                 </button>
               </li>
@@ -284,7 +285,7 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
       <h2 className={HEADING}>Paste a reply</h2>
       <textarea
         ref={pasteRef}
-        className="input guests-paste"
+        className={`${INPUT} guests-paste`}
         rows={3}
         aria-label="Paste a reply"
         placeholder="The message a guest sent you"
@@ -293,7 +294,7 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
         aria-describedby={pasteWrong && error && at === "paste" ? errorId : undefined}
         onChange={(e) => setPasted(e.target.value)}
       />
-      <button type="button" className="button secondary" disabled={!pasted.trim()} onClick={putReply}>
+      <button type="button" className={BUTTON_SECONDARY} disabled={!pasted.trim()} onClick={putReply}>
         Put the reply in
       </button>
       {at === "paste" && messages}
@@ -312,13 +313,13 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
           })
         }}
       >
-        <input className="input" aria-label="Guest’s name" placeholder="Nora" value={name} onChange={(e) => setName(e.target.value)} />
-        <button className="outline-button" disabled={!name.trim()}>
+        <input className={INPUT} aria-label="Guest’s name" placeholder="Nora" value={name} onChange={(e) => setName(e.target.value)} />
+        <button className={OUTLINE_BUTTON} disabled={!name.trim()}>
           Add
         </button>
       </form>
 
-      <button type="button" className="text-button wide underline" aria-expanded={show === "parts"} onClick={() => setShow(show === "parts" ? "none" : "parts")}>
+      <button type="button" className={TEXT_BUTTON_LINK} aria-expanded={show === "parts"} onClick={() => setShow(show === "parts" ? "none" : "parts")}>
         Which parts guests are invited to
       </button>
       {show === "parts" && (
@@ -329,8 +330,8 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
                 <label className="flex items-center gap-3 min-h-13 w-full cursor-pointer">
                   <input type="checkbox" className="w-[22px] h-[22px] accent-action" checked={!!i.forGuests} onChange={(e) => void changePlan(handle, setForGuests(i.id, e.target.checked)).catch(fail("Nothing changed."))} />
                   <span>
-                    <span className="row-name">{i.text}</span>
-                    <span className="row-sub">
+                    <span className={ROW_NAME}>{i.text}</span>
+                    <span className={ROW_SUB}>
                       {formatDay(d)}
                       {i.time ? `, ${planClock(i.time.local)}` : ""}
                     </span>

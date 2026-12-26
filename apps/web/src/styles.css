@@ -298,12 +298,10 @@
 
 /* ---------------------------------------------------------------- type */
 
-.title {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 400;
-  line-height: 1.3;
-}
+/* The titles, labels, hints and notices are utilities from src/ui/classes.ts
+   (TITLE, HINT, ALERT and the rest), with their old class names kept as
+   markers. Only the emergency screen and the card keep .hint and .alert
+   here, so their look doesn't change (rule 4). */
 
 .subtitle {
   margin-top: 4px;
@@ -318,14 +316,7 @@
   font-weight: 400;
 }
 
-.group-label {
-  margin-top: 0;
-  margin-bottom: 8px;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.hint {
+:where(.emergency, .card) .hint {
   margin-top: 12px;
   color: var(--muted);
 }
@@ -343,18 +334,14 @@
   text-align: center;
 }
 
-.empty {
-  margin-top: 16px;
-  color: var(--muted);
-}
-
-.muted {
-  color: var(--muted);
-}
-
 /* ---------------------------------------------------------------- buttons */
 
-.button {
+/* Buttons are utilities from src/ui/classes.ts (BUTTON and the rest), with
+   their old class names kept as markers. These rules are only for the
+   emergency screen and the emergency card, which keep their look exactly
+   (src/safety, rule 4). :where() keeps each rule's weight as it was. */
+
+:where(.emergency, .card) .button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -371,8 +358,7 @@
   cursor: pointer;
 }
 
-/* The quieter button under the main one: outlined, a little shorter. */
-.button.secondary {
+:where(.emergency, .card) .button.secondary {
   min-height: 48px;
   border: 1px solid var(--line);
   background: var(--page);
@@ -380,19 +366,18 @@
   font-size: 16px;
 }
 
-.button:disabled {
+:where(.emergency, .card) .button:disabled {
   opacity: 0.5;
   cursor: default;
 }
 
-.stack {
+:where(.emergency, .card) .stack {
   display: grid;
   gap: 12px;
   margin-top: 24px;
 }
 
-/* Small outlined button, as in design/29-History. */
-.outline-button {
+:where(.emergency, .card) .outline-button {
   min-height: var(--touch);
   min-width: 76px;
   padding: var(--nudge) 14px 0;
@@ -405,13 +390,13 @@
   cursor: pointer;
 }
 
-.outline-button:disabled {
+:where(.emergency, .card) .outline-button:disabled {
   border-color: var(--line);
   color: var(--muted);
   cursor: default;
 }
 
-.text-button {
+:where(.emergency, .card) .text-button {
   min-height: var(--touch);
   padding: var(--nudge) 4px 0;
   background: none;
@@ -422,8 +407,7 @@
   cursor: pointer;
 }
 
-/* Full-width quiet action under the main ones, as in design/05-Sync. */
-.text-button.wide {
+:where(.emergency, .card) .text-button.wide {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -433,29 +417,24 @@
   text-decoration: none;
 }
 
-.text-button.underline {
-  text-decoration: underline;
-}
-
 /* ---------------------------------------------------------------- forms */
 
-.field {
+/* Fields are utilities from src/ui/classes.ts (FIELD, INPUT and the rest),
+   with their old class names kept as markers. These three rules are only
+   for the emergency card, which keeps its look exactly (rule 4). */
+
+:where(.card) .field {
   display: block;
 }
 
-.field-label {
+:where(.card) .field-label {
   display: block;
   margin-bottom: 3px;
   color: var(--muted);
   font-size: 14px;
 }
 
-.field + .field {
-  margin-top: 12px;
-}
-
-.input,
-.textarea {
+:where(.card) .input {
   width: 100%;
   min-height: 50px;
   padding: var(--nudge) 14px 0;
@@ -466,24 +445,15 @@
   font-size: 18px;
 }
 
-.textarea {
-  padding: 10px 14px;
-  font-family: var(--mono);
-  font-size: 15px;
-  word-break: break-all;
-  resize: vertical;
-}
-
-.input:focus,
-.textarea:focus {
+:where(.card) .input:focus {
   outline: 2px solid var(--ink);
   outline-offset: -1px;
 }
 
-.inline-form {
-  display: flex;
-  gap: 8px;
-  align-items: flex-end;
+/* Two fields one after the other. A sibling has no fair utility, and the
+   screens' own rules below change this space. */
+.field + .field {
+  margin-top: 12px;
 }
 
 .inline-form .field {
@@ -511,34 +481,6 @@
   font-size: 17px;
   font-weight: 400;
   cursor: pointer;
-}
-
-.file-pick {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 54px;
-  padding-top: var(--nudge);
-  border: 1px solid var(--field-edge);
-  border-radius: var(--radius);
-  color: var(--ink);
-  font-size: 17px;
-  font-weight: 400;
-  cursor: pointer;
-}
-
-.file-pick input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.file-pick:focus-within {
-  outline: 3px solid var(--muted);
-  outline-offset: 2px;
 }
 
 /* ---------------------------------------------------------------- list rows */
@@ -586,17 +528,6 @@
   color: var(--ink);
 }
 
-.saving {
-  min-height: 20px;
-  margin-top: 8px;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.archived {
-  margin-top: 16px;
-}
-
 .archived summary {
   min-height: var(--touch);
   display: flex;
@@ -609,52 +540,14 @@
 
 /* ---------------------------------------------------------------- settings rows */
 
-.rows {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* Name on the left, value on the right, as in design/22-Settings. */
-.row {
-  min-height: 46px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 0;
-  border-top: 1px solid var(--line-soft);
-  color: var(--ink);
-  font-size: 17px;
-  text-decoration: none;
-}
-
-.row:last-child {
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.row.link {
-  min-height: var(--touch);
-  font-weight: 400;
-}
-
-.row.link svg {
-  flex: none;
-  color: var(--muted);
-}
-
-.row-name {
+/* Rows are utilities from src/ui/classes.ts (ROW, ROW_NAME and the rest),
+   with their old class names kept as markers. The emergency page and the
+   card keep these two (rule 4). */
+:where(.emergency, .card) .row-name {
   display: block;
 }
 
-.row-value {
-  margin: 0 0 0 auto;
-  color: var(--muted);
-  font-size: 15px;
-  text-align: right;
-}
-
-.row-sub {
+:where(.emergency, .card) .row-sub {
   display: block;
   color: var(--muted);
   font-size: 15px;
@@ -699,24 +592,15 @@
 
 /* ---------------------------------------------------------------- sync */
 
-/* Warnings: red words, no box (D31). */
-.alert {
+/* Warnings: red words, no box (D31). ALERT in ui/classes.ts elsewhere. */
+:where(.card) .alert {
   margin-top: 12px;
   color: var(--red);
   font-size: 15px;
   line-height: 1.35;
 }
 
-/* A highlighted block, a little wider than the text around it. */
-.notice {
-  margin: 12px -8px 0;
-  padding: 12px 8px 10px;
-  border-radius: var(--radius);
-  background: var(--highlight);
-  font-size: 15px;
-  line-height: 1.35;
-}
-
+/* A notice in a line with its words and button (NOTICE is in ui/classes.ts). */
 .banner {
   display: flex;
   align-items: center;
@@ -798,28 +682,8 @@
 
 /* ---------------------------------------------------------------- spacing helpers */
 
-.group-label.later {
-  margin-top: 20px;
-}
-
 .subtitle.first {
   margin-top: 0;
-}
-
-.error-text {
-  color: var(--red);
-  font-weight: 400;
-}
-
-/* ---------------------------------------------------------------- install (design/31-Install) */
-
-.title.large {
-  font-size: 26px;
-}
-
-.lead {
-  margin-top: 12px;
-  font-size: 17px;
 }
 
 /* Side-by-side choices (design 04): separate outlined buttons, the chosen one ink. */
@@ -909,22 +773,12 @@
   border-top: 0;
 }
 
-.hint.spaced {
-  margin-top: 24px;
-}
-
 /* ---------------------------------------------------------------- trips */
 /* Designs 01-Home, 21-Empty, 08-New, 02-Trip and 03-Day, without their map
    areas: maps come with real map data (build step 3). */
 
 .spaced-top {
   margin-top: 20px;
-}
-
-.plain-list {
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
 }
 
 .plain-list a {
@@ -1141,10 +995,6 @@
   font-weight: 400;
 }
 
-.outline-button.wide {
-  width: 100%;
-}
-
 /* ---------------------------------------------------------------- places */
 
 /* Beats .hint's margin. The rest is in PlaceInput.tsx. */
@@ -1187,11 +1037,6 @@
   inset: 0;
   opacity: 0;
   cursor: pointer;
-}
-
-.warning-text {
-  margin-top: 12px;
-  color: var(--red);
 }
 
 .warning-notice a {
@@ -1831,10 +1676,6 @@
 
 /* ---------------------------------------------------------------- account (D21) */
 
-.stack.tight {
-  margin-top: 0;
-}
-
 /* ---------------------------------------------------------------- money (designs 11, 28) */
 
 /* Paid back and changed since you last looked need someone else on the
@@ -1937,36 +1778,7 @@
   color: var(--red);
 }
 
-/* Rows that open another screen: name, a quiet value, a chevron. */
-.link-rows {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.link-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 18px;
-  align-items: center;
-  gap: 10px;
-  min-height: 45px;
-  padding-top: var(--nudge);
-  border-top: 1px solid var(--line-soft);
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.link-row-name {
-  font-size: 17px;
-}
-
-.link-row-value {
-  color: var(--muted);
-  font-size: 15px;
-  text-align: right;
-}
-
+/* Link rows are utilities (LINK_ROWS and the rest in ui/classes.ts). */
 .trip-more {
   margin-top: 32px;
 }
@@ -2638,10 +2450,15 @@
 }
 
 .button-pair > * {
-  min-height: 56px;
   padding: var(--nudge) 6px 0;
   line-height: 1.2;
   text-align: center;
+}
+
+/* A secondary button or a file button in a pair stays its own height, 48 px,
+   as when its own rule outweighed this one. :where() keeps the weight it had. */
+.button-pair > :where(:not(.button.secondary, .file-pick)) {
+  min-height: 56px;
 }
 
 .button-pair .file-pick {
@@ -2708,11 +2525,6 @@
    beats a utility only from here. */
 .app:has(.search) .headline {
   font-size: 45px;
-}
-
-.file-pick {
-  min-height: 48px;
-  font-size: 16px;
 }
 
 /* ---------------------------------------------------------------- plan a trip (design 11) */
@@ -2875,12 +2687,6 @@ button.link-row {
 
 .link-rows.spaced {
   margin-top: 24px;
-}
-
-.link-row-note {
-  margin: 0 0 8px;
-  color: var(--muted);
-  font-size: 15px;
 }
 
 .switch-block {

@@ -1,4 +1,5 @@
 import { APP_NAME } from "@hutbook/core"
+import { BUTTON, BUTTON_SECONDARY, ERROR_TEXT, NOTICE } from "../ui/classes.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useReducer, useState } from "react"
 import { appear } from "../motion.js"
@@ -100,16 +101,16 @@ export function TestPage({ device }: { device: Device }) {
         What happened on each try, in plain words. Nothing here leaves this phone unless you copy it.
       </p>
       <div className="button-row">
-        <button className="button" onClick={() => void copy()}>
+        <button className={BUTTON} onClick={() => void copy()}>
           Copy report
         </button>
-        <button className="button secondary" onClick={refresh}>
+        <button className={BUTTON_SECONDARY} onClick={refresh}>
           Update numbers
         </button>
       </div>
       <AnimatePresence mode="wait">
         {copied && (
-          <motion.p key={copied} role="status" className="notice" {...appear}>
+          <motion.p key={copied} role="status" className={NOTICE} {...appear}>
             {copied}
           </motion.p>
         )}
@@ -128,7 +129,7 @@ export function TestPage({ device }: { device: Device }) {
       <h3 className="heading">
         Connection attempts
       </h3>
-      {input.attempts.length === 0 && <p className="muted">None yet. Use Start or Join on the list page.</p>}
+      {input.attempts.length === 0 && <p className="text-muted">None yet. Use Start or Join on the list page.</p>}
       <AnimatePresence initial={false}>
         {[...input.attempts].reverse().map((a) => (
           <motion.article key={a.number} aria-label={`Attempt ${a.number}`} className="mt-3 rounded border border-line px-3.5 py-3" layout="position" {...appear}>
@@ -161,7 +162,7 @@ export function TestPage({ device }: { device: Device }) {
               {a.error && (
                 <>
                   <dt className="text-muted">Last error</dt>
-                  <dd role="alert" className="error-text m-0">
+                  <dd role="alert" className={`${ERROR_TEXT} m-0`}>
                     {redact(a.error)}
                   </dd>
                 </>

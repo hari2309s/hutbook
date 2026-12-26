@@ -19,6 +19,7 @@ import {
 import type { TripHandle } from "../sync/trips.js"
 import { useMemo, useState } from "react"
 import { Headline } from "../Headline.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, EMPTY, ERROR_TEXT, FIELD, FIELD_LABEL, FILE_PICK, HINT, INPUT, OUTLINE_BUTTON, ROW_SUB } from "../ui/classes.js"
 import { tripHref, navigate } from "../nav.js"
 import { PlaceInput } from "../places/PlaceInput.js"
 import type { Device } from "../sync/device.js"
@@ -39,7 +40,7 @@ import { deviceWord } from "../deviceWord.js"
 export function StopView({ device, tripId, day, itemId }: { device: Device; tripId: string; day: string; itemId: string }) {
   const opening = usePlan(device, tripId)
   if (opening.state === "opening") return null
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   return <StopBody device={device} tripId={tripId} back={day} handle={opening.value} itemId={itemId} />
 }
 
@@ -50,7 +51,7 @@ function StopBody({ device, tripId, back, handle, itemId }: { device: Device; tr
     return (
       <>
         <Headline text="Change|this stop" />
-        <p className="empty">This stop isn’t in the trip.</p>
+        <p className={EMPTY}>This stop isn’t in the trip.</p>
       </>
     )
   }
@@ -141,13 +142,13 @@ function StopForm({
     >
       <TripTabletMap plan={plan} />
       <Headline text="Change|this stop" />
-      <label className="field">
-        <span className="field-label">What</span>
-        <input className="input" value={text} onChange={(e) => setText(e.target.value)} />
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>What</span>
+        <input className={INPUT} value={text} onChange={(e) => setText(e.target.value)} />
       </label>
 
-      <div className="field">
-        <span className="field-label" id="stop-day">
+      <div className={FIELD}>
+        <span className={FIELD_LABEL} id="stop-day">
           Day
         </span>
         <div className="flex gap-2 overflow-x-auto pb-0.5" role="group" aria-labelledby="stop-day">
@@ -184,13 +185,13 @@ function StopForm({
       </div>
 
       <div className="grid grid-cols-[1fr_1fr] gap-3">
-        <label className="field">
-          <span className="field-label">From</span>
-          <input className="input" type="time" value={from} onChange={(e) => setFrom(e.target.value)} />
+        <label className={FIELD}>
+          <span className={FIELD_LABEL}>From</span>
+          <input className={INPUT} type="time" value={from} onChange={(e) => setFrom(e.target.value)} />
         </label>
-        <label className="field">
-          <span className="field-label">To</span>
-          <input className="input" type="time" value={to} onChange={(e) => setTo(e.target.value)} />
+        <label className={FIELD}>
+          <span className={FIELD_LABEL}>To</span>
+          <input className={INPUT} type="time" value={to} onChange={(e) => setTo(e.target.value)} />
         </label>
       </div>
 
@@ -208,32 +209,32 @@ function StopForm({
           setPlace({ name: hit.name, lat: hit.lat, lon: hit.lon, source: hit.source })
         }}
       />
-      {item.place && !place && where === "" && <p className="hint">Saving takes this stop off the map.</p>}
+      {item.place && !place && where === "" && <p className={HINT}>Saving takes this stop off the map.</p>}
 
-      <label className="field">
-        <span className="field-label">Note for everyone</span>
-        <input className="input" value={note} onChange={(e) => setNote(e.target.value)} />
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>Note for everyone</span>
+        <input className={INPUT} value={note} onChange={(e) => setNote(e.target.value)} />
       </label>
-      {last && <p className="hint stop-last">{last}</p>}
+      {last && <p className={`${HINT} stop-last`}>{last}</p>}
 
       {/* Design 13: two or more ideas for this time, to pick one. */}
-      <div className="field stop-ideas">
-        <span className="field-label">Ideas to pick from</span>
+      <div className={`${FIELD} stop-ideas`}>
+        <span className={FIELD_LABEL}>Ideas to pick from</span>
         {ideas.map((o) => (
           <div key={o.id} className="stop-idea flex items-center justify-between gap-[10px] min-h-touch border-b border-line-soft text-16">
             <span>
-              {o.text} <span className="row-sub ml-[6px]">{nameOf(plan, o.by, me)}</span>
+              {o.text} <span className={`${ROW_SUB} ml-[6px]`}>{nameOf(plan, o.by, me)}</span>
             </span>
-            <button type="button" className="outline-button" onClick={() => tap(setOptionArchived(item.id, o.id, true))}>
+            <button type="button" className={OUTLINE_BUTTON} onClick={() => tap(setOptionArchived(item.id, o.id, true))}>
               Take off
             </button>
           </div>
         ))}
         <div className="stop-idea-add">
-          <input className="input" aria-label="Another idea" placeholder={ideas.length ? "Another idea" : "Fish by the harbour"} value={idea} onChange={(e) => setIdea(e.target.value)} />
+          <input className={INPUT} aria-label="Another idea" placeholder={ideas.length ? "Another idea" : "Fish by the harbour"} value={idea} onChange={(e) => setIdea(e.target.value)} />
           <button
             type="button"
-            className="outline-button"
+            className={OUTLINE_BUTTON}
             disabled={!idea.trim()}
             onClick={() => {
               const t = idea.trim()
@@ -247,10 +248,10 @@ function StopForm({
             Add idea
           </button>
         </div>
-        {ideas.length === 1 && <p className="hint">Add one more, and everyone can pick on the day.</p>}
+        {ideas.length === 1 && <p className={HINT}>Add one more, and everyone can pick on the day.</p>}
       </div>
 
-      <label className="file-pick outline">
+      <label className={`${FILE_PICK} outline`}>
         {file === "saving" ? `Saving the file on this ${deviceWord()}…` : itemFiles(item).length ? "Add another ticket or photo" : "Save a ticket or photo"}
         <input
           type="file"
@@ -269,7 +270,7 @@ function StopForm({
           }}
         />
       </label>
-      <p className={file === "too big" || file === "failed" ? "error-text" : "hint"} role="status">
+      <p className={file === "too big" || file === "failed" ? ERROR_TEXT : HINT} role="status">
         {file === "saved"
           ? `Saved on this ${deviceWord()}. It opens with no internet.`
           : file === "too big"
@@ -281,37 +282,37 @@ function StopForm({
 
       {count > 1 && (
         <div className="button-row stop-order">
-          <button type="button" className="outline-button" disabled={index <= 0} onClick={() => tap(moveToSlot(item.id, item.slot.day, index - 1))}>
+          <button type="button" className={OUTLINE_BUTTON} disabled={index <= 0} onClick={() => tap(moveToSlot(item.id, item.slot.day, index - 1))}>
             Earlier in the day
           </button>
-          <button type="button" className="outline-button" disabled={index >= count - 1} onClick={() => tap(moveToSlot(item.id, item.slot.day, index + 1))}>
+          <button type="button" className={OUTLINE_BUTTON} disabled={index >= count - 1} onClick={() => tap(moveToSlot(item.id, item.slot.day, index + 1))}>
             Later in the day
           </button>
         </div>
       )}
 
       {error && (
-        <p className="error-text" role="alert">
+        <p className={ERROR_TEXT} role="alert">
           {error}
         </p>
       )}
       <div className="stop-end">
-        <button className="button">Save changes</button>
+        <button className={BUTTON}>Save changes</button>
         <div className="button-pair">
           <button
             type="button"
-            className="button secondary danger-outline"
+            className={`${BUTTON_SECONDARY} danger-outline`}
             onClick={() => {
               changePlan(handle, setItemArchived(item.id, true)).then(leave, () => setError(`This ${deviceWord()} couldn’t store that. The stop is still there.`))
             }}
           >
             Take off the plan
           </button>
-          <a className="button secondary" href={backHref}>
+          <a className={BUTTON_SECONDARY} href={backHref}>
             Cancel
           </a>
         </div>
-        <p className="hint">Taken off stops stay under Archived on the day, and can come back.</p>
+        <p className={HINT}>Taken off stops stay under Archived on the day, and can come back.</p>
       </div>
     </form>
   )

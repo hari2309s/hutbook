@@ -1,4 +1,5 @@
 import { words } from "../errorWords.js"
+import { ALERT, BUTTON, FIELD, FIELD_LABEL, INPUT, STACK } from "../ui/classes.js"
 import { companions, dayLegs, isRemoved, tripPeople, placedStops, setDriveLeg, type Leg, type PlanDoc } from "@hutbook/core"
 import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
@@ -20,7 +21,7 @@ import { Headline } from "../Headline.js"
 export function DriveView({ device, tripId, day }: { device: Device; tripId: string; day: string }) {
   const opening = usePlan(device, tripId)
   const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   if (!plan || opening.state !== "open") return null
   return <Drive device={device} tripId={tripId} day={day} plan={plan} handle={opening.value} />
 }
@@ -70,8 +71,8 @@ function Drive({ device, tripId, day, plan, handle }: { device: Device; tripId: 
               ? `${formatDay(day)} has one place. Add where you’re going as a place on the same day.`
               : `Add where you start and where you’re going as places on ${formatDay(day)}, in that order.`}
           </p>
-          <div className="stack">
-            <a className="button" href={tripHref(tripId, day)}>
+          <div className={STACK}>
+            <a className={BUTTON} href={tripHref(tripId, day)}>
               Open {formatDay(day)}
             </a>
           </div>
@@ -107,7 +108,7 @@ function Drive({ device, tripId, day, plan, handle }: { device: Device; tripId: 
       )}
 
       {error && (
-        <p className="alert" role="alert">
+        <p className={ALERT} role="alert">
           {error}
         </p>
       )}
@@ -158,11 +159,11 @@ function LegEditor({
           ))}
         </div>
       </fieldset>
-      <label className="field">
-        <span className="field-label">A note, if you like</span>
-        <input className="input" value={note} placeholder="Lunch while it charges" maxLength={80} onChange={(e) => setNote(e.target.value)} />
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>A note, if you like</span>
+        <input className={INPUT} value={note} placeholder="Lunch while it charges" maxLength={80} onChange={(e) => setNote(e.target.value)} />
       </label>
-      <button className="button">Keep</button>
+      <button className={BUTTON}>Keep</button>
     </motion.form>
   )
 }

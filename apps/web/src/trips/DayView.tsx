@@ -28,6 +28,7 @@ import { Overview } from "../maps/Overview.js"
 import { addHref, costHref, hutHref, navigate, placeHref, stopHref, ticketHref, weatherHref } from "../nav.js"
 import { nameOf } from "./money.js"
 import { Headline } from "../Headline.js"
+import { ALERT, ARCHIVED, BUTTON, EMPTY, ERROR_TEXT, FIELD, FIELD_LABEL, INLINE_FORM, INPUT, NOTICE, OUTLINE_BUTTON, OUTLINE_BUTTON_WIDE, PLAIN_LIST, SAVING, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { TripTabletMap } from "../maps/TabletMap.js"
 import { deviceWord } from "../deviceWord.js"
 import { useLyingDown } from "../lyingDown.js"
@@ -66,7 +67,7 @@ function article(words: string): string {
 export function DayView({ device, tripId, day }: { device: Device; tripId: string; day: string }) {
   const opening = usePlan(device, tripId)
   if (opening.state === "opening") return null
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   return <DayBody device={device} tripId={tripId} handle={opening.value} day={day === "none" ? null : day} />
 }
 
@@ -207,7 +208,7 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
           <motion.div key="top" {...expand}>
             {day && <DayTitle title={plan.dayTitles[day] ?? ""} onSave={(t) => change(setDayTitle(day, t))} />}
             {outside && (
-              <p className="notice" role="note">
+              <p className={NOTICE} role="note">
                 This day is no longer part of the trip. Everything on it is kept. Move it to another day.
               </p>
             )}
@@ -216,7 +217,7 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
       </AnimatePresence>
 
       {items.length === 0 && !line ? (
-        <p className="empty">Nothing planned for this day yet.</p>
+        <p className={EMPTY}>Nothing planned for this day yet.</p>
       ) : (
         <motion.ul className={`mt-[14px] mb-0 p-0 list-none ${finding ? "" : "border-b border-line-soft"}`} layout aria-label="Planned">
           <AnimatePresence initial={false}>
@@ -314,7 +315,7 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
             </p>
             <motion.button
               type="button"
-              className="button wide mt-4"
+              className={`${BUTTON} wide mt-4`}
               {...press}
               onClick={() => {
                 change(swapStops(day, swap.wet, swap.indoor))
@@ -341,33 +342,33 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
       <AnimatePresence initial={false}>
         {!line && (
           <motion.div key="add-line" {...expand}>
-            <motion.button type="button" className="outline-button wide mt-6" {...press} onClick={openLine}>
+            <motion.button type="button" className={`${OUTLINE_BUTTON_WIDE} mt-6`} {...press} onClick={openLine}>
               Add a line
             </motion.button>
-            <a className="text-button wide underline" href={addHref(tripId, day)}>
+            <a className={TEXT_BUTTON_LINK} href={addHref(tripId, day)}>
               Or write it any way you like
             </a>
           </motion.div>
         )}
       </AnimatePresence>
       {error && (
-        <p className="error-text" role="alert">
+        <p className={ERROR_TEXT} role="alert">
           {error}
         </p>
       )}
-      <p className={saving.failedAt ? "saving error-text" : "saving"} aria-live="polite">
+      <p className={saving.failedAt ? "saving error-text min-h-5 mt-2 text-red text-15 font-normal" : SAVING} aria-live="polite">
         {saving.failedAt || saving.pending > 0 ? saveLine(saving) : ""}
       </p>
       {!finding && <p className="mt-[18px] text-muted text-14 leading-[1.35]">Times are your plan, not a live timetable.</p>}
 
       {archived.length > 0 && (
-        <details className="archived">
+        <details className={ARCHIVED}>
           <summary>Archived ({archived.length})</summary>
-          <ul className="plain-list">
+          <ul className={PLAIN_LIST}>
             {archived.map((item) => (
               <li key={item.id} className="archived-row">
                 <span>{item.text || "(no words)"}</span>
-                <button type="button" className="outline-button" onClick={() => change(setItemArchived(item.id, false))}>
+                <button type="button" className={OUTLINE_BUTTON} onClick={() => change(setItemArchived(item.id, false))}>
                   Bring back
                 </button>
               </li>
@@ -388,7 +389,7 @@ function DayTitle({ title, onSave }: { title: string; onSave: (t: string) => voi
         <h2 className="m-0 text-muted text-17 font-normal leading-page">{title || "No title yet"}</h2>
         <button
           type="button"
-          className="outline-button"
+          className={OUTLINE_BUTTON}
           onClick={() => {
             setDraft(title)
             setEditing(true)
@@ -401,20 +402,20 @@ function DayTitle({ title, onSave }: { title: string; onSave: (t: string) => voi
   }
   return (
     <form
-      className="inline-form"
+      className={INLINE_FORM}
       onSubmit={(e) => {
         e.preventDefault()
         onSave(draft.trim())
         setEditing(false)
       }}
     >
-      <label className="field">
-        <span className="field-label">Title for this day</span>
-        <input className="input" autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Ljubljana to Trieste" />
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>Title for this day</span>
+        <input className={INPUT} autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Ljubljana to Trieste" />
       </label>
       <div className="button-row">
-        <button className="button">Save title</button>
-        <button type="button" className="outline-button" onClick={() => setEditing(false)}>
+        <button className={BUTTON}>Save title</button>
+        <button type="button" className={OUTLINE_BUTTON} onClick={() => setEditing(false)}>
           Cancel
         </button>
       </div>

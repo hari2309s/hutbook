@@ -14,7 +14,7 @@ import { useMapJob, useMapJobs } from "./jobs/state.js"
 import { endingWords, lineAction, lineWords } from "./jobs/words.js"
 import { TabletMap } from "./TabletMap.js"
 import { deviceWord } from "../deviceWord.js"
-import { DOWNLOAD_ABOUT, DOWNLOAD_HEADING, DOWNLOAD_NAME, DOWNLOAD_TEXT } from "../ui/classes.js"
+import { ALERT, BUTTON, DOWNLOAD_ABOUT, DOWNLOAD_HEADING, DOWNLOAD_NAME, DOWNLOAD_TEXT, NOTICE, OUTLINE_BUTTON, ROW_NAME, ROW_SUB, STACK, WARNING_TEXT } from "../ui/classes.js"
 import { words } from "../errorWords.js"
 
 // Designs 35 (areas), 34, 48 and 49 (downloads): the map areas saved on this phone, and
@@ -69,8 +69,8 @@ function Progress({ device, info, saved }: { device: Device; info: AreaInfo; sav
           Are you <span className="serif-half">on Wi-Fi?</span>
         </h3>
         <p className={DOWNLOAD_TEXT}>This map is {MB(info.bytes)}. That’s a lot on mobile data, and it can cost extra abroad.</p>
-        <div className="notice download-why">
-          <p className="row-name">Why we ask</p>
+        <div className={`${NOTICE} download-why`}>
+          <p className={ROW_NAME}>Why we ask</p>
           <p>Some phones, iPhones included, don’t tell web apps which connection they’re using. Look for the Wi-Fi sign at the top of your screen.</p>
         </div>
         <p className={DOWNLOAD_HEADING}>Before you start</p>
@@ -87,8 +87,8 @@ function Progress({ device, info, saved }: { device: Device; info: AreaInfo; sav
             </li>
           ))}
         </ol>
-        <div className="stack">
-          <button className="button" onClick={() => (setAsked(true), start())}>
+        <div className={STACK}>
+          <button className={BUTTON} onClick={() => (setAsked(true), start())}>
             Yes, download now
           </button>
         </div>
@@ -129,13 +129,13 @@ function Progress({ device, info, saved }: { device: Device; info: AreaInfo; sav
               : "This map isn’t ready to use yet. Don’t leave without finishing it."}
       </p>
       <SaveFacts remaining={info.bytes - stored} from={`${info.source}, ${builtOn(info.builtAt)}`} />
-      <div className="stack">
+      <div className={STACK}>
         {running || waiting ? (
-          <button className="button" onClick={() => void mapJobs(device).pause(info.id)}>
+          <button className={BUTTON} onClick={() => void mapJobs(device).pause(info.id)}>
             Pause
           </button>
         ) : (
-          <button className="button" onClick={start}>
+          <button className={BUTTON} onClick={start}>
             {failed ? "Try again now" : stored > 0 ? "Carry on" : "Download"}
           </button>
         )}
@@ -201,8 +201,8 @@ export function Areas({ device }: { device: Device }) {
             return (
               <li key={a.id} className={ROW}>
                 <span>
-                  <span className="row-name">{a.name}</span>
-                  <span className={isUsable(a) || (live && job.state !== "failed" && job.state !== "full") ? "row-sub" : "row-sub warn"}>
+                  <span className={ROW_NAME}>{a.name}</span>
+                  <span className={isUsable(a) || (live && job.state !== "failed" && job.state !== "full") ? ROW_SUB : `${ROW_SUB} warn`}>
                     {live
                       ? job.state === "failed" || job.state === "full"
                         ? endingWords(job)
@@ -223,7 +223,7 @@ export function Areas({ device }: { device: Device }) {
                 <span className="flex flex-none flex-wrap justify-end gap-2">
                   {carry && (
                     <button
-                      className="outline-button"
+                      className={OUTLINE_BUTTON}
                       onClick={() =>
                         void mapJobs(device)
                           .carryOn(a.id)
@@ -240,7 +240,7 @@ export function Areas({ device }: { device: Device }) {
                     </button>
                   )}
                   {(a.complete || a.tiles) && (
-                    <button className="outline-button" onClick={() => void mapJobs(device).removeMap(a.id)}>
+                    <button className={OUTLINE_BUTTON} onClick={() => void mapJobs(device).removeMap(a.id)}>
                       Remove
                     </button>
                   )}
@@ -250,20 +250,20 @@ export function Areas({ device }: { device: Device }) {
           })}
         </ul>
       )}
-      {unfinished.length > 0 && <p className="warning-text">A map that isn’t finished and checked can’t be used offline.</p>}
+      {unfinished.length > 0 && <p className={WARNING_TEXT}>A map that isn’t finished and checked can’t be used offline.</p>}
 
       {info ? (
         <Progress device={device} info={info} saved={saved.find((a) => a.id === info.id)} />
       ) : (
-        <div className="stack">
-          <button className="button" onClick={loadCatalogue} disabled={catalogue === "loading"}>
+        <div className={STACK}>
+          <button className={BUTTON} onClick={loadCatalogue} disabled={catalogue === "loading"}>
             {catalogue === "loading" ? "Getting the list…" : "Save another area"}
           </button>
         </div>
       )}
 
       {catalogue && typeof catalogue === "object" && "error" in catalogue && (
-        <p className="alert" role="alert">
+        <p className={ALERT} role="alert">
           {catalogue.error}
         </p>
       )}
@@ -273,8 +273,8 @@ export function Areas({ device }: { device: Device }) {
             <li key={a.id}>
               <button type="button" className={`${ROW} cursor-pointer`} onClick={() => setPicked(a.id)}>
                 <span>
-                  <span className="row-name">{a.name}</span>
-                  <span className="row-sub">
+                  <span className={ROW_NAME}>{a.name}</span>
+                  <span className={ROW_SUB}>
                     {a.about}. {MB(a.bytes)}, built {builtOn(a.builtAt)}
                   </span>
                 </span>

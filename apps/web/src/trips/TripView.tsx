@@ -32,6 +32,7 @@ import { tripPoints, tripStops } from "./points.js"
 import { useEmergencyLookup } from "../safety/numbers.js"
 import { buttonError, checkFields, DateFields, KindChoices, NameField, tripName, useTakenDays, WhereField, type TripFields } from "./NewTrip.js"
 import { Headline } from "../Headline.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, ERROR_TEXT, HINT, LINK_ROW, LINK_ROWS, LINK_ROW_NAME, LINK_ROW_VALUE, NOTICE, OUTLINE_BUTTON, PLAIN_LIST, ROW_NAME, STACK, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { deviceWord } from "../deviceWord.js"
 
 // Design 12 (D31): the map, the trip's name, a strip of days and the picked
@@ -41,7 +42,7 @@ import { deviceWord } from "../deviceWord.js"
 export function TripView({ device, tripId }: { device: Device; tripId: string }) {
   const opening = usePlan(device, tripId)
   if (opening.state === "opening") return null
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   return <TripBody device={device} tripId={tripId} handle={opening.value} />
 }
 
@@ -86,12 +87,12 @@ function TripContent({ device, tripId, handle, plan }: { device: Device; tripId:
       )}
       {days.length > 0 ? <DayStrip days={days} picked={picked} onPick={pick} titles={plan.dayTitles} /> : <p className="mt-3 text-muted text-15">No dates yet</p>}
       <DayPanel tripId={tripId} plan={plan} me={me} day={days.length > 0 ? picked : null} />
-      <ul className="link-rows trip-more" aria-label="More for this trip">
+      <ul className={`${LINK_ROWS} trip-more`} aria-label="More for this trip">
         {more.map(([href, name, value]) => (
           <li key={name}>
-            <a className="link-row" href={href}>
-              <span className="link-row-name">{name}</span>
-              <span className="link-row-value">{value}</span>
+            <a className={LINK_ROW} href={href}>
+              <span className={LINK_ROW_NAME}>{name}</span>
+              <span className={LINK_ROW_VALUE}>{value}</span>
               <Chevron />
             </a>
           </li>
@@ -107,12 +108,12 @@ function TripContent({ device, tripId, handle, plan }: { device: Device; tripId:
       </div>
 
       {outside.length > 0 && (
-        <div className="notice" role="note">
-          <p className="row-name">Outside the trip dates</p>
+        <div className={NOTICE} role="note">
+          <p className={ROW_NAME}>Outside the trip dates</p>
           <p>
             {outside.length === 1 ? "1 thing is" : `${outside.length} things are`} on days no longer in this trip. They’re kept. Open one to move it.
           </p>
-          <ul className="plain-list">
+          <ul className={PLAIN_LIST}>
             {outside.map((i) => (
               <li key={i.id}>
                 <a href={tripHref(tripId, i.slot.day!)}>
@@ -236,13 +237,13 @@ function DayPanel({ tripId, plan, me, day }: { tripId: string; plan: PlanDoc; me
         )}
       </motion.div>
       <nav className="day-buttons grid grid-cols-3 gap-[13px] mt-3 pt-6 border-t border-line-soft" aria-label="This day and trip">
-        <a className="button secondary" href={tripHref(tripId, day ?? "none")}>
+        <a className={BUTTON_SECONDARY} href={tripHref(tripId, day ?? "none")}>
           Day
         </a>
-        <a className="button secondary" href={moneyHref(tripId)}>
+        <a className={BUTTON_SECONDARY} href={moneyHref(tripId)}>
           Money
         </a>
-        <a className="button secondary" href={peopleHref(tripId)}>
+        <a className={BUTTON_SECONDARY} href={peopleHref(tripId)}>
           People
         </a>
       </nav>
@@ -314,7 +315,7 @@ function TripDetails({ device, tripId, handle, plan }: { device: Device; tripId:
 
   return (
     <details className="trip-details mt-6" open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
-      <summary className="outline-button list-none w-full flex items-center justify-center select-none [&::-webkit-details-marker]:hidden">Change trip details</summary>
+      <summary className={`${OUTLINE_BUTTON} list-none w-full flex items-center justify-center select-none [&::-webkit-details-marker]:hidden`}>Change trip details</summary>
       {open && (
         <motion.form className="mt-4" onSubmit={save} noValidate {...expand} style={{ overflow: "hidden" }}>
           <NameField f={f} set={set} />
@@ -322,16 +323,16 @@ function TripDetails({ device, tripId, handle, plan }: { device: Device; tripId:
           <DateFields f={f} set={set} taken={taken} />
           <KindChoices f={f} set={set} />
           {error && (
-            <p className="error-text" role="alert">
+            <p className={ERROR_TEXT} role="alert">
               {buttonError(error, f, taken)}
             </p>
           )}
-          <div className="stack">
-            <button className="button">Save changes</button>
+          <div className={STACK}>
+            <button className={BUTTON}>Save changes</button>
           </div>
           <button
             type="button"
-            className="text-button wide underline"
+            className={TEXT_BUTTON_LINK}
             onClick={async () => {
               setError("")
               if (await keep(archiveTrip(device, tripId, true), setError, `${couldntStore()} The trip is still in your list.`)) goTo("trips")
@@ -339,7 +340,7 @@ function TripDetails({ device, tripId, handle, plan }: { device: Device; tripId:
           >
             Archive this trip
           </button>
-          <p className="hint">Archiving hides it from your trips. Nothing is deleted.</p>
+          <p className={HINT}>Archiving hides it from your trips. Nothing is deleted.</p>
         </motion.form>
       )}
     </details>

@@ -1,4 +1,5 @@
 import { drainPerHour, eveningLevels, placedStops, tripDays, type BatteryState, type PlanDoc } from "@hutbook/core"
+import { ALERT, BUTTON, ROW_NAME, ROW_SUB } from "../ui/classes.js"
 import { motion } from "motion/react"
 import { useEffect, useState } from "react"
 import { appear, stagger } from "../motion.js"
@@ -24,7 +25,7 @@ export function BatteryView({ device, tripId }: { device: Device; tripId?: strin
 function TripBattery({ device, tripId }: { device: Device; tripId: string }) {
   const opening = usePlan(device, tripId)
   const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   if (!plan) return null
   return <Battery plan={plan} />
 }
@@ -157,8 +158,8 @@ function Battery({ plan }: { plan?: PlanDoc }) {
       <div className="switch-block">
         <label className="toggle-row">
           <span>
-            <span className="row-name">Stretch mode</span>
-            <span className="row-sub">{stretchWords(withStretch?.perHour, without?.perHour)}</span>
+            <span className={ROW_NAME}>Stretch mode</span>
+            <span className={ROW_SUB}>{stretchWords(withStretch?.perHour, without?.perHour)}</span>
           </span>
           <input type="checkbox" role="switch" checked={stretch} onChange={(e) => setStretch(e.target.checked)} />
           <Switch on={stretch} />
@@ -167,8 +168,8 @@ function Battery({ plan }: { plan?: PlanDoc }) {
       <div className="switch-block">
         <label className="toggle-row">
           <span>
-            <span className="row-name">Location only when I tap</span>
-            <span className="row-sub">{tapOnly ? "Off records a track while the app is open" : "Recording a track while the app is open"}</span>
+            <span className={ROW_NAME}>Location only when I tap</span>
+            <span className={ROW_SUB}>{tapOnly ? "Off records a track while the app is open" : "Recording a track while the app is open"}</span>
           </span>
           <input type="checkbox" role="switch" checked={tapOnly} onChange={(e) => setOnlyWhenTapped(e.target.checked)} />
           <Switch on={tapOnly} />
@@ -184,7 +185,7 @@ function Battery({ plan }: { plan?: PlanDoc }) {
 
       {!phone && (
         <div className="mt-auto pt-6">
-          <button type="button" className="button" disabled={noted} onClick={() => (noteReading({ level: typed, charging: false }, "you"), setNoted(true))}>
+          <button type="button" className={BUTTON} disabled={noted} onClick={() => (noteReading({ level: typed, charging: false }, "you"), setNoted(true))}>
             {noted ? `Noted ${typed}%` : "Note this level"}
           </button>
         </div>

@@ -1,4 +1,5 @@
 import { words } from "../errorWords.js"
+import { ALERT, FILE_PICK, HINT, NOTICE, OUTLINE_BUTTON_WIDE, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { TripFileError } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useRef, useState } from "react"
@@ -21,7 +22,7 @@ function Messages({ message, error }: { message?: string; error?: string }) {
       <div role="status" aria-label="Trip file status">
         <AnimatePresence mode="wait">
           {message && (
-            <motion.p key={message} className="notice" {...appear}>
+            <motion.p key={message} className={NOTICE} {...appear}>
               {message}
             </motion.p>
           )}
@@ -29,7 +30,7 @@ function Messages({ message, error }: { message?: string; error?: string }) {
       </div>
       <AnimatePresence>
         {error && (
-          <motion.p role="alert" className="alert" {...appear}>
+          <motion.p role="alert" className={ALERT} {...appear}>
             {error}
           </motion.p>
         )}
@@ -73,11 +74,11 @@ export function ShareTrip({ device, tripId, plan }: { device: Device; tripId: st
   }
   return (
     <div className="mt-6">
-      <button type="button" className="outline-button wide" onClick={() => void send()}>
+      <button type="button" className={OUTLINE_BUTTON_WIDE} onClick={() => void send()}>
         Save or share this trip
       </button>
-      <p className="hint">A trip file is a backup, and a way to give the trip to another phone with no connection.</p>
-      <button type="button" className="text-button wide underline" onClick={() => void page()}>
+      <p className={HINT}>A trip file is a backup, and a way to give the trip to another phone with no connection.</p>
+      <button type="button" className={TEXT_BUTTON_LINK} onClick={() => void page()}>
         Save as a page to read or print
       </button>
       <Messages message={message} error={error} />
@@ -105,7 +106,7 @@ export function OpenTripFile({ device, label = "Open a trip file" }: { device: D
   }
   return (
     <>
-      <label className="file-pick">
+      <label className={FILE_PICK}>
         {label}
         {/* No `accept` filter: iPhones grey out file types they don't know. */}
         <input ref={input} type="file" onChange={(e) => void open(e.target.files?.[0])} />
@@ -138,7 +139,7 @@ export function SaveAllTrips({ device }: { device: Device }) {
   }
   return (
     <>
-      <button type="button" className="text-button wide underline" onClick={() => void save()}>
+      <button type="button" className={TEXT_BUTTON_LINK} onClick={() => void save()}>
         Save all trips as a readable page
       </button>
       <Messages message={message} error={error} />

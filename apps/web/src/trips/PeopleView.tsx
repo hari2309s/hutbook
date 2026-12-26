@@ -1,4 +1,5 @@
 import { balances, bringBackPerson, isRemoved, removePerson, tripCurrency, type PlanDoc } from "@hutbook/core"
+import { ALERT, BUTTON, BUTTON_SECONDARY, ERROR_TEXT, HINT, NOTICE, OUTLINE_BUTTON, ROW_NAME, ROW_SUB } from "../ui/classes.js"
 import type { TripHandle } from "../sync/trips.js"
 import { useMemo, useState } from "react"
 import { Headline } from "../Headline.js"
@@ -18,7 +19,7 @@ import { rowWhen } from "./format.js"
 export function PeopleView({ device, tripId }: { device: Device; tripId: string }) {
   const opening = usePlan(device, tripId)
   if (opening.state === "opening") return null
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   return <People device={device} tripId={tripId} handle={opening.value} />
 }
 
@@ -76,8 +77,8 @@ function People({ device, tripId, handle }: { device: Device; tripId: string; ha
       <ul className="list-none m-0 p-0">
         <li className="flex items-center justify-between gap-3 min-h-16 py-2 border-t border-line-soft">
           <span>
-            <span className="row-name">You</span>
-            <span className="row-sub">{iLeft ? "Left this trip" : starter === me ? "Started this trip" : "Can edit"}</span>
+            <span className={ROW_NAME}>You</span>
+            <span className={ROW_SUB}>{iLeft ? "Left this trip" : starter === me ? "Started this trip" : "Can edit"}</span>
           </span>
         </li>
         {on.map((p) => {
@@ -86,15 +87,15 @@ function People({ device, tripId, handle }: { device: Device; tripId: string; ha
           return (
             <li key={p} className="flex items-center justify-between gap-3 min-h-16 py-2 border-t border-line-soft">
               <span>
-                <span className="row-name">{name}</span>
-                <span className="row-sub">
+                <span className={ROW_NAME}>{name}</span>
+                <span className={ROW_SUB}>
                   {starter === p ? "Started this trip. " : "Can edit. "}
                   {last ? `Last change ${rowWhen(last)}` : "No changes yet"}
                 </span>
               </span>
               {/* Someone who left can't take others off: their changes no longer reach anyone. */}
               {!iLeft && (
-                <button type="button" className="outline-button" aria-expanded={asking === p} onClick={() => setAsking(asking === p ? undefined : p)}>
+                <button type="button" className={OUTLINE_BUTTON} aria-expanded={asking === p} onClick={() => setAsking(asking === p ? undefined : p)}>
                   Remove
                 </button>
               )}
@@ -102,9 +103,9 @@ function People({ device, tripId, handle }: { device: Device; tripId: string; ha
           )
         })}
       </ul>
-      {on.length === 0 && <p className="hint">{off.length > 0 ? "Nobody else is on this trip now." : "Nobody else has opened this trip yet."}</p>}
+      {on.length === 0 && <p className={HINT}>{off.length > 0 ? "Nobody else is on this trip now." : "Nobody else has opened this trip yet."}</p>}
       {shownOff.length > 0 && !asking && (
-        <p className="notice" role="status">
+        <p className={NOTICE} role="status">
           {listWords(shownOff.map((p) => nameOf(plan, p, me)))} removed. The others see this when you next sync.
         </p>
       )}
@@ -126,17 +127,17 @@ function People({ device, tripId, handle }: { device: Device; tripId: string; ha
             </p>
           )}
           <div className="button-pair">
-            <button type="button" className="button danger" onClick={() => void take(asking)}>
+            <button type="button" className={`${BUTTON} danger`} onClick={() => void take(asking)}>
               Remove {nameOf(plan, asking, me)}
             </button>
-            <button type="button" className="button secondary" onClick={() => setAsking(undefined)}>
+            <button type="button" className={BUTTON_SECONDARY} onClick={() => setAsking(undefined)}>
               Keep {nameOf(plan, asking, me)}
             </button>
           </div>
         </div>
       )}
       {error && (
-        <p className="error-text" role="alert">
+        <p className={ERROR_TEXT} role="alert">
           {error}
         </p>
       )}
@@ -148,13 +149,13 @@ function People({ device, tripId, handle }: { device: Device; tripId: string; ha
             {off.map((p) => (
               <li key={p} className="flex items-center justify-between gap-3 min-h-16 py-2 border-t border-line-soft">
                 <span>
-                  <span className="row-name">{nameOf(plan, p, me)}</span>
-                  <span className="row-sub">
+                  <span className={ROW_NAME}>{nameOf(plan, p, me)}</span>
+                  <span className={ROW_SUB}>
                     {plan.removed![p]!.by === p ? "Left the trip" : `Taken off by ${nameOf(plan, plan.removed![p]!.by, me)}`}, {rowWhen(plan.removed![p]!.at)}
                   </span>
                 </span>
                 {!iLeft && (
-                  <button type="button" className="outline-button" onClick={() => void changePlan(handle, bringBackPerson(p, new Date().toISOString())).catch(() => setError(`This ${deviceWord()} couldn’t store that.`))}>
+                  <button type="button" className={OUTLINE_BUTTON} onClick={() => void changePlan(handle, bringBackPerson(p, new Date().toISOString())).catch(() => setError(`This ${deviceWord()} couldn’t store that.`))}>
                     Bring back
                   </button>
                 )}
@@ -172,20 +173,20 @@ function People({ device, tripId, handle }: { device: Device; tripId: string; ha
             this {deviceWord()}.
           </p>
           <p className="mt-0 mb-2">To join again, someone on the trip brings you back on their People screen.</p>
-          <button type="button" className="button secondary w-full mt-[10px]" onClick={() => leave(false)}>
+          <button type="button" className={`${BUTTON_SECONDARY} mt-[10px]`} onClick={() => leave(false)}>
             Undo
           </button>
         </div>
       ) : (
         <>
-          <a className="button secondary mt-6" href={inviteHref(tripId)}>
+          <a className={`${BUTTON_SECONDARY} mt-6`} href={inviteHref(tripId)}>
             Invite someone
           </a>
           {/* Leaving a trip nobody else has joined would change nothing for anyone. */}
           {everyone.length > 0 && (
             <>
-              <p className="hint mt-4">If you leave, you stop getting changes. Your copy stays on this {deviceWord()}, and the others carry on without you.</p>
-              <button type="button" className="button secondary w-full mt-[6px]" onClick={() => leave(true)}>
+              <p className={HINT}>If you leave, you stop getting changes. Your copy stays on this {deviceWord()}, and the others carry on without you.</p>
+              <button type="button" className={`${BUTTON_SECONDARY} mt-[6px]`} onClick={() => leave(true)}>
                 Leave {tripName}
               </button>
             </>

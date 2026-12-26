@@ -1,4 +1,5 @@
 import { words } from "../errorWords.js"
+import { ALERT, BUTTON, FIELD, FIELD_LABEL, INPUT, STACK } from "../ui/classes.js"
 import { addPlanItem, itemsOn, tripPeople, moveToSlot, setVote, tripDays, type PlanChange, type PlanDoc, type PlanItem } from "@hutbook/core"
 import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
@@ -17,7 +18,7 @@ import { listWords, nameOf, ways } from "./money.js"
 export function IdeasView({ device, tripId }: { device: Device; tripId: string }) {
   const opening = usePlan(device, tripId)
   const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   if (!plan || opening.state !== "open") return null
   return <Ideas device={device} tripId={tripId} plan={plan} handle={opening.value} />
 }
@@ -96,28 +97,28 @@ function Ideas({ device, tripId, plan, handle }: { device: Device; tripId: strin
       </ul>
 
       <form onSubmit={add} className="ideas-add mt-4.5">
-        <label className="field">
-          <span className="field-label">Add your own idea</span>
-          <input className="input" value={text} placeholder="A place, a meal, anything" onChange={(e) => setText(e.target.value)} enterKeyHint="done" />
+        <label className={FIELD}>
+          <span className={FIELD_LABEL}>Add your own idea</span>
+          <input className={INPUT} value={text} placeholder="A place, a meal, anything" onChange={(e) => setText(e.target.value)} enterKeyHint="done" />
         </label>
       </form>
       <p className="mt-3 text-muted text-15 leading-page">Works offline. Everyone’s choices are joined when you next sync, so nobody’s vote is lost.</p>
 
       <AnimatePresence>
         {error && (
-          <motion.p key="error" className="alert" role="alert" {...appear}>
+          <motion.p key="error" className={ALERT} role="alert" {...appear}>
             {error}
           </motion.p>
         )}
       </AnimatePresence>
 
-      <div className="stack">
+      <div className={STACK}>
         {everyone.length > 0 && days.length > 0 ? (
-          <button type="button" className="button" aria-expanded={picking} onClick={() => setPicking((p) => !p)}>
+          <button type="button" className={BUTTON} aria-expanded={picking} onClick={() => setPicking((p) => !p)}>
             {cta}
           </button>
         ) : (
-          <a className="button" href={tripHref(tripId)}>
+          <a className={BUTTON} href={tripHref(tripId)}>
             {everyone.length > 0 ? "Pick the trip’s dates first" : cta}
           </a>
         )}

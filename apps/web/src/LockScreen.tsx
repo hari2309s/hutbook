@@ -1,4 +1,5 @@
 import { APP_NAME } from "@hutbook/core"
+import { ALERT, BUTTON, BUTTON_SECONDARY, FILE_PICK, STACK, TEXT_BUTTON_WIDE } from "./ui/classes.js"
 import { motion } from "motion/react"
 import { useState } from "react"
 import { Headline } from "./Headline.js"
@@ -49,8 +50,8 @@ export function LockScreen({ slot, device }: { slot: string | undefined; device?
       <motion.section aria-label="Emergency card" className="card lock-card" {...appear}>
         <Headline text="Emergency|card" className="emergency-headline" />
         <Card device={device} card={card} />
-        <div className="stack">
-          <button type="button" className="button secondary" onClick={() => setShowing("lock")}>
+        <div className={STACK}>
+          <button type="button" className={BUTTON_SECONDARY} onClick={() => setShowing("lock")}>
             Back
           </button>
         </div>
@@ -64,7 +65,7 @@ export function LockScreen({ slot, device }: { slot: string | undefined; device?
       {showing === "stuck" ? (
         <>
           <p className="text-16 leading-[1.4]">Open your recovery file. It holds this {deviceWord()}’s key, so it proves it’s you. The lock turns off, and nothing else changes.</p>
-          <label className="file-pick mt-5">
+          <label className={`${FILE_PICK} mt-5`}>
             {busy ? "Checking…" : "My recovery file"}
             {/* No `accept` filter: iPhones grey out file types they don't know. */}
             <input type="file" aria-label="My recovery file" disabled={busy} onChange={(e) => {
@@ -84,22 +85,22 @@ export function LockScreen({ slot, device }: { slot: string | undefined; device?
         <p className="text-16 leading-[1.4]">Your trips are on this {deviceWord()}. The lock keeps others out of the app; it doesn’t encrypt what’s stored.</p>
       )}
       {error && (
-        <p className="alert" role="alert">
+        <p className={ALERT} role="alert">
           {error}
         </p>
       )}
       <div className="grid gap-2 mt-auto pt-7">
         {showing === "lock" && (
-          <button type="button" className="button" disabled={busy} onClick={() => void go(() => unlock(slot))}>
+          <button type="button" className={BUTTON} disabled={busy} onClick={() => void go(() => unlock(slot))}>
             {busy ? `Waiting for your ${deviceWord()}…` : "Unlock"}
           </button>
         )}
         {lock.showCard && device && !cardEmpty(card) && (
-          <button type="button" className="button secondary lock-emergency" onClick={() => setShowing("card")}>
+          <button type="button" className={`${BUTTON_SECONDARY} lock-emergency`} onClick={() => setShowing("card")}>
             Emergency card
           </button>
         )}
-        <button type="button" className="text-button wide" onClick={() => (setError(undefined), setShowing(showing === "stuck" ? "lock" : "stuck"))}>
+        <button type="button" className={TEXT_BUTTON_WIDE} onClick={() => (setError(undefined), setShowing(showing === "stuck" ? "lock" : "stuck"))}>
           {showing === "stuck" ? "Back" : "Can’t unlock?"}
         </button>
       </div>

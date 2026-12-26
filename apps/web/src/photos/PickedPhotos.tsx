@@ -12,6 +12,7 @@ import { formatDay, formatDayNumber, formatMidDay, formatWeekday } from "../trip
 import { clearPicked, pickedFor, type PickedPhoto } from "./picked.js"
 import { clearPickProblems, lastPickProblems, numberWord, useHikeDays } from "./photoParts.js"
 import { useLyingDown } from "../lyingDown.js"
+import { ALERT, BUTTON } from "../ui/classes.js"
 
 // Design 81 (D51): the photos just picked, by the day each was taken, before
 // anything is kept. A photo taken outside the trip, or that doesn't say when,
@@ -22,8 +23,8 @@ export function PickedPhotos({ device, tripId }: { device: Device; tripId: strin
   const opening = usePlan(device, tripId)
   const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
   const { book, failed } = usePhotoBook(device.slot, tripId, plan)
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
-  if (failed) return <p className="alert">{failed}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
+  if (failed) return <p className={ALERT}>{failed}</p>
   if (!plan || !book || opening.state !== "open") return null
   return <Picked device={device} tripId={tripId} plan={plan} book={book} />
 }
@@ -44,7 +45,7 @@ function Picked({ device, tripId, plan, book }: { device: Device; tripId: string
       <motion.section aria-label="New photos" {...appear}>
         <Headline text="No new|photos" />
         <p className="m-0 text-17 leading-[1.4]">The photos picked before aren’t here any more. Pick them again from the trip’s book.</p>
-        <a className="button wide mt-6" href={storyHref(tripId)}>
+        <a className={`${BUTTON} wide mt-6`} href={storyHref(tripId)}>
           Back to the book
         </a>
       </motion.section>
@@ -86,11 +87,11 @@ function Picked({ device, tripId, plan, book }: { device: Device; tripId: string
     <>
       <p className="m-0 text-15 leading-[1.35] text-muted">Hutbook keeps a smaller copy of each photo. Where it was taken, and other hidden details, are left out.</p>
       {error && (
-        <p className="alert m-0" role="alert">
+        <p className={ALERT} role="alert">
           {error}
         </p>
       )}
-      <motion.button type="button" className="button m-0" disabled={keeping} onClick={() => void keep()} {...press}>
+      <motion.button type="button" className={`${BUTTON} m-0`} disabled={keeping} onClick={() => void keep()} {...press}>
         {keeping ? "Keeping them…" : n === 1 ? "Keep it" : "Keep them"}
       </motion.button>
     </>

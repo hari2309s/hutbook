@@ -1,4 +1,5 @@
 import { words } from "../errorWords.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, HINT, INPUT, LEAD, STACK, TEXT_BUTTON_WIDE } from "../ui/classes.js"
 import { bookPages, HUT_FIELDS, hutDetails, hutLastChecked, setHutDetail, straightKm, type HutField, type PlanDoc, type PlanItem } from "@hutbook/core"
 import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
@@ -20,15 +21,15 @@ import { deviceWord } from "../deviceWord.js"
 export function HutView({ device, tripId, itemId }: { device: Device; tripId: string; itemId: string }) {
   const opening = usePlan(device, tripId)
   const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   if (!plan || opening.state !== "open") return null
   const item = plan.items[itemId]
   if (!item) {
     return (
       <motion.section aria-label="Hut" {...appear}>
-        <p className="lead">This hut isn’t in the trip on this {deviceWord()}.</p>
-        <div className="stack">
-          <a className="button" href={tripHref(tripId)}>
+        <p className={LEAD}>This hut isn’t in the trip on this {deviceWord()}.</p>
+        <div className={STACK}>
+          <a className={BUTTON} href={tripHref(tripId)}>
             Back to the trip
           </a>
         </div>
@@ -103,7 +104,7 @@ function Hut({ device, tripId, plan, item, handle }: { device: Device; tripId: s
       )}
 
       {error && (
-        <p className="alert" role="alert">
+        <p className={ALERT} role="alert">
           {error}
         </p>
       )}
@@ -111,11 +112,11 @@ function Hut({ device, tripId, plan, item, handle }: { device: Device; tripId: s
         {editing ? (
           <HutEditor key="edit" details={details} onKeep={(t) => void keep(t)} onCancel={() => setEditing(false)} />
         ) : (
-          <motion.div key="button" className="stack" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <button type="button" className="button" onClick={() => setEditing(true)}>
+          <motion.div key="button" className={STACK} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <button type="button" className={BUTTON} onClick={() => setEditing(true)}>
               {last ? "Change the details" : "Add what you know"}
             </button>
-            <a className="button secondary mt-2.5" href={bookHref(tripId, item.id)}>
+            <a className={`${BUTTON_SECONDARY} mt-2.5`} href={bookHref(tripId, item.id)}>
               {latest ? "Read the hut book" : "Write in the hut book"}
             </a>
           </motion.div>
@@ -142,8 +143,8 @@ function HowFar({ item }: { item: PlanItem }) {
       <>
         <h2 className={TITLE}>How far is it?</h2>
         <p className={SUB}>{pos.state === "failed" ? pos.message : "Find where you are, and the app gives the distance in a straight line."}</p>
-        <div className="stack hut-locate">
-          <button type="button" className="button secondary" disabled={pos.state === "looking"} onClick={() => void locate()}>
+        <div className={`${STACK} hut-locate`}>
+          <button type="button" className={BUTTON_SECONDARY} disabled={pos.state === "looking"} onClick={() => void locate()}>
             {pos.state === "looking" ? "Finding where you are…" : "Find where I am"}
           </button>
         </div>
@@ -177,16 +178,16 @@ function HutEditor({ details, onKeep, onCancel }: { details: ReturnType<typeof h
       }}
     >
       {HUT_FIELDS.map((f, n) => (
-        <label key={f} className="field">
-          <span className="field-label">{LABELS[f]}</span>
-          <input className="input" value={texts[f]} placeholder={EXAMPLES[f]} maxLength={120} autoFocus={n === 0} onChange={(e) => setTexts({ ...texts, [f]: e.target.value })} />
+        <label key={f} className={FIELD}>
+          <span className={FIELD_LABEL}>{LABELS[f]}</span>
+          <input className={INPUT} value={texts[f]} placeholder={EXAMPLES[f]} maxLength={120} autoFocus={n === 0} onChange={(e) => setTexts({ ...texts, [f]: e.target.value })} />
         </label>
       ))}
-      <p className="hint">Only what changed is kept, with your name and today’s date.</p>
-      <div className="stack">
-        <button className="button">Keep these details</button>
+      <p className={HINT}>Only what changed is kept, with your name and today’s date.</p>
+      <div className={STACK}>
+        <button className={BUTTON}>Keep these details</button>
       </div>
-      <button type="button" className="text-button wide" onClick={onCancel}>
+      <button type="button" className={TEXT_BUTTON_WIDE} onClick={onCancel}>
         Cancel
       </button>
     </motion.form>

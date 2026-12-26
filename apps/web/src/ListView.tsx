@@ -1,4 +1,5 @@
 import { words } from "./errorWords.js"
+import { ALERT, ARCHIVED, EMPTY, FIELD, FIELD_LABEL, INLINE_FORM, INPUT, OUTLINE_BUTTON, ROW, ROWS, ROW_NAME, SAVING, TEXT_BUTTON, TITLE } from "./ui/classes.js"
 import type { ListItem } from "@hutbook/core"
 import { AnimatePresence, Reorder, motion, useDragControls } from "motion/react"
 import { useEffect, useRef, useState } from "react"
@@ -37,33 +38,33 @@ export function ListView({ device }: { device: Device }) {
   return (
     <section aria-label="Shared list">
       {/* As in design/12-Packing: the count is the title, the list's name below it. */}
-      <h2 className="title">{list.items.length === 0 ? "Nothing on the list yet" : `${done} of ${list.items.length} ticked`}</h2>
+      <h2 className={TITLE}>{list.items.length === 0 ? "Nothing on the list yet" : `${done} of ${list.items.length} ticked`}</h2>
       <p className="subtitle">Shared list</p>
 
       <Items list={list} save={save} open={open} setOpen={setOpen} />
-      {list.items.length === 0 && <p className="empty">Add the first thing below. It works without internet.</p>}
+      {list.items.length === 0 && <p className={EMPTY}>Add the first thing below. It works without internet.</p>}
 
       <AddForm onAdd={(text) => save(list.add(text))} />
-      <p role="status" aria-label="Save status" className="saving">
+      <p role="status" aria-label="Save status" className={SAVING}>
         {saving > 0 ? "Saving…" : ""}
       </p>
       <AnimatePresence>
         {error && (
-          <motion.p role="alert" className="alert" {...appear}>
+          <motion.p role="alert" className={ALERT} {...appear}>
             {error}
           </motion.p>
         )}
       </AnimatePresence>
 
       {list.archived.length > 0 && (
-        <details className="archived">
+        <details className={ARCHIVED}>
           <summary>Archived ({list.archived.length})</summary>
-          <ul aria-label="Archived items" className="rows">
+          <ul aria-label="Archived items" className={ROWS}>
             <AnimatePresence initial={false}>
               {list.archived.map((item) => (
-                <motion.li key={item.id} className="row" {...expand}>
-                  <span className="row-name">{item.text}</span>
-                  <button className="text-button" onClick={() => void save(list.restore(item.id))} aria-label={`Restore ${item.text}`}>
+                <motion.li key={item.id} className={ROW} {...expand}>
+                  <span className={ROW_NAME}>{item.text}</span>
+                  <button className={TEXT_BUTTON} onClick={() => void save(list.restore(item.id))} aria-label={`Restore ${item.text}`}>
                     Restore
                   </button>
                 </motion.li>
@@ -127,7 +128,7 @@ function AddForm({ onAdd }: { onAdd: (text: string) => Promise<boolean> }) {
   const [text, setText] = useState("")
   return (
     <form
-      className="inline-form add-form"
+      className={`${INLINE_FORM} add-form`}
       onSubmit={(e) => {
         e.preventDefault()
         const value = text.trim()
@@ -137,9 +138,9 @@ function AddForm({ onAdd }: { onAdd: (text: string) => Promise<boolean> }) {
         void onAdd(value).then((ok) => ok || setText((current) => current || value))
       }}
     >
-      <label className="field">
-        <span className="field-label">New item</span>
-        <input id="new-item" className="input" value={text} onChange={(e) => setText(e.target.value)} enterKeyHint="done" />
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>New item</span>
+        <input id="new-item" className={INPUT} value={text} onChange={(e) => setText(e.target.value)} enterKeyHint="done" />
       </label>
       <button type="submit" className="add-button">
         Add
@@ -222,7 +223,7 @@ function Row(props: {
           <motion.div className="overflow-hidden" {...expand}>
             {editing ? (
               <form
-                className="inline-form flex flex-wrap gap-2 pt-0.5 pr-0 pb-3.5 pl-[38px]"
+                className={`${INLINE_FORM} flex-wrap pt-0.5 pr-0 pb-3.5 pl-[38px]`}
                 onSubmit={(e) => {
                   e.preventDefault()
                   const value = draft.trim()
@@ -230,21 +231,21 @@ function Row(props: {
                   setEditing(false)
                 }}
               >
-                <label className="field">
-                  <span className="field-label">New name for {item.text}</span>
-                  <input className="input" autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} />
+                <label className={FIELD}>
+                  <span className={FIELD_LABEL}>New name for {item.text}</span>
+                  <input className={INPUT} autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} />
                 </label>
-                <button type="submit" className="outline-button">
+                <button type="submit" className={OUTLINE_BUTTON}>
                   Save
                 </button>
-                <button type="button" className="text-button" onClick={() => setEditing(false)}>
+                <button type="button" className={TEXT_BUTTON} onClick={() => setEditing(false)}>
                   Cancel
                 </button>
               </form>
             ) : (
               <div className="flex flex-wrap gap-2 pt-0.5 pr-0 pb-3.5 pl-[38px]">
                 <button
-                  className="outline-button"
+                  className={OUTLINE_BUTTON}
                   aria-label={`Rename ${item.text}`}
                   onClick={() => {
                     setDraft(item.text)
@@ -254,7 +255,7 @@ function Row(props: {
                   Rename
                 </button>
                 <button
-                  className="outline-button"
+                  className={OUTLINE_BUTTON}
                   aria-label={`Move ${item.text} up`}
                   disabled={index === 0}
                   onClick={() => void save(list.move(item.id, index - 1))}
@@ -262,14 +263,14 @@ function Row(props: {
                   Up
                 </button>
                 <button
-                  className="outline-button"
+                  className={OUTLINE_BUTTON}
                   aria-label={`Move ${item.text} down`}
                   disabled={index === count - 1}
                   onClick={() => void save(list.move(item.id, index + 1))}
                 >
                   Down
                 </button>
-                <button className="outline-button" aria-label={`Archive ${item.text}`} onClick={() => (props.onToggleOpen(), void save(list.archive(item.id)))}>
+                <button className={OUTLINE_BUTTON} aria-label={`Archive ${item.text}`} onClick={() => (props.onToggleOpen(), void save(list.archive(item.id)))}>
                   Archive
                 </button>
               </div>

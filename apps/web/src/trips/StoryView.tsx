@@ -30,6 +30,7 @@ import { changePlan, createTrip, useDoc, usePlan } from "../sync/trips.js"
 import { formatDay, formatDayNumber, formatMidDay, formatWeekday } from "./format.js"
 import { listWords } from "./money.js"
 import { Headline } from "../Headline.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, EMPTY, FIELD, FIELD_LABEL, INPUT } from "../ui/classes.js"
 import { useLyingDown } from "../lyingDown.js"
 import { Overview } from "../maps/Overview.js"
 import { tripPoints, tripStops } from "./points.js"
@@ -46,8 +47,8 @@ export function StoryView({ device, tripId }: { device: Device; tripId: string }
   const opening = usePlan(device, tripId)
   const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
   const { book, failed } = usePhotoBook(device.slot, tripId, plan)
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
-  if (failed) return <p className="alert">{failed}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
+  if (failed) return <p className={ALERT}>{failed}</p>
   if (!plan || !book || opening.state !== "open") return null
   return <Story device={device} tripId={tripId} plan={plan} book={book} handle={opening.value} />
 }
@@ -109,7 +110,7 @@ function Story({ device, tripId, plan, book, handle }: { device: Device; tripId:
     <div className="grid grid-cols-2 gap-2.5">
       <motion.button
         type="button"
-        className={`button secondary m-0 ${full ? "border-dashed" : ""}`}
+        className={`${BUTTON_SECONDARY} m-0`}
         disabled={full || photos.status !== undefined}
         aria-describedby="story-room"
         onClick={() => photos.pick()}
@@ -117,7 +118,7 @@ function Story({ device, tripId, plan, book, handle }: { device: Device; tripId:
       >
         Add photos
       </motion.button>
-      <motion.a className="button m-0 no-underline" href={storyBookHref(tripId)} {...press}>
+      <motion.a className={`${BUTTON} m-0`} href={storyBookHref(tripId)} {...press}>
         Read the book
       </motion.a>
     </div>
@@ -158,7 +159,7 @@ function Story({ device, tripId, plan, book, handle }: { device: Device; tripId:
 
       <div className="story-right">
         {days.length === 0 ? (
-          <p className="empty">This trip has no dates, so there are no days to remember yet.</p>
+          <p className={EMPTY}>This trip has no dates, so there are no days to remember yet.</p>
         ) : (
           <ul className="m-0 mt-3.5 list-none border-b border-line-soft p-0 tablet:mt-0">
             {days.map((d, n) => {
@@ -245,7 +246,7 @@ function Story({ device, tripId, plan, book, handle }: { device: Device; tripId:
               </p>
             )}
             {(photos.error || error) && (
-              <p className="alert m-0" role="alert">
+              <p className={ALERT} role="alert">
                 {photos.error || error}
               </p>
             )}
@@ -306,9 +307,9 @@ function LineEditor({ day, plan, me, onSave }: { day: string; plan: PlanDoc; me:
         onSave(text, outOfBook)
       }}
     >
-      <label className="field">
-        <span className="field-label">Your line for {formatDay(day)}</span>
-        <input className="input" value={text} placeholder="Dinner by the river, in the rain" onChange={(e) => setText(e.target.value)} autoFocus enterKeyHint="done" maxLength={140} />
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>Your line for {formatDay(day)}</span>
+        <input className={INPUT} value={text} placeholder="Dinner by the river, in the rain" onChange={(e) => setText(e.target.value)} autoFocus enterKeyHint="done" maxLength={140} />
       </label>
       <label className="flex min-h-touch w-full cursor-pointer items-center gap-3">
         <input type="checkbox" className="h-[22px] w-[22px] flex-none accent-action" checked={outOfBook} onChange={(e) => setOutOfBook(e.target.checked)} />
@@ -317,7 +318,7 @@ function LineEditor({ day, plan, me, onSave }: { day: string; plan: PlanDoc; me:
           <span className="block text-15 text-muted">People on this trip still see it here.</span>
         </span>
       </label>
-      <button className="button">{text.trim() ? "Keep this line" : mine ? "Take my line away" : "Keep this line"}</button>
+      <button className={BUTTON}>{text.trim() ? "Keep this line" : mine ? "Take my line away" : "Keep this line"}</button>
     </motion.form>
   )
 }

@@ -1,4 +1,5 @@
 import { archivedTrips, type PersonalDoc, type PlanDoc } from "@hutbook/core"
+import { ALERT, ARCHIVED, BUTTON, ERROR_TEXT, OUTLINE_BUTTON, PLAIN_LIST, STACK } from "../ui/classes.js"
 import { motion } from "motion/react"
 import { useState } from "react"
 import { appear, stagger } from "../motion.js"
@@ -26,7 +27,7 @@ export function Home({ device }: { device: Device }) {
   const personal = useDoc<PersonalDoc>(device.personal)
 
   if (lists.state === "opening") return null
-  if (lists.state === "failed") return <p className="alert">{lists.error}</p>
+  if (lists.state === "failed") return <p className={ALERT}>{lists.error}</p>
 
   const active = lists.value.trips.filter((t) => !t.archived)
   const unreadable = lists.value.unreadable.length > 0 && <UnreadableTrips count={lists.value.unreadable.length} />
@@ -53,7 +54,7 @@ export function Home({ device }: { device: Device }) {
         <Headline plain="No" serif="trips yet" />
         <p className="mt-3 text-17 leading-[1.4]">Start with a place, or just a month and an idea. You can fill in the rest later.</p>
         <div className="grid gap-3 mt-8">
-          <button className="button" onClick={() => goTo("new")}>
+          <button className={BUTTON} onClick={() => goTo("new")}>
             Plan a trip
           </button>
           <OpenTripFile device={device} label="I have an invite" />
@@ -97,8 +98,8 @@ export function Home({ device }: { device: Device }) {
         })}
       {unreadable}
       <StoredLine className="home-saved text-14 leading-[1.35] tablet:hidden" />
-      <div className="stack">
-        <button className="button" onClick={() => goTo("new")}>
+      <div className={STACK}>
+        <button className={BUTTON} onClick={() => goTo("new")}>
           Plan a trip
         </button>
         <OpenTripFile device={device} />
@@ -142,7 +143,7 @@ function UnreadableTrips({ count }: { count: number }) {
 function ArchivedTrips({ device, count }: { device: Device; count: number }) {
   const [open, setOpen] = useState(false)
   return (
-    <details className="archived" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+    <details className={ARCHIVED} open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>Archived trips ({count})</summary>
       {open && <ArchivedList device={device} />}
     </details>
@@ -163,11 +164,11 @@ function ArchivedList({ device }: { device: Device }) {
   return (
     <>
       {error && (
-        <p className="error-text" role="alert">
+        <p className={ERROR_TEXT} role="alert">
           {error}
         </p>
       )}
-      <ul className="plain-list">
+      <ul className={PLAIN_LIST}>
         {archivedTrips(personal).map(({ id }) => (
           <li key={id} className="archived-row">
             {/* Archived trips are quiet: the name and dates in the quieter colour (D49). */}
@@ -175,7 +176,7 @@ function ArchivedList({ device }: { device: Device }) {
               <span className="block">{plans.get(id)?.name ?? (unreadable.has(id) ? `A trip this ${deviceWord()} can’t read` : `A trip not on this ${deviceWord()}`)}</span>
               {plans.get(id) && <span className="block text-14 leading-[1.35]">{formatRange(plans.get(id)!.dates)}</span>}
             </span>
-            <button type="button" className="outline-button" onClick={() => restore(id)}>
+            <button type="button" className={OUTLINE_BUTTON} onClick={() => restore(id)}>
               Bring back
             </button>
           </li>
@@ -205,7 +206,7 @@ function NextCard({ id, plan, me, now }: { id: string; plan: PlanDoc; me: string
           {others.length > 0 ? `, with ${peopleWords(others)}` : ""}
         </p>
       </div>
-      <a className="button home-next-open" href={tripHref(id)}>
+      <a className={`${BUTTON} home-next-open`} href={tripHref(id)}>
         Open
       </a>
     </motion.aside>

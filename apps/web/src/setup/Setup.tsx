@@ -6,7 +6,7 @@ import { appear } from "../motion.js"
 import { goTo, navigate } from "../nav.js"
 import { accountsOn } from "../platform/account.js"
 import { canLock, LockError, turnOffLock, turnOnLock, useLock } from "../platform/lock.js"
-import { OR_LINE } from "../ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, FILE_PICK, INPUT, NOTICE, OR_LINE, ROW_NAME, ROW_SUB, STACK, STACK_TIGHT, TEXT_BUTTON_LINK, WARNING_TEXT } from "../ui/classes.js"
 import { Switch } from "../ui/Switch.js"
 import { finishSetup, noteRecoverySaved, useSetup } from "../platform/setup.js"
 import { setDisplayName, type Device } from "../sync/device.js"
@@ -60,27 +60,27 @@ export function Welcome({ device }: { device: Device }) {
         ))}
       </dl>
       {added && (
-        <p className="notice" role="status">
+        <p className={NOTICE} role="status">
           {added}
         </p>
       )}
       {error && (
-        <p className="alert" role="alert">
+        <p className={ALERT} role="alert">
           {error}
         </p>
       )}
       <div className={END}>
-        <button className="button" onClick={() => goTo("name")}>
+        <button className={BUTTON} onClick={() => goTo("name")}>
           {added ? "Continue" : "Start"}
         </button>
         {!added && (
           <div className="button-pair">
-            <label className="file-pick">
+            <label className={FILE_PICK}>
               I have an invite
               {/* No `accept` filter: iPhones grey out file types they don't know. */}
               <input ref={input} type="file" onChange={(e) => void open(e.target.files?.[0])} />
             </label>
-            <button className="button secondary" onClick={() => goTo("restore")}>
+            <button className={BUTTON_SECONDARY} onClick={() => goTo("restore")}>
               I’m on another phone already
             </button>
           </div>
@@ -90,12 +90,12 @@ export function Welcome({ device }: { device: Device }) {
             <p className={OR_LINE}>
               <span>or keep a copy online</span>
             </p>
-            <div className="stack tight">
-              <button className="button secondary" onClick={() => goTo("account")}>
+            <div className={STACK_TIGHT}>
+              <button className={BUTTON_SECONDARY} onClick={() => goTo("account")}>
                 Sign up with Google or email
               </button>
             </div>
-            <button className="text-button wide underline" onClick={() => goTo("login")}>
+            <button className={TEXT_BUTTON_LINK} onClick={() => goTo("login")}>
               I have an account. Log in
             </button>
           </div>
@@ -143,8 +143,8 @@ export function LockSwitch({ device, name }: { device: Device; name: string }) {
       <div className="switch-block lock-block">
         <label className="toggle-row">
           <span>
-            <span className="row-name">Lock the app</span>
-            <span className="row-sub">{able ? "Ask for your face, fingerprint or phone code" : `This ${deviceWord()} can’t lock web apps`}</span>
+            <span className={ROW_NAME}>Lock the app</span>
+            <span className={ROW_SUB}>{able ? "Ask for your face, fingerprint or phone code" : `This ${deviceWord()} can’t lock web apps`}</span>
           </span>
           <input type="checkbox" role="switch" checked={lock.on} disabled={!able || busy} onChange={(e) => void flip(e.target.checked)} />
           <Switch on={lock.on} />
@@ -154,7 +154,7 @@ export function LockSwitch({ device, name }: { device: Device; name: string }) {
         {lock.on && !lock.showCard ? "The emergency card is locked too. Change that on the card." : "Emergency info stays reachable without unlocking."}
       </p>
       {error && (
-        <p className="alert" role="alert">
+        <p className={ALERT} role="alert">
           {error}
         </p>
       )}
@@ -187,21 +187,21 @@ export function NameStep({ device }: { device: Device }) {
         void next()
       }}
     >
-      <label className="field">
-        <span className="field-label">Your name</span>
-        <input className="input" value={draft} autoComplete="nickname" maxLength={60} onChange={(e) => setDraft(e.target.value)} />
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>Your name</span>
+        <input className={INPUT} value={draft} autoComplete="nickname" maxLength={60} onChange={(e) => setDraft(e.target.value)} />
       </label>
       <p className="setup-text quiet">This is all others see. You can change it later.</p>
       <h2 className={`${HEADING} mt-7`}>How the app knows it’s you</h2>
       <p className="setup-text">This {deviceWord()} makes a private key and keeps it here. It proves changes are yours, even with no signal. We never see it.</p>
       <LockSwitch device={device} name={draft.trim()} />
       {error && (
-        <p className="alert" role="alert">
+        <p className={ALERT} role="alert">
           {error}
         </p>
       )}
       <div className={END}>
-        <button className="button">{done ? "Save name" : "Continue"}</button>
+        <button className={BUTTON}>{done ? "Save name" : "Continue"}</button>
       </div>
     </motion.form>
   )
@@ -313,8 +313,8 @@ export function Recovery({ device }: { device: Device }) {
         <div className="switch-block">
           <label className="toggle-row">
             <span>
-              <span className="row-name">Lock it with a passphrase</span>
-              <span className="row-sub">Recommended. A few words only you know.</span>
+              <span className={ROW_NAME}>Lock it with a passphrase</span>
+              <span className={ROW_SUB}>Recommended. A few words only you know.</span>
             </span>
             <input type="checkbox" role="switch" checked={locked} disabled={busy} onChange={(e) => setLocked(e.target.checked)} />
             <Switch on={locked} />
@@ -329,7 +329,7 @@ export function Recovery({ device }: { device: Device }) {
         )}
       </AnimatePresence>
       <AnimatePresence mode="wait">
-        <motion.p key={`${way}-${locked}`} className={way === "later" ? "warning-text" : "setup-text"} {...appear}>
+        <motion.p key={`${way}-${locked}`} className={way === "later" ? WARNING_TEXT : "setup-text"} {...appear}>
           {way === "file" && locked
             ? "Anyone who finds the file also needs the passphrase. If you forget it, nobody can open the file, including us. Write it down somewhere safe, away from the file."
             : chosen.warning}
@@ -342,7 +342,7 @@ export function Recovery({ device }: { device: Device }) {
       <div role="status">
         <AnimatePresence>
           {message && (
-            <motion.p className="notice" {...appear}>
+            <motion.p className={NOTICE} {...appear}>
               {message}
             </motion.p>
           )}
@@ -350,17 +350,17 @@ export function Recovery({ device }: { device: Device }) {
       </div>
       <AnimatePresence>
         {error && (
-          <motion.p role="alert" className="alert" {...appear}>
+          <motion.p role="alert" className={ALERT} {...appear}>
             {error}
           </motion.p>
         )}
       </AnimatePresence>
       <div className={END}>
-        <button className="button" disabled={!chosen.ready || busy} onClick={() => void go()}>
+        <button className={BUTTON} disabled={!chosen.ready || busy} onClick={() => void go()}>
           {busy ? "Making the file…" : chosen.cta}
         </button>
         {setup.done && (
-          <button className="button secondary" onClick={() => goTo("trips")}>
+          <button className={BUTTON_SECONDARY} onClick={() => goTo("trips")}>
             Go to your trips
           </button>
         )}
@@ -400,14 +400,14 @@ export function Restore({ device }: { device: Device }) {
   return (
     <motion.section aria-label="Get your trips back" className="setup" {...appear}>
       <p className="setup-text">Choose what you have.</p>
-      <div className="stack">
-        <button type="button" className="button" disabled>
+      <div className={STACK}>
+        <button type="button" className={BUTTON} disabled>
           My other phone
         </button>
       </div>
       <p className="setup-text quiet">Not ready yet in this version. Use a recovery file.</p>
-      <div className="stack">
-        <label className="file-pick">
+      <div className={STACK}>
+        <label className={FILE_PICK}>
           {busy ? "Opening…" : "My recovery file"}
           <input ref={input} type="file" aria-label="My recovery file" disabled={busy} onChange={(e) => void open(e.target.files?.[0])} />
         </label>
@@ -423,7 +423,7 @@ export function Restore({ device }: { device: Device }) {
       </AnimatePresence>
       <AnimatePresence>
         {error && (
-          <motion.p role="alert" className="alert" {...appear}>
+          <motion.p role="alert" className={ALERT} {...appear}>
             {error}
           </motion.p>
         )}
@@ -435,7 +435,7 @@ export function Restore({ device }: { device: Device }) {
       </div>
       <div className={END}>
         <button
-          className="button secondary"
+          className={BUTTON_SECONDARY}
           onClick={async () => {
             await finishSetup()
             goTo("name")

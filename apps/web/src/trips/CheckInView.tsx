@@ -1,4 +1,5 @@
 import { words } from "../errorWords.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, HINT, INPUT, STACK, TEXT_BUTTON_LINK, TEXT_BUTTON_WIDE } from "../ui/classes.js"
 import { tripDays, type PlanDoc } from "@hutbook/core"
 import { Headline } from "../Headline.js"
 import { AnimatePresence, motion } from "motion/react"
@@ -26,7 +27,7 @@ export function CheckInView({ device, tripId }: { device: Device; tripId: string
   const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
   const setup = useCheckIn(device.slot, tripId)
   const [editing, setEditing] = useState(false)
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   if (!plan) return null
   return (
     <>
@@ -91,29 +92,29 @@ function Setup({ device, tripId, plan, setup, onDone, onCancel }: { device: Devi
       <Headline text="Tell someone|you’re OK" />
       <h2 className="m-0 text-ink text-24 font-normal leading-page wrap-anywhere">Who should hear from you?</h2>
       <p className="text-muted text-16 leading-[1.4]">Your check-ins go to them from your own message app.</p>
-      <label className="field">
-        <span className="field-label">Their name</span>
-        <input className="input" value={name} maxLength={60} aria-invalid={error && errorFor === "name" ? true : undefined} aria-describedby={error && errorFor === "name" ? errorId : undefined} onChange={(e) => setName(e.target.value)} />
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>Their name</span>
+        <input className={INPUT} value={name} maxLength={60} aria-invalid={error && errorFor === "name" ? true : undefined} aria-describedby={error && errorFor === "name" ? errorId : undefined} onChange={(e) => setName(e.target.value)} />
       </label>
-      <label className="field">
-        <span className="field-label">Their phone number</span>
-        <input className="input" type="tel" value={number} maxLength={30} placeholder="+49 30 1234 567" onChange={(e) => setNumber(e.target.value)} />
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>Their phone number</span>
+        <input className={INPUT} type="tel" value={number} maxLength={30} placeholder="+49 30 1234 567" onChange={(e) => setNumber(e.target.value)} />
       </label>
-      <label className="field">
-        <span className="field-label">When you plan to be back</span>
-        <input className="input" type="datetime-local" value={back} aria-invalid={error && errorFor === "back" ? true : undefined} aria-describedby={error && errorFor === "back" ? errorId : undefined} onChange={(e) => setBack(e.target.value)} />
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>When you plan to be back</span>
+        <input className={INPUT} type="datetime-local" value={back} aria-invalid={error && errorFor === "back" ? true : undefined} aria-describedby={error && errorFor === "back" ? errorId : undefined} onChange={(e) => setBack(e.target.value)} />
       </label>
       <p className="mt-3.5 text-muted text-15 leading-page">Kept on this {deviceWord()} only. The app doesn’t tell them this time, and doesn’t alert anyone if you’re late.</p>
       {error && (
-        <p className="alert" role="alert" id={errorId}>
+        <p className={ALERT} role="alert" id={errorId}>
           {error}
         </p>
       )}
-      <div className="stack">
-        <button className="button">Keep it</button>
+      <div className={STACK}>
+        <button className={BUTTON}>Keep it</button>
       </div>
       {onCancel && (
-        <button type="button" className="text-button wide" onClick={onCancel}>
+        <button type="button" className={TEXT_BUTTON_WIDE} onClick={onCancel}>
           Cancel
         </button>
       )}
@@ -215,16 +216,16 @@ function CheckIn({ device, tripId, plan, setup, onEdit }: { device: Device; trip
         <h3 className="mt-6 mb-3 text-ink text-19 font-normal leading-page">{setup.name} isn’t alerted automatically</h3>
         <p className="checkin-text">The app watches nothing and tells nobody. Only the messages you send reach {setup.name}.</p>
         {error && (
-          <p className="alert" role="alert">
+          <p className={ALERT} role="alert">
             {error}
           </p>
         )}
-        <div className="stack">
-          <button type="button" className="button" onClick={() => void copy()}>
+        <div className={STACK}>
+          <button type="button" className={BUTTON} onClick={() => void copy()}>
             {copied ? "Copied" : "Copy for my satellite messenger"}
           </button>
         </div>
-        <button type="button" className="text-button wide underline" onClick={() => (setHanded(false), setCopied(false))}>
+        <button type="button" className={TEXT_BUTTON_LINK} onClick={() => (setHanded(false), setCopied(false))}>
           Change the message
         </button>
       </motion.section>
@@ -264,9 +265,9 @@ function CheckIn({ device, tripId, plan, setup, onEdit }: { device: Device; trip
       </div>
       <AnimatePresence initial={false}>
         {back === "other" && (
-          <motion.label className="field" {...expand} style={{ overflow: "hidden" }}>
-            <span className="field-label">Back by</span>
-            <input className="input" type="datetime-local" value={other} onChange={(e) => setOther(e.target.value)} />
+          <motion.label className={FIELD} {...expand} style={{ overflow: "hidden" }}>
+            <span className={FIELD_LABEL}>Back by</span>
+            <input className={INPUT} type="datetime-local" value={other} onChange={(e) => setOther(e.target.value)} />
           </motion.label>
         )}
       </AnimatePresence>
@@ -277,20 +278,20 @@ function CheckIn({ device, tripId, plan, setup, onEdit }: { device: Device; trip
           {pos.state === "looking" ? "Finding…" : here ? "Find again" : "Find my position"}
         </button>
       </p>
-      {pos.state === "failed" && <p className="hint">{pos.message}</p>}
+      {pos.state === "failed" && <p className={HINT}>{pos.message}</p>}
       {error && (
-        <p className="alert" role="alert">
+        <p className={ALERT} role="alert">
           {error}
         </p>
       )}
 
-      <div className="stack checkin-end">
-        <button type="button" className="button checkin-send" onClick={() => void send()}>
+      <div className={`${STACK} checkin-end`}>
+        <button type="button" className={`${BUTTON} checkin-send`} onClick={() => void send()}>
           I’m OK, send it
         </button>
       </div>
-      <div className="stack checkin-page">
-        <button type="button" className="button secondary" onClick={() => void sendPage()}>
+      <div className={`${STACK} checkin-page`}>
+        <button type="button" className={BUTTON_SECONDARY} onClick={() => void sendPage()}>
           Send {setup.name} a page for if you’re late
         </button>
       </div>
@@ -300,7 +301,7 @@ function CheckIn({ device, tripId, plan, setup, onEdit }: { device: Device; trip
         </p>
       )}
       <p className="checkin-text muted">It shows your check-in time, route, what you carry and your last position, as they are now. It opens in any browser and never updates.</p>
-      <button type="button" className="text-button wide" onClick={onEdit}>
+      <button type="button" className={TEXT_BUTTON_WIDE} onClick={onEdit}>
         Change who or when
       </button>
     </motion.section>

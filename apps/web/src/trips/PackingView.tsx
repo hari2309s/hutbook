@@ -1,4 +1,5 @@
 import { words } from "../errorWords.js"
+import { ALERT, ARCHIVED, BUTTON, FIELD, FIELD_LABEL, HINT, INPUT, OUTLINE_BUTTON, PLAIN_LIST, STACK, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { addCompanion, addPackItem, tripPeople, companions, packItems, setPackArchived, setPacked, type PackItem, type PlanChange, type PlanDoc } from "@hutbook/core"
 import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
@@ -17,7 +18,7 @@ import { Headline } from "../Headline.js"
 export function PackingView({ device, tripId }: { device: Device; tripId: string }) {
   const opening = usePlan(device, tripId)
   const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   if (!plan || opening.state !== "open") return null
   return <Packing device={device} plan={plan} handle={opening.value} />
 }
@@ -88,7 +89,7 @@ function Packing({ device, plan, handle }: { device: Device; plan: PlanDoc; hand
                 </span>
               </button>
               {tidying && (
-                <button type="button" className="outline-button" onClick={() => run(setPackArchived(i.id, true))}>
+                <button type="button" className={OUTLINE_BUTTON} onClick={() => run(setPackArchived(i.id, true))}>
                   Take off
                 </button>
               )}
@@ -106,7 +107,7 @@ function Packing({ device, plan, handle }: { device: Device; plan: PlanDoc; hand
 
       <AnimatePresence>
         {error && (
-          <motion.p key="error" className="alert" role="alert" {...appear}>
+          <motion.p key="error" className={ALERT} role="alert" {...appear}>
             {error}
           </motion.p>
         )}
@@ -116,8 +117,8 @@ function Packing({ device, plan, handle }: { device: Device; plan: PlanDoc; hand
         {adding ? (
           <AddThing key="form" plan={plan} me={me} people={people} onDone={() => setAdding(false)} run={run} />
         ) : (
-          <motion.div key="button" className="stack" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={quick}>
-            <button type="button" className="button" onClick={() => setAdding(true)}>
+          <motion.div key="button" className={STACK} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={quick}>
+            <button type="button" className={BUTTON} onClick={() => setAdding(true)}>
               Add something to pack
             </button>
           </motion.div>
@@ -129,18 +130,18 @@ function Packing({ device, plan, handle }: { device: Device; plan: PlanDoc; hand
       </p>
 
       {items.length > 0 && (
-        <button type="button" className="text-button wide underline" onClick={() => setTidying((t) => !t)}>
+        <button type="button" className={TEXT_BUTTON_LINK} onClick={() => setTidying((t) => !t)}>
           {tidying ? "Done taking things off" : "Take things off the list"}
         </button>
       )}
       {archived.length > 0 && (
-        <details className="archived">
+        <details className={ARCHIVED}>
           <summary>Taken off the list ({archived.length})</summary>
-          <ul className="plain-list">
+          <ul className={PLAIN_LIST}>
             {archived.map((i) => (
               <li key={i.id} className="archived-row">
                 <span>{i.text || "(no words)"}</span>
-                <button type="button" className="outline-button" onClick={() => run(setPackArchived(i.id, false))}>
+                <button type="button" className={OUTLINE_BUTTON} onClick={() => run(setPackArchived(i.id, false))}>
                   Bring back
                 </button>
               </li>
@@ -195,13 +196,13 @@ function AddThing({ plan, me, people, onDone, run }: { plan: PlanDoc; me: string
 
   return (
     <motion.form className="packing-add" aria-label="Add something to pack" onSubmit={add} noValidate {...expand} style={{ overflow: "hidden" }}>
-      <label className="field spaced-top">
-        <span className="field-label">What to pack</span>
-        <input id="new-pack-item" className="input" value={text} placeholder="Head torches" onChange={(e) => setText(e.target.value)} autoFocus enterKeyHint="done" />
+      <label className={`${FIELD} spaced-top`}>
+        <span className={FIELD_LABEL}>What to pack</span>
+        <input id="new-pack-item" className={INPUT} value={text} placeholder="Head torches" onChange={(e) => setText(e.target.value)} autoFocus enterKeyHint="done" />
       </label>
-      <label className="field spaced-top">
-        <span className="field-label">A note, if you like</span>
-        <input className="input" value={note} placeholder="Spare batteries too" onChange={(e) => setNote(e.target.value)} />
+      <label className={`${FIELD} spaced-top`}>
+        <span className={FIELD_LABEL}>A note, if you like</span>
+        <input className={INPUT} value={note} placeholder="Spare batteries too" onChange={(e) => setNote(e.target.value)} />
       </label>
       <fieldset className="mt-6 mb-0 mx-0 p-0 border-0">
         <legend className="heading p-0">Who brings it?</legend>
@@ -214,21 +215,21 @@ function AddThing({ plan, me, people, onDone, run }: { plan: PlanDoc; me: string
         </div>
       </fieldset>
       {who === NEW && (
-        <label className="field spaced-top">
-          <span className="field-label">Their name</span>
-          <input className="input" value={newName} placeholder="Lotte" onChange={(e) => setNewName(e.target.value)} />
-          <span className="hint field-hint">Anyone on the trip can tick their things.</span>
+        <label className={`${FIELD} spaced-top`}>
+          <span className={FIELD_LABEL}>Their name</span>
+          <input className={INPUT} value={newName} placeholder="Lotte" onChange={(e) => setNewName(e.target.value)} />
+          <span className={`${HINT} field-hint`}>Anyone on the trip can tick their things.</span>
         </label>
       )}
       {error && (
-        <p className="alert" role="alert">
+        <p className={ALERT} role="alert">
           {error}
         </p>
       )}
-      <div className="stack">
-        <button className="button">Add to the list</button>
+      <div className={STACK}>
+        <button className={BUTTON}>Add to the list</button>
       </div>
-      <button type="button" className="text-button wide underline" onClick={onDone}>
+      <button type="button" className={TEXT_BUTTON_LINK} onClick={onDone}>
         Done adding
       </button>
     </motion.form>

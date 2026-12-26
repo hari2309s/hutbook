@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from "motion/react"
+import { BUTTON, BUTTON_SECONDARY, NOTICE } from "../ui/classes.js"
 import { along, climbBetween, itemsOn, nearestPoint, straightKm, type PlanDoc } from "@hutbook/core"
 import { APP_NAME } from "@hutbook/core"
 import { lazy, Suspense, useMemo, useState } from "react"
@@ -141,11 +142,11 @@ export function Here({ device }: { device: Device }) {
       {trip && <HereForecast device={device} trip={trip} today={today} />}
       <CheckInLink device={device} />
       <div className="mt-5 grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-2">
-        <button type="button" className="button here-find only:col-span-full" aria-disabled={looking || undefined} onClick={() => !looking && void locate()}>
+        <button type="button" className={`${BUTTON} here-find only:col-span-full`} aria-disabled={looking || undefined} onClick={() => !looking && void locate()}>
           {looking ? "Looking…" : "Find me"}
         </button>
         {__SHOW_DRAFTS__ && (
-          <a className="button here-emergency" href={emergencyHref()}>
+          <a className={`${BUTTON} here-emergency`} href={emergencyHref()}>
             Emergency
           </a>
         )}
@@ -176,7 +177,7 @@ function LocationOff({ device, last }: { device: Device; last?: { at: string; ac
       <Headline text="Location|is off" />
       <p className={SUB}>Your {deviceWord()} isn’t letting {APP_NAME} see where you are. The map still works, but without your position.</p>
       {last && (
-        <div className="notice here-last">
+        <div className={`${NOTICE} here-last`}>
           <span className="block text-14 text-muted">Last known, {clock(last.at)}</span>
           Within {Math.round(last.accuracy)} m. You may have moved since.
         </div>
@@ -205,15 +206,15 @@ function LocationOff({ device, last }: { device: Device; last?: { at: string; ac
       </ol>
       <p className="mt-3 text-muted text-14">Names can differ a little on your {deviceWord()}.</p>
       <div className="here-end mt-7 grid gap-2">
-        <button type="button" className="button" onClick={() => void locate()}>
+        <button type="button" className={BUTTON} onClick={() => void locate()}>
           I’ve turned it on
         </button>
         <div className="button-pair">
-          <a className="button secondary" href={hrefFor("trips")}>
+          <a className={BUTTON_SECONDARY} href={hrefFor("trips")}>
             Use the map without it
           </a>
           {__SHOW_DRAFTS__ && (
-            <a className="button secondary here-emergency" href={emergencyHref()}>
+            <a className={`${BUTTON_SECONDARY} here-emergency`} href={emergencyHref()}>
               Emergency
             </a>
           )}

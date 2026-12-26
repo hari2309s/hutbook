@@ -1,4 +1,5 @@
 import { APP_NAME } from "@hutbook/core"
+import { ALERT, BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, GROUP_LABEL_LATER, HINT, LEAD, OUTLINE_BUTTON, ROW_NAME, ROW_SUB, STACK, TEXTAREA, TEXT_BUTTON_LINK, TEXT_BUTTON_WIDE } from "./ui/classes.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useRef, useState } from "react"
 import { appear, expand, quick, settle } from "./motion.js"
@@ -139,12 +140,12 @@ export function PairPanel() {
           </p>
         </div>
         {shown && (
-          <p role="alert" className="alert">
+          <p role="alert" className={ALERT}>
             {shown}
           </p>
         )}
-        <div className="stack">
-          <button className="button secondary" onClick={stopHere}>
+        <div className={STACK}>
+          <button className={BUTTON_SECONDARY} onClick={stopHere}>
             Stop here
           </button>
         </div>
@@ -157,9 +158,9 @@ export function PairPanel() {
       <AnimatePresence mode="wait" initial={false}>
         {idle && stretch && (
           <motion.div key="stretch" {...appear}>
-            <p className="lead">Stretch mode is on, so syncing waits until you turn it off.</p>
-            <div className="stack">
-              <button className="button" onClick={() => setStretch(false)}>
+            <p className={LEAD}>Stretch mode is on, so syncing waits until you turn it off.</p>
+            <div className={STACK}>
+              <button className={BUTTON} onClick={() => setStretch(false)}>
                 Turn off stretch mode
               </button>
             </div>
@@ -168,16 +169,16 @@ export function PairPanel() {
         {idle && !stretch && (
           <motion.div key="idle" {...appear}>
             <Steps steps={["Both join the same hotspot or Wi-Fi", "One phone taps Start and shows a code. The other taps Join and scans it"]} />
-            <div className="stack">
-              <button className="button" onClick={start}>
+            <div className={STACK}>
+              <button className={BUTTON} onClick={start}>
                 Start
               </button>
             </div>
             <div className="button-pair">
-              <button className="button secondary" onClick={() => (setError(undefined), setPhase({ kind: "joining", scanning: true }))}>
+              <button className={BUTTON_SECONDARY} onClick={() => (setError(undefined), setPhase({ kind: "joining", scanning: true }))}>
                 Join
               </button>
-              <button className="button secondary" onClick={() => setPhase({ kind: "help" })}>
+              <button className={BUTTON_SECONDARY} onClick={() => setPhase({ kind: "help" })}>
                 It doesn’t work
               </button>
             </div>
@@ -192,16 +193,16 @@ export function PairPanel() {
             <Steps
               steps={["Both on the same hotspot or Wi-Fi", `${APP_NAME} is open on both screens`, `If your ${deviceWord()} asks to find nearby devices, choose Allow`, "Stand close, within a few metres"]}
             />
-            <p className="hint">Some public Wi-Fi blocks phones from seeing each other. A phone’s own hotspot usually works.</p>
-            <div className="stack">
-              <button className="button" onClick={() => (setError(undefined), setPhase({ kind: "idle" }))}>
+            <p className={HINT}>Some public Wi-Fi blocks phones from seeing each other. A phone’s own hotspot usually works.</p>
+            <div className={STACK}>
+              <button className={BUTTON} onClick={() => (setError(undefined), setPhase({ kind: "idle" }))}>
                 Try again
               </button>
-              <a className="button secondary" href={hrefFor("file")}>
+              <a className={BUTTON_SECONDARY} href={hrefFor("file")}>
                 Send a trip file instead
               </a>
             </div>
-            <p className="hint">Works by cable, AirDrop, Quick Share or any messenger.</p>
+            <p className={HINT}>Works by cable, AirDrop, Quick Share or any messenger.</p>
           </motion.div>
         )}
 
@@ -220,7 +221,7 @@ export function PairPanel() {
             {phase.scanning ? (
               <Scanner onCode={acceptReply} onCancel={() => setPhase({ ...phase, scanning: false })} />
             ) : (
-              <button className="button mt-3" onClick={() => setPhase({ ...phase, scanning: true })}>
+              <button className={`${BUTTON} mt-3`} onClick={() => setPhase({ ...phase, scanning: true })}>
                 Scan their code
               </button>
             )}
@@ -234,7 +235,7 @@ export function PairPanel() {
             {phase.scanning ? (
               <Scanner onCode={join} onCancel={() => setPhase({ kind: "joining", scanning: false })} />
             ) : (
-              <button className="button mt-3" onClick={() => setPhase({ kind: "joining", scanning: true })}>
+              <button className={`${BUTTON} mt-3`} onClick={() => setPhase({ kind: "joining", scanning: true })}>
                 Scan their code
               </button>
             )}
@@ -259,30 +260,30 @@ export function PairPanel() {
       </div>
       <AnimatePresence>
         {shown && (
-          <motion.p role="alert" className="alert" {...appear}>
+          <motion.p role="alert" className={ALERT} {...appear}>
             {shown}
           </motion.p>
         )}
       </AnimatePresence>
 
       {!idle && phase.kind !== "working" && phase.kind !== "help" && (
-        <button className="text-button wide" onClick={() => setPhase({ kind: "idle" })}>
+        <button className={TEXT_BUTTON_WIDE} onClick={() => setPhase({ kind: "idle" })}>
           Start over
         </button>
       )}
       {phase.kind !== "help" && (
-        <a className="text-button wide underline" href={hrefFor("file")}>
+        <a className={TEXT_BUTTON_LINK} href={hrefFor("file")}>
           Send a trip file instead
         </a>
       )}
 
-      <p className="group-label later">
+      <p className={GROUP_LABEL_LATER}>
         For the sync test
       </p>
       <label className="toggle-row">
         <span>
-          <span className="row-name">Camera on while finding addresses</span>
-          <span className="row-sub">Some phones find more addresses this way</span>
+          <span className={ROW_NAME}>Camera on while finding addresses</span>
+          <span className={ROW_SUB}>Some phones find more addresses this way</span>
         </span>
         <input type="checkbox" role="switch" checked={cameraFirst} onChange={(e) => setCameraFirst(e.target.checked)} />
         <Switch on={cameraFirst} />
@@ -310,8 +311,8 @@ function SyncingView({ arrivals, peer }: { arrivals: Syncing; peer: string }) {
             {recent.map((a) => (
               <li key={a.key}>
                 <span>
-                  <span className="row-name">{a.text}</span>
-                  <span className="row-sub">
+                  <span className={ROW_NAME}>{a.text}</span>
+                  <span className={ROW_SUB}>
                     {a.who}, {arrivedWhen(a.time)}
                     {!oneTrip && a.trip ? `, ${a.trip}` : ""}
                   </span>
@@ -326,18 +327,18 @@ function SyncingView({ arrivals, peer }: { arrivals: Syncing; peer: string }) {
           </ul>
         </>
       ) : (
-        <p className="hint">{From}’s changes show here as they arrive. If both phones already had the same, nothing comes.</p>
+        <p className={HINT}>{From}’s changes show here as they arrive. If both phones already had the same, nothing comes.</p>
       )}
       {arrivals.fresh.map((id) => {
         const name = arrivals.recent.find((a) => a.tripId === id)?.trip
         return (
           <a key={id} className="check-link mt-4" href={gettingHref(id)}>
-            <span className="row-name">{name ? `${name} is new to this ${deviceWord()}` : `A trip new to this ${deviceWord()} is arriving`}</span>
-            <span className="row-sub">See it arrive, step by step</span>
+            <span className={ROW_NAME}>{name ? `${name} is new to this ${deviceWord()}` : `A trip new to this ${deviceWord()} is arriving`}</span>
+            <span className={ROW_SUB}>See it arrive, step by step</span>
           </a>
         )
       })}
-      {arrivals.count > 0 && <p className="hint">What has arrived is on this {deviceWord()} now. Stop here saves it before closing.</p>}
+      {arrivals.count > 0 && <p className={HINT}>What has arrived is on this {deviceWord()} now. Stop here saves it before closing.</p>}
     </div>
   )
 }
@@ -407,13 +408,13 @@ function CopyFallback({ label, code }: { label: string; code: string }) {
   const [copied, setCopied] = useState<string>()
   return (
     <Fallback summary="Can't scan? Copy the code">
-      <label className="field mt-1">
-        <span className="field-label">{label}</span>
-        <textarea className="textarea" rows={3} readOnly value={code} onFocus={(e) => e.currentTarget.select()} />
+      <label className={`${FIELD} mt-1`}>
+        <span className={FIELD_LABEL}>{label}</span>
+        <textarea className={TEXTAREA} rows={3} readOnly value={code} onFocus={(e) => e.currentTarget.select()} />
       </label>
       <div className="mt-2 flex items-center gap-3 text-15">
         <button
-          className="outline-button"
+          className={OUTLINE_BUTTON}
           onClick={() =>
             void navigator.clipboard.writeText(code).then(
               () => setCopied("Copied"),
@@ -423,7 +424,7 @@ function CopyFallback({ label, code }: { label: string; code: string }) {
         >
           Copy
         </button>
-        <span className="muted" role="status">
+        <span className="text-muted" role="status">
           {copied ?? ""}
         </span>
       </div>
@@ -435,11 +436,11 @@ function PasteFallback(props: { label: string; button: string; onCode: (code: st
   const [text, setText] = useState("")
   return (
     <Fallback summary="Can't scan? Paste the code">
-      <label className="field mt-1">
-        <span className="field-label">{props.label}</span>
-        <textarea className="textarea" rows={3} value={text} onChange={(e) => setText(e.target.value)} />
+      <label className={`${FIELD} mt-1`}>
+        <span className={FIELD_LABEL}>{props.label}</span>
+        <textarea className={TEXTAREA} rows={3} value={text} onChange={(e) => setText(e.target.value)} />
       </label>
-      <button className="outline-button mt-2" onClick={() => props.onCode(text)}>
+      <button className={`${OUTLINE_BUTTON} mt-2`} onClick={() => props.onCode(text)}>
         {props.button}
       </button>
     </Fallback>

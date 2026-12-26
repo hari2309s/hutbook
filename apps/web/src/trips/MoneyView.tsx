@@ -1,4 +1,5 @@
 import { words } from "../errorWords.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, EMPTY, FIELD, FIELD_LABEL, HINT, INPUT, LEAD, NOTICE, PLAIN_LIST, ROW_SUB, STACK, STACK_TIGHT, TEXT_BUTTON_LINK, TEXT_BUTTON_UNDERLINED } from "../ui/classes.js"
 import {
   addCost,
   canChangeCurrency,
@@ -53,7 +54,7 @@ let justSaved: string | undefined
 
 export function MoneyView({ device, tripId }: { device: Device; tripId: string }) {
   const { opening, plan, handle } = usePlanDoc(device, tripId)
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   if (!plan || !handle) return null
   return <Money device={device} tripId={tripId} plan={plan} handle={handle} />
 }
@@ -114,15 +115,15 @@ function Money({ device, tripId, plan, handle }: { device: Device; tripId: strin
     return (
       <motion.section aria-label="Money" {...appear}>
         <Headline text="No costs|yet" />
-        <p className="lead">Add what you pay for on this trip. {APP_NAME} works out who owes what.</p>
+        <p className={LEAD}>Add what you pay for on this trip. {APP_NAME} works out who owes what.</p>
         <CurrencyPick plan={plan} onPick={(code) => run(setTripCurrency(code), "Not changed")} />
         {error && (
-          <p className="alert" role="alert">
+          <p className={ALERT} role="alert">
             {error}
           </p>
         )}
-        <div className="stack">
-          <a className="button" href={costHref(tripId)}>
+        <div className={STACK}>
+          <a className={BUTTON} href={costHref(tripId)}>
             Add a cost
           </a>
         </div>
@@ -135,7 +136,7 @@ function Money({ device, tripId, plan, handle }: { device: Device; tripId: strin
       <MoneyHeadline plan={plan} me={me} people={people} debts={debts} total={total} />
       {/* Two phones chose different currencies while apart (D54): never hide it (rule 2). */}
       {mixed.length > 0 && (
-        <p className="alert" role="alert">
+        <p className={ALERT} role="alert">
           Costs here are in {listWords(mixed.map(currencyWords))}, chosen on different phones. The totals add them as they are, so they’re wrong. Correct the costs that aren’t in {currencyWords(currency)}.
         </p>
       )}
@@ -174,14 +175,14 @@ function Money({ device, tripId, plan, handle }: { device: Device; tripId: strin
       {paidBack.length > 0 && (
         <>
           <h3 className="heading spaced-top">Paid back</h3>
-          <ul className="plain-list money-paid">
+          <ul className={`${PLAIN_LIST} money-paid`}>
             {paidBack.map((c) => (
               <li key={c.id} className={counted.has(c.id) ? undefined : "not-counted"}>
                 {c.reverses ? "Taken back: " : ""}
                 {nameOf(plan, c.paidBy, me)} paid {nameIn(plan, c.split[0]!, me)} {moneyIn(Math.abs(c.cents), c.currency)}, {addedWhen(c.addedAt)}.
                 {!counted.has(c.id) && " Not counted: already taken back on another phone."}
                 {counted.has(c.id) && !c.reverses && !reversalOf(plan, c.id) && (
-                  <button type="button" className="text-button underline" onClick={() => run(reverseCost(c.id, { id: crypto.randomUUID(), by: me, at: new Date().toISOString() }), "Not taken back")}>
+                  <button type="button" className={TEXT_BUTTON_UNDERLINED} onClick={() => run(reverseCost(c.id, { id: crypto.randomUUID(), by: me, at: new Date().toISOString() }), "Not taken back")}>
                     Take back
                   </button>
                 )}
@@ -203,21 +204,21 @@ function Money({ device, tripId, plan, handle }: { device: Device; tripId: strin
 
       <AnimatePresence>
         {saved && (
-          <motion.p key="saved" className="notice" role="status" {...appear}>
+          <motion.p key="saved" className={NOTICE} role="status" {...appear}>
             {saved}
           </motion.p>
         )}
         {error && (
-          <motion.p key="error" className="alert" role="alert" {...appear}>
+          <motion.p key="error" className={ALERT} role="alert" {...appear}>
             {error}
           </motion.p>
         )}
       </AnimatePresence>
 
-      <p className="hint pt-3 border-t border-line-soft text-14">Entries are never overwritten. A correction is added as a new line, so everyone can see what changed.</p>
+      <p className={`${HINT} pt-3 border-t border-line-soft text-14`}>Entries are never overwritten. A correction is added as a new line, so everyone can see what changed.</p>
 
-      <div className="stack">
-        <a className="button" href={costHref(tripId)}>
+      <div className={STACK}>
+        <a className={BUTTON} href={costHref(tripId)}>
           Add a cost
         </a>
       </div>
@@ -232,7 +233,7 @@ function MoneyHeadline({ plan, me, people, debts, total }: { plan: PlanDoc; me: 
     return (
       <>
         <Headline text={`${money(total)}|spent`} />
-        <p className="lead">Only you on this trip so far.</p>
+        <p className={LEAD}>Only you on this trip so far.</p>
       </>
     )
   }
@@ -243,7 +244,7 @@ function MoneyHeadline({ plan, me, people, debts, total }: { plan: PlanDoc; me: 
     return (
       <>
         <Headline text="Everyone|is even" />
-        <p className="lead">Nobody owes anything.{split ? ` ${split}` : ""}</p>
+        <p className={LEAD}>Nobody owes anything.{split ? ` ${split}` : ""}</p>
       </>
     )
   }
@@ -251,12 +252,12 @@ function MoneyHeadline({ plan, me, people, debts, total }: { plan: PlanDoc; me: 
   return (
     <>
       <Headline text={`${owes}|${money(first.cents)}`} />
-      <p className="lead">
+      <p className={LEAD}>
         {first.to.length > 1 ? `${listWords(first.to.map((d) => `${money(d.cents)} to ${nameIn(plan, d.to, me)}`))}.` : `To ${nameIn(plan, first.to[0]!.to, me)}.`}
         {split ? ` ${split}` : ""}
       </p>
       {groups.slice(1).map((g) => (
-        <p key={g.from} className="lead">
+        <p key={g.from} className={LEAD}>
           {g.from === me ? "You owe" : `${nameOf(plan, g.from, me)} owes`} {listWords(g.to.map((d) => `${nameIn(plan, d.to, me)} ${money(d.cents)}`))}.
         </p>
       ))}
@@ -298,8 +299,8 @@ function CostRow({ c, n, plan, me, tripId, counted }: { c: Cost; n: number; plan
         ) : (
           what
         )}
-        {!counted && <span className="row-sub">Not counted: already corrected on another phone.</span>}
-        {undone && <span className="row-sub">Corrected below</span>}
+        {!counted && <span className={ROW_SUB}>Not counted: already corrected on another phone.</span>}
+        {undone && <span className={ROW_SUB}>Corrected below</span>}
       </th>
       <td className="pt-[18px] pb-3 px-0 border-t border-line-soft text-left align-top leading-[1.35] text-muted text-15">{nameOf(plan, c.paidBy, me)}</td>
       {/* Taken out on another phone: struck through. Corrected: quieter. */}
@@ -331,21 +332,21 @@ function PaidUp({ plan, me, debts, onMark }: { plan: PlanDoc; me: PersonId; debt
   }
   if (!asking) {
     return (
-      <button type="button" className="text-button wide underline" onClick={() => setAsking(true)}>
+      <button type="button" className={TEXT_BUTTON_LINK} onClick={() => setAsking(true)}>
         Mark {who} as paid up
       </button>
     )
   }
   return (
-    <div className="notice" role="group" aria-label="Mark as paid up">
+    <div className={NOTICE} role="group" aria-label="Mark as paid up">
       <p>
         {first.from === me ? "You paid" : `${nameOf(plan, first.from, me)} paid`} {what}?
       </p>
-      <div className="stack tight">
-        <button type="button" className="button" onClick={mark}>
+      <div className={STACK_TIGHT}>
+        <button type="button" className={BUTTON} onClick={mark}>
           Yes, mark as paid
         </button>
-        <button type="button" className="text-button wide underline" onClick={() => setAsking(false)}>
+        <button type="button" className={TEXT_BUTTON_LINK} onClick={() => setAsking(false)}>
           Not yet
         </button>
       </div>
@@ -364,10 +365,10 @@ function CurrencyPick({ plan, onPick }: { plan: PlanDoc; onPick: (code: string) 
   const current = tripCurrency(plan)
   const list = choices.some((c) => c.code === current) ? choices : [{ code: current, name: current }, ...choices]
   return (
-    <label className="field spaced-top">
-      <span className="field-label">Costs on this trip are in</span>
+    <label className={`${FIELD} spaced-top`}>
+      <span className={FIELD_LABEL}>Costs on this trip are in</span>
       <span className="relative block">
-        <select className="input cursor-pointer appearance-none pr-10 [font-family:inherit]" value={current} onChange={(e) => onPick(e.target.value)}>
+        <select className={`${INPUT} cursor-pointer appearance-none [font-family:inherit]`} value={current} onChange={(e) => onPick(e.target.value)}>
           {list.map((c) => (
             <option key={c.code} value={c.code}>
               {c.name}
@@ -396,14 +397,14 @@ function changeWords(plan: PlanDoc, c: Cost, me: PersonId): string {
 
 export function CostView({ device, tripId, costId }: { device: Device; tripId: string; costId?: string }) {
   const { opening, plan, handle } = usePlanDoc(device, tripId)
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   if (!plan || !handle) return null
   const old = costId ? plan.costs?.[costId] : undefined
   if (costId && (!old || old.reverses || reversalOf(plan, costId) || !costCounts(plan, costId))) {
     return (
       <section aria-label="Correct a cost">
-        <p className="empty">This cost has already been corrected, or isn’t in the trip.</p>
-        <a className="text-button wide underline" href={moneyHref(tripId)}>
+        <p className={EMPTY}>This cost has already been corrected, or isn’t in the trip.</p>
+        <a className={TEXT_BUTTON_LINK} href={moneyHref(tripId)}>
           Back to money
         </a>
       </section>
@@ -490,15 +491,15 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
   return (
     <motion.form aria-label={old ? "Correct a cost" : "Add a cost"} onSubmit={save} noValidate {...appear}>
       {old && (
-        <p className="lead">
+        <p className={LEAD}>
           The old line stays. Saving adds a correction that undoes it, then this as a new line.
         </p>
       )}
-      <label className="field">
-        <span className="field-label">What for</span>
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>What for</span>
         <input
           ref={whatRef}
-          className="input"
+          className={INPUT}
           value={what}
           placeholder="Dinner in Ljubljana"
           aria-invalid={wrongHere("what") || undefined}
@@ -507,11 +508,11 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
           enterKeyHint="next"
         />
       </label>
-      <label className="field">
-        <span className="field-label">How much, in {currencyWords(currency)}</span>
+      <label className={FIELD}>
+        <span className={FIELD_LABEL}>How much, in {currencyWords(currency)}</span>
         <input
           ref={amountRef}
-          className="input cost-amount"
+          className={`${INPUT} cost-amount`}
           value={typed}
           inputMode="decimal"
           placeholder="0"
@@ -523,7 +524,7 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
       </label>
 
       <fieldset className="mt-3 mb-0 mx-0 p-0 border-0">
-        <legend className="field-label p-0">Who paid?</legend>
+        <legend className={`${FIELD_LABEL} p-0`}>Who paid?</legend>
         <div className="pick-row grid grid-cols-[repeat(auto-fit,minmax(96px,1fr))] gap-2 mt-px">
           {people.map((p) => (
             <button key={p} type="button" aria-pressed={paidBy === p} onClick={() => setPaidBy(p)}>
@@ -534,7 +535,7 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
       </fieldset>
 
       <fieldset ref={splitRef} className="mt-4.5 mb-0 mx-0 p-0 border-0" aria-describedby={wrongHere("split") ? errorId : undefined}>
-        <legend className="field-label p-0">Split between</legend>
+        <legend className={`${FIELD_LABEL} p-0`}>Split between</legend>
         <div className="kinds-list">
           {people.map((p) => (
             <button key={p} type="button" role="checkbox" aria-checked={split.includes(p)} aria-invalid={wrongHere("split") || undefined} className="tick-row short" onClick={() => toggle(p)}>
@@ -561,22 +562,22 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
 
       <AnimatePresence>
         {error && (
-          <motion.p key="error" className="alert" role="alert" id={errorId} {...appear}>
+          <motion.p key="error" className={ALERT} role="alert" id={errorId} {...appear}>
             {error}
           </motion.p>
         )}
       </AnimatePresence>
 
-      <div className="stack">
-        <button className="button" disabled={busy}>
+      <div className={STACK}>
+        <button className={BUTTON} disabled={busy}>
           {busy ? "Adding…" : old ? "Save the correction" : "Add the cost"}
         </button>
         {old && (
-          <button type="button" className="button secondary" disabled={busy} onClick={takeOut}>
+          <button type="button" className={BUTTON_SECONDARY} disabled={busy} onClick={takeOut}>
             Take this cost out
           </button>
         )}
-        <a className="button secondary" href={moneyHref(tripId)}>
+        <a className={BUTTON_SECONDARY} href={moneyHref(tripId)}>
           Cancel
         </a>
       </div>
