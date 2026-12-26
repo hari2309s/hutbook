@@ -1,13 +1,13 @@
-import { addPhoto, photoRoom, tripDays, type DateString, type PlanDoc } from "@hutbook/core"
+import { addPhoto, photoRoom, tripDays, type DateString, type PhotoBook, type PlanDoc } from "@hutbook/core"
 import { AnimatePresence, LayoutGroup, motion } from "motion/react"
 import { useEffect, useState } from "react"
 import { words } from "../errorWords.js"
 import { Headline } from "../Headline.js"
 import { appear, press, settle } from "../motion.js"
 import { navigate, storyHref } from "../nav.js"
-import { writePhotos } from "../platform/photoStore.js"
+import { changePhotoBook, usePhotoBook } from "../platform/photoStore.js"
 import type { Device } from "../sync/device.js"
-import { changePlan, useDoc, usePlan, type TripHandle } from "../sync/trips.js"
+import { useDoc, usePlan } from "../sync/trips.js"
 import { formatDay, formatDayNumber, formatMidDay, formatWeekday } from "../trips/format.js"
 import { clearPicked, pickedFor, type PickedPhoto } from "./picked.js"
 import { clearPickProblems, lastPickProblems, numberWord, useHikeDays } from "./photoParts.js"
@@ -21,12 +21,14 @@ import { useLyingDown } from "../lyingDown.js"
 export function PickedPhotos({ device, tripId }: { device: Device; tripId: string }) {
   const opening = usePlan(device, tripId)
   const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
+  const { book, failed } = usePhotoBook(device.slot, tripId, plan)
   if (opening.state === "failed") return <p className="alert">{opening.error}</p>
-  if (!plan || opening.state !== "open") return null
-  return <Picked device={device} tripId={tripId} plan={plan} handle={opening.value} />
+  if (failed) return <p className="alert">{failed}</p>
+  if (!plan || !book || opening.state !== "open") return null
+  return <Picked device={device} tripId={tripId} plan={plan} book={book} />
 }
 
-function Picked({ device, tripId, plan, handle }: { device: Device; tripId: string; plan: PlanDoc; handle: TripHandle }) {
+function Picked({ device, tripId, plan, book }: { device: Device; tripId: string; plan: PlanDoc; book: PhotoBook }) {
   const [photos, setPhotos] = useState<PickedPhoto[] | null>(() => pickedFor(tripId))
   // Said once: read when the screen opens, then let go.
   const [problems] = useState(lastPickProblems)
@@ -49,7 +51,7 @@ function Picked({ device, tripId, plan, handle }: { device: Device; tripId: stri
     )
   }
 
-  const room = Math.max(0, photoRoom(plan, hikeDays) - photos.length)
+  const room = Math.max(0, photoRoom(plan, book, hikeDays) - photos.length)
   const valid = new Set(days)
   const waiting = photos.filter((p) => !p.day || !valid.has(p.day))
   const byDay = days.map((d) => [d, photos.filter((p) => p.day === d)] as const).filter(([, list]) => list.length > 0)
@@ -59,16 +61,18 @@ function Picked({ device, tripId, plan, handle }: { device: Device; tripId: stri
     setKeeping(true)
     setError(undefined)
     try {
-      // The pictures first: the plan never points at a photo this phone hasn't stored.
-      await writePhotos(
-        device.slot,
-        photos.map((p) => ({ id: p.id, tripId, full: p.full, thumb: p.thumb })),
-      )
+      // The pictures and their notes in one step, on this phone only (D52).
       const at = new Date().toISOString()
       const by = device.identity.deviceId
-      await changePlan(handle, (d) => {
-        for (const p of photos) addPhoto({ id: p.id, day: p.day && valid.has(p.day) ? p.day : null, width: p.width, height: p.height, bytes: p.full.size, by, addedAt: at, ...(p.takenAt ? { takenAt: p.takenAt } : {}) })(d)
-      })
+      await changePhotoBook(
+        device.slot,
+        tripId,
+        plan,
+        (b) => {
+          for (const p of photos) addPhoto({ id: p.id, day: p.day && valid.has(p.day) ? p.day : null, width: p.width, height: p.height, bytes: p.full.size, by, addedAt: at, ...(p.takenAt ? { takenAt: p.takenAt } : {}) })(b)
+        },
+        photos.map((p) => ({ id: p.id, tripId, full: p.full, thumb: p.thumb })),
+      )
       clearPicked()
       navigate(storyHref(tripId), { replace: true })
     } catch (e) {

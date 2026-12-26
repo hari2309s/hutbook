@@ -14,10 +14,12 @@ import {
   tripDays,
   tripPeople,
   type DateString,
+  type PhotoBook,
   type PlanChange,
   type PlanDoc,
   type StoryPhoto,
 } from "@hutbook/core"
+import { usePhotoBook } from "../platform/photoStore.js"
 import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useState } from "react"
@@ -34,23 +36,26 @@ import { tripPoints, tripStops } from "./points.js"
 import { numberWord, personName, PhotoLink, PhotoThumb, plainRange, useHikeDays, usePickPhotos } from "../photos/photoParts.js"
 
 // Designs 80 and 80b (D51): the finished trip, day by day, with the lines
-// people wrote and the photos they added, ready to read as a book. Each
-// person writes their own line for a day, so lines written on different
-// phones are all kept. The book has room for so many photos (photos.ts in
+// people wrote and the photos added on this phone, ready to read as a book.
+// Each person writes their own line for a day, so lines written on different
+// phones are all kept. The photos are this phone's own (D52): each phone
+// makes its own book. It has room for so many photos (photos.ts in
 // @hutbook/core); when it's full, "Add photos" is off and one line says why.
 
 export function StoryView({ device, tripId }: { device: Device; tripId: string }) {
   const opening = usePlan(device, tripId)
   const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
+  const { book, failed } = usePhotoBook(device.slot, tripId, plan)
   if (opening.state === "failed") return <p className="alert">{opening.error}</p>
-  if (!plan || opening.state !== "open") return null
-  return <Story device={device} tripId={tripId} plan={plan} handle={opening.value} />
+  if (failed) return <p className="alert">{failed}</p>
+  if (!plan || !book || opening.state !== "open") return null
+  return <Story device={device} tripId={tripId} plan={plan} book={book} handle={opening.value} />
 }
 
 /** Thumbnails shown on a day before "+N": the rest open from the photo itself. */
 const SHOWN = { phone: 3, tablet: 4 }
 
-function Story({ device, tripId, plan, handle }: { device: Device; tripId: string; plan: PlanDoc; handle: TripHandle }) {
+function Story({ device, tripId, plan, book, handle }: { device: Device; tripId: string; plan: PlanDoc; book: PhotoBook; handle: TripHandle }) {
   const me = device.identity.deviceId
   const days = tripDays(plan)
   const [editing, setEditing] = useState<string>()
@@ -59,10 +64,10 @@ function Story({ device, tripId, plan, handle }: { device: Device; tripId: strin
   const [showArchived, setShowArchived] = useState(false)
   const wide = useLyingDown()
   const hikeDays = useHikeDays(device, tripId, plan)
-  const photos = usePickPhotos(device, tripId, plan, hikeDays)
+  const photos = usePickPhotos(device, tripId, plan, book, hikeDays)
   const full = photos.room === 0
-  const waiting = photosOn(plan, null)
-  const archived = archivedPhotos(plan)
+  const waiting = photosOn(plan, book, null)
+  const archived = archivedPhotos(book)
   const shown = wide ? SHOWN.tablet : SHOWN.phone
   const points = wide ? tripPoints(plan) : []
 
@@ -159,7 +164,7 @@ function Story({ device, tripId, plan, handle }: { device: Device; tripId: strin
             {days.map((d, n) => {
               const lines = memoriesOn(plan, d)
               const first = itemsOn(plan, d)[0]
-              const onDay = photosOn(plan, d)
+              const onDay = photosOn(plan, book, d)
               return (
                 <motion.li key={d} className="grid grid-cols-[44px_minmax(0,1fr)] gap-x-3 border-t border-line-soft py-[11px] tablet:grid-cols-[56px_minmax(0,1fr)]" {...stagger(n)}>
                   <span aria-hidden="true">

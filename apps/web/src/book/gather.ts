@@ -3,6 +3,7 @@ import {
   APP_NAME,
   climbBetween,
   companions,
+  coverPhoto,
   isCelebrationDay,
   itemsOn,
   memoriesOn,
@@ -11,6 +12,7 @@ import {
   tripDays,
   tripPeople,
   type DateString,
+  type PhotoBook,
   type PlanDoc,
   type PlanItem,
   type PlannedTime,
@@ -131,10 +133,11 @@ async function bothSizes(paper: Size, phone: Size, draw: (s: Size) => Promise<st
 export type Gathered = { content: BookContent; missing: number; urls: string[] }
 
 /**
- * The book's content. `photoSrc` turns a stored photo into what the page
- * links: a data URL in the file, a short-lived link in the app's preview.
+ * The book's content: the trip's plan and words, with this phone's own
+ * photos (D52). `photoSrc` turns a stored photo into what the page links: a
+ * data URL in the file, a short-lived link in the app's preview.
  */
-export async function gatherBook(device: Device, tripId: string, plan: PlanDoc, photoSrc: (blob: Blob) => Promise<string>, now = new Date()): Promise<Gathered> {
+export async function gatherBook(device: Device, tripId: string, plan: PlanDoc, book: PhotoBook, photoSrc: (blob: Blob) => Promise<string>, now = new Date()): Promise<Gathered> {
   const me = device.identity.deviceId
   const days = tripDays(plan)
   let missing = 0
@@ -143,7 +146,7 @@ export async function gatherBook(device: Device, tripId: string, plan: PlanDoc, 
   const loaded = new Map<string, BookPhoto>()
   const photoFor = async (id: string): Promise<BookPhoto | undefined> => {
     if (loaded.has(id)) return loaded.get(id)
-    const meta = plan.photos?.[id]
+    const meta = book.photos[id]
     const stored = meta ? await readPhoto(device.slot, id).catch(() => undefined) : undefined
     if (!meta || !stored) return undefined
     const src = await photoSrc(stored.full)
@@ -251,7 +254,7 @@ export async function gatherBook(device: Device, tripId: string, plan: PlanDoc, 
       .filter((m) => m.text.trim())
       .map((m) => ({ text: m.text.trim(), by: personName(plan, m.person) }))
     const photos: BookPhoto[] = []
-    for (const p of photosOn(plan, d)) {
+    for (const p of photosOn(plan, book, d)) {
       const got = await photoFor(p.id)
       if (got) photos.push(got)
       else missing++
@@ -354,7 +357,7 @@ export async function gatherBook(device: Device, tripId: string, plan: PlanDoc, 
     })
   }
 
-  const coverId = plan.coverPhoto && plan.photos?.[plan.coverPhoto] && !plan.photos[plan.coverPhoto]!.archived ? plan.coverPhoto : undefined
+  const coverId = coverPhoto(book)?.id
   const cover = coverId ? await photoFor(coverId) : undefined
   const people = listWords([...tripPeople(plan, me).map((p) => personName(plan, p)), ...companions(plan).map((c) => c.name.trim()).filter(Boolean)])
 

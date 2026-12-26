@@ -132,12 +132,12 @@ export type PlanDoc = {
   /** Guests of a celebration, keyed by id (wedding.ts, designs 27 and 28). */
   guests?: Record<string, Guest>
   /**
-   * Photos in the trip's story, keyed by id (photos.ts, D51). Only what they
-   * are and where they go: the pictures themselves stay in phone storage,
-   * never in this document.
+   * No longer written: each phone keeps its own photo book (photos.ts, D52).
+   * Photos noted here from 25 to 26 December 2026 (D51) stay, never
+   * removed, and are copied once onto the phone that has their pictures.
    */
   photos?: Record<string, StoryPhoto>
-  /** The photo on the book's cover, by id. One value, replaced whole. */
+  /** No longer written, as `photos`. */
   coverPhoto?: string
 }
 

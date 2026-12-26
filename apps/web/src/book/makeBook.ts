@@ -1,4 +1,4 @@
-import { escapeHtml as escape, type PlanDoc } from "@hutbook/core"
+import { escapeHtml as escape, type PhotoBook, type PlanDoc } from "@hutbook/core"
 import overpass300 from "@fontsource/overpass/files/overpass-latin-300-normal.woff2?url"
 import overpass400 from "@fontsource/overpass/files/overpass-latin-400-normal.woff2?url"
 import overpass700 from "@fontsource/overpass/files/overpass-latin-700-normal.woff2?url"
@@ -192,8 +192,8 @@ async function layOut(content: BookContent, css: string): Promise<{ body: string
  * The book of a finished trip, for reading inside the app: it links the
  * app's own fonts, and the photos through links that last until `release`.
  */
-export async function makeBook(device: Device, tripId: string, plan: PlanDoc, now = new Date()): Promise<Book> {
-  const gathered = await gatherBook(device, tripId, plan, async (b) => URL.createObjectURL(b), now)
+export async function makeBook(device: Device, tripId: string, plan: PlanDoc, photos: PhotoBook, now = new Date()): Promise<Book> {
+  const gathered = await gatherBook(device, tripId, plan, photos, async (b) => URL.createObjectURL(b), now)
   const release = () => {
     for (const u of gathered.urls) URL.revokeObjectURL(u)
   }

@@ -1,27 +1,30 @@
-import { photoRoom, setCoverPhoto, setPhotoArchived, setPhotoCaption, setPhotoDay, tripDays, type PlanChange, type PlanDoc, type StoryPhoto } from "@hutbook/core"
+import { coverPhoto, photoRoom, setCoverPhoto, setPhotoArchived, setPhotoCaption, setPhotoDay, tripDays, type PhotoBook, type PhotoChange, type PlanDoc, type StoryPhoto } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useState } from "react"
 import { words } from "../errorWords.js"
 import { Headline } from "../Headline.js"
 import { appear, expand, press, settle } from "../motion.js"
 import { storyHref } from "../nav.js"
-import { usePhotoUrl } from "../platform/photoStore.js"
+import { changePhotoBook, usePhotoBook, usePhotoUrl } from "../platform/photoStore.js"
 import type { Device } from "../sync/device.js"
-import { changePlan, useDoc, usePlan, type TripHandle } from "../sync/trips.js"
+import { useDoc, usePlan } from "../sync/trips.js"
 import { formatDayNumber, formatMidDay, formatWeekday } from "../trips/format.js"
 import { bookOrder, numberWord, personName, useHikeDays } from "./photoParts.js"
 
-// Designs 82, 82b and 82c (D51): one photo of the trip's book. Its caption,
-// its day, who added it and where it is; moving it to another day, making it
-// the cover, and taking it out of the book. Taken out, it's archived with
-// the trip, never deleted, and can be put back while there's room.
+// Designs 82, 82b and 82c (D51): one photo of this phone's book (D52). Its
+// caption, its day, who added it and where it is; moving it to another day,
+// making it the cover, and taking it out of the book. Taken out, it's
+// archived on this phone, never deleted, and can be put back while there's
+// room.
 
 export function PhotoView({ device, tripId, photoId }: { device: Device; tripId: string; photoId: string }) {
   const opening = usePlan(device, tripId)
   const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
+  const { book, failed } = usePhotoBook(device.slot, tripId, plan)
   if (opening.state === "failed") return <p className="alert">{opening.error}</p>
-  if (!plan || opening.state !== "open") return null
-  const photo = plan.photos?.[photoId]
+  if (failed) return <p className="alert">{failed}</p>
+  if (!plan || !book || opening.state !== "open") return null
+  const photo = book.photos[photoId]
   if (!photo) {
     return (
       <motion.section aria-label="Photo" {...appear}>
@@ -33,30 +36,30 @@ export function PhotoView({ device, tripId, photoId }: { device: Device; tripId:
       </motion.section>
     )
   }
-  return <Photo device={device} tripId={tripId} plan={plan} photo={photo} handle={opening.value} />
+  return <Photo device={device} tripId={tripId} plan={plan} book={book} photo={photo} />
 }
 
-function Photo({ device, tripId, plan, photo, handle }: { device: Device; tripId: string; plan: PlanDoc; photo: StoryPhoto; handle: TripHandle }) {
+function Photo({ device, tripId, plan, book, photo }: { device: Device; tripId: string; plan: PlanDoc; book: PhotoBook; photo: StoryPhoto }) {
   const url = usePhotoUrl(device.slot, photo.id, "full")
   const hikeDays = useHikeDays(device, tripId, plan)
   const days = tripDays(plan)
   // Its place in the book when the screen opened: taking it out doesn't renumber it under you.
   const [place] = useState(() => {
-    const order = bookOrder(plan)
+    const order = bookOrder(plan, book)
     const at = order.findIndex((p) => p.id === photo.id)
     return at < 0 ? null : { n: at + 1, of: order.length }
   })
   const [caption, setCaption] = useState(photo.caption ?? "")
   const [moving, setMoving] = useState(false)
   const [error, setError] = useState<string>()
-  const cover = plan.coverPhoto === photo.id
-  const room = photoRoom(plan, hikeDays)
+  const cover = coverPhoto(book)?.id === photo.id
+  const room = photoRoom(plan, book, hikeDays)
   const out = photo.archived === true
   const dayOk = photo.day !== null && days.includes(photo.day)
 
-  const run = (fn: PlanChange) => {
+  const run = (fn: PhotoChange) => {
     setError(undefined)
-    return changePlan(handle, fn).catch((e) => setError(`Not kept: ${words(e)}`))
+    return changePhotoBook(device.slot, tripId, plan, fn).catch((e) => setError(`Not kept: ${words(e)}`))
   }
   const saveCaption = () => {
     const text = caption.trim()
@@ -73,7 +76,7 @@ function Photo({ device, tripId, plan, photo, handle }: { device: Device; tripId
       {url ? (
         <img src={url} alt={photo.caption || `Photo${dayOk ? ` from ${formatMidDay(photo.day!)}` : ""}`} className="block h-full w-full object-contain" />
       ) : (
-        url === null && <p className="m-0 px-4 text-center text-15 text-muted">This photo isn’t on this phone. It stays on the phone it was added on.</p>
+        url === null && <p className="m-0 px-4 text-center text-15 text-muted">This photo isn’t on this phone any more, so the book leaves it out.</p>
       )}
     </motion.div>
   )
@@ -81,8 +84,9 @@ function Photo({ device, tripId, plan, photo, handle }: { device: Device; tripId
   const rows: [string, React.ReactNode][] = [
     ["Day", dayOk ? formatMidDay(photo.day!) : "Waiting for a day"],
     ["Added by", personName(plan, photo.by)],
-    // A picture is never sent by itself: it reaches people only inside a book
-    // someone shares (D52, the owner's call). Without it here, say so (rule 2).
+    // A photo and its caption are never sent by themselves: they reach people
+    // only inside the book you share (D52, the owner's call). Without the
+    // picture here, say so (rule 2).
     ["Sharing", url === null ? "Not on this phone" : "Only inside the book you share"],
   ]
 
@@ -102,7 +106,7 @@ function Photo({ device, tripId, plan, photo, handle }: { device: Device; tripId
               <motion.div key="out" className="rounded bg-highlight px-3.5 pb-3.5 pt-3.5" {...appear}>
                 <h2 className="m-0 pt-nudge text-19 font-normal">Taken out of the book</h2>
                 <p className="m-0 mt-1.5 text-16 leading-[1.4] text-muted">
-                  It isn’t deleted. It’s kept with this trip’s archived photos.
+                  It isn’t deleted. It’s kept on this phone, out of the book.
                   {room > 0 ? ` There’s room for ${numberWord(room).toLowerCase()} more now.` : " The book is full, so take another out to put this one back."}
                 </p>
                 <motion.button type="button" className="outline-button mt-3.5 bg-page px-4" disabled={room === 0} onClick={() => void run(setPhotoArchived(photo.id, false))} {...press}>
