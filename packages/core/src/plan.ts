@@ -189,7 +189,55 @@ export function newPlan(p: NewPlan): PlanDoc {
     members: p.byName ? { [p.by]: { name: p.byName } } : {},
   }
   if (p.where) plan.where = copyPlace(p.where)
+  addEmptyParts(plan)
   return plan
+}
+
+// ---------------------------------------------------------------- empty parts
+// A map two phones add entries to must exist before either adds one. If each
+// phone makes it while apart, they make two different maps under the same
+// name, and when they sync only one survives: the other phone's entries are
+// lost. So every such map is made empty up front: with the trip, with an
+// item, with a day, and, for trips made before this, when a phone opens one
+// (D55). Making an empty map twice while apart loses nothing.
+
+const TOP_PARTS = ["emergency", "costs", "packing", "companions", "memories", "drives", "huts", "hutBook", "removed", "guests"] as const
+const ITEM_PARTS = ["files", "options", "picks"] as const
+
+function hasMap(o: object, key: string): boolean {
+  const v = (o as Record<string, unknown>)[key]
+  return typeof v === "object" && v !== null
+}
+
+/** Whether `addEmptyParts` would add anything. */
+export function emptyPartsMissing(doc: PlanDoc): boolean {
+  if (TOP_PARTS.some((k) => !hasMap(doc, k))) return true
+  if (tripDays(doc).some((day) => !hasMap(doc.memories!, day))) return true
+  return Object.values(doc.items).some(
+    (i) => ITEM_PARTS.some((k) => !hasMap(i, k)) || (i.kind === "stay" && (!hasMap(doc.huts!, i.id) || !hasMap(doc.hutBook!, i.id))),
+  )
+}
+
+/**
+ * Makes every map phones add entries to that isn't there yet, empty: the
+ * trip's own, one per day for day lines, and each item's, with hut details
+ * and a hut book for each stay. Never changes anything already there.
+ */
+export function addEmptyParts(d: PlanDoc): void {
+  const top = d as Record<(typeof TOP_PARTS)[number], unknown>
+  for (const k of TOP_PARTS) if (!hasMap(d, k)) top[k] = {}
+  for (const day of tripDays(d)) if (!hasMap(d.memories!, day)) d.memories![day] = {}
+  for (const item of Object.values(d.items)) addItemParts(d, item)
+}
+
+function addItemParts(d: PlanDoc, item: PlanItem) {
+  const parts = item as Record<(typeof ITEM_PARTS)[number], unknown>
+  for (const k of ITEM_PARTS) if (!hasMap(item, k)) parts[k] = {}
+  if (item.kind !== "stay") return
+  d.huts ??= {}
+  d.hutBook ??= {}
+  if (!hasMap(d.huts, item.id)) d.huts[item.id] = {}
+  if (!hasMap(d.hutBook, item.id)) d.hutBook[item.id] = {}
 }
 
 // ---------------------------------------------------------------- dates
@@ -305,6 +353,7 @@ export function addPlanItem(n: NewItem): PlanChange {
     if (n.time) item.time = copyTime(n.time)
     if (n.place) item.place = copyPlace(n.place)
     d.items[n.id] = item
+    addItemParts(d, d.items[n.id]!)
   }
 }
 
@@ -568,6 +617,9 @@ export function setPlanDates(dates: { start: DateString; end: DateString } | nul
   return (d) => {
     if (d.dates?.start === dates?.start && d.dates?.end === dates?.end) return
     d.dates = dates ? { start: dates.start, end: dates.end } : null
+    // Day lines for the new days, before anyone writes one (D55).
+    d.memories ??= {}
+    for (const day of tripDays(d)) if (!hasMap(d.memories, day)) d.memories[day] = {}
   }
 }
 

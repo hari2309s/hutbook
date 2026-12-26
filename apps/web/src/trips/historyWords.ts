@@ -120,6 +120,7 @@ export function describe(before: Some, after: Some, personName: (id: string) => 
     }
   }
 
-  if (!same(before.emergency, after.emergency)) out.push("Saved emergency numbers")
+  // An empty map made up front (D55) is no change anyone made.
+  if (changedKeys(before.emergency, after.emergency).length > 0) out.push("Saved emergency numbers")
   return out
 }

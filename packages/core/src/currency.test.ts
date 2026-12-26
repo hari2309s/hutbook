@@ -30,8 +30,7 @@ describe("a trip's currency", () => {
   })
 
   it("follows the oldest cost when two phones chose differently while apart, and says the costs are mixed", () => {
-    // The cost list already exists, as in a trip both phones have synced.
-    const base = A.from<PlanDoc>({ ...plan(), costs: {} })
+    const base = A.from<PlanDoc>(plan())
     const one = A.change(A.clone(base), (d) => cost("a", "EUR", "t1")(d))
     const two = A.change(A.clone(base), (d) => {
       setTripCurrency("DKK")(d)
