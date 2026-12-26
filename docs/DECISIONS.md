@@ -653,7 +653,7 @@ Recommended, 24 December 2026. Fixes a sharing hole found in review. Four follow
 
 ## D51. Photos in a finished trip's book, kept on the phone
 
-*25 December 2026. Asked for by the owner, with designs 79 to 91 from Claude Design (`design/v5/hutbook-trip-book/`). Built in three steps, each its own pull request: photos on this phone (this one), then the book itself, then sharing the photos used in it. The book has no money page: it is about memories, and the app already keeps the costs.*
+*25 December 2026. Asked for by the owner, with designs 79 to 91 from Claude Design (`design/v5/hutbook-trip-book/`). Built in three steps, each its own pull request: photos on this phone (this one), then the book itself, then sharing the photos used in it (settled in D52: they go only inside the book). The book has no money page: it is about memories, and the app already keeps the costs.*
 
 - **Picking photos (designs 80 and 81).** "Add photos", or "+" on a day, opens the phone's own picker, several at a time.
   - Each photo is made ready on the phone: a copy at most 1600 px on its longest side, and a 480 px thumbnail, both drawn afresh. Where it was taken, the camera and every other hidden detail are left out, and the screen says so.
@@ -662,7 +662,7 @@ Recommended, 24 December 2026. Fixes a sharing hole found in review. Four follow
 - **Where they live.** The pictures are in the phone's own storage, one database per device, never in the trip (data rules). The trip keeps only each photo's day, the time it was taken, its caption, its size, who added it and when, whether it was taken out, and which one is the cover. Fields were only added; the schema version is the same.
 - **How many (the owner's rule).** 4 photos for each day, and 4 more on a hike day (a track loaded on this phone) or a celebration day (a part for guests), not 8 if it's both. At least 12 for any trip. The limit is for the whole trip, so one day can have more than its share. When it's full, "Add photos" is off, with a dashed edge, and one line says "This trip’s book is full. Take one out to add another." Picking more than there's room for keeps the first ones taken and says so.
 - **One photo (design 82).** A caption, kept when you leave the box or press Enter. "Move to another day" shows the trip's days. "Cover photo" picks the book's cover. "Take it out" archives it with the trip: never deleted, with "Put it back" while there's room. A photo taken out stops being the cover.
-- **Sharing says only "On this phone"** for now. Nothing is sent to the trip's people until step 3, and the screen won't say otherwise (rule 2). Only photos used in the book will be shared, never the rest of the phone's photos (the owner's call). How they travel is decided at step 3.
+- **Sharing says only "On this phone"** for now. Nothing is sent to the trip's people until step 3, and the screen won't say otherwise (rule 2). Only photos used in the book will be shared, never the rest of the phone's photos (the owner's call). How they travel is decided at step 3. *Changed 26 December 2026, the owner's call: photos are never sent by themselves. They travel only inside the book, embedded in its file (D52, "Sharing").*
 - **The finished trip's screen follows design 80:** the headline, "Amsterdam, tulips and windmills, 12 to 16 April, with Anastasiia", then each day with its title, every line written for it with the writer's name, and its photos: 3 and "+N" on a phone, 4 on a tablet. The room line and the two buttons stay above the menu on a phone. On a tablet lying down, the side menu stays, with the headline, the map and the buttons on the left and the days on the right. The old "open book on clay" layout is gone.
 - **"Read the book"** still makes the old printable page until step 2. It now says "Downloading", never "saved".
 - **Not checked:** a real phone, in particular iPhone photos in HEIC (Safari turns them into JPEG when picked, but that wasn't tried); photos straight from the camera; very large photos; running out of storage.
@@ -675,7 +675,7 @@ Recommended, 24 December 2026. Fixes a sharing hole found in review. Four follow
   - "Download the book", after which a box says "Downloading." and "Your browser shows when it’s done. Look in its downloads." It never says saved (rule 2);
   - "Share it", which passes the file itself to the share sheet, and says when this browser can't;
   - "Print it", with the page count.
-  Photos added on another phone that haven't reached this one can't be in the book, and both screens say how many are left out.
+  Photos whose pictures aren't on this phone can't be in the book, and both screens say how many are left out.
 - **One file, nothing loaded.** The download is a single HTML page with its fonts, photos and maps inside it, and a content policy that lets it load nothing from anywhere. It has no script. It is only ever handed over as a file, never opened in a tab of the app. The app's preview is the same page in a frame that runs no scripts; it links the app's fonts and photos instead of carrying copies.
 - **Paper.** Each sheet is 182 by 246 mm inside 14 mm margins, which fits A4 and US Letter, so both have the same page numbers; A4 has a little more space at the bottom. Every sheet but the cover has "trip name" and "Page N of M". Blocks are measured with the book's own fonts in a hidden frame before the sheets are cut, so no plan line, map or photo is split.
 - **The pages.**
@@ -694,4 +694,10 @@ Recommended, 24 December 2026. Fixes a sharing hole found in review. Four follow
   - Faraway places on travel lines (over 80 km off) go on their own small map, with a straight line to the trip.
   - A day with three or more places too close together to tell apart on the trip's map gets its own map.
   - Each map's credit names only the sources it really used.
+- **Sharing (step 3 of D51, the owner's call, 26 December 2026).** Photos are never sent to the trip's people by themselves. They reach people only inside the book, embedded in its one file, which someone downloads or passes on with "Share it". So only the photos used in the book ever leave the phone, and only as the person sharing it chooses.
+  - The trip still syncs each photo's note (its day, caption, who added it, whether it was taken out, the cover), so everyone sees the same list. The picture itself stays on the phone it was added on.
+  - The photo screen's "Sharing" line says "Only inside the book you share", or "Not on this phone" when the picture is on another phone. The designs' "Waiting to reach Anastasiia" and "Anastasiia has it" aren't used: nothing is sent, so nothing waits.
+  - The book's line about photos it leaves out no longer says "yet", since they won't arrive later.
+  - Each photo goes into the file as its own data, never as a link to this phone. If a photo can't be put in, no file is made and the screen says so, rather than sending a book with a gap.
+  - Someone else's photos still count toward the trip's photo limit (D51), even on phones where their pictures can't be shown.
 - **Not checked:** a real phone, in particular the download and share sheet on iPhone and Android, and printing from Safari on iPhone, which may print the app instead of the frame. Not checked either: a book with a saved trip map (the water), very long trips, and books over about 20 MB.

@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises"
 import { expect, test, type Page } from "@playwright/test"
 
 // Photos in a finished trip's book (D51, designs 80 to 82c): picked through
@@ -113,6 +114,12 @@ test("photos in a finished trip's book", async ({ page }) => {
   const download = page.waitForEvent("download")
   await page.getByRole("button", { name: "Download the book" }).click()
   expect((await download).suggestedFilename()).toBe("Amsterdam, tulips and windmills.html")
+  // The photos go to people only inside the book (D52): each is in the file
+  // itself, and nothing points back to this phone.
+  const html = await readFile(await (await download).path(), "utf8")
+  expect(html.match(/<img [^>]*src="data:image\/(jpeg|webp|png);base64,/g)?.length).toBe(2)
+  expect(html).not.toContain("blob:")
+  expect(html).toContain("img-src data:")
   await expect(page.getByText("Downloading.")).toBeVisible()
   await expect(page.getByRole("button", { name: "Download again" })).toBeVisible()
 })

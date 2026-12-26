@@ -210,14 +210,18 @@ export async function makeBook(device: Device, tripId: string, plan: PlanDoc, no
 
 /**
  * The book as one file that carries everything it shows: the fonts and
- * photos inside it, so it opens in any browser with no signal.
+ * photos inside it, so it opens in any browser with no signal. The photos
+ * reach people only this way (D52), so a photo that can't be put in stops
+ * the file rather than leaving a gap that works only on this phone.
  */
 export async function bookFile(book: Book, fileName: string): Promise<File> {
   let body = book.sheets.join("\n")
   for (const url of book.urls) {
     const r = await fetch(url)
+    if (!r.ok) throw new Error("A photo couldn’t be read")
     body = body.replaceAll(url, await dataUrl(await r.blob()))
   }
+  if (body.includes("blob:")) throw new Error("A photo couldn’t be put in the book")
   const html = documentHtml(book.name, bookCss(await embeddedFonts()), [body], true)
   return new File([html], fileName, { type: "text/html" })
 }
