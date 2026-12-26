@@ -1,5 +1,5 @@
 import type { PhotoBook, PlanDoc } from "@hutbook/core"
-import { BUTTON, BUTTON_SECONDARY } from "../ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY } from "../ui/classes.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { deviceWord } from "../deviceWord.js"
@@ -115,7 +115,7 @@ export function BookPreview({ device, tripId }: { device: Device; tripId: string
     if (frame.current) printFrame(frame.current).catch((e) => setPrintError(`Not printed: ${words(e)}`))
   }
 
-  if (failed) return <p className="alert">{failed}</p>
+  if (failed) return <p className={ALERT}>{failed}</p>
   const missing = book ? missingLine(book.missing) : ""
 
   const buttons = wide ? (
@@ -142,7 +142,7 @@ export function BookPreview({ device, tripId }: { device: Device; tripId: string
     <>
       {missing && <p className="m-0 text-15 leading-[1.35] text-muted">{missing}</p>}
       {(error || printError) && (
-        <p className="alert m-0" role="alert">
+        <p className={ALERT} role="alert">
           {error || printError}
         </p>
       )}
@@ -261,7 +261,7 @@ export function SaveBook({ device, tripId }: { device: Device; tripId: string })
     [],
   )
 
-  if (failed) return <p className="alert">{failed}</p>
+  if (failed) return <p className={ALERT}>{failed}</p>
 
   const download = () => {
     if (!file) return
@@ -327,7 +327,7 @@ export function SaveBook({ device, tripId }: { device: Device; tripId: string })
           {downloading ? "Download again" : "Download the book"}
         </motion.button>
         {err && (
-          <p className="alert m-0" role="alert">
+          <p className={ALERT} role="alert">
             {err}
           </p>
         )}
@@ -344,7 +344,7 @@ export function SaveBook({ device, tripId }: { device: Device; tripId: string })
         </motion.button>
         <p className="m-0 text-15 leading-[1.35] text-muted">{book ? `A4 or US Letter, ${pagesWord(book.pages)}.` : "A4 or US Letter."}</p>
         {(said || problem) && (
-          <p className={problem ? "alert m-0 mt-2" : "m-0 mt-2 text-15 leading-[1.35] text-muted"} role={problem ? "alert" : "status"}>
+          <p className={problem ? ALERT : "m-0 mt-2 text-15 leading-[1.35] text-muted"} role={problem ? "alert" : "status"}>
             {problem || said}
           </p>
         )}

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react"
-import { OUTLINE_BUTTON } from "./ui/classes.js"
+import { NOTICE, OUTLINE_BUTTON } from "./ui/classes.js"
 import { useRegisterSW } from "virtual:pwa-register/react"
 import { appear } from "./motion.js"
 import { isActive } from "./maps/jobs/machine.js"
@@ -26,14 +26,14 @@ export function UpdateBanner() {
     <div role="status">
       <AnimatePresence mode="popLayout" initial={false}>
         {needRefresh ? (
-          <motion.p key="update" layout="position" className="notice banner floating" {...appear}>
+          <motion.p key="update" layout="position" className={`${NOTICE} banner floating`} {...appear}>
             <span>{downloading ? "A new version of the app is ready. Reloading pauses the map download. It carries on after." : "A new version of the app is ready."}</span>
             <button className={OUTLINE_BUTTON} onClick={() => void updateServiceWorker(true)}>
               Reload
             </button>
           </motion.p>
         ) : offlineReady ? (
-          <motion.p key="offline" layout="position" className="notice banner floating" {...appear}>
+          <motion.p key="offline" layout="position" className={`${NOTICE} banner floating`} {...appear}>
             <span>Ready to open without internet.</span>
             <button className={OUTLINE_BUTTON} onClick={() => setOfflineReady(false)}>
               OK

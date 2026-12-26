@@ -13,7 +13,7 @@ import type { Device } from "../sync/device.js"
 import { useDoc, usePlan } from "../sync/trips.js"
 import { dayWhen, formatDay, kmWords } from "./format.js"
 import { deviceWord } from "../deviceWord.js"
-import { BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, INPUT, STACK, TEXT_BUTTON_WIDE } from "../ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, HINT, INPUT, STACK, TEXT_BUTTON_WIDE } from "../ui/classes.js"
 
 // Design 41: the day's climb, from a GPX track someone loaded and heights
 // read once while online (Terrain Tiles). The line is drawn through the real
@@ -25,7 +25,7 @@ export function ClimbView({ device, tripId, day }: { device: Device; tripId: str
   const opening = usePlan(device, tripId)
   const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
   const track = useTrack(device.slot, `${tripId}/${day}`)
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   if (!plan || track === undefined) return null
   return <Climb device={device} tripId={tripId} day={day} plan={plan} track={track} />
 }
@@ -139,12 +139,12 @@ function Climb({ device, tripId, day, plan, track }: { device: Device; tripId: s
   const messages = (
     <>
       {busy && (
-        <p className="hint" role="status">
+        <p className={HINT} role="status">
           {busy}
         </p>
       )}
       {error && (
-        <p className="alert" role="alert">
+        <p className={ALERT} role="alert">
           {error}
         </p>
       )}
@@ -486,7 +486,7 @@ function Profile({ plan, day, track, water, onNote }: { plan: PlanDoc; day: stri
           {pos.state === "looking" ? "Finding where you are…" : here ? `Find again (last at ${clock(here.at)})` : "Find where I am"}
         </button>
       </div>
-      {pos.state === "failed" && <p className="hint">{pos.message}</p>}
+      {pos.state === "failed" && <p className={HINT}>{pos.message}</p>}
 
       <p className="climb-note">
         Track “{track.file}”, loaded {when(track.loadedAt)}. Heights from {track.heightsSource ?? HEIGHTS_SOURCE}, read {when(track.heightsAt ?? track.loadedAt)}. Heights and distances are estimates, so trust the ground over the screen.
@@ -556,7 +556,7 @@ function NoteForm({
         />
       </label>
       {error && (
-        <p className="alert" role="alert" id={errorId}>
+        <p className={ALERT} role="alert" id={errorId}>
           {error}
         </p>
       )}

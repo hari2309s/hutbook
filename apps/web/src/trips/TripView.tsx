@@ -32,7 +32,7 @@ import { tripPoints, tripStops } from "./points.js"
 import { useEmergencyLookup } from "../safety/numbers.js"
 import { buttonError, checkFields, DateFields, KindChoices, NameField, tripName, useTakenDays, WhereField, type TripFields } from "./NewTrip.js"
 import { Headline } from "../Headline.js"
-import { BUTTON, BUTTON_SECONDARY, OUTLINE_BUTTON, STACK, TEXT_BUTTON_LINK } from "../ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, ERROR_TEXT, HINT, NOTICE, OUTLINE_BUTTON, STACK, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { deviceWord } from "../deviceWord.js"
 
 // Design 12 (D31): the map, the trip's name, a strip of days and the picked
@@ -42,7 +42,7 @@ import { deviceWord } from "../deviceWord.js"
 export function TripView({ device, tripId }: { device: Device; tripId: string }) {
   const opening = usePlan(device, tripId)
   if (opening.state === "opening") return null
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   return <TripBody device={device} tripId={tripId} handle={opening.value} />
 }
 
@@ -108,7 +108,7 @@ function TripContent({ device, tripId, handle, plan }: { device: Device; tripId:
       </div>
 
       {outside.length > 0 && (
-        <div className="notice" role="note">
+        <div className={NOTICE} role="note">
           <p className="row-name">Outside the trip dates</p>
           <p>
             {outside.length === 1 ? "1 thing is" : `${outside.length} things are`} on days no longer in this trip. They’re kept. Open one to move it.
@@ -323,7 +323,7 @@ function TripDetails({ device, tripId, handle, plan }: { device: Device; tripId:
           <DateFields f={f} set={set} taken={taken} />
           <KindChoices f={f} set={set} />
           {error && (
-            <p className="error-text" role="alert">
+            <p className={ERROR_TEXT} role="alert">
               {buttonError(error, f, taken)}
             </p>
           )}
@@ -340,7 +340,7 @@ function TripDetails({ device, tripId, handle, plan }: { device: Device; tripId:
           >
             Archive this trip
           </button>
-          <p className="hint">Archiving hides it from your trips. Nothing is deleted.</p>
+          <p className={HINT}>Archiving hides it from your trips. Nothing is deleted.</p>
         </motion.form>
       )}
     </details>

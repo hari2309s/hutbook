@@ -1,5 +1,5 @@
 import { words } from "../errorWords.js"
-import { BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, INPUT, STACK, TEXT_BUTTON_LINK, TEXT_BUTTON_WIDE } from "../ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, HINT, INPUT, STACK, TEXT_BUTTON_LINK, TEXT_BUTTON_WIDE } from "../ui/classes.js"
 import { tripDays, type PlanDoc } from "@hutbook/core"
 import { Headline } from "../Headline.js"
 import { AnimatePresence, motion } from "motion/react"
@@ -27,7 +27,7 @@ export function CheckInView({ device, tripId }: { device: Device; tripId: string
   const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
   const setup = useCheckIn(device.slot, tripId)
   const [editing, setEditing] = useState(false)
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   if (!plan) return null
   return (
     <>
@@ -106,7 +106,7 @@ function Setup({ device, tripId, plan, setup, onDone, onCancel }: { device: Devi
       </label>
       <p className="mt-3.5 text-muted text-15 leading-page">Kept on this {deviceWord()} only. The app doesn’t tell them this time, and doesn’t alert anyone if you’re late.</p>
       {error && (
-        <p className="alert" role="alert" id={errorId}>
+        <p className={ALERT} role="alert" id={errorId}>
           {error}
         </p>
       )}
@@ -216,7 +216,7 @@ function CheckIn({ device, tripId, plan, setup, onEdit }: { device: Device; trip
         <h3 className="mt-6 mb-3 text-ink text-19 font-normal leading-page">{setup.name} isn’t alerted automatically</h3>
         <p className="checkin-text">The app watches nothing and tells nobody. Only the messages you send reach {setup.name}.</p>
         {error && (
-          <p className="alert" role="alert">
+          <p className={ALERT} role="alert">
             {error}
           </p>
         )}
@@ -278,9 +278,9 @@ function CheckIn({ device, tripId, plan, setup, onEdit }: { device: Device; trip
           {pos.state === "looking" ? "Finding…" : here ? "Find again" : "Find my position"}
         </button>
       </p>
-      {pos.state === "failed" && <p className="hint">{pos.message}</p>}
+      {pos.state === "failed" && <p className={HINT}>{pos.message}</p>}
       {error && (
-        <p className="alert" role="alert">
+        <p className={ALERT} role="alert">
           {error}
         </p>
       )}

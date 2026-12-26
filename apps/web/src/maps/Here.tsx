@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react"
-import { BUTTON, BUTTON_SECONDARY } from "../ui/classes.js"
+import { BUTTON, BUTTON_SECONDARY, NOTICE } from "../ui/classes.js"
 import { along, climbBetween, itemsOn, nearestPoint, straightKm, type PlanDoc } from "@hutbook/core"
 import { APP_NAME } from "@hutbook/core"
 import { lazy, Suspense, useMemo, useState } from "react"
@@ -177,7 +177,7 @@ function LocationOff({ device, last }: { device: Device; last?: { at: string; ac
       <Headline text="Location|is off" />
       <p className={SUB}>Your {deviceWord()} isn’t letting {APP_NAME} see where you are. The map still works, but without your position.</p>
       {last && (
-        <div className="notice here-last">
+        <div className={`${NOTICE} here-last`}>
           <span className="block text-14 text-muted">Last known, {clock(last.at)}</span>
           Within {Math.round(last.accuracy)} m. You may have moved since.
         </div>

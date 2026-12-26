@@ -1,5 +1,5 @@
 import { words } from "./errorWords.js"
-import { FIELD, FIELD_LABEL, INLINE_FORM, INPUT, OUTLINE_BUTTON, TEXT_BUTTON } from "./ui/classes.js"
+import { ALERT, EMPTY, FIELD, FIELD_LABEL, INLINE_FORM, INPUT, OUTLINE_BUTTON, SAVING, TEXT_BUTTON, TITLE } from "./ui/classes.js"
 import type { ListItem } from "@hutbook/core"
 import { AnimatePresence, Reorder, motion, useDragControls } from "motion/react"
 import { useEffect, useRef, useState } from "react"
@@ -38,19 +38,19 @@ export function ListView({ device }: { device: Device }) {
   return (
     <section aria-label="Shared list">
       {/* As in design/12-Packing: the count is the title, the list's name below it. */}
-      <h2 className="title">{list.items.length === 0 ? "Nothing on the list yet" : `${done} of ${list.items.length} ticked`}</h2>
+      <h2 className={TITLE}>{list.items.length === 0 ? "Nothing on the list yet" : `${done} of ${list.items.length} ticked`}</h2>
       <p className="subtitle">Shared list</p>
 
       <Items list={list} save={save} open={open} setOpen={setOpen} />
-      {list.items.length === 0 && <p className="empty">Add the first thing below. It works without internet.</p>}
+      {list.items.length === 0 && <p className={EMPTY}>Add the first thing below. It works without internet.</p>}
 
       <AddForm onAdd={(text) => save(list.add(text))} />
-      <p role="status" aria-label="Save status" className="saving">
+      <p role="status" aria-label="Save status" className={SAVING}>
         {saving > 0 ? "Saving…" : ""}
       </p>
       <AnimatePresence>
         {error && (
-          <motion.p role="alert" className="alert" {...appear}>
+          <motion.p role="alert" className={ALERT} {...appear}>
             {error}
           </motion.p>
         )}

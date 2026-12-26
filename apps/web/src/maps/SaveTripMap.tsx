@@ -22,7 +22,7 @@ import { SaveFacts } from "./SaveFacts.js"
 import { Squares } from "./Squares.js"
 import { AreaTooBig, MAX_TILES, planArea, setRemoveAfter, type AreaPlan } from "./tripArea.js"
 import { deviceWord } from "../deviceWord.js"
-import { BUTTON, BUTTON_SECONDARY, DOWNLOAD_ABOUT, DOWNLOAD_HEADING, DOWNLOAD_NAME, DOWNLOAD_TEXT } from "../ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, DOWNLOAD_ABOUT, DOWNLOAD_HEADING, DOWNLOAD_NAME, DOWNLOAD_TEXT, NOTICE } from "../ui/classes.js"
 import { words } from "../errorWords.js"
 
 // Designs 47 to 52: saving a trip's map. Choose how much (47), a word about
@@ -42,7 +42,7 @@ const BIG = 100e6
 export function SaveTripMap({ device, tripId }: { device: Device; tripId: string }) {
   const opening = usePlan(device, tripId)
   const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   if (!plan) return null
   return <Flow device={device} tripId={tripId} plan={plan} />
 }
@@ -113,7 +113,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
     }
   }
   const errorLine = error && (
-    <p className="alert" role="alert">
+    <p className={ALERT} role="alert">
       {error}
     </p>
   )
@@ -317,7 +317,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
       <motion.section aria-label="Before a big download" className="flex flex-col" {...appear}>
         <Headline text="Are you|on Wi-Fi?" />
         <p className={DOWNLOAD_TEXT}>This map is about {MB(picked.estimate)}. That’s a lot on mobile data, and it can cost extra abroad.</p>
-        <div className="notice download-why">
+        <div className={`${NOTICE} download-why`}>
           <p className="row-name">Why we ask</p>
           <p>Some phones, iPhones included, don’t tell web apps which connection they’re using. Look for the Wi-Fi sign at the top of your screen.</p>
         </div>

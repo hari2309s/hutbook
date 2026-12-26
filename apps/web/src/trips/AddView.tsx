@@ -1,5 +1,5 @@
 import { addPlanItem, itemsOn, straightKm, tripDays, type Place, type PlanDoc } from "@hutbook/core"
-import { BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, INPUT } from "../ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, ERROR_TEXT, FIELD, FIELD_LABEL, HINT, INPUT } from "../ui/classes.js"
 import type { TripHandle } from "../sync/trips.js"
 import { useEffect, useState } from "react"
 import { Headline } from "../Headline.js"
@@ -20,7 +20,7 @@ import { deviceWord } from "../deviceWord.js"
 export function AddView({ device, tripId, day }: { device: Device; tripId: string; day?: string }) {
   const opening = usePlan(device, tripId)
   if (opening.state === "opening") return null
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   return <AddBody device={device} tripId={tripId} from={day} handle={opening.value} />
 }
 
@@ -139,7 +139,7 @@ function AddBody({ device, tripId, from, handle }: { device: Device; tripId: str
               </li>
             ))}
           </ul>
-          <p className="hint">
+          <p className={HINT}>
             {rows.length === 0
               ? goesTo
                 ? `It goes on ${formatMidDay(goesTo)}, as you wrote it.`
@@ -150,7 +150,7 @@ function AddBody({ device, tripId, from, handle }: { device: Device; tripId: str
       )}
 
       {error && (
-        <p className="error-text" role="alert">
+        <p className={ERROR_TEXT} role="alert">
           {error}
         </p>
       )}

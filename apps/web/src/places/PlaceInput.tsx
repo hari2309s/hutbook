@@ -3,7 +3,7 @@ import type { Place } from "@hutbook/core"
 import { searchOnline, searchTowns, warmTowns, type PlaceHit } from "./search.js"
 import { AnimatePresence, motion } from "motion/react"
 import { quick } from "../motion.js"
-import { FIELD, FIELD_LABEL, INPUT } from "../ui/classes.js"
+import { FIELD, FIELD_LABEL, HINT, INPUT } from "../ui/classes.js"
 
 // A text field that suggests places as you type. The text stays exactly as
 // typed unless a suggestion is picked. Towns come from the phone; other
@@ -157,7 +157,7 @@ export function PlaceInput({
       </label>
       {/* After picking, only which place it is (its country or area). The
           source was shown with each suggestion while choosing. */}
-      {picked && !show && picked.detail && <p className="hint place-picked text-14">{picked.detail}</p>}
+      {picked && !show && picked.detail && <p className={`${HINT} place-picked text-14`}>{picked.detail}</p>}
       {/* Always here, so a screen reader hears when the search changes. */}
       <p className="sr-only" role="status">
         {show && (hits.length === 0 || state !== "idle") ? note : ""}

@@ -1,5 +1,5 @@
 import type { Position } from "@hutbook/core"
-import { OUTLINE_BUTTON } from "../ui/classes.js"
+import { HINT, OUTLINE_BUTTON } from "../ui/classes.js"
 import { addProtocol, LngLatBounds, Map as MapLibre, setWorkerUrl, type GeoJSONSource, type Marker, type StyleSpecification } from "maplibre-gl"
 // MapLibre 6 runs its tile work in a separate file; Vite bundles it and gives its address.
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
@@ -619,7 +619,7 @@ export default function MapView({
         <button type="button" className={OUTLINE_BUTTON} disabled={looking} onClick={findMe}>
           {looking ? "Looking for satellites…" : "Where am I"}
         </button>
-        <p className="hint" role="status">
+        <p className={HINT} role="status">
           {status}
         </p>
       </div>}

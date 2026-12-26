@@ -19,7 +19,7 @@ import {
 import type { TripHandle } from "../sync/trips.js"
 import { useMemo, useState } from "react"
 import { Headline } from "../Headline.js"
-import { BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, FILE_PICK, INPUT, OUTLINE_BUTTON } from "../ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, EMPTY, ERROR_TEXT, FIELD, FIELD_LABEL, FILE_PICK, HINT, INPUT, OUTLINE_BUTTON } from "../ui/classes.js"
 import { tripHref, navigate } from "../nav.js"
 import { PlaceInput } from "../places/PlaceInput.js"
 import type { Device } from "../sync/device.js"
@@ -40,7 +40,7 @@ import { deviceWord } from "../deviceWord.js"
 export function StopView({ device, tripId, day, itemId }: { device: Device; tripId: string; day: string; itemId: string }) {
   const opening = usePlan(device, tripId)
   if (opening.state === "opening") return null
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   return <StopBody device={device} tripId={tripId} back={day} handle={opening.value} itemId={itemId} />
 }
 
@@ -51,7 +51,7 @@ function StopBody({ device, tripId, back, handle, itemId }: { device: Device; tr
     return (
       <>
         <Headline text="Change|this stop" />
-        <p className="empty">This stop isn’t in the trip.</p>
+        <p className={EMPTY}>This stop isn’t in the trip.</p>
       </>
     )
   }
@@ -209,13 +209,13 @@ function StopForm({
           setPlace({ name: hit.name, lat: hit.lat, lon: hit.lon, source: hit.source })
         }}
       />
-      {item.place && !place && where === "" && <p className="hint">Saving takes this stop off the map.</p>}
+      {item.place && !place && where === "" && <p className={HINT}>Saving takes this stop off the map.</p>}
 
       <label className={FIELD}>
         <span className={FIELD_LABEL}>Note for everyone</span>
         <input className={INPUT} value={note} onChange={(e) => setNote(e.target.value)} />
       </label>
-      {last && <p className="hint stop-last">{last}</p>}
+      {last && <p className={`${HINT} stop-last`}>{last}</p>}
 
       {/* Design 13: two or more ideas for this time, to pick one. */}
       <div className={`${FIELD} stop-ideas`}>
@@ -248,7 +248,7 @@ function StopForm({
             Add idea
           </button>
         </div>
-        {ideas.length === 1 && <p className="hint">Add one more, and everyone can pick on the day.</p>}
+        {ideas.length === 1 && <p className={HINT}>Add one more, and everyone can pick on the day.</p>}
       </div>
 
       <label className={`${FILE_PICK} outline`}>
@@ -270,7 +270,7 @@ function StopForm({
           }}
         />
       </label>
-      <p className={file === "too big" || file === "failed" ? "error-text" : "hint"} role="status">
+      <p className={file === "too big" || file === "failed" ? ERROR_TEXT : HINT} role="status">
         {file === "saved"
           ? `Saved on this ${deviceWord()}. It opens with no internet.`
           : file === "too big"
@@ -292,7 +292,7 @@ function StopForm({
       )}
 
       {error && (
-        <p className="error-text" role="alert">
+        <p className={ERROR_TEXT} role="alert">
           {error}
         </p>
       )}
@@ -312,7 +312,7 @@ function StopForm({
             Cancel
           </a>
         </div>
-        <p className="hint">Taken off stops stay under Archived on the day, and can come back.</p>
+        <p className={HINT}>Taken off stops stay under Archived on the day, and can come back.</p>
       </div>
     </form>
   )

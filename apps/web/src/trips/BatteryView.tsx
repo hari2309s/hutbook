@@ -1,5 +1,5 @@
 import { drainPerHour, eveningLevels, placedStops, tripDays, type BatteryState, type PlanDoc } from "@hutbook/core"
-import { BUTTON } from "../ui/classes.js"
+import { ALERT, BUTTON } from "../ui/classes.js"
 import { motion } from "motion/react"
 import { useEffect, useState } from "react"
 import { appear, stagger } from "../motion.js"
@@ -25,7 +25,7 @@ export function BatteryView({ device, tripId }: { device: Device; tripId?: strin
 function TripBattery({ device, tripId }: { device: Device; tripId: string }) {
   const opening = usePlan(device, tripId)
   const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   if (!plan) return null
   return <Battery plan={plan} />
 }

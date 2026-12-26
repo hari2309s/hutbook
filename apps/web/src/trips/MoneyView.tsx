@@ -1,5 +1,5 @@
 import { words } from "../errorWords.js"
-import { BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, INPUT, STACK, STACK_TIGHT, TEXT_BUTTON_LINK, TEXT_BUTTON_UNDERLINED } from "../ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, EMPTY, FIELD, FIELD_LABEL, HINT, INPUT, LEAD, NOTICE, STACK, STACK_TIGHT, TEXT_BUTTON_LINK, TEXT_BUTTON_UNDERLINED } from "../ui/classes.js"
 import {
   addCost,
   canChangeCurrency,
@@ -54,7 +54,7 @@ let justSaved: string | undefined
 
 export function MoneyView({ device, tripId }: { device: Device; tripId: string }) {
   const { opening, plan, handle } = usePlanDoc(device, tripId)
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   if (!plan || !handle) return null
   return <Money device={device} tripId={tripId} plan={plan} handle={handle} />
 }
@@ -115,10 +115,10 @@ function Money({ device, tripId, plan, handle }: { device: Device; tripId: strin
     return (
       <motion.section aria-label="Money" {...appear}>
         <Headline text="No costs|yet" />
-        <p className="lead">Add what you pay for on this trip. {APP_NAME} works out who owes what.</p>
+        <p className={LEAD}>Add what you pay for on this trip. {APP_NAME} works out who owes what.</p>
         <CurrencyPick plan={plan} onPick={(code) => run(setTripCurrency(code), "Not changed")} />
         {error && (
-          <p className="alert" role="alert">
+          <p className={ALERT} role="alert">
             {error}
           </p>
         )}
@@ -136,7 +136,7 @@ function Money({ device, tripId, plan, handle }: { device: Device; tripId: strin
       <MoneyHeadline plan={plan} me={me} people={people} debts={debts} total={total} />
       {/* Two phones chose different currencies while apart (D54): never hide it (rule 2). */}
       {mixed.length > 0 && (
-        <p className="alert" role="alert">
+        <p className={ALERT} role="alert">
           Costs here are in {listWords(mixed.map(currencyWords))}, chosen on different phones. The totals add them as they are, so they’re wrong. Correct the costs that aren’t in {currencyWords(currency)}.
         </p>
       )}
@@ -204,18 +204,18 @@ function Money({ device, tripId, plan, handle }: { device: Device; tripId: strin
 
       <AnimatePresence>
         {saved && (
-          <motion.p key="saved" className="notice" role="status" {...appear}>
+          <motion.p key="saved" className={NOTICE} role="status" {...appear}>
             {saved}
           </motion.p>
         )}
         {error && (
-          <motion.p key="error" className="alert" role="alert" {...appear}>
+          <motion.p key="error" className={ALERT} role="alert" {...appear}>
             {error}
           </motion.p>
         )}
       </AnimatePresence>
 
-      <p className="hint pt-3 border-t border-line-soft text-14">Entries are never overwritten. A correction is added as a new line, so everyone can see what changed.</p>
+      <p className={`${HINT} pt-3 border-t border-line-soft text-14`}>Entries are never overwritten. A correction is added as a new line, so everyone can see what changed.</p>
 
       <div className={STACK}>
         <a className={BUTTON} href={costHref(tripId)}>
@@ -233,7 +233,7 @@ function MoneyHeadline({ plan, me, people, debts, total }: { plan: PlanDoc; me: 
     return (
       <>
         <Headline text={`${money(total)}|spent`} />
-        <p className="lead">Only you on this trip so far.</p>
+        <p className={LEAD}>Only you on this trip so far.</p>
       </>
     )
   }
@@ -244,7 +244,7 @@ function MoneyHeadline({ plan, me, people, debts, total }: { plan: PlanDoc; me: 
     return (
       <>
         <Headline text="Everyone|is even" />
-        <p className="lead">Nobody owes anything.{split ? ` ${split}` : ""}</p>
+        <p className={LEAD}>Nobody owes anything.{split ? ` ${split}` : ""}</p>
       </>
     )
   }
@@ -252,12 +252,12 @@ function MoneyHeadline({ plan, me, people, debts, total }: { plan: PlanDoc; me: 
   return (
     <>
       <Headline text={`${owes}|${money(first.cents)}`} />
-      <p className="lead">
+      <p className={LEAD}>
         {first.to.length > 1 ? `${listWords(first.to.map((d) => `${money(d.cents)} to ${nameIn(plan, d.to, me)}`))}.` : `To ${nameIn(plan, first.to[0]!.to, me)}.`}
         {split ? ` ${split}` : ""}
       </p>
       {groups.slice(1).map((g) => (
-        <p key={g.from} className="lead">
+        <p key={g.from} className={LEAD}>
           {g.from === me ? "You owe" : `${nameOf(plan, g.from, me)} owes`} {listWords(g.to.map((d) => `${nameIn(plan, d.to, me)} ${money(d.cents)}`))}.
         </p>
       ))}
@@ -338,7 +338,7 @@ function PaidUp({ plan, me, debts, onMark }: { plan: PlanDoc; me: PersonId; debt
     )
   }
   return (
-    <div className="notice" role="group" aria-label="Mark as paid up">
+    <div className={NOTICE} role="group" aria-label="Mark as paid up">
       <p>
         {first.from === me ? "You paid" : `${nameOf(plan, first.from, me)} paid`} {what}?
       </p>
@@ -397,13 +397,13 @@ function changeWords(plan: PlanDoc, c: Cost, me: PersonId): string {
 
 export function CostView({ device, tripId, costId }: { device: Device; tripId: string; costId?: string }) {
   const { opening, plan, handle } = usePlanDoc(device, tripId)
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   if (!plan || !handle) return null
   const old = costId ? plan.costs?.[costId] : undefined
   if (costId && (!old || old.reverses || reversalOf(plan, costId) || !costCounts(plan, costId))) {
     return (
       <section aria-label="Correct a cost">
-        <p className="empty">This cost has already been corrected, or isn’t in the trip.</p>
+        <p className={EMPTY}>This cost has already been corrected, or isn’t in the trip.</p>
         <a className={TEXT_BUTTON_LINK} href={moneyHref(tripId)}>
           Back to money
         </a>
@@ -491,7 +491,7 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
   return (
     <motion.form aria-label={old ? "Correct a cost" : "Add a cost"} onSubmit={save} noValidate {...appear}>
       {old && (
-        <p className="lead">
+        <p className={LEAD}>
           The old line stays. Saving adds a correction that undoes it, then this as a new line.
         </p>
       )}
@@ -562,7 +562,7 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
 
       <AnimatePresence>
         {error && (
-          <motion.p key="error" className="alert" role="alert" id={errorId} {...appear}>
+          <motion.p key="error" className={ALERT} role="alert" id={errorId} {...appear}>
             {error}
           </motion.p>
         )}

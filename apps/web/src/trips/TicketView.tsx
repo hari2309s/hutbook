@@ -1,5 +1,5 @@
 import { itemFiles, setFileArchived, type Attachment, type PlanDoc, type PlanItem } from "@hutbook/core"
-import { BUTTON, OUTLINE_BUTTON, STACK, TEXT_BUTTON_LINK } from "../ui/classes.js"
+import { ALERT, BUTTON, EMPTY, ERROR_TEXT, HINT, OUTLINE_BUTTON, STACK, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import type { TripHandle } from "../sync/trips.js"
 import { motion } from "motion/react"
 import { useState } from "react"
@@ -19,7 +19,7 @@ import { deviceWord } from "../deviceWord.js"
 export function TicketView({ device, tripId, itemId }: { device: Device; tripId: string; itemId: string }) {
   const opening = usePlan(device, tripId)
   if (opening.state === "opening") return null
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   return <TicketBody device={device} handle={opening.value} itemId={itemId} />
 }
 
@@ -32,7 +32,7 @@ function TicketBody({ device, handle, itemId }: { device: Device; handle: TripHa
     void keep(changePlan(handle, setFileArchived(itemId, fileId, archived)), setError)
   }
   const item = plan.items[itemId]
-  if (!item) return <p className="alert">This ticket isn’t in the trip.</p>
+  if (!item) return <p className={ALERT}>This ticket isn’t in the trip.</p>
   const files = itemFiles(item)
   const archived = Object.values(item.files ?? {}).filter((f) => f.archived)
   const me = device.identity.deviceId
@@ -44,12 +44,12 @@ function TicketBody({ device, handle, itemId }: { device: Device; handle: TripHa
         {item.slot.day ? formatDay(item.slot.day) : "Not on a day yet"}
         {item.time ? `, ${planClock(item.time.local)}` : ""}
       </p>
-      {files.length === 0 && <p className="empty">No ticket saved on this item.</p>}
+      {files.length === 0 && <p className={EMPTY}>No ticket saved on this item.</p>}
       {files.map((f) => (
         <TicketFile key={f.id} device={device} plan={plan} item={item} file={f} me={me} onArchive={() => archive(f.id, true)} />
       ))}
       {error && (
-        <p className="error-text" role="alert">
+        <p className={ERROR_TEXT} role="alert">
           {error}
         </p>
       )}
@@ -158,7 +158,7 @@ function TicketFile({
           Archive this file
         </button>
       </div>
-      <p className="hint">Times are your plan, not a live timetable.</p>
+      <p className={HINT}>Times are your plan, not a live timetable.</p>
     </motion.div>
   )
 }

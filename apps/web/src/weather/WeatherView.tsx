@@ -1,5 +1,5 @@
 import { itemsOn, type PlanDoc, type PlanItem } from "@hutbook/core"
-import { BUTTON, OUTLINE_BUTTON_WIDE, TEXT_BUTTON_LINK } from "../ui/classes.js"
+import { ALERT, BUTTON, OUTLINE_BUTTON_WIDE, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useState } from "react"
 import { Headline } from "../Headline.js"
@@ -33,7 +33,7 @@ import {
 export function WeatherView({ device, tripId, day }: { device: Device; tripId: string; day: string }) {
   const opening = usePlan(device, tripId)
   if (opening.state === "opening") return <Headline text="Weather|for the day" />
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   return <WeatherBody device={device} tripId={tripId} day={day} handle={opening.value} />
 }
 

@@ -1,5 +1,5 @@
 import { words } from "./errorWords.js"
-import { BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, INLINE_FORM, INPUT, OUTLINE_BUTTON } from "./ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, GROUP_LABEL_LATER, HINT, INLINE_FORM, INPUT, NOTICE, OUTLINE_BUTTON, SAVING } from "./ui/classes.js"
 import { APP_NAME, TAGLINE } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useId, useState } from "react"
@@ -33,7 +33,7 @@ function ColourChoice() {
   const labels: Record<ThemeChoice, string> = { phone: "Automatic", light: "Light", dark: "Dark" }
   return (
     <>
-      <p className="group-label later">Colours</p>
+      <p className={GROUP_LABEL_LATER}>Colours</p>
       <div className="segmented three" role="group" aria-label="Colours">
         {(["phone", "light", "dark"] as const).map((c) => (
           <button key={c} type="button" aria-pressed={choice === c} onClick={() => setThemeChoice(c)}>
@@ -42,7 +42,7 @@ function ColourChoice() {
           </button>
         ))}
       </div>
-      <p className="hint">Automatic follows your {deviceWord()}’s setting. Dark uses less power on many screens.</p>
+      <p className={HINT}>Automatic follows your {deviceWord()}’s setting. Dark uses less power on many screens.</p>
     </>
   )
 }
@@ -166,14 +166,14 @@ export function Settings({ device, visible }: { device: Device; visible: boolean
   )
   const facts = (
     <>
-      <p className="group-label later">On this {deviceWord()}</p>
+      <p className={GROUP_LABEL_LATER}>On this {deviceWord()}</p>
       {/* Read again each time the screen shows; nothing is polled. */}
       {visible && <PhoneFacts device={device} />}
     </>
   )
   const testing = (
     <>
-      <p className="group-label later">For testing</p>
+      <p className={GROUP_LABEL_LATER}>For testing</p>
       <ul className="link-rows plain">
         <li>
           <a className="link-row" href={hrefFor("test")}>
@@ -298,11 +298,11 @@ function DeleteEverything({ device }: { device: Device }) {
           Delete everything on this {deviceWord()}
         </button>
       ) : (
-        <motion.div className="notice" role="group" aria-label="Delete everything" {...appear}>
+        <motion.div className={NOTICE} role="group" aria-label="Delete everything" {...appear}>
           <p className="row-name">Delete everything on this {deviceWord()}?</p>
           <p>Your trips, your key and your settings go from this {deviceWord()}. Trips you shared stay with the others. Without a recovery file, nobody can bring the rest back.</p>
           {error && (
-            <p className="alert" role="alert">
+            <p className={ALERT} role="alert">
               {error}
             </p>
           )}
@@ -406,13 +406,13 @@ export function NameField({ device }: { device: Device }) {
           Save name
         </button>
       </form>
-      <p className="hint">This is all others see. You can change it later.</p>
-      <p role="status" className="saving">
+      <p className={HINT}>This is all others see. You can change it later.</p>
+      <p role="status" className={SAVING}>
         {status === "saving" ? "Saving…" : status === "saved" ? `Saved on this ${deviceWord()}` : ""}
       </p>
       <AnimatePresence>
         {status === "failed" && (
-          <motion.p role="alert" className="alert" id={failedId} {...appear}>
+          <motion.p role="alert" className={ALERT} id={failedId} {...appear}>
             Not saved. Try again.
           </motion.p>
         )}

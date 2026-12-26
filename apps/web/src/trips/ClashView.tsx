@@ -1,5 +1,5 @@
 import { words } from "../errorWords.js"
-import { BUTTON, STACK, TEXT_BUTTON_WIDE } from "../ui/classes.js"
+import { ALERT, BUTTON, LEAD, STACK, TEXT_BUTTON_WIDE, TITLE_LARGE } from "../ui/classes.js"
 import { bookedStays, setItemArchived, type PlanDoc, type PlanItem } from "@hutbook/core"
 import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
@@ -18,7 +18,7 @@ import { listWords } from "./money.js"
 export function ClashView({ device, tripId, day }: { device: Device; tripId: string; day: string }) {
   const opening = usePlan(device, tripId)
   const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   if (!plan || opening.state !== "open") return null
   return <Clash device={device} tripId={tripId} day={day} plan={plan} handle={opening.value} />
 }
@@ -34,8 +34,8 @@ function Clash({ device, tripId, day, plan, handle }: { device: Device; tripId: 
   if (stays.length < 2) {
     return (
       <motion.section aria-label="Two bookings" {...appear}>
-        <h2 className="title large">Settled</h2>
-        <p className="lead">There’s only one booked stay for {when} now.</p>
+        <h2 className={TITLE_LARGE}>Settled</h2>
+        <p className={LEAD}>There’s only one booked stay for {when} now.</p>
         <div className={STACK}>
           <a className={BUTTON} href={tripHref(tripId)}>
             Back to the trip
@@ -99,7 +99,7 @@ function Clash({ device, tripId, day, plan, handle }: { device: Device; tripId: 
       <p className="clash-hint">The app never cancels or pays for anything itself.</p>
 
       {error && (
-        <p className="alert" role="alert">
+        <p className={ALERT} role="alert">
           {error}
         </p>
       )}

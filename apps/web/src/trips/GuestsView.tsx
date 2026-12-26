@@ -18,7 +18,7 @@ import {
 import type { TripHandle } from "../sync/trips.js"
 import { useId, useRef, useState } from "react"
 import { Headline } from "../Headline.js"
-import { BUTTON, BUTTON_SECONDARY, INPUT, OUTLINE_BUTTON, TEXT_BUTTON_LINK } from "../ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, ERROR_TEXT, HINT, INPUT, NOTICE, OUTLINE_BUTTON, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { drawMap } from "../safety/latePage.js"
 import type { Device } from "../sync/device.js"
 import { sendFile, sendText } from "../sync/tripFile.js"
@@ -35,7 +35,7 @@ import { deviceWord } from "../deviceWord.js"
 export function GuestsView({ device, tripId }: { device: Device; tripId: string }) {
   const opening = usePlan(device, tripId)
   if (opening.state === "opening") return null
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   return <Guests device={device} tripId={tripId} handle={opening.value} />
 }
 
@@ -163,12 +163,12 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
   const messages = (
     <>
       {said && (
-        <p className="notice" role="status">
+        <p className={NOTICE} role="status">
           {said}
         </p>
       )}
       {error && (
-        <p className="error-text" role="alert" id={errorId}>
+        <p className={ERROR_TEXT} role="alert" id={errorId}>
           {error}
         </p>
       )}
@@ -221,11 +221,11 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
         ))}
       </ul>
       {r.cantEat.length > 0 && (
-        <p className="hint">
+        <p className={HINT}>
           {r.cantEat.length === 1 ? "One of them" : `${r.cantEat.length} of them`} can’t eat something: {r.cantEat.map((c) => `${c.name} (${c.what})`).join(", ")}.
         </p>
       )}
-      <p className="hint">{r.lastArrived ? `Last reply put in ${rowWhen(r.lastArrived, " at ")}.` : "No replies put in yet."} Counts come from the replies pasted here.</p>
+      <p className={HINT}>{r.lastArrived ? `Last reply put in ${rowWhen(r.lastArrived, " at ")}.` : "No replies put in yet."} Counts come from the replies pasted here.</p>
 
       {at === "top" && messages}
 
@@ -263,7 +263,7 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
               </span>
             </li>
           ))}
-          {list.length === 0 && <li className={`hint ${ROW}`}>No guests yet.</li>}
+          {list.length === 0 && <li className={`${HINT} ${ROW}`}>No guests yet.</li>}
         </ul>
       )}
       {show === "names" && archived.length > 0 && (

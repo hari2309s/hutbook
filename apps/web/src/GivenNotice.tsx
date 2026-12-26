@@ -1,5 +1,5 @@
 import type { PlanDoc } from "@hutbook/core"
-import { OUTLINE_BUTTON } from "./ui/classes.js"
+import { NOTICE, OUTLINE_BUTTON } from "./ui/classes.js"
 import { useEffect, useState } from "react"
 import { useArrivals } from "./sync/arrivals.js"
 import { useAttempts } from "./sync/attempts.js"
@@ -48,7 +48,7 @@ function GivenNotice({ device, trip, from }: { device: Device; trip: string; fro
   if (!plan || !planReadable(plan)) return null
   const giver = plan.members?.[from]?.name?.trim() || peers[from]?.name.trim() || "A linked phone"
   return (
-    <p className="notice banner floating">
+    <p className={`${NOTICE} banner floating`}>
       <span>
         {giver} gave you {plan.name || "a trip"}.
       </span>

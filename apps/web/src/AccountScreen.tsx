@@ -23,7 +23,7 @@ import {
 import { useNetwork } from "./platform/network.js"
 import { isDemo } from "./platform/slot.js"
 import { finishSetup, useSetup } from "./platform/setup.js"
-import { BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, INPUT, OR_LINE, STACK, TEXT_BUTTON_LINK } from "./ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, GROUP_LABEL, HINT, INPUT, LEAD, NOTICE, OR_LINE, STACK, TEXT_BUTTON_LINK, TITLE_LARGE } from "./ui/classes.js"
 import type { Device } from "./sync/device.js"
 import { makeRecoveryFile, needsPassphrase, restoreFromFile } from "./sync/recovery.js"
 import { passphraseProblem } from "./sync/passphraseRules.js"
@@ -40,8 +40,8 @@ export type AccountMode = "signup" | "login"
 /** Where this screen was opened for: a first-run sign-up, or from Settings. */
 export function AccountScreen({ device, mode: startMode = "signup" }: { device: Device; mode?: AccountMode }) {
   const account = useAccount()
-  if (account.state === "off") return <p className="lead">{isDemo() ? "The demo has no account: its trips are made up. Leave the demo to plan your own." : "Accounts aren’t available in this version."}</p>
-  if (account.state === "opening") return <p className="lead" role="status">Checking your account…</p>
+  if (account.state === "off") return <p className={LEAD}>{isDemo() ? "The demo has no account: its trips are made up. Leave the demo to plan your own." : "Accounts aren’t available in this version."}</p>
+  if (account.state === "opening") return <p className={LEAD} role="status">Checking your account…</p>
   if (account.state === "signed-in" && account.recovering) return <NewPassword email={account.user.email} />
   if (account.state === "signed-in") return <SignedIn device={device} email={account.user.email} via={account.user.via} />
   return <SignInForm startMode={startMode} />
@@ -155,8 +155,8 @@ function NewPassword({ email }: { email?: string }) {
   if (saved) {
     return (
       <motion.section aria-label="New password saved" {...appear}>
-        <h2 className="title large">New password saved</h2>
-        <p className="lead" role="status">
+        <h2 className={TITLE_LARGE}>New password saved</h2>
+        <p className={LEAD} role="status">
           Use it to log in from now on{email ? ` with ${email}` : ""}.
         </p>
         <div className={STACK}>
@@ -170,8 +170,8 @@ function NewPassword({ email }: { email?: string }) {
 
   return (
     <motion.section aria-label="Choose a new password" {...appear}>
-      <h2 className="title large">Choose a new password</h2>
-      {email && <p className="lead">For {email}.</p>}
+      <h2 className={TITLE_LARGE}>Choose a new password</h2>
+      {email && <p className={LEAD}>For {email}.</p>}
       <form onSubmit={submit} noValidate>
         <NewPasswordFields password={password} again={again} email={email ?? ""} label="New password" onPassword={setPassword} onAgain={setAgain} invalid={!!error} errorId={errorId} />
         <div className={STACK}>
@@ -182,12 +182,12 @@ function NewPassword({ email }: { email?: string }) {
       </form>
       <AnimatePresence>
         {offline && (
-          <motion.p key="offline" className="hint" role="status" {...appear}>
+          <motion.p key="offline" className={HINT} role="status" {...appear}>
             Saving it needs internet.
           </motion.p>
         )}
         {error && (
-          <motion.p key="error" className="alert" role="alert" id={errorId} {...appear}>
+          <motion.p key="error" className={ALERT} role="alert" id={errorId} {...appear}>
             {error}
           </motion.p>
         )}
@@ -275,8 +275,8 @@ function SignInForm({ startMode }: { startMode: AccountMode }) {
 
   return (
     <motion.section aria-label={mode === "signup" ? "Sign up" : "Log in"} {...appear}>
-      <h2 className="title large">{mode === "signup" ? "Keep a copy online" : "Log in"}</h2>
-      <p className="lead">
+      <h2 className={TITLE_LARGE}>{mode === "signup" ? "Keep a copy online" : "Log in"}</h2>
+      <p className={LEAD}>
         Optional. {APP_NAME} works without an account. With one, a copy of your trips is kept online, so a new phone can get them back.
       </p>
 
@@ -333,23 +333,23 @@ function SignInForm({ startMode }: { startMode: AccountMode }) {
 
       <AnimatePresence>
         {offline && (
-          <motion.p key="offline" className="hint" role="status" {...appear}>
+          <motion.p key="offline" className={HINT} role="status" {...appear}>
             Signing in needs internet. Everything else works without it.
           </motion.p>
         )}
         {message && (
-          <motion.p key="message" className="notice" role="status" {...appear}>
+          <motion.p key="message" className={NOTICE} role="status" {...appear}>
             {message}
           </motion.p>
         )}
         {error && (
-          <motion.p key="error" className="alert" role="alert" id={errorId} {...appear}>
+          <motion.p key="error" className={ALERT} role="alert" id={errorId} {...appear}>
             {error}
           </motion.p>
         )}
       </AnimatePresence>
 
-      <p className="hint">
+      <p className={HINT}>
         The copy is kept on {APP_NAME}’s server, for your account only. It’s locked with a passphrase on your {deviceWord()} first, so neither we nor anyone who gets into your account can open it.
       </p>
       {!setup.done && (
@@ -441,13 +441,13 @@ function SignedIn({ device, email, via }: { device: Device; email?: string; via:
 
   return (
     <motion.section aria-label="Account" {...appear}>
-      <h2 className="title large">Your account</h2>
-      <p className="lead">
+      <h2 className={TITLE_LARGE}>Your account</h2>
+      <p className={LEAD}>
         Signed in as <strong>{email ?? "you"}</strong>
         {via === "google" ? ", with Google" : ""}.
       </p>
 
-      <p className="group-label spaced-top">Online copy</p>
+      <p className={`${GROUP_LABEL} spaced-top`}>Online copy</p>
       <p className="text-17 font-normal" role="status">
         {offline
           ? "Can’t check without internet."
@@ -457,19 +457,19 @@ function SignedIn({ device, email, via }: { device: Device; email?: string; via:
               ? "No copy online yet."
               : `Saved ${savedWhen(info.savedAt)}${info.size ? `, ${size(info.size)}` : ""}.`}
       </p>
-      <p className="hint">It isn’t updated on its own. Back up again after changes.</p>
+      <p className={HINT}>It isn’t updated on its own. Back up again after changes.</p>
 
       <AnimatePresence initial={false}>
         {asking === "backup" && (
           <motion.div key="new-passphrase" {...appear}>
-            <p className="lead spaced-top">The copy is locked with a passphrase on this {deviceWord()} before it’s sent.</p>
+            <p className={`${LEAD} spaced-top`}>The copy is locked with a passphrase on this {deviceWord()} before it’s sent.</p>
             <NewPassphrase first={first} again={again} onFirst={setFirst} onAgain={setAgain} disabled={!!busy} />
-            <p className="hint">If you forget it, nobody can open the copy, including us. Write it down somewhere safe.</p>
+            <p className={HINT}>If you forget it, nobody can open the copy, including us. Write it down somewhere safe.</p>
           </motion.div>
         )}
         {asking === "restore" && (
           <motion.div key="ask-passphrase" {...appear}>
-            <p className="lead spaced-top">The copy is locked. Type the passphrase you chose when you backed up.</p>
+            <p className={`${LEAD} spaced-top`}>The copy is locked. Type the passphrase you chose when you backed up.</p>
             <AskPassphrase busy={busy === "restore"} cta={`Bring my trips back to this ${deviceWord()}`} onOpen={(p) => void bringBack(p)} />
           </motion.div>
         )}
@@ -499,17 +499,17 @@ function SignedIn({ device, email, via }: { device: Device; email?: string; via:
         )}
       </div>
       {setup.done && info && (
-        <p className="hint">Bringing a copy back replaces the trips on this {deviceWord()}. Use a recovery file or a new phone for that.</p>
+        <p className={HINT}>Bringing a copy back replaces the trips on this {deviceWord()}. Use a recovery file or a new phone for that.</p>
       )}
 
       <AnimatePresence>
         {done && (
-          <motion.p key="done" className="notice" role="status" {...appear}>
+          <motion.p key="done" className={NOTICE} role="status" {...appear}>
             {done}
           </motion.p>
         )}
         {error && (
-          <motion.p key="error" className="alert" role="alert" {...appear}>
+          <motion.p key="error" className={ALERT} role="alert" {...appear}>
             {error}
           </motion.p>
         )}
@@ -518,7 +518,7 @@ function SignedIn({ device, email, via }: { device: Device; email?: string; via:
       <button type="button" className={TEXT_BUTTON_LINK} onClick={() => void signOut()}>
         Sign out on this {deviceWord()}
       </button>
-      <p className="hint">Signing out keeps your trips on this {deviceWord()} and the copy online.</p>
+      <p className={HINT}>Signing out keeps your trips on this {deviceWord()} and the copy online.</p>
     </motion.section>
   )
 }

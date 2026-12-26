@@ -1,5 +1,5 @@
 import { TRIP_KINDS, type Place, type TripKind } from "@hutbook/core"
-import { BUTTON, FIELD, FIELD_LABEL, INPUT, STACK } from "../ui/classes.js"
+import { BUTTON, ERROR_TEXT, FIELD, FIELD_LABEL, HINT, INPUT, STACK } from "../ui/classes.js"
 import { useEffect, useMemo, useState } from "react"
 import { goToTrip } from "../nav.js"
 import { clearPlanned, plannedDates } from "./plannedDates.js"
@@ -48,7 +48,7 @@ export function NameField({ f, set }: { f: TripFields; set: (f: TripFields) => v
         placeholder={f.place.trim().split(",")[0] || "Summer in the Alps"}
         onChange={(e) => set({ ...f, name: e.target.value })}
       />
-      <span className="hint field-hint in-[.new-trip]:mb-[10px]">Leave it empty to call it after the place.</span>
+      <span className={`${HINT} field-hint in-[.new-trip]:mb-[10px]`}>Leave it empty to call it after the place.</span>
     </label>
   )
 }
@@ -155,7 +155,7 @@ export function DateFields({ f, set, taken = [] }: { f: TripFields; set: (f: Tri
           onChange={(e) => set({ ...f, end: e.target.value })}
         />
       </div>
-      <p className="error-text text-14 leading-[1.35] mt-1.5 empty:hidden" aria-live="polite">
+      <p className={`${ERROR_TEXT} text-14 leading-[1.35] mt-1.5 empty:hidden`} aria-live="polite">
         {problem}
       </p>
     </div>
@@ -220,7 +220,7 @@ export function NewTrip({ device }: { device: Device }) {
       <DateFields f={f} set={set} taken={taken} />
       <KindChoices f={f} set={set} />
       {error && (
-        <p className="error-text" role="alert">
+        <p className={ERROR_TEXT} role="alert">
           {buttonError(error, f, taken)}
         </p>
       )}

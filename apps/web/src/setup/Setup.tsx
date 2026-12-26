@@ -6,7 +6,7 @@ import { appear } from "../motion.js"
 import { goTo, navigate } from "../nav.js"
 import { accountsOn } from "../platform/account.js"
 import { canLock, LockError, turnOffLock, turnOnLock, useLock } from "../platform/lock.js"
-import { BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, FILE_PICK, INPUT, OR_LINE, STACK, STACK_TIGHT, TEXT_BUTTON_LINK } from "../ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, FILE_PICK, INPUT, NOTICE, OR_LINE, STACK, STACK_TIGHT, TEXT_BUTTON_LINK, WARNING_TEXT } from "../ui/classes.js"
 import { Switch } from "../ui/Switch.js"
 import { finishSetup, noteRecoverySaved, useSetup } from "../platform/setup.js"
 import { setDisplayName, type Device } from "../sync/device.js"
@@ -60,12 +60,12 @@ export function Welcome({ device }: { device: Device }) {
         ))}
       </dl>
       {added && (
-        <p className="notice" role="status">
+        <p className={NOTICE} role="status">
           {added}
         </p>
       )}
       {error && (
-        <p className="alert" role="alert">
+        <p className={ALERT} role="alert">
           {error}
         </p>
       )}
@@ -154,7 +154,7 @@ export function LockSwitch({ device, name }: { device: Device; name: string }) {
         {lock.on && !lock.showCard ? "The emergency card is locked too. Change that on the card." : "Emergency info stays reachable without unlocking."}
       </p>
       {error && (
-        <p className="alert" role="alert">
+        <p className={ALERT} role="alert">
           {error}
         </p>
       )}
@@ -196,7 +196,7 @@ export function NameStep({ device }: { device: Device }) {
       <p className="setup-text">This {deviceWord()} makes a private key and keeps it here. It proves changes are yours, even with no signal. We never see it.</p>
       <LockSwitch device={device} name={draft.trim()} />
       {error && (
-        <p className="alert" role="alert">
+        <p className={ALERT} role="alert">
           {error}
         </p>
       )}
@@ -329,7 +329,7 @@ export function Recovery({ device }: { device: Device }) {
         )}
       </AnimatePresence>
       <AnimatePresence mode="wait">
-        <motion.p key={`${way}-${locked}`} className={way === "later" ? "warning-text" : "setup-text"} {...appear}>
+        <motion.p key={`${way}-${locked}`} className={way === "later" ? WARNING_TEXT : "setup-text"} {...appear}>
           {way === "file" && locked
             ? "Anyone who finds the file also needs the passphrase. If you forget it, nobody can open the file, including us. Write it down somewhere safe, away from the file."
             : chosen.warning}
@@ -342,7 +342,7 @@ export function Recovery({ device }: { device: Device }) {
       <div role="status">
         <AnimatePresence>
           {message && (
-            <motion.p className="notice" {...appear}>
+            <motion.p className={NOTICE} {...appear}>
               {message}
             </motion.p>
           )}
@@ -350,7 +350,7 @@ export function Recovery({ device }: { device: Device }) {
       </div>
       <AnimatePresence>
         {error && (
-          <motion.p role="alert" className="alert" {...appear}>
+          <motion.p role="alert" className={ALERT} {...appear}>
             {error}
           </motion.p>
         )}
@@ -423,7 +423,7 @@ export function Restore({ device }: { device: Device }) {
       </AnimatePresence>
       <AnimatePresence>
         {error && (
-          <motion.p role="alert" className="alert" {...appear}>
+          <motion.p role="alert" className={ALERT} {...appear}>
             {error}
           </motion.p>
         )}

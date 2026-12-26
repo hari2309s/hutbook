@@ -1,5 +1,5 @@
 import { words } from "../errorWords.js"
-import { BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, INPUT, STACK, TEXT_BUTTON_WIDE } from "../ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, HINT, INPUT, LEAD, STACK, TEXT_BUTTON_WIDE } from "../ui/classes.js"
 import { bookPages, HUT_FIELDS, hutDetails, hutLastChecked, setHutDetail, straightKm, type HutField, type PlanDoc, type PlanItem } from "@hutbook/core"
 import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
@@ -21,13 +21,13 @@ import { deviceWord } from "../deviceWord.js"
 export function HutView({ device, tripId, itemId }: { device: Device; tripId: string; itemId: string }) {
   const opening = usePlan(device, tripId)
   const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   if (!plan || opening.state !== "open") return null
   const item = plan.items[itemId]
   if (!item) {
     return (
       <motion.section aria-label="Hut" {...appear}>
-        <p className="lead">This hut isn’t in the trip on this {deviceWord()}.</p>
+        <p className={LEAD}>This hut isn’t in the trip on this {deviceWord()}.</p>
         <div className={STACK}>
           <a className={BUTTON} href={tripHref(tripId)}>
             Back to the trip
@@ -104,7 +104,7 @@ function Hut({ device, tripId, plan, item, handle }: { device: Device; tripId: s
       )}
 
       {error && (
-        <p className="alert" role="alert">
+        <p className={ALERT} role="alert">
           {error}
         </p>
       )}
@@ -183,7 +183,7 @@ function HutEditor({ details, onKeep, onCancel }: { details: ReturnType<typeof h
           <input className={INPUT} value={texts[f]} placeholder={EXAMPLES[f]} maxLength={120} autoFocus={n === 0} onChange={(e) => setTexts({ ...texts, [f]: e.target.value })} />
         </label>
       ))}
-      <p className="hint">Only what changed is kept, with your name and today’s date.</p>
+      <p className={HINT}>Only what changed is kept, with your name and today’s date.</p>
       <div className={STACK}>
         <button className={BUTTON}>Keep these details</button>
       </div>

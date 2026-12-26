@@ -1,5 +1,5 @@
 import { words } from "../errorWords.js"
-import { FILE_PICK, OUTLINE_BUTTON_WIDE, TEXT_BUTTON_LINK } from "../ui/classes.js"
+import { ALERT, FILE_PICK, HINT, NOTICE, OUTLINE_BUTTON_WIDE, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { TripFileError } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useRef, useState } from "react"
@@ -22,7 +22,7 @@ function Messages({ message, error }: { message?: string; error?: string }) {
       <div role="status" aria-label="Trip file status">
         <AnimatePresence mode="wait">
           {message && (
-            <motion.p key={message} className="notice" {...appear}>
+            <motion.p key={message} className={NOTICE} {...appear}>
               {message}
             </motion.p>
           )}
@@ -30,7 +30,7 @@ function Messages({ message, error }: { message?: string; error?: string }) {
       </div>
       <AnimatePresence>
         {error && (
-          <motion.p role="alert" className="alert" {...appear}>
+          <motion.p role="alert" className={ALERT} {...appear}>
             {error}
           </motion.p>
         )}
@@ -77,7 +77,7 @@ export function ShareTrip({ device, tripId, plan }: { device: Device; tripId: st
       <button type="button" className={OUTLINE_BUTTON_WIDE} onClick={() => void send()}>
         Save or share this trip
       </button>
-      <p className="hint">A trip file is a backup, and a way to give the trip to another phone with no connection.</p>
+      <p className={HINT}>A trip file is a backup, and a way to give the trip to another phone with no connection.</p>
       <button type="button" className={TEXT_BUTTON_LINK} onClick={() => void page()}>
         Save as a page to read or print
       </button>

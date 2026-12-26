@@ -1,5 +1,5 @@
 import { addPlanItem, itemsOn, moveToSlot, setVote, type PlanDoc, type PlanItem } from "@hutbook/core"
-import { BUTTON, OUTLINE_BUTTON_WIDE } from "../ui/classes.js"
+import { ALERT, BUTTON, ERROR_TEXT, OUTLINE_BUTTON_WIDE } from "../ui/classes.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useState } from "react"
 import { Headline } from "../Headline.js"
@@ -28,7 +28,7 @@ export function PlaceFound({ device, tripId, day }: { device: Device; tripId: st
     if (picked) searchAgain(tripId, day, picked.time, picked.query)
   }, [picked, tripId, day])
   if (opening.state === "opening") return <Headline text={picked?.place.name ?? "Place|found"} />
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   if (!picked) {
     return (
       <section aria-label="Place found">
@@ -157,7 +157,7 @@ function Found({ device, tripId, day, handle, picked }: { device: Device; tripId
         Keep it as an idea instead
       </motion.button>
       {error && (
-        <p className="error-text" role="alert">
+        <p className={ERROR_TEXT} role="alert">
           {error}
         </p>
       )}

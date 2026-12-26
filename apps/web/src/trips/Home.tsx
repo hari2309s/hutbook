@@ -1,5 +1,5 @@
 import { archivedTrips, type PersonalDoc, type PlanDoc } from "@hutbook/core"
-import { BUTTON, OUTLINE_BUTTON, STACK } from "../ui/classes.js"
+import { ALERT, BUTTON, ERROR_TEXT, OUTLINE_BUTTON, STACK } from "../ui/classes.js"
 import { motion } from "motion/react"
 import { useState } from "react"
 import { appear, stagger } from "../motion.js"
@@ -27,7 +27,7 @@ export function Home({ device }: { device: Device }) {
   const personal = useDoc<PersonalDoc>(device.personal)
 
   if (lists.state === "opening") return null
-  if (lists.state === "failed") return <p className="alert">{lists.error}</p>
+  if (lists.state === "failed") return <p className={ALERT}>{lists.error}</p>
 
   const active = lists.value.trips.filter((t) => !t.archived)
   const unreadable = lists.value.unreadable.length > 0 && <UnreadableTrips count={lists.value.unreadable.length} />
@@ -164,7 +164,7 @@ function ArchivedList({ device }: { device: Device }) {
   return (
     <>
       {error && (
-        <p className="error-text" role="alert">
+        <p className={ERROR_TEXT} role="alert">
           {error}
         </p>
       )}

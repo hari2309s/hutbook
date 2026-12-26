@@ -1,5 +1,5 @@
 import { APP_NAME } from "@hutbook/core"
-import { BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, OUTLINE_BUTTON, STACK, TEXTAREA, TEXT_BUTTON_LINK, TEXT_BUTTON_WIDE } from "./ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, GROUP_LABEL_LATER, HINT, LEAD, OUTLINE_BUTTON, STACK, TEXTAREA, TEXT_BUTTON_LINK, TEXT_BUTTON_WIDE } from "./ui/classes.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useRef, useState } from "react"
 import { appear, expand, quick, settle } from "./motion.js"
@@ -140,7 +140,7 @@ export function PairPanel() {
           </p>
         </div>
         {shown && (
-          <p role="alert" className="alert">
+          <p role="alert" className={ALERT}>
             {shown}
           </p>
         )}
@@ -158,7 +158,7 @@ export function PairPanel() {
       <AnimatePresence mode="wait" initial={false}>
         {idle && stretch && (
           <motion.div key="stretch" {...appear}>
-            <p className="lead">Stretch mode is on, so syncing waits until you turn it off.</p>
+            <p className={LEAD}>Stretch mode is on, so syncing waits until you turn it off.</p>
             <div className={STACK}>
               <button className={BUTTON} onClick={() => setStretch(false)}>
                 Turn off stretch mode
@@ -193,7 +193,7 @@ export function PairPanel() {
             <Steps
               steps={["Both on the same hotspot or Wi-Fi", `${APP_NAME} is open on both screens`, `If your ${deviceWord()} asks to find nearby devices, choose Allow`, "Stand close, within a few metres"]}
             />
-            <p className="hint">Some public Wi-Fi blocks phones from seeing each other. A phone’s own hotspot usually works.</p>
+            <p className={HINT}>Some public Wi-Fi blocks phones from seeing each other. A phone’s own hotspot usually works.</p>
             <div className={STACK}>
               <button className={BUTTON} onClick={() => (setError(undefined), setPhase({ kind: "idle" }))}>
                 Try again
@@ -202,7 +202,7 @@ export function PairPanel() {
                 Send a trip file instead
               </a>
             </div>
-            <p className="hint">Works by cable, AirDrop, Quick Share or any messenger.</p>
+            <p className={HINT}>Works by cable, AirDrop, Quick Share or any messenger.</p>
           </motion.div>
         )}
 
@@ -260,7 +260,7 @@ export function PairPanel() {
       </div>
       <AnimatePresence>
         {shown && (
-          <motion.p role="alert" className="alert" {...appear}>
+          <motion.p role="alert" className={ALERT} {...appear}>
             {shown}
           </motion.p>
         )}
@@ -277,7 +277,7 @@ export function PairPanel() {
         </a>
       )}
 
-      <p className="group-label later">
+      <p className={GROUP_LABEL_LATER}>
         For the sync test
       </p>
       <label className="toggle-row">
@@ -327,7 +327,7 @@ function SyncingView({ arrivals, peer }: { arrivals: Syncing; peer: string }) {
           </ul>
         </>
       ) : (
-        <p className="hint">{From}’s changes show here as they arrive. If both phones already had the same, nothing comes.</p>
+        <p className={HINT}>{From}’s changes show here as they arrive. If both phones already had the same, nothing comes.</p>
       )}
       {arrivals.fresh.map((id) => {
         const name = arrivals.recent.find((a) => a.tripId === id)?.trip
@@ -338,7 +338,7 @@ function SyncingView({ arrivals, peer }: { arrivals: Syncing; peer: string }) {
           </a>
         )
       })}
-      {arrivals.count > 0 && <p className="hint">What has arrived is on this {deviceWord()} now. Stop here saves it before closing.</p>}
+      {arrivals.count > 0 && <p className={HINT}>What has arrived is on this {deviceWord()} now. Stop here saves it before closing.</p>}
     </div>
   )
 }
@@ -424,7 +424,7 @@ function CopyFallback({ label, code }: { label: string; code: string }) {
         >
           Copy
         </button>
-        <span className="muted" role="status">
+        <span className="text-muted" role="status">
           {copied ?? ""}
         </span>
       </div>

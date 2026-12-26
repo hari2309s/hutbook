@@ -30,7 +30,7 @@ import { changePlan, createTrip, useDoc, usePlan } from "../sync/trips.js"
 import { formatDay, formatDayNumber, formatMidDay, formatWeekday } from "./format.js"
 import { listWords } from "./money.js"
 import { Headline } from "../Headline.js"
-import { BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, INPUT } from "../ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, EMPTY, FIELD, FIELD_LABEL, INPUT } from "../ui/classes.js"
 import { useLyingDown } from "../lyingDown.js"
 import { Overview } from "../maps/Overview.js"
 import { tripPoints, tripStops } from "./points.js"
@@ -47,8 +47,8 @@ export function StoryView({ device, tripId }: { device: Device; tripId: string }
   const opening = usePlan(device, tripId)
   const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
   const { book, failed } = usePhotoBook(device.slot, tripId, plan)
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
-  if (failed) return <p className="alert">{failed}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
+  if (failed) return <p className={ALERT}>{failed}</p>
   if (!plan || !book || opening.state !== "open") return null
   return <Story device={device} tripId={tripId} plan={plan} book={book} handle={opening.value} />
 }
@@ -159,7 +159,7 @@ function Story({ device, tripId, plan, book, handle }: { device: Device; tripId:
 
       <div className="story-right">
         {days.length === 0 ? (
-          <p className="empty">This trip has no dates, so there are no days to remember yet.</p>
+          <p className={EMPTY}>This trip has no dates, so there are no days to remember yet.</p>
         ) : (
           <ul className="m-0 mt-3.5 list-none border-b border-line-soft p-0 tablet:mt-0">
             {days.map((d, n) => {
@@ -246,7 +246,7 @@ function Story({ device, tripId, plan, book, handle }: { device: Device; tripId:
               </p>
             )}
             {(photos.error || error) && (
-              <p className="alert m-0" role="alert">
+              <p className={ALERT} role="alert">
                 {photos.error || error}
               </p>
             )}

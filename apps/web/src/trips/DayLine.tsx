@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react"
-import { BUTTON } from "../ui/classes.js"
+import { BUTTON, ERROR_TEXT } from "../ui/classes.js"
 import { useEffect, useId, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { appear, expand, quick, settle, stagger } from "../motion.js"
@@ -288,7 +288,7 @@ export function DayLine({
         )}
       </AnimatePresence>
       {error && (
-        <p className="error-text" role="alert">
+        <p className={ERROR_TEXT} role="alert">
           {error}
         </p>
       )}

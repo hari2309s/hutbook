@@ -81,6 +81,45 @@ export const INLINE_FORM = "inline-form flex gap-2 items-end"
 export const FILE_PICK =
   "file-pick relative flex items-center justify-center min-h-12 pt-nudge border border-field-edge rounded text-ink text-16 font-normal cursor-pointer [&_input]:absolute [&_input]:inset-0 [&_input]:w-full [&_input]:opacity-0 [&_input]:cursor-pointer focus-within:outline-3 focus-within:outline-muted focus-within:outline-offset-2"
 
+// ---------------------------------------------------------------- words and notices
+//
+// Again each keeps its old class name as a marker, for the screens' own
+// rules (.setup .lead, .item-tools .hint, .map-state .notice and the like).
+// Each sets its own space above, so don't add another margin-top utility:
+// give the element its own class and rule, or leave the string out.
+
+/** A quieter line under something. */
+export const HINT = "hint mt-3 text-muted"
+
+/** A warning: red words, no box (D31). */
+export const ALERT = "alert mt-3 text-red text-15 leading-[1.35]"
+
+/** A highlighted block, a little wider than the text around it. */
+export const NOTICE = "notice mt-3 -mx-2 mb-0 pt-3 px-2 pb-2.5 rounded bg-highlight text-15 leading-[1.35]"
+
+/** The words under a screen's headline. */
+export const LEAD = "lead mt-3 text-17"
+
+/** Red words inside other text, with no space of their own. */
+export const ERROR_TEXT = "error-text text-red font-normal"
+
+/** A red line with space above it. */
+export const WARNING_TEXT = "warning-text mt-3 text-red"
+
+/** "Nothing here yet" and the like. */
+export const EMPTY = "empty mt-4 text-muted"
+
+/** A plain title, and the larger one some screens use. */
+export const TITLE = "title m-0 text-22 font-normal leading-[1.3]"
+export const TITLE_LARGE = "title large m-0 text-26 font-normal leading-[1.3]"
+
+/** A small grey heading over a group, and the same after another group. */
+export const GROUP_LABEL = "group-label mt-0 mb-2 text-muted text-15"
+export const GROUP_LABEL_LATER = "group-label later mt-5 mb-2 text-muted text-15"
+
+/** "Saving…" and "Saved on this phone", kept a line high so nothing jumps. */
+export const SAVING = "saving min-h-5 mt-2 text-muted text-15"
+
 /** "or ...", between two thin lines: on the account screen and in setup. */
 export const OR_LINE =
   "flex items-center gap-3 mt-[18px] mb-3 text-muted text-15 before:flex-1 before:border-t before:border-line-soft after:flex-1 after:border-t after:border-line-soft"

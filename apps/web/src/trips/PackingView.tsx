@@ -1,5 +1,5 @@
 import { words } from "../errorWords.js"
-import { BUTTON, FIELD, FIELD_LABEL, INPUT, OUTLINE_BUTTON, STACK, TEXT_BUTTON_LINK } from "../ui/classes.js"
+import { ALERT, BUTTON, FIELD, FIELD_LABEL, HINT, INPUT, OUTLINE_BUTTON, STACK, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { addCompanion, addPackItem, tripPeople, companions, packItems, setPackArchived, setPacked, type PackItem, type PlanChange, type PlanDoc } from "@hutbook/core"
 import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
@@ -18,7 +18,7 @@ import { Headline } from "../Headline.js"
 export function PackingView({ device, tripId }: { device: Device; tripId: string }) {
   const opening = usePlan(device, tripId)
   const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   if (!plan || opening.state !== "open") return null
   return <Packing device={device} plan={plan} handle={opening.value} />
 }
@@ -107,7 +107,7 @@ function Packing({ device, plan, handle }: { device: Device; plan: PlanDoc; hand
 
       <AnimatePresence>
         {error && (
-          <motion.p key="error" className="alert" role="alert" {...appear}>
+          <motion.p key="error" className={ALERT} role="alert" {...appear}>
             {error}
           </motion.p>
         )}
@@ -218,11 +218,11 @@ function AddThing({ plan, me, people, onDone, run }: { plan: PlanDoc; me: string
         <label className={`${FIELD} spaced-top`}>
           <span className={FIELD_LABEL}>Their name</span>
           <input className={INPUT} value={newName} placeholder="Lotte" onChange={(e) => setNewName(e.target.value)} />
-          <span className="hint field-hint">Anyone on the trip can tick their things.</span>
+          <span className={`${HINT} field-hint`}>Anyone on the trip can tick their things.</span>
         </label>
       )}
       {error && (
-        <p className="alert" role="alert">
+        <p className={ALERT} role="alert">
           {error}
         </p>
       )}

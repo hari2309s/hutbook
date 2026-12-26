@@ -28,7 +28,7 @@ import { Overview } from "../maps/Overview.js"
 import { addHref, costHref, hutHref, navigate, placeHref, stopHref, ticketHref, weatherHref } from "../nav.js"
 import { nameOf } from "./money.js"
 import { Headline } from "../Headline.js"
-import { BUTTON, FIELD, FIELD_LABEL, INLINE_FORM, INPUT, OUTLINE_BUTTON, OUTLINE_BUTTON_WIDE, TEXT_BUTTON_LINK } from "../ui/classes.js"
+import { ALERT, BUTTON, EMPTY, ERROR_TEXT, FIELD, FIELD_LABEL, INLINE_FORM, INPUT, NOTICE, OUTLINE_BUTTON, OUTLINE_BUTTON_WIDE, SAVING, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { TripTabletMap } from "../maps/TabletMap.js"
 import { deviceWord } from "../deviceWord.js"
 import { useLyingDown } from "../lyingDown.js"
@@ -67,7 +67,7 @@ function article(words: string): string {
 export function DayView({ device, tripId, day }: { device: Device; tripId: string; day: string }) {
   const opening = usePlan(device, tripId)
   if (opening.state === "opening") return null
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   return <DayBody device={device} tripId={tripId} handle={opening.value} day={day === "none" ? null : day} />
 }
 
@@ -208,7 +208,7 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
           <motion.div key="top" {...expand}>
             {day && <DayTitle title={plan.dayTitles[day] ?? ""} onSave={(t) => change(setDayTitle(day, t))} />}
             {outside && (
-              <p className="notice" role="note">
+              <p className={NOTICE} role="note">
                 This day is no longer part of the trip. Everything on it is kept. Move it to another day.
               </p>
             )}
@@ -217,7 +217,7 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
       </AnimatePresence>
 
       {items.length === 0 && !line ? (
-        <p className="empty">Nothing planned for this day yet.</p>
+        <p className={EMPTY}>Nothing planned for this day yet.</p>
       ) : (
         <motion.ul className={`mt-[14px] mb-0 p-0 list-none ${finding ? "" : "border-b border-line-soft"}`} layout aria-label="Planned">
           <AnimatePresence initial={false}>
@@ -352,11 +352,11 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
         )}
       </AnimatePresence>
       {error && (
-        <p className="error-text" role="alert">
+        <p className={ERROR_TEXT} role="alert">
           {error}
         </p>
       )}
-      <p className={saving.failedAt ? "saving error-text" : "saving"} aria-live="polite">
+      <p className={saving.failedAt ? "saving error-text min-h-5 mt-2 text-red text-15 font-normal" : SAVING} aria-live="polite">
         {saving.failedAt || saving.pending > 0 ? saveLine(saving) : ""}
       </p>
       {!finding && <p className="mt-[18px] text-muted text-14 leading-[1.35]">Times are your plan, not a live timetable.</p>}

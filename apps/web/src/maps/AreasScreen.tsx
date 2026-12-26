@@ -14,7 +14,7 @@ import { useMapJob, useMapJobs } from "./jobs/state.js"
 import { endingWords, lineAction, lineWords } from "./jobs/words.js"
 import { TabletMap } from "./TabletMap.js"
 import { deviceWord } from "../deviceWord.js"
-import { BUTTON, DOWNLOAD_ABOUT, DOWNLOAD_HEADING, DOWNLOAD_NAME, DOWNLOAD_TEXT, OUTLINE_BUTTON, STACK } from "../ui/classes.js"
+import { ALERT, BUTTON, DOWNLOAD_ABOUT, DOWNLOAD_HEADING, DOWNLOAD_NAME, DOWNLOAD_TEXT, NOTICE, OUTLINE_BUTTON, STACK, WARNING_TEXT } from "../ui/classes.js"
 import { words } from "../errorWords.js"
 
 // Designs 35 (areas), 34, 48 and 49 (downloads): the map areas saved on this phone, and
@@ -69,7 +69,7 @@ function Progress({ device, info, saved }: { device: Device; info: AreaInfo; sav
           Are you <span className="serif-half">on Wi-Fi?</span>
         </h3>
         <p className={DOWNLOAD_TEXT}>This map is {MB(info.bytes)}. That’s a lot on mobile data, and it can cost extra abroad.</p>
-        <div className="notice download-why">
+        <div className={`${NOTICE} download-why`}>
           <p className="row-name">Why we ask</p>
           <p>Some phones, iPhones included, don’t tell web apps which connection they’re using. Look for the Wi-Fi sign at the top of your screen.</p>
         </div>
@@ -250,7 +250,7 @@ export function Areas({ device }: { device: Device }) {
           })}
         </ul>
       )}
-      {unfinished.length > 0 && <p className="warning-text">A map that isn’t finished and checked can’t be used offline.</p>}
+      {unfinished.length > 0 && <p className={WARNING_TEXT}>A map that isn’t finished and checked can’t be used offline.</p>}
 
       {info ? (
         <Progress device={device} info={info} saved={saved.find((a) => a.id === info.id)} />
@@ -263,7 +263,7 @@ export function Areas({ device }: { device: Device }) {
       )}
 
       {catalogue && typeof catalogue === "object" && "error" in catalogue && (
-        <p className="alert" role="alert">
+        <p className={ALERT} role="alert">
           {catalogue.error}
         </p>
       )}

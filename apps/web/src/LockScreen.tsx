@@ -1,5 +1,5 @@
 import { APP_NAME } from "@hutbook/core"
-import { BUTTON, BUTTON_SECONDARY, FILE_PICK, STACK, TEXT_BUTTON_WIDE } from "./ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, FILE_PICK, STACK, TEXT_BUTTON_WIDE } from "./ui/classes.js"
 import { motion } from "motion/react"
 import { useState } from "react"
 import { Headline } from "./Headline.js"
@@ -85,7 +85,7 @@ export function LockScreen({ slot, device }: { slot: string | undefined; device?
         <p className="text-16 leading-[1.4]">Your trips are on this {deviceWord()}. The lock keeps others out of the app; it doesn’t encrypt what’s stored.</p>
       )}
       {error && (
-        <p className="alert" role="alert">
+        <p className={ALERT} role="alert">
           {error}
         </p>
       )}

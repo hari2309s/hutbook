@@ -1,5 +1,5 @@
 import { balances, bringBackPerson, isRemoved, removePerson, tripCurrency, type PlanDoc } from "@hutbook/core"
-import { BUTTON, BUTTON_SECONDARY, OUTLINE_BUTTON } from "../ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, ERROR_TEXT, HINT, NOTICE, OUTLINE_BUTTON } from "../ui/classes.js"
 import type { TripHandle } from "../sync/trips.js"
 import { useMemo, useState } from "react"
 import { Headline } from "../Headline.js"
@@ -19,7 +19,7 @@ import { rowWhen } from "./format.js"
 export function PeopleView({ device, tripId }: { device: Device; tripId: string }) {
   const opening = usePlan(device, tripId)
   if (opening.state === "opening") return null
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   return <People device={device} tripId={tripId} handle={opening.value} />
 }
 
@@ -103,9 +103,9 @@ function People({ device, tripId, handle }: { device: Device; tripId: string; ha
           )
         })}
       </ul>
-      {on.length === 0 && <p className="hint">{off.length > 0 ? "Nobody else is on this trip now." : "Nobody else has opened this trip yet."}</p>}
+      {on.length === 0 && <p className={HINT}>{off.length > 0 ? "Nobody else is on this trip now." : "Nobody else has opened this trip yet."}</p>}
       {shownOff.length > 0 && !asking && (
-        <p className="notice" role="status">
+        <p className={NOTICE} role="status">
           {listWords(shownOff.map((p) => nameOf(plan, p, me)))} removed. The others see this when you next sync.
         </p>
       )}
@@ -137,7 +137,7 @@ function People({ device, tripId, handle }: { device: Device; tripId: string; ha
         </div>
       )}
       {error && (
-        <p className="error-text" role="alert">
+        <p className={ERROR_TEXT} role="alert">
           {error}
         </p>
       )}
@@ -185,7 +185,7 @@ function People({ device, tripId, handle }: { device: Device; tripId: string; ha
           {/* Leaving a trip nobody else has joined would change nothing for anyone. */}
           {everyone.length > 0 && (
             <>
-              <p className="hint mt-4">If you leave, you stop getting changes. Your copy stays on this {deviceWord()}, and the others carry on without you.</p>
+              <p className={HINT}>If you leave, you stop getting changes. Your copy stays on this {deviceWord()}, and the others carry on without you.</p>
               <button type="button" className={`${BUTTON_SECONDARY} mt-[6px]`} onClick={() => leave(true)}>
                 Leave {tripName}
               </button>

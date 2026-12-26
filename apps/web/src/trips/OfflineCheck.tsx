@@ -1,5 +1,5 @@
 import { itemFiles, type PlanDoc } from "@hutbook/core"
-import { BUTTON } from "../ui/classes.js"
+import { BUTTON, HINT } from "../ui/classes.js"
 import { APP_NAME } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useState } from "react"
@@ -128,7 +128,7 @@ export function OfflineCheck({ device, tripId, plan }: { device: Device; tripId:
           </li>
         )}
       </ul>
-      <p className="hint">
+      <p className={HINT}>
         {APP_NAME} can’t check these yet: satellite beacon, {__SHOW_DRAFTS__ ? "" : "emergency numbers, "}someone who expects you back, weather.
       </p>
       {action && (

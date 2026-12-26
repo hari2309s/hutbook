@@ -9,7 +9,7 @@ import { changePhotoBook, usePhotoBook, usePhotoUrl } from "../platform/photoSto
 import type { Device } from "../sync/device.js"
 import { useDoc, usePlan } from "../sync/trips.js"
 import { formatDayNumber, formatMidDay, formatWeekday } from "../trips/format.js"
-import { BUTTON, FIELD, FIELD_LABEL, INPUT, OUTLINE_BUTTON } from "../ui/classes.js"
+import { ALERT, BUTTON, FIELD, FIELD_LABEL, INPUT, OUTLINE_BUTTON } from "../ui/classes.js"
 import { bookOrder, numberWord, personName, useHikeDays } from "./photoParts.js"
 
 // Designs 82, 82b and 82c (D51): one photo of this phone's book (D52). Its
@@ -22,8 +22,8 @@ export function PhotoView({ device, tripId, photoId }: { device: Device; tripId:
   const opening = usePlan(device, tripId)
   const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
   const { book, failed } = usePhotoBook(device.slot, tripId, plan)
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
-  if (failed) return <p className="alert">{failed}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
+  if (failed) return <p className={ALERT}>{failed}</p>
   if (!plan || !book || opening.state !== "open") return null
   const photo = book.photos[photoId]
   if (!photo) {
@@ -205,7 +205,7 @@ function Photo({ device, tripId, plan, book, photo }: { device: Device; tripId: 
             )}
           </AnimatePresence>
           {error && (
-            <p className="alert mt-3" role="alert">
+            <p className={ALERT} role="alert">
               {error}
             </p>
           )}

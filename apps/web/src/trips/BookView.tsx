@@ -1,5 +1,5 @@
 import { words } from "../errorWords.js"
-import { BUTTON, BUTTON_SECONDARY, OUTLINE_BUTTON, STACK } from "../ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, HINT, LEAD, OUTLINE_BUTTON, STACK } from "../ui/classes.js"
 import { addBookPage, archivedBookPages, bookPages, setBookPageArchived, type PlanDoc, type PlanItem } from "@hutbook/core"
 import type { TripHandle } from "../sync/trips.js"
 import { motion } from "motion/react"
@@ -21,13 +21,13 @@ import { deviceWord } from "../deviceWord.js"
 export function BookView({ device, tripId, itemId }: { device: Device; tripId: string; itemId: string }) {
   const opening = usePlan(device, tripId)
   const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   if (!plan || opening.state !== "open") return null
   const item = plan.items[itemId]
   if (!item) {
     return (
       <motion.section aria-label="Hut book" {...appear}>
-        <p className="lead">This hut isn’t in the trip on this {deviceWord()}.</p>
+        <p className={LEAD}>This hut isn’t in the trip on this {deviceWord()}.</p>
         <div className={STACK}>
           <a className={BUTTON} href={tripHref(tripId)}>
             Back to the trip
@@ -142,12 +142,12 @@ function Book({ device, tripId, plan, item, handle }: { device: Device; tripId: 
         <p className="mt-3.5 mb-3 text-muted text-15 leading-page">It goes only to the people on this trip, when your phones next sync.</p>
 
         {error && (
-          <p className="alert" role="alert">
+          <p className={ALERT} role="alert">
             {error}
           </p>
         )}
         {added && (
-          <p className="hint" role="status">
+          <p className={HINT} role="status">
             Added to the trip on this {deviceWord()}.
           </p>
         )}

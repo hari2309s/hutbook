@@ -1,5 +1,5 @@
 import { words } from "../errorWords.js"
-import { BUTTON, STACK, TEXT_BUTTON_LINK } from "../ui/classes.js"
+import { ALERT, BUTTON, EMPTY, HINT, LEAD, NOTICE, STACK, TEXT_BUTTON_LINK, TITLE_LARGE } from "../ui/classes.js"
 import { bookedStays, itemsOn, totalSpent, tripCurrency, tripDays, undoStep, type PlanDoc } from "@hutbook/core"
 import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
@@ -23,13 +23,13 @@ const SHOWN = 40
 const SMALL = "flex items-center justify-center min-w-touch h-touch pt-nudge px-2.5 pb-0 border border-line rounded bg-page text-ink text-15 font-normal no-underline"
 
 /** A quiet line under the list. */
-const HINT = "mt-3.5 text-muted text-15 leading-page"
+const LIST_HINT = "mt-3.5 text-muted text-15 leading-page"
 export type LookBack = "yesterday" | "week" | "start"
 
 export function HistoryView({ device, tripId, when }: { device: Device; tripId: string; when?: LookBack }) {
   const opening = usePlan(device, tripId)
   const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
-  if (opening.state === "failed") return <p className="alert">{opening.error}</p>
+  if (opening.state === "failed") return <p className={ALERT}>{opening.error}</p>
   if (!plan || opening.state !== "open") return null
   return when ? (
     <AsItWas device={device} tripId={tripId} plan={plan} handle={opening.value} when={when} />
@@ -128,7 +128,7 @@ function History({ device, tripId, plan, handle }: { device: Device; tripId: str
 
   return (
     <motion.section aria-label="What changed" className="history" {...appear}>
-      {groups.length === 0 && <p className="empty">Nothing has changed yet.</p>}
+      {groups.length === 0 && <p className={EMPTY}>Nothing has changed yet.</p>}
       {groups.map((g, gn) => (
         <div key={g.label}>
           <h2 className={`${gn > 0 ? "mt-6" : "mt-0"} mb-0 text-ink text-20 font-normal leading-page`}>{g.label}</h2>
@@ -174,7 +174,7 @@ function History({ device, tripId, plan, handle }: { device: Device; tripId: str
 
       <AnimatePresence>
         {error && (
-          <motion.p key="error" className="alert" role="alert" {...appear}>
+          <motion.p key="error" className={ALERT} role="alert" {...appear}>
             {error}
           </motion.p>
         )}
@@ -204,12 +204,12 @@ function History({ device, tripId, plan, handle }: { device: Device; tripId: str
       </div>
       {/* Why some can't be chosen, on screen: a tooltip never shows on a touch screen. */}
       {notYet.length > 0 && (
-        <p className={HINT} id={notYetId}>
+        <p className={LIST_HINT} id={notYetId}>
           {notYet.join(" and ")}: the trip didn’t exist yet.
         </p>
       )}
-      <p className={HINT}>Undoing adds a new change. The old one stays in this list, so nobody’s work disappears.</p>
-      <p className={HINT}>Times come from the clock of the phone that made each change.</p>
+      <p className={LIST_HINT}>Undoing adds a new change. The old one stays in this list, so nobody’s work disappears.</p>
+      <p className={LIST_HINT}>Times come from the clock of the phone that made each change.</p>
     </motion.section>
   )
 }
@@ -230,7 +230,7 @@ function AsItWas({ device, tripId, plan, handle, when }: { device: Device; tripI
   if (!old || !old.schemaVersion) {
     return (
       <section aria-label="The trip as it was">
-        <p className="empty">The trip didn’t exist yet then.</p>
+        <p className={EMPTY}>The trip didn’t exist yet then.</p>
         <a className={TEXT_BUTTON_LINK} href={historyHref(tripId)}>
           Back to what changed
         </a>
@@ -243,11 +243,11 @@ function AsItWas({ device, tripId, plan, handle, when }: { device: Device; tripI
   const spent = totalSpent(old)
   return (
     <motion.section aria-label="The trip as it was" className="as-it-was" {...appear}>
-      <p className="notice">
+      <p className={NOTICE}>
         {when === "start" ? "As it was when it was started" : `As it was ${when === "week" ? "a week ago" : "a day ago"}`}
         {time ? `, ${new Date(time).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}` : ""}. Nothing here can be changed.
       </p>
-      <h2 className="title large">{old.name}</h2>
+      <h2 className={TITLE_LARGE}>{old.name}</h2>
       <p className="subtitle">{formatRange(old.dates)}</p>
       {days.map((d) => {
         const items = itemsOn(old, d)
@@ -258,7 +258,7 @@ function AsItWas({ device, tripId, plan, handle, when }: { device: Device; tripI
               {old.dayTitles[d] ? `: ${old.dayTitles[d]}` : ""}
             </h3>
             {items.length === 0 ? (
-              <p className="hint">Nothing planned</p>
+              <p className={HINT}>Nothing planned</p>
             ) : (
               <ul className="plain-list">
                 {items.map((i) => (
@@ -282,8 +282,8 @@ function AsItWas({ device, tripId, plan, handle, when }: { device: Device; tripI
           </ul>
         </div>
       )}
-      {spent > 0 && <p className="lead spaced-top">{money(spent, tripCurrency(old))} spent by then.</p>}
-      <p className="hint">{Object.keys(old.members).length > 0 ? `People then: ${Object.keys(old.members).map((p) => nameOf(old, p, me)).join(", ")}.` : ""}</p>
+      {spent > 0 && <p className={`${LEAD} spaced-top`}>{money(spent, tripCurrency(old))} spent by then.</p>}
+      <p className={HINT}>{Object.keys(old.members).length > 0 ? `People then: ${Object.keys(old.members).map((p) => nameOf(old, p, me)).join(", ")}.` : ""}</p>
       <div className={STACK}>
         <a className={BUTTON} href={tripHref(tripId)}>
           See the trip as it is now

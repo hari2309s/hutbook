@@ -1,5 +1,5 @@
 import { words } from "./errorWords.js"
-import { BUTTON, FILE_PICK, STACK } from "./ui/classes.js"
+import { ALERT, BUTTON, FILE_PICK, HINT, NOTICE, STACK } from "./ui/classes.js"
 import { TripFileError } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useRef, useState } from "react"
@@ -62,12 +62,12 @@ export function TripFilePanel() {
           <input ref={input} type="file" onChange={(e) => void open(e.target.files?.[0])} />
         </label>
       </div>
-      <p className="hint">Opening a trip file adds its changes and never removes yours. Opening the same file twice changes nothing.</p>
+      <p className={HINT}>Opening a trip file adds its changes and never removes yours. Opening the same file twice changes nothing.</p>
       {/* Always here, so a screen reader hears each message. */}
       <div role="status" aria-label="Trip file status">
         <AnimatePresence mode="wait">
           {message && (
-            <motion.p key={message} className="notice" {...appear}>
+            <motion.p key={message} className={NOTICE} {...appear}>
               {message}
             </motion.p>
           )}
@@ -75,7 +75,7 @@ export function TripFilePanel() {
       </div>
       <AnimatePresence>
         {error && (
-          <motion.p role="alert" className="alert" {...appear}>
+          <motion.p role="alert" className={ALERT} {...appear}>
             {error}
           </motion.p>
         )}

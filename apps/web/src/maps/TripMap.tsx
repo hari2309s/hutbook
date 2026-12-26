@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react"
-import { BUTTON, BUTTON_SECONDARY } from "../ui/classes.js"
+import { BUTTON, BUTTON_SECONDARY, NOTICE } from "../ui/classes.js"
 import { hrefFor, saveMapHref } from "../nav.js"
 import { useNetwork } from "../platform/network.js"
 import type { Device } from "../sync/device.js"
@@ -92,7 +92,7 @@ export function TripMap({
             <p className={TEXT}>
               Past the dashed line there’s no saved map{net.state === "online" ? "" : ", and no internet to load it"}. {outside === 1 ? "One place is" : `${outside} places are`} out there.
             </p>
-            <div className="notice">
+            <div className={NOTICE}>
               <p className="row-name">What still works</p>
               <p>Your plan, stops and notes. Roads, paths, rivers and heights are missing, so don’t find your way by that part alone.</p>
             </div>
@@ -124,7 +124,7 @@ export function TripMap({
             {squares.here} of {squares.total} squares are here.{" "}
             {running ? "The rest fill in as they arrive." : waits && job ? lineWords(job) : "The rest come when you carry on saving, with internet."}
           </p>
-          <div className="notice">
+          <div className={NOTICE}>
             <p className="row-name">Safe to use already</p>
             <p>Your plan, stops and notes live on this {deviceWord()}, so they always show first. Only the background is still coming.</p>
           </div>

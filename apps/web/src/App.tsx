@@ -20,6 +20,7 @@ import { deviceSlot, isDemo } from "./platform/slot.js"
 import { LeaveDemo } from "./LeaveDemo.js"
 import { deviceWord } from "./deviceWord.js"
 import { useScreenFocus, useScreenTitle } from "./screenFocus.js"
+import { ALERT } from "./ui/classes.js"
 
 /** Screens about lists, forms or codes: two columns on a tablet (the
  *  `two-columns` rules in styles.css). Clashes get the wide page there too,
@@ -112,7 +113,7 @@ export function App() {
   }, [])
   const firstRun = !setup.done && (screen === "welcome" || screen === "name" || screen === "recovery" || screen === "restore" || screen === "account" || screen === "login")
   const failed = opening.state === "failed" && (
-    <p role="alert" className="alert">
+    <p role="alert" className={ALERT}>
       This {deviceWord()} could not open its storage: {opening.error}
     </p>
   )

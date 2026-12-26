@@ -298,12 +298,10 @@
 
 /* ---------------------------------------------------------------- type */
 
-.title {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 400;
-  line-height: 1.3;
-}
+/* The titles, labels, hints and notices are utilities from src/ui/classes.ts
+   (TITLE, HINT, ALERT and the rest), with their old class names kept as
+   markers. Only the emergency screen and the card keep .hint and .alert
+   here, so their look doesn't change (rule 4). */
 
 .subtitle {
   margin-top: 4px;
@@ -318,14 +316,7 @@
   font-weight: 400;
 }
 
-.group-label {
-  margin-top: 0;
-  margin-bottom: 8px;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.hint {
+:where(.emergency, .card) .hint {
   margin-top: 12px;
   color: var(--muted);
 }
@@ -341,15 +332,6 @@
   color: var(--muted);
   font-size: 15px;
   text-align: center;
-}
-
-.empty {
-  margin-top: 16px;
-  color: var(--muted);
-}
-
-.muted {
-  color: var(--muted);
 }
 
 /* ---------------------------------------------------------------- buttons */
@@ -546,13 +528,6 @@
   color: var(--ink);
 }
 
-.saving {
-  min-height: 20px;
-  margin-top: 8px;
-  color: var(--muted);
-  font-size: 15px;
-}
-
 .archived {
   margin-top: 16px;
 }
@@ -659,24 +634,15 @@
 
 /* ---------------------------------------------------------------- sync */
 
-/* Warnings: red words, no box (D31). */
-.alert {
+/* Warnings: red words, no box (D31). ALERT in ui/classes.ts elsewhere. */
+:where(.card) .alert {
   margin-top: 12px;
   color: var(--red);
   font-size: 15px;
   line-height: 1.35;
 }
 
-/* A highlighted block, a little wider than the text around it. */
-.notice {
-  margin: 12px -8px 0;
-  padding: 12px 8px 10px;
-  border-radius: var(--radius);
-  background: var(--highlight);
-  font-size: 15px;
-  line-height: 1.35;
-}
-
+/* A notice in a line with its words and button (NOTICE is in ui/classes.ts). */
 .banner {
   display: flex;
   align-items: center;
@@ -758,28 +724,8 @@
 
 /* ---------------------------------------------------------------- spacing helpers */
 
-.group-label.later {
-  margin-top: 20px;
-}
-
 .subtitle.first {
   margin-top: 0;
-}
-
-.error-text {
-  color: var(--red);
-  font-weight: 400;
-}
-
-/* ---------------------------------------------------------------- install (design/31-Install) */
-
-.title.large {
-  font-size: 26px;
-}
-
-.lead {
-  margin-top: 12px;
-  font-size: 17px;
 }
 
 /* Side-by-side choices (design 04): separate outlined buttons, the chosen one ink. */
@@ -867,10 +813,6 @@
 /* Two row groups in a row share one line between them. */
 .rows + .rows > .row:first-child {
   border-top: 0;
-}
-
-.hint.spaced {
-  margin-top: 24px;
 }
 
 /* ---------------------------------------------------------------- trips */
@@ -1143,11 +1085,6 @@
   inset: 0;
   opacity: 0;
   cursor: pointer;
-}
-
-.warning-text {
-  margin-top: 12px;
-  color: var(--red);
 }
 
 .warning-notice a {

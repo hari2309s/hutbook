@@ -1,5 +1,5 @@
 import { APP_NAME } from "@hutbook/core"
-import { BUTTON_SECONDARY } from "../ui/classes.js"
+import { ALERT, BUTTON_SECONDARY } from "../ui/classes.js"
 import { motion } from "motion/react"
 import { useEffect, useRef, useState } from "react"
 import { appear } from "../motion.js"
@@ -158,7 +158,7 @@ export function Scanner({ onCode, onCancel }: { onCode: (code: string) => void; 
   return (
     <motion.div aria-label="Scanner" className="mt-3" {...appear}>
       {error ? (
-        <p role="alert" className="alert">
+        <p role="alert" className={ALERT}>
           {error}
         </p>
       ) : (

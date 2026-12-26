@@ -1,5 +1,5 @@
 import { isRemoved } from "@hutbook/core"
-import { OUTLINE_BUTTON } from "./ui/classes.js"
+import { HINT, OUTLINE_BUTTON } from "./ui/classes.js"
 import { mayShare } from "./sync/access.js"
 import { useDevice, type Device } from "./sync/device.js"
 import { offerTrip, useGiven } from "./sync/offers.js"
@@ -27,7 +27,7 @@ function TripsToShare({ device, peer, name }: { device: Device; peer: string; na
   return (
     <>
       <h2 className="sync-heading">Give a trip to {them}</h2>
-      <p className="hint">Linking shares no trips by itself. Give {them} the ones they plan with you. They can change them too.</p>
+      <p className={HINT}>Linking shares no trips by itself. Give {them} the ones they plan with you. They can change them too.</p>
       <ul className="syncing-list" aria-label="Trips to give">
         {rows.map(({ id, plan }) => {
           const tripName = plan.name || "A trip"
