@@ -250,6 +250,18 @@
   font-size: 38px;
 }
 
+/* Design 83 on a phone: "Read it first" beside the back button, and the
+   book's pages in a frame filling the screen down to the buttons. */
+.book-headline {
+  margin: -56px 0 14px 60px;
+  min-height: 44px;
+}
+
+.book-frame {
+  height: calc(100dvh - 74px - 58px - 78px - var(--nav) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  min-height: 360px;
+}
+
 .headline .serif,
 .serif-half {
   font-family: var(--serif-font);
@@ -3894,8 +3906,22 @@ section[aria-label="Sync"] .button-pair {
     height: 320px;
   }
 
-  /* The photo screens (designs 81 and 82) use the width beside the menu. */
-  .app:is([data-screen="storyPicked"], [data-screen="storyPhoto"]) .page {
+  /* Tablet design 83: the headline and buttons on the left, the pages on
+     the right from the top of the screen. */
+  .book-headline {
+    margin: 0;
+  }
+
+  .book-preview {
+    margin-top: -56px;
+  }
+
+  .book-frame {
+    height: calc(100dvh - 24px - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+
+  /* The photo and book screens (designs 81 to 84) use the width beside the menu. */
+  .app:is([data-screen="storyPicked"], [data-screen="storyPhoto"], [data-screen="storyBook"], [data-screen="storySave"]) .page {
     max-width: none;
     padding-right: 40px;
   }

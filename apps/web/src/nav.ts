@@ -60,6 +60,8 @@ const ROUTES = {
   story: "/story/:tripId",
   storyPicked: "/story/:tripId/new-photos",
   storyPhoto: "/story/:tripId/photo/:itemId",
+  storyBook: "/story/:tripId/book",
+  storySave: "/story/:tripId/save",
   history: "/history/:tripId/:when?",
   book: "/book/:tripId/:itemId",
   hut: "/hut/:tripId/:itemId",
@@ -294,6 +296,16 @@ export function storyPickedHref(tripId: string): string {
 /** One photo in a trip's story (design 82). */
 export function storyPhotoHref(tripId: string, photoId: string): string {
   return pathFor({ screen: "storyPhoto", tripId, itemId: photoId })
+}
+
+/** The finished trip's book, to read before saving it (design 83). */
+export function storyBookHref(tripId: string): string {
+  return pathFor({ screen: "storyBook", tripId })
+}
+
+/** Saving the book: download, share or print (designs 84 and 84b). */
+export function storySaveHref(tripId: string): string {
+  return pathFor({ screen: "storySave", tripId })
 }
 
 /** Old addresses whose names changed when they became paths. */
