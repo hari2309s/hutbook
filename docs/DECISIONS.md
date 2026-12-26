@@ -723,3 +723,13 @@ Recommended, 24 December 2026. Fixes a sharing hole found in review. Four follow
 - **Two phones apart:** if one picks a currency while the other adds a cost, the trip follows its oldest cost, the same on every phone. If costs in two currencies count, Money says the totals mix them and are wrong, and asks for the odd ones to be corrected (rule 2).
 - **The words follow it:** "How much, in Danish kroner", "DKK 240 spent", and What changed says "Set the costs to Danish kroner".
 - **Currencies without cents** (yen, for example) are still kept in hundredths. A split can show "¥333.33".
+
+## D55. A trip's lists exist before anyone adds to them
+
+*26 December 2026. A bug found while testing D54; the owner agreed to the fix.*
+
+- **The bug:** costs, packing, people without a phone, who drives, hut details, the hut book, day lines, emergency numbers, guests, people taken off, and each item's files, ideas and picks were each made the first time someone added to them. If two phones each added the first entry while apart, each made its own list under the same name, and when they synced Automerge kept only one: the other phone's entries were lost.
+- **New trips:** every such list is made empty with the trip, each day's lines with each day (and with new days when the dates change), and each item's lists with the item, with hut details and a hut book for each stay.
+- **Trips made before this:** a phone makes the missing empty lists when it opens the trip, and again when another phone brings a stay or day without them, only for a trip the screens can read. This is not a full fix: an entry two phones each add before either has opened the trip with this version can still be lost, as before.
+- **Nothing shows for it.** What changed and the syncing screen leave these changes out, since nobody did anything. A stay's Hut link still shows only on a remote trip or once a hut has details.
+- **Data:** only empty maps are added, under the names already used, so older versions read them as before. The schema version is the same.

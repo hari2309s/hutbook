@@ -1,9 +1,11 @@
 import { noteTripAccess } from "./access.js"
 import { binaryToDocumentId, type DocHandle, type DocumentId, type Repo } from "@automerge/automerge-repo"
 import {
+  addEmptyParts,
   addTrip,
   archivedTrips,
   checkPlanShape,
+  emptyPartsMissing,
   myTrips,
   newPlan,
   personalGenesis,
@@ -96,6 +98,19 @@ function keepOpen(id: string, handle: PlanHandle) {
   notHere.delete(id)
 }
 
+/**
+ * Makes the empty maps a trip from before D55, or a stay or day another
+ * phone just added, doesn't have yet, so entries two phones add while apart
+ * are both kept. Only on a trip the screens can read; nothing already there
+ * changes. Runs when the trip opens or changes, never on a timer.
+ */
+function fillEmptyParts(handle: PlanHandle) {
+  const doc = handle.doc()
+  if (!doc || !planReadable(doc) || !emptyPartsMissing(doc)) return
+  // Nobody asked for this: a failure shows in the save line, and it is tried again on the next change.
+  void trackSave(handle.change(addEmptyParts, changeOptions({ fill: true }))).catch(() => undefined)
+}
+
 /** Opens a trip's plan, or rejects if it isn't on this phone. */
 export function openPlan(device: Device, id: string): Promise<TripHandle> {
   return openHandle(device, id)
@@ -110,7 +125,11 @@ function openHandle(device: Device, id: string): Promise<PlanHandle> {
         keepOpen(id, handle)
         // Who this phone syncs the trip with follows who is on it (design 19).
         noteTripAccess(id, handle.doc())
-        handle.on("change", () => noteTripAccess(id, handle.doc()))
+        fillEmptyParts(handle)
+        handle.on("change", () => {
+          noteTripAccess(id, handle.doc())
+          fillEmptyParts(handle)
+        })
       },
       // A failed open may succeed later (a peer brings it): don't keep the failure.
       () => {

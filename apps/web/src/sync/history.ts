@@ -14,7 +14,8 @@ export function setAuthor(deviceId: string) {
   author = deviceId
 }
 
-export type ChangeNote = { undo?: string }
+/** `fill`: only made empty maps up front (D55); nobody changed anything. */
+export type ChangeNote = { undo?: string; fill?: true }
 
 export function changeOptions(note?: ChangeNote): { message: string } | undefined {
   if (!author) return undefined

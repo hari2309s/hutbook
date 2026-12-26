@@ -71,13 +71,16 @@ export function startArrivals(device: Device) {
     const describeFrom = changes.length - 20
     for (const [n, c] of changes.entries()) {
       let by: string | undefined
+      let fill = false
       try {
-        const note = c.message ? (JSON.parse(c.message) as { by?: unknown }) : {}
+        const note = c.message ? (JSON.parse(c.message) as { by?: unknown; fill?: unknown }) : {}
         by = typeof note.by === "string" ? note.by : undefined
+        fill = note.fill === true
       } catch {
         // Not one of ours: no name.
       }
-      if (by === me) continue
+      // Empty maps made up front (D55) aren't anything anyone did.
+      if (by === me || fill) continue
       count++
       if (n < describeFrom) continue
       const words = describe(planAt(handle, c.deps), planAt(handle, [c.hash]), (id) => nameOf(plan, id, me))

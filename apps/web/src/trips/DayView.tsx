@@ -281,7 +281,7 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
                       <a className="inline-flex items-center justify-center flex-none min-w-touch min-h-touch pt-nudge text-15 font-normal underline-offset-[3px]" href={ticketHref(tripId, item.id)}>
                         Ticket
                       </a>
-                    ) : item.kind === "stay" && (plan.kinds.remote || plan.huts?.[item.id]) ? (
+                    ) : item.kind === "stay" && (plan.kinds.remote || Object.keys(plan.huts?.[item.id] ?? {}).length > 0) ? (
                       <a className="inline-flex items-center justify-center flex-none min-w-touch min-h-touch pt-nudge text-15 font-normal underline-offset-[3px]" href={hutHref(tripId, item.id)}>
                         Hut
                       </a>
