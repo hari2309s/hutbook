@@ -2189,6 +2189,44 @@
   stroke-width: 3;
 }
 
+/* Where the track crosses a river or stream on the saved map (D58). */
+.climb-water {
+  stroke: var(--line);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+
+/* The person's own notes on the track. */
+.climb-mark {
+  fill: var(--figure);
+  stroke: var(--light);
+  stroke-width: 1.5;
+}
+
+.climb-your-note {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+}
+
+/* A small text button inside a row: the row's own height is the touch target's. */
+.climb-note-button {
+  min-height: var(--touch);
+  margin: -12px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.climb-form {
+  margin-top: 16px;
+}
+
 .climb-table {
   margin: 16px 0 0;
   border-top: 1px solid var(--line-soft);

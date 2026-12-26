@@ -1,9 +1,11 @@
+import type { Waterway } from "@hutbook/core"
 import { VectorTile } from "@mapbox/vector-tile"
 import { PbfReader } from "pbf"
 
-// Reading named places out of one saved map tile (Protomaps basemap, D13,
-// D14). Only mapSearch.ts imports this, and it is loaded only when someone
-// searches, so the first script never carries vector tile code.
+// Reading named places, and waterways, out of one saved map tile (Protomaps
+// basemap, D13, D14). Only mapSearch.ts and crossings.ts import this, and
+// they are loaded only when someone searches or opens the climb, so the
+// first script never carries vector tile code.
 //
 // What the tiles really carry (Protomaps basemap v4, checked against its
 // layer docs and its Pois.java on 25 December 2026):
@@ -68,6 +70,36 @@ export function placesInTile(bytes: Uint8Array, z: number, x: number, y: number)
         if (!Number.isFinite(lat) || !Number.isFinite(lon)) return
         out.push({ name, ...(alt.length ? { alt: [...new Set(alt)] } : {}), lat, lon, kind, rank: Number.isFinite(minZoom) ? minZoom : 99 })
       })
+    }
+  }
+  return out
+}
+
+/**
+ * Waterways a track can cross (D58): the `water` layer's lines whose `kind`
+ * is river, stream or canal, as the map has them. Drains and ditches are
+ * left out, and so are lakes and the sea, which are areas. Positions as
+ * [lon, lat], exactly as the tile has them (rule 3).
+ */
+const WATERWAYS = new Set(["river", "stream", "canal"])
+
+export function waterwaysInTile(bytes: Uint8Array, z: number, x: number, y: number): Waterway[] {
+  if (bytes.length === 0) return []
+  const layer = new VectorTile(new PbfReader(bytes)).layers.water
+  if (!layer) return []
+  const out: Waterway[] = []
+  for (let i = 0; i < layer.length; i++) {
+    const f = layer.feature(i)
+    // 2 is a line (or several lines) in the vector tile format.
+    if (f.type !== 2) continue
+    const kind = text(f.properties.kind) ?? text(f.properties["pmap:kind"])
+    if (!kind || !WATERWAYS.has(kind)) continue
+    const name = text(f.properties.name)
+    const geo = f.toGeoJSON(x, y, z).geometry
+    const lines = geo.type === "LineString" ? [geo.coordinates] : geo.type === "MultiLineString" ? geo.coordinates : []
+    for (const line of lines) {
+      const coords = (line as number[][]).filter((c) => Number.isFinite(c[0]) && Number.isFinite(c[1])).map((c) => [c[0]!, c[1]!] as [number, number])
+      if (coords.length > 1) out.push({ coords, kind, ...(name ? { name } : {}) })
     }
   }
   return out
