@@ -1,4 +1,5 @@
 import { itemsOn, type PlanDoc, type PlanItem } from "@hutbook/core"
+import { BUTTON, OUTLINE_BUTTON_WIDE, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useState } from "react"
 import { Headline } from "../Headline.js"
@@ -112,7 +113,7 @@ function WeatherBody({ device, tripId, day, handle }: { device: Device; tripId: 
         <CheckWhenOnline on={choice.checkWhenOnline} onChange={(on) => setWeatherChoice(device.slot, tripId, day, { checkWhenOnline: on })} />
         {shown && <p className="mt-4 text-14 text-muted">Source: {shown.source}.</p>}
         {shown && (
-          <motion.button type="button" className="button wide mt-8" {...press} onClick={showInDay}>
+          <motion.button type="button" className={`${BUTTON} wide mt-8`} {...press} onClick={showInDay}>
             Use the saved forecast
           </motion.button>
         )}
@@ -153,16 +154,16 @@ function WeatherBody({ device, tripId, day, handle }: { device: Device; tripId: 
           Source: {shown.source}, checked {savedWhen(shown.checkedAt)}.
         </p>
       )}
-      <motion.button type="button" className="button wide mt-8" disabled={!shown} {...press} onClick={showInDay}>
+      <motion.button type="button" className={`${BUTTON} wide mt-8`} disabled={!shown} {...press} onClick={showInDay}>
         {choice.choice === "show" ? "Back to the day" : "Show it in the day"}
       </motion.button>
-      <motion.button type="button" className="outline-button wide mt-[10px]" disabled={weather.checking} {...press} onClick={() => void weather.check()}>
+      <motion.button type="button" className={`${OUTLINE_BUTTON_WIDE} mt-[10px]`} disabled={weather.checking} {...press} onClick={() => void weather.check()}>
         {weather.checking ? "Checking…" : "Check again"}
       </motion.button>
       {choice.choice === "show" && (
         <button
           type="button"
-          className="text-button wide underline"
+          className={TEXT_BUTTON_LINK}
           onClick={() => {
             setWeatherChoice(device.slot, tripId, day, { choice: "off" })
             navigate(tripHref(tripId, day))
@@ -372,10 +373,10 @@ function TooEarly({ device, tripId, day, plan, choice }: { device: Device; tripI
         </>
       )}
 
-      <motion.button type="button" className="button wide mt-8" {...press} onClick={() => leave("wait")}>
+      <motion.button type="button" className={`${BUTTON} wide mt-8`} {...press} onClick={() => leave("wait")}>
         Fill it in when it’s ready
       </motion.button>
-      <motion.button type="button" className="outline-button wide mt-[10px]" {...press} onClick={() => leave("off")}>
+      <motion.button type="button" className={`${OUTLINE_BUTTON_WIDE} mt-[10px]`} {...press} onClick={() => leave("off")}>
         Leave the weather out
       </motion.button>
     </section>

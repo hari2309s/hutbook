@@ -19,6 +19,7 @@ import {
 import type { TripHandle } from "../sync/trips.js"
 import { useMemo, useState } from "react"
 import { Headline } from "../Headline.js"
+import { BUTTON, BUTTON_SECONDARY, OUTLINE_BUTTON } from "../ui/classes.js"
 import { tripHref, navigate } from "../nav.js"
 import { PlaceInput } from "../places/PlaceInput.js"
 import type { Device } from "../sync/device.js"
@@ -224,7 +225,7 @@ function StopForm({
             <span>
               {o.text} <span className="row-sub ml-[6px]">{nameOf(plan, o.by, me)}</span>
             </span>
-            <button type="button" className="outline-button" onClick={() => tap(setOptionArchived(item.id, o.id, true))}>
+            <button type="button" className={OUTLINE_BUTTON} onClick={() => tap(setOptionArchived(item.id, o.id, true))}>
               Take off
             </button>
           </div>
@@ -233,7 +234,7 @@ function StopForm({
           <input className="input" aria-label="Another idea" placeholder={ideas.length ? "Another idea" : "Fish by the harbour"} value={idea} onChange={(e) => setIdea(e.target.value)} />
           <button
             type="button"
-            className="outline-button"
+            className={OUTLINE_BUTTON}
             disabled={!idea.trim()}
             onClick={() => {
               const t = idea.trim()
@@ -281,10 +282,10 @@ function StopForm({
 
       {count > 1 && (
         <div className="button-row stop-order">
-          <button type="button" className="outline-button" disabled={index <= 0} onClick={() => tap(moveToSlot(item.id, item.slot.day, index - 1))}>
+          <button type="button" className={OUTLINE_BUTTON} disabled={index <= 0} onClick={() => tap(moveToSlot(item.id, item.slot.day, index - 1))}>
             Earlier in the day
           </button>
-          <button type="button" className="outline-button" disabled={index >= count - 1} onClick={() => tap(moveToSlot(item.id, item.slot.day, index + 1))}>
+          <button type="button" className={OUTLINE_BUTTON} disabled={index >= count - 1} onClick={() => tap(moveToSlot(item.id, item.slot.day, index + 1))}>
             Later in the day
           </button>
         </div>
@@ -296,18 +297,18 @@ function StopForm({
         </p>
       )}
       <div className="stop-end">
-        <button className="button">Save changes</button>
+        <button className={BUTTON}>Save changes</button>
         <div className="button-pair">
           <button
             type="button"
-            className="button secondary danger-outline"
+            className={`${BUTTON_SECONDARY} danger-outline`}
             onClick={() => {
               changePlan(handle, setItemArchived(item.id, true)).then(leave, () => setError(`This ${deviceWord()} couldn’t store that. The stop is still there.`))
             }}
           >
             Take off the plan
           </button>
-          <a className="button secondary" href={backHref}>
+          <a className={BUTTON_SECONDARY} href={backHref}>
             Cancel
           </a>
         </div>

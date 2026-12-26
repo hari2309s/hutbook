@@ -1,4 +1,5 @@
 import { APP_NAME } from "@hutbook/core"
+import { BUTTON, BUTTON_SECONDARY, STACK, TEXT_BUTTON_WIDE } from "./ui/classes.js"
 import { motion } from "motion/react"
 import { useState } from "react"
 import { Headline } from "./Headline.js"
@@ -49,8 +50,8 @@ export function LockScreen({ slot, device }: { slot: string | undefined; device?
       <motion.section aria-label="Emergency card" className="card lock-card" {...appear}>
         <Headline text="Emergency|card" className="emergency-headline" />
         <Card device={device} card={card} />
-        <div className="stack">
-          <button type="button" className="button secondary" onClick={() => setShowing("lock")}>
+        <div className={STACK}>
+          <button type="button" className={BUTTON_SECONDARY} onClick={() => setShowing("lock")}>
             Back
           </button>
         </div>
@@ -90,16 +91,16 @@ export function LockScreen({ slot, device }: { slot: string | undefined; device?
       )}
       <div className="grid gap-2 mt-auto pt-7">
         {showing === "lock" && (
-          <button type="button" className="button" disabled={busy} onClick={() => void go(() => unlock(slot))}>
+          <button type="button" className={BUTTON} disabled={busy} onClick={() => void go(() => unlock(slot))}>
             {busy ? `Waiting for your ${deviceWord()}…` : "Unlock"}
           </button>
         )}
         {lock.showCard && device && !cardEmpty(card) && (
-          <button type="button" className="button secondary lock-emergency" onClick={() => setShowing("card")}>
+          <button type="button" className={`${BUTTON_SECONDARY} lock-emergency`} onClick={() => setShowing("card")}>
             Emergency card
           </button>
         )}
-        <button type="button" className="text-button wide" onClick={() => (setError(undefined), setShowing(showing === "stuck" ? "lock" : "stuck"))}>
+        <button type="button" className={TEXT_BUTTON_WIDE} onClick={() => (setError(undefined), setShowing(showing === "stuck" ? "lock" : "stuck"))}>
           {showing === "stuck" ? "Back" : "Can’t unlock?"}
         </button>
       </div>

@@ -10,6 +10,50 @@ export const DOWNLOAD_ABOUT = "mt-0.5 text-muted text-14"
 /** A small heading between those words, such as "Before you start". */
 export const DOWNLOAD_HEADING = "mt-6 text-19"
 
+// ---------------------------------------------------------------- buttons
+//
+// Each starts with its old class name, kept as a marker: the press
+// animation (styles.css, "motion") and a few screens' own rules select on
+// it, and those rules still win where they set something (they are not in
+// a layer). The emergency screens and the emergency card keep the old rules
+// (src/safety, rule 4). Add a margin with a utility; don't add another
+// utility for anything a string here already sets.
+
+/** The main button: full width, dark. */
+export const BUTTON =
+  "button flex items-center justify-center w-full min-h-[54px] pt-nudge px-4 pb-0 border-0 rounded bg-action text-on-action text-17 font-normal no-underline cursor-pointer disabled:opacity-50 disabled:cursor-default"
+
+/** The quieter button under the main one: outlined, a little shorter. */
+export const BUTTON_SECONDARY =
+  "button secondary flex items-center justify-center w-full min-h-12 pt-nudge px-4 pb-0 border border-line rounded bg-page text-ink text-16 font-normal no-underline cursor-pointer disabled:opacity-50 disabled:cursor-default"
+
+/** A small outlined button, as in design 29. */
+export const OUTLINE_BUTTON =
+  "outline-button min-h-touch min-w-[76px] pt-nudge px-3.5 pb-0 border border-field-edge rounded bg-light text-ink text-15 font-normal cursor-pointer disabled:border-line disabled:text-muted disabled:cursor-default"
+
+/** The same, full width. */
+export const OUTLINE_BUTTON_WIDE = `${OUTLINE_BUTTON} wide w-full`
+
+const TEXT_BUTTON_BASE = "text-button pt-nudge px-1 pb-0 bg-transparent border-0 text-16 font-normal cursor-pointer"
+
+/** A quiet action in words: no box. */
+export const TEXT_BUTTON = `${TEXT_BUTTON_BASE} min-h-touch text-muted`
+
+/** The same, underlined. */
+export const TEXT_BUTTON_UNDERLINED = `${TEXT_BUTTON} [text-decoration-line:underline]`
+
+/** A full-width quiet action under the main ones, as in design 05. */
+export const TEXT_BUTTON_WIDE = `${TEXT_BUTTON_BASE} wide flex items-center justify-center w-full min-h-12 text-ink no-underline`
+
+/** The same, underlined: the usual way to go somewhere else from a screen's end. */
+export const TEXT_BUTTON_LINK = `${TEXT_BUTTON_BASE} wide flex items-center justify-center w-full min-h-12 text-ink [text-decoration-line:underline]`
+
+/** Buttons one above the other, with the space above them. */
+export const STACK = "stack grid gap-3 mt-6"
+
+/** The same, with no space above. */
+export const STACK_TIGHT = "stack grid gap-3"
+
 /** "or ...", between two thin lines: on the account screen and in setup. */
 export const OR_LINE =
   "flex items-center gap-3 mt-[18px] mb-3 text-muted text-15 before:flex-1 before:border-t before:border-line-soft after:flex-1 after:border-t after:border-line-soft"

@@ -1,4 +1,5 @@
 import { drainPerHour, eveningLevels, placedStops, tripDays, type BatteryState, type PlanDoc } from "@hutbook/core"
+import { BUTTON } from "../ui/classes.js"
 import { motion } from "motion/react"
 import { useEffect, useState } from "react"
 import { appear, stagger } from "../motion.js"
@@ -184,7 +185,7 @@ function Battery({ plan }: { plan?: PlanDoc }) {
 
       {!phone && (
         <div className="mt-auto pt-6">
-          <button type="button" className="button" disabled={noted} onClick={() => (noteReading({ level: typed, charging: false }, "you"), setNoted(true))}>
+          <button type="button" className={BUTTON} disabled={noted} onClick={() => (noteReading({ level: typed, charging: false }, "you"), setNoted(true))}>
             {noted ? `Noted ${typed}%` : "Note this level"}
           </button>
         </div>

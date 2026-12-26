@@ -23,7 +23,7 @@ import {
 import { useNetwork } from "./platform/network.js"
 import { isDemo } from "./platform/slot.js"
 import { finishSetup, useSetup } from "./platform/setup.js"
-import { OR_LINE } from "./ui/classes.js"
+import { BUTTON, BUTTON_SECONDARY, OR_LINE, STACK, TEXT_BUTTON_LINK } from "./ui/classes.js"
 import type { Device } from "./sync/device.js"
 import { makeRecoveryFile, needsPassphrase, restoreFromFile } from "./sync/recovery.js"
 import { passphraseProblem } from "./sync/passphraseRules.js"
@@ -159,8 +159,8 @@ function NewPassword({ email }: { email?: string }) {
         <p className="lead" role="status">
           Use it to log in from now on{email ? ` with ${email}` : ""}.
         </p>
-        <div className="stack">
-          <button type="button" className="button" onClick={endRecovery}>
+        <div className={STACK}>
+          <button type="button" className={BUTTON} onClick={endRecovery}>
             Carry on
           </button>
         </div>
@@ -174,8 +174,8 @@ function NewPassword({ email }: { email?: string }) {
       {email && <p className="lead">For {email}.</p>}
       <form onSubmit={submit} noValidate>
         <NewPasswordFields password={password} again={again} email={email ?? ""} label="New password" onPassword={setPassword} onAgain={setAgain} invalid={!!error} errorId={errorId} />
-        <div className="stack">
-          <button className="button" disabled={busy || offline}>
+        <div className={STACK}>
+          <button className={BUTTON} disabled={busy || offline}>
             {busy ? "Please wait…" : "Save the new password"}
           </button>
         </div>
@@ -289,7 +289,7 @@ function SignInForm({ startMode }: { startMode: AccountMode }) {
         ))}
       </div>
 
-      <button type="button" className="button secondary mt-4" disabled={busy || offline} onClick={() => void google()}>
+      <button type="button" className={`${BUTTON_SECONDARY} mt-4`} disabled={busy || offline} onClick={() => void google()}>
         Continue with Google
       </button>
       <p className={OR_LINE}>
@@ -319,14 +319,14 @@ function SignInForm({ startMode }: { startMode: AccountMode }) {
             <input ref={passwordRef} className="input" type="password" {...tie("password")} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
           </label>
         )}
-        <div className="stack">
-          <button className="button" disabled={busy || offline}>
+        <div className={STACK}>
+          <button className={BUTTON} disabled={busy || offline}>
             {busy ? "Please wait…" : mode === "signup" ? "Sign up" : "Log in"}
           </button>
         </div>
       </form>
       {mode === "login" && (
-        <button type="button" className="text-button wide underline" disabled={offline} onClick={() => void reset()}>
+        <button type="button" className={TEXT_BUTTON_LINK} disabled={offline} onClick={() => void reset()}>
           I forgot my password
         </button>
       )}
@@ -353,7 +353,7 @@ function SignInForm({ startMode }: { startMode: AccountMode }) {
         The copy is kept on {APP_NAME}’s server, for your account only. It’s locked with a passphrase on your {deviceWord()} first, so neither we nor anyone who gets into your account can open it.
       </p>
       {!setup.done && (
-        <button type="button" className="text-button wide underline" onClick={() => goTo("name")}>
+        <button type="button" className={TEXT_BUTTON_LINK} onClick={() => goTo("name")}>
           Not now, just start
         </button>
       )}
@@ -475,19 +475,19 @@ function SignedIn({ device, email, via }: { device: Device; email?: string; via:
         )}
       </AnimatePresence>
 
-      <div className="stack">
+      <div className={STACK}>
         {asking === "restore" ? null : !setup.done && info ? (
-          <button className="button" disabled={!!busy || offline} onClick={() => void bringBack()}>
+          <button className={BUTTON} disabled={!!busy || offline} onClick={() => void bringBack()}>
             {busy === "restore" ? "Bringing your trips back…" : `Bring my trips back to this ${deviceWord()}`}
           </button>
         ) : (
-          <button className="button" disabled={!!busy || offline} onClick={() => void backUp()}>
+          <button className={BUTTON} disabled={!!busy || offline} onClick={() => void backUp()}>
             {busy === "backup" ? "Locking and saving…" : asking === "backup" ? "Lock and save online" : "Back up now"}
           </button>
         )}
         {!setup.done && (
           <button
-            className="button secondary"
+            className={BUTTON_SECONDARY}
             disabled={!!busy}
             onClick={async () => {
               await finishSetup()
@@ -515,7 +515,7 @@ function SignedIn({ device, email, via }: { device: Device; email?: string; via:
         )}
       </AnimatePresence>
 
-      <button type="button" className="text-button wide underline" onClick={() => void signOut()}>
+      <button type="button" className={TEXT_BUTTON_LINK} onClick={() => void signOut()}>
         Sign out on this {deviceWord()}
       </button>
       <p className="hint">Signing out keeps your trips on this {deviceWord()} and the copy online.</p>

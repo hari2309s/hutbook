@@ -1,4 +1,5 @@
 import { TRIP_KINDS, type Place, type TripKind } from "@hutbook/core"
+import { BUTTON, STACK } from "../ui/classes.js"
 import { useEffect, useMemo, useState } from "react"
 import { goToTrip } from "../nav.js"
 import { clearPlanned, plannedDates } from "./plannedDates.js"
@@ -223,8 +224,8 @@ export function NewTrip({ device }: { device: Device }) {
           {buttonError(error, f, taken)}
         </p>
       )}
-      <div className="stack">
-        <button className="button" disabled={busy}>
+      <div className={STACK}>
+        <button className={BUTTON} disabled={busy}>
           {busy ? "Storing…" : "Start planning"}
         </button>
       </div>

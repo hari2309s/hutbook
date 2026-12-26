@@ -1,4 +1,5 @@
 import { APP_NAME } from "@hutbook/core"
+import { BUTTON, BUTTON_SECONDARY } from "../ui/classes.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useReducer, useState } from "react"
 import { appear } from "../motion.js"
@@ -100,10 +101,10 @@ export function TestPage({ device }: { device: Device }) {
         What happened on each try, in plain words. Nothing here leaves this phone unless you copy it.
       </p>
       <div className="button-row">
-        <button className="button" onClick={() => void copy()}>
+        <button className={BUTTON} onClick={() => void copy()}>
           Copy report
         </button>
-        <button className="button secondary" onClick={refresh}>
+        <button className={BUTTON_SECONDARY} onClick={refresh}>
           Update numbers
         </button>
       </div>

@@ -1,4 +1,5 @@
 import { words } from "../errorWords.js"
+import { BUTTON, BUTTON_SECONDARY, STACK, TEXT_BUTTON_LINK, TEXT_BUTTON_WIDE } from "../ui/classes.js"
 import { tripDays, type PlanDoc } from "@hutbook/core"
 import { Headline } from "../Headline.js"
 import { AnimatePresence, motion } from "motion/react"
@@ -109,11 +110,11 @@ function Setup({ device, tripId, plan, setup, onDone, onCancel }: { device: Devi
           {error}
         </p>
       )}
-      <div className="stack">
-        <button className="button">Keep it</button>
+      <div className={STACK}>
+        <button className={BUTTON}>Keep it</button>
       </div>
       {onCancel && (
-        <button type="button" className="text-button wide" onClick={onCancel}>
+        <button type="button" className={TEXT_BUTTON_WIDE} onClick={onCancel}>
           Cancel
         </button>
       )}
@@ -219,12 +220,12 @@ function CheckIn({ device, tripId, plan, setup, onEdit }: { device: Device; trip
             {error}
           </p>
         )}
-        <div className="stack">
-          <button type="button" className="button" onClick={() => void copy()}>
+        <div className={STACK}>
+          <button type="button" className={BUTTON} onClick={() => void copy()}>
             {copied ? "Copied" : "Copy for my satellite messenger"}
           </button>
         </div>
-        <button type="button" className="text-button wide underline" onClick={() => (setHanded(false), setCopied(false))}>
+        <button type="button" className={TEXT_BUTTON_LINK} onClick={() => (setHanded(false), setCopied(false))}>
           Change the message
         </button>
       </motion.section>
@@ -284,13 +285,13 @@ function CheckIn({ device, tripId, plan, setup, onEdit }: { device: Device; trip
         </p>
       )}
 
-      <div className="stack checkin-end">
-        <button type="button" className="button checkin-send" onClick={() => void send()}>
+      <div className={`${STACK} checkin-end`}>
+        <button type="button" className={`${BUTTON} checkin-send`} onClick={() => void send()}>
           I’m OK, send it
         </button>
       </div>
-      <div className="stack checkin-page">
-        <button type="button" className="button secondary" onClick={() => void sendPage()}>
+      <div className={`${STACK} checkin-page`}>
+        <button type="button" className={BUTTON_SECONDARY} onClick={() => void sendPage()}>
           Send {setup.name} a page for if you’re late
         </button>
       </div>
@@ -300,7 +301,7 @@ function CheckIn({ device, tripId, plan, setup, onEdit }: { device: Device; trip
         </p>
       )}
       <p className="checkin-text muted">It shows your check-in time, route, what you carry and your last position, as they are now. It opens in any browser and never updates.</p>
-      <button type="button" className="text-button wide" onClick={onEdit}>
+      <button type="button" className={TEXT_BUTTON_WIDE} onClick={onEdit}>
         Change who or when
       </button>
     </motion.section>

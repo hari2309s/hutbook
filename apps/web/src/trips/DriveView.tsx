@@ -1,4 +1,5 @@
 import { words } from "../errorWords.js"
+import { BUTTON, STACK } from "../ui/classes.js"
 import { companions, dayLegs, isRemoved, tripPeople, placedStops, setDriveLeg, type Leg, type PlanDoc } from "@hutbook/core"
 import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
@@ -70,8 +71,8 @@ function Drive({ device, tripId, day, plan, handle }: { device: Device; tripId: 
               ? `${formatDay(day)} has one place. Add where you’re going as a place on the same day.`
               : `Add where you start and where you’re going as places on ${formatDay(day)}, in that order.`}
           </p>
-          <div className="stack">
-            <a className="button" href={tripHref(tripId, day)}>
+          <div className={STACK}>
+            <a className={BUTTON} href={tripHref(tripId, day)}>
               Open {formatDay(day)}
             </a>
           </div>
@@ -162,7 +163,7 @@ function LegEditor({
         <span className="field-label">A note, if you like</span>
         <input className="input" value={note} placeholder="Lunch while it charges" maxLength={80} onChange={(e) => setNote(e.target.value)} />
       </label>
-      <button className="button">Keep</button>
+      <button className={BUTTON}>Keep</button>
     </motion.form>
   )
 }

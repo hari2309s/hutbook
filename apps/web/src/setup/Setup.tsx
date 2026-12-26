@@ -6,7 +6,7 @@ import { appear } from "../motion.js"
 import { goTo, navigate } from "../nav.js"
 import { accountsOn } from "../platform/account.js"
 import { canLock, LockError, turnOffLock, turnOnLock, useLock } from "../platform/lock.js"
-import { OR_LINE } from "../ui/classes.js"
+import { BUTTON, BUTTON_SECONDARY, OR_LINE, STACK, STACK_TIGHT, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { Switch } from "../ui/Switch.js"
 import { finishSetup, noteRecoverySaved, useSetup } from "../platform/setup.js"
 import { setDisplayName, type Device } from "../sync/device.js"
@@ -70,7 +70,7 @@ export function Welcome({ device }: { device: Device }) {
         </p>
       )}
       <div className={END}>
-        <button className="button" onClick={() => goTo("name")}>
+        <button className={BUTTON} onClick={() => goTo("name")}>
           {added ? "Continue" : "Start"}
         </button>
         {!added && (
@@ -80,7 +80,7 @@ export function Welcome({ device }: { device: Device }) {
               {/* No `accept` filter: iPhones grey out file types they don't know. */}
               <input ref={input} type="file" onChange={(e) => void open(e.target.files?.[0])} />
             </label>
-            <button className="button secondary" onClick={() => goTo("restore")}>
+            <button className={BUTTON_SECONDARY} onClick={() => goTo("restore")}>
               I’m on another phone already
             </button>
           </div>
@@ -90,12 +90,12 @@ export function Welcome({ device }: { device: Device }) {
             <p className={OR_LINE}>
               <span>or keep a copy online</span>
             </p>
-            <div className="stack tight">
-              <button className="button secondary" onClick={() => goTo("account")}>
+            <div className={STACK_TIGHT}>
+              <button className={BUTTON_SECONDARY} onClick={() => goTo("account")}>
                 Sign up with Google or email
               </button>
             </div>
-            <button className="text-button wide underline" onClick={() => goTo("login")}>
+            <button className={TEXT_BUTTON_LINK} onClick={() => goTo("login")}>
               I have an account. Log in
             </button>
           </div>
@@ -201,7 +201,7 @@ export function NameStep({ device }: { device: Device }) {
         </p>
       )}
       <div className={END}>
-        <button className="button">{done ? "Save name" : "Continue"}</button>
+        <button className={BUTTON}>{done ? "Save name" : "Continue"}</button>
       </div>
     </motion.form>
   )
@@ -356,11 +356,11 @@ export function Recovery({ device }: { device: Device }) {
         )}
       </AnimatePresence>
       <div className={END}>
-        <button className="button" disabled={!chosen.ready || busy} onClick={() => void go()}>
+        <button className={BUTTON} disabled={!chosen.ready || busy} onClick={() => void go()}>
           {busy ? "Making the file…" : chosen.cta}
         </button>
         {setup.done && (
-          <button className="button secondary" onClick={() => goTo("trips")}>
+          <button className={BUTTON_SECONDARY} onClick={() => goTo("trips")}>
             Go to your trips
           </button>
         )}
@@ -400,13 +400,13 @@ export function Restore({ device }: { device: Device }) {
   return (
     <motion.section aria-label="Get your trips back" className="setup" {...appear}>
       <p className="setup-text">Choose what you have.</p>
-      <div className="stack">
-        <button type="button" className="button" disabled>
+      <div className={STACK}>
+        <button type="button" className={BUTTON} disabled>
           My other phone
         </button>
       </div>
       <p className="setup-text quiet">Not ready yet in this version. Use a recovery file.</p>
-      <div className="stack">
+      <div className={STACK}>
         <label className="file-pick">
           {busy ? "Opening…" : "My recovery file"}
           <input ref={input} type="file" aria-label="My recovery file" disabled={busy} onChange={(e) => void open(e.target.files?.[0])} />
@@ -435,7 +435,7 @@ export function Restore({ device }: { device: Device }) {
       </div>
       <div className={END}>
         <button
-          className="button secondary"
+          className={BUTTON_SECONDARY}
           onClick={async () => {
             await finishSetup()
             goTo("name")

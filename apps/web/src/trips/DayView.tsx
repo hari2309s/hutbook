@@ -28,6 +28,7 @@ import { Overview } from "../maps/Overview.js"
 import { addHref, costHref, hutHref, navigate, placeHref, stopHref, ticketHref, weatherHref } from "../nav.js"
 import { nameOf } from "./money.js"
 import { Headline } from "../Headline.js"
+import { BUTTON, OUTLINE_BUTTON, OUTLINE_BUTTON_WIDE, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { TripTabletMap } from "../maps/TabletMap.js"
 import { deviceWord } from "../deviceWord.js"
 import { useLyingDown } from "../lyingDown.js"
@@ -314,7 +315,7 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
             </p>
             <motion.button
               type="button"
-              className="button wide mt-4"
+              className={`${BUTTON} wide mt-4`}
               {...press}
               onClick={() => {
                 change(swapStops(day, swap.wet, swap.indoor))
@@ -341,10 +342,10 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
       <AnimatePresence initial={false}>
         {!line && (
           <motion.div key="add-line" {...expand}>
-            <motion.button type="button" className="outline-button wide mt-6" {...press} onClick={openLine}>
+            <motion.button type="button" className={`${OUTLINE_BUTTON_WIDE} mt-6`} {...press} onClick={openLine}>
               Add a line
             </motion.button>
-            <a className="text-button wide underline" href={addHref(tripId, day)}>
+            <a className={TEXT_BUTTON_LINK} href={addHref(tripId, day)}>
               Or write it any way you like
             </a>
           </motion.div>
@@ -367,7 +368,7 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
             {archived.map((item) => (
               <li key={item.id} className="archived-row">
                 <span>{item.text || "(no words)"}</span>
-                <button type="button" className="outline-button" onClick={() => change(setItemArchived(item.id, false))}>
+                <button type="button" className={OUTLINE_BUTTON} onClick={() => change(setItemArchived(item.id, false))}>
                   Bring back
                 </button>
               </li>
@@ -388,7 +389,7 @@ function DayTitle({ title, onSave }: { title: string; onSave: (t: string) => voi
         <h2 className="m-0 text-muted text-17 font-normal leading-page">{title || "No title yet"}</h2>
         <button
           type="button"
-          className="outline-button"
+          className={OUTLINE_BUTTON}
           onClick={() => {
             setDraft(title)
             setEditing(true)
@@ -413,8 +414,8 @@ function DayTitle({ title, onSave }: { title: string; onSave: (t: string) => voi
         <input className="input" autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Ljubljana to Trieste" />
       </label>
       <div className="button-row">
-        <button className="button">Save title</button>
-        <button type="button" className="outline-button" onClick={() => setEditing(false)}>
+        <button className={BUTTON}>Save title</button>
+        <button type="button" className={OUTLINE_BUTTON} onClick={() => setEditing(false)}>
           Cancel
         </button>
       </div>

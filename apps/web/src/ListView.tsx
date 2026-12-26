@@ -1,4 +1,5 @@
 import { words } from "./errorWords.js"
+import { OUTLINE_BUTTON, TEXT_BUTTON } from "./ui/classes.js"
 import type { ListItem } from "@hutbook/core"
 import { AnimatePresence, Reorder, motion, useDragControls } from "motion/react"
 import { useEffect, useRef, useState } from "react"
@@ -63,7 +64,7 @@ export function ListView({ device }: { device: Device }) {
               {list.archived.map((item) => (
                 <motion.li key={item.id} className="row" {...expand}>
                   <span className="row-name">{item.text}</span>
-                  <button className="text-button" onClick={() => void save(list.restore(item.id))} aria-label={`Restore ${item.text}`}>
+                  <button className={TEXT_BUTTON} onClick={() => void save(list.restore(item.id))} aria-label={`Restore ${item.text}`}>
                     Restore
                   </button>
                 </motion.li>
@@ -234,17 +235,17 @@ function Row(props: {
                   <span className="field-label">New name for {item.text}</span>
                   <input className="input" autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} />
                 </label>
-                <button type="submit" className="outline-button">
+                <button type="submit" className={OUTLINE_BUTTON}>
                   Save
                 </button>
-                <button type="button" className="text-button" onClick={() => setEditing(false)}>
+                <button type="button" className={TEXT_BUTTON} onClick={() => setEditing(false)}>
                   Cancel
                 </button>
               </form>
             ) : (
               <div className="flex flex-wrap gap-2 pt-0.5 pr-0 pb-3.5 pl-[38px]">
                 <button
-                  className="outline-button"
+                  className={OUTLINE_BUTTON}
                   aria-label={`Rename ${item.text}`}
                   onClick={() => {
                     setDraft(item.text)
@@ -254,7 +255,7 @@ function Row(props: {
                   Rename
                 </button>
                 <button
-                  className="outline-button"
+                  className={OUTLINE_BUTTON}
                   aria-label={`Move ${item.text} up`}
                   disabled={index === 0}
                   onClick={() => void save(list.move(item.id, index - 1))}
@@ -262,14 +263,14 @@ function Row(props: {
                   Up
                 </button>
                 <button
-                  className="outline-button"
+                  className={OUTLINE_BUTTON}
                   aria-label={`Move ${item.text} down`}
                   disabled={index === count - 1}
                   onClick={() => void save(list.move(item.id, index + 1))}
                 >
                   Down
                 </button>
-                <button className="outline-button" aria-label={`Archive ${item.text}`} onClick={() => (props.onToggleOpen(), void save(list.archive(item.id)))}>
+                <button className={OUTLINE_BUTTON} aria-label={`Archive ${item.text}`} onClick={() => (props.onToggleOpen(), void save(list.archive(item.id)))}>
                   Archive
                 </button>
               </div>

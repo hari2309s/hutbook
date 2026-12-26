@@ -1,4 +1,5 @@
 import { itemFiles, type PlanDoc } from "@hutbook/core"
+import { BUTTON, BUTTON_SECONDARY, TEXT_BUTTON_UNDERLINED } from "../ui/classes.js"
 import type { TripHandle } from "../sync/trips.js"
 import { motion } from "motion/react"
 import { useEffect, useState } from "react"
@@ -138,22 +139,22 @@ export function GettingView({ device, tripId }: { device: Device; tripId: string
       </ul>
       {!notKept && <p className="hint">You can stop at any point. What has arrived is kept, and the rest continues next time.</p>}
       {here && !mapped && points.length > 0 && !saving && net.state === "online" && (
-        <a className="text-button underline self-start mb-2" href={saveMapHref(tripId)}>
+        <a className={`${TEXT_BUTTON_UNDERLINED} self-start mb-2`} href={saveMapHref(tripId)}>
           Save the map for this trip
         </a>
       )}
       <div className="grid gap-3 mt-6">
         {here ? (
-          <a className="button" href={tripHref(tripId)}>
+          <a className={BUTTON} href={tripHref(tripId)}>
             Open the trip now
           </a>
         ) : (
-          <button type="button" className="button" disabled>
+          <button type="button" className={BUTTON} disabled>
             Open the trip now
           </button>
         )}
         {connected && (
-          <button type="button" className="button secondary" disabled={stopping} onClick={() => void stop()}>
+          <button type="button" className={BUTTON_SECONDARY} disabled={stopping} onClick={() => void stop()}>
             Stop for now
           </button>
         )}

@@ -1,4 +1,5 @@
 import { words } from "../errorWords.js"
+import { BUTTON, OUTLINE_BUTTON, STACK, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { addCompanion, addPackItem, tripPeople, companions, packItems, setPackArchived, setPacked, type PackItem, type PlanChange, type PlanDoc } from "@hutbook/core"
 import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
@@ -88,7 +89,7 @@ function Packing({ device, plan, handle }: { device: Device; plan: PlanDoc; hand
                 </span>
               </button>
               {tidying && (
-                <button type="button" className="outline-button" onClick={() => run(setPackArchived(i.id, true))}>
+                <button type="button" className={OUTLINE_BUTTON} onClick={() => run(setPackArchived(i.id, true))}>
                   Take off
                 </button>
               )}
@@ -116,8 +117,8 @@ function Packing({ device, plan, handle }: { device: Device; plan: PlanDoc; hand
         {adding ? (
           <AddThing key="form" plan={plan} me={me} people={people} onDone={() => setAdding(false)} run={run} />
         ) : (
-          <motion.div key="button" className="stack" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={quick}>
-            <button type="button" className="button" onClick={() => setAdding(true)}>
+          <motion.div key="button" className={STACK} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={quick}>
+            <button type="button" className={BUTTON} onClick={() => setAdding(true)}>
               Add something to pack
             </button>
           </motion.div>
@@ -129,7 +130,7 @@ function Packing({ device, plan, handle }: { device: Device; plan: PlanDoc; hand
       </p>
 
       {items.length > 0 && (
-        <button type="button" className="text-button wide underline" onClick={() => setTidying((t) => !t)}>
+        <button type="button" className={TEXT_BUTTON_LINK} onClick={() => setTidying((t) => !t)}>
           {tidying ? "Done taking things off" : "Take things off the list"}
         </button>
       )}
@@ -140,7 +141,7 @@ function Packing({ device, plan, handle }: { device: Device; plan: PlanDoc; hand
             {archived.map((i) => (
               <li key={i.id} className="archived-row">
                 <span>{i.text || "(no words)"}</span>
-                <button type="button" className="outline-button" onClick={() => run(setPackArchived(i.id, false))}>
+                <button type="button" className={OUTLINE_BUTTON} onClick={() => run(setPackArchived(i.id, false))}>
                   Bring back
                 </button>
               </li>
@@ -225,10 +226,10 @@ function AddThing({ plan, me, people, onDone, run }: { plan: PlanDoc; me: string
           {error}
         </p>
       )}
-      <div className="stack">
-        <button className="button">Add to the list</button>
+      <div className={STACK}>
+        <button className={BUTTON}>Add to the list</button>
       </div>
-      <button type="button" className="text-button wide underline" onClick={onDone}>
+      <button type="button" className={TEXT_BUTTON_LINK} onClick={onDone}>
         Done adding
       </button>
     </motion.form>

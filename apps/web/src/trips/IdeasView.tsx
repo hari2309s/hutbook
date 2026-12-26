@@ -1,4 +1,5 @@
 import { words } from "../errorWords.js"
+import { BUTTON, STACK } from "../ui/classes.js"
 import { addPlanItem, itemsOn, tripPeople, moveToSlot, setVote, tripDays, type PlanChange, type PlanDoc, type PlanItem } from "@hutbook/core"
 import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
@@ -111,13 +112,13 @@ function Ideas({ device, tripId, plan, handle }: { device: Device; tripId: strin
         )}
       </AnimatePresence>
 
-      <div className="stack">
+      <div className={STACK}>
         {everyone.length > 0 && days.length > 0 ? (
-          <button type="button" className="button" aria-expanded={picking} onClick={() => setPicking((p) => !p)}>
+          <button type="button" className={BUTTON} aria-expanded={picking} onClick={() => setPicking((p) => !p)}>
             {cta}
           </button>
         ) : (
-          <a className="button" href={tripHref(tripId)}>
+          <a className={BUTTON} href={tripHref(tripId)}>
             {everyone.length > 0 ? "Pick the trip’s dates first" : cta}
           </a>
         )}

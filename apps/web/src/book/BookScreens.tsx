@@ -1,4 +1,5 @@
 import type { PhotoBook, PlanDoc } from "@hutbook/core"
+import { BUTTON, BUTTON_SECONDARY } from "../ui/classes.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { deviceWord } from "../deviceWord.js"
@@ -119,19 +120,19 @@ export function BookPreview({ device, tripId }: { device: Device; tripId: string
 
   const buttons = wide ? (
     <div className="grid gap-2.5">
-      <motion.button type="button" className="button m-0" disabled={!book} onClick={() => navigate(storySaveHref(tripId))} {...press}>
+      <motion.button type="button" className={`${BUTTON} m-0`} disabled={!book} onClick={() => navigate(storySaveHref(tripId))} {...press}>
         Save the book
       </motion.button>
-      <motion.button type="button" className="button secondary m-0" disabled={!book} onClick={print} {...press}>
+      <motion.button type="button" className={`${BUTTON_SECONDARY} m-0`} disabled={!book} onClick={print} {...press}>
         Print
       </motion.button>
     </div>
   ) : (
     <div className="grid grid-cols-[120px_minmax(0,1fr)] gap-2.5">
-      <motion.button type="button" className="button secondary m-0" disabled={!book} onClick={print} {...press}>
+      <motion.button type="button" className={`${BUTTON_SECONDARY} m-0`} disabled={!book} onClick={print} {...press}>
         Print
       </motion.button>
-      <motion.button type="button" className="button m-0" disabled={!book} onClick={() => navigate(storySaveHref(tripId))} {...press}>
+      <motion.button type="button" className={`${BUTTON} m-0`} disabled={!book} onClick={() => navigate(storySaveHref(tripId))} {...press}>
         Save the book
       </motion.button>
     </div>
@@ -322,7 +323,7 @@ export function SaveBook({ device, tripId }: { device: Device; tripId: string })
             </motion.div>
           )}
         </AnimatePresence>
-        <motion.button type="button" className="button m-0" disabled={!ready} onClick={download} {...press}>
+        <motion.button type="button" className={`${BUTTON} m-0`} disabled={!ready} onClick={download} {...press}>
           {downloading ? "Download again" : "Download the book"}
         </motion.button>
         {err && (
@@ -334,11 +335,11 @@ export function SaveBook({ device, tripId }: { device: Device; tripId: string })
 
       <div className="mt-7 grid gap-2 tablet:mt-0">
         <h2 className="m-0 text-15 font-normal text-muted">Other ways</h2>
-        <motion.button type="button" className="button secondary m-0" disabled={!canShare} onClick={() => void share()} {...press}>
+        <motion.button type="button" className={`${BUTTON_SECONDARY} m-0`} disabled={!canShare} onClick={() => void share()} {...press}>
           Share it
         </motion.button>
         <p className="m-0 text-15 leading-[1.35] text-muted">{!ready || canShare ? `Opens your ${deviceWord()}’s own share sheet.` : "This browser can’t pass files on. Download it instead."}</p>
-        <motion.button type="button" className="button secondary m-0 mt-3" disabled={!book} onClick={print} {...press}>
+        <motion.button type="button" className={`${BUTTON_SECONDARY} m-0 mt-3`} disabled={!book} onClick={print} {...press}>
           Print it
         </motion.button>
         <p className="m-0 text-15 leading-[1.35] text-muted">{book ? `A4 or US Letter, ${pagesWord(book.pages)}.` : "A4 or US Letter."}</p>

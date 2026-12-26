@@ -1,4 +1,5 @@
 import { words } from "../errorWords.js"
+import { BUTTON, STACK, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { bookedStays, itemsOn, totalSpent, tripCurrency, tripDays, undoStep, type PlanDoc } from "@hutbook/core"
 import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
@@ -166,7 +167,7 @@ function History({ device, tripId, plan, handle }: { device: Device; tripId: str
         </div>
       ))}
       {!more && rows.length > SHOWN && (
-        <button type="button" className="text-button wide underline" onClick={() => setMore(true)}>
+        <button type="button" className={TEXT_BUTTON_LINK} onClick={() => setMore(true)}>
           Show older changes
         </button>
       )}
@@ -230,7 +231,7 @@ function AsItWas({ device, tripId, plan, handle, when }: { device: Device; tripI
     return (
       <section aria-label="The trip as it was">
         <p className="empty">The trip didn’t exist yet then.</p>
-        <a className="text-button wide underline" href={historyHref(tripId)}>
+        <a className={TEXT_BUTTON_LINK} href={historyHref(tripId)}>
           Back to what changed
         </a>
       </section>
@@ -283,12 +284,12 @@ function AsItWas({ device, tripId, plan, handle, when }: { device: Device; tripI
       )}
       {spent > 0 && <p className="lead spaced-top">{money(spent, tripCurrency(old))} spent by then.</p>}
       <p className="hint">{Object.keys(old.members).length > 0 ? `People then: ${Object.keys(old.members).map((p) => nameOf(old, p, me)).join(", ")}.` : ""}</p>
-      <div className="stack">
-        <a className="button" href={tripHref(tripId)}>
+      <div className={STACK}>
+        <a className={BUTTON} href={tripHref(tripId)}>
           See the trip as it is now
         </a>
       </div>
-      <a className="text-button wide underline" href={historyHref(tripId)}>
+      <a className={TEXT_BUTTON_LINK} href={historyHref(tripId)}>
         Back to what changed
       </a>
     </motion.section>

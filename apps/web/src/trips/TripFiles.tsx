@@ -1,4 +1,5 @@
 import { words } from "../errorWords.js"
+import { OUTLINE_BUTTON_WIDE, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { TripFileError } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useRef, useState } from "react"
@@ -73,11 +74,11 @@ export function ShareTrip({ device, tripId, plan }: { device: Device; tripId: st
   }
   return (
     <div className="mt-6">
-      <button type="button" className="outline-button wide" onClick={() => void send()}>
+      <button type="button" className={OUTLINE_BUTTON_WIDE} onClick={() => void send()}>
         Save or share this trip
       </button>
       <p className="hint">A trip file is a backup, and a way to give the trip to another phone with no connection.</p>
-      <button type="button" className="text-button wide underline" onClick={() => void page()}>
+      <button type="button" className={TEXT_BUTTON_LINK} onClick={() => void page()}>
         Save as a page to read or print
       </button>
       <Messages message={message} error={error} />
@@ -138,7 +139,7 @@ export function SaveAllTrips({ device }: { device: Device }) {
   }
   return (
     <>
-      <button type="button" className="text-button wide underline" onClick={() => void save()}>
+      <button type="button" className={TEXT_BUTTON_LINK} onClick={() => void save()}>
         Save all trips as a readable page
       </button>
       <Messages message={message} error={error} />

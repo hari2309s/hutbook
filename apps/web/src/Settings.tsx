@@ -1,4 +1,5 @@
 import { words } from "./errorWords.js"
+import { BUTTON, BUTTON_SECONDARY, OUTLINE_BUTTON } from "./ui/classes.js"
 import { APP_NAME, TAGLINE } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useId, useState } from "react"
@@ -306,10 +307,10 @@ function DeleteEverything({ device }: { device: Device }) {
             </p>
           )}
           <div className="button-pair spaced">
-            <button type="button" className="button danger" onClick={() => void go()}>
+            <button type="button" className={`${BUTTON} danger`} onClick={() => void go()}>
               Delete everything
             </button>
-            <button type="button" className="button secondary" onClick={() => setAsking(false)}>
+            <button type="button" className={BUTTON_SECONDARY} onClick={() => setAsking(false)}>
               Keep it
             </button>
           </div>
@@ -401,7 +402,7 @@ export function NameField({ device }: { device: Device }) {
             }}
           />
         </label>
-        <button type="submit" className="outline-button">
+        <button type="submit" className={OUTLINE_BUTTON}>
           Save name
         </button>
       </form>

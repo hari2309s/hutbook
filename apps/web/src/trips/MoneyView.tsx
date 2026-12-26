@@ -1,4 +1,5 @@
 import { words } from "../errorWords.js"
+import { BUTTON, BUTTON_SECONDARY, STACK, STACK_TIGHT, TEXT_BUTTON_LINK, TEXT_BUTTON_UNDERLINED } from "../ui/classes.js"
 import {
   addCost,
   canChangeCurrency,
@@ -121,8 +122,8 @@ function Money({ device, tripId, plan, handle }: { device: Device; tripId: strin
             {error}
           </p>
         )}
-        <div className="stack">
-          <a className="button" href={costHref(tripId)}>
+        <div className={STACK}>
+          <a className={BUTTON} href={costHref(tripId)}>
             Add a cost
           </a>
         </div>
@@ -181,7 +182,7 @@ function Money({ device, tripId, plan, handle }: { device: Device; tripId: strin
                 {nameOf(plan, c.paidBy, me)} paid {nameIn(plan, c.split[0]!, me)} {moneyIn(Math.abs(c.cents), c.currency)}, {addedWhen(c.addedAt)}.
                 {!counted.has(c.id) && " Not counted: already taken back on another phone."}
                 {counted.has(c.id) && !c.reverses && !reversalOf(plan, c.id) && (
-                  <button type="button" className="text-button underline" onClick={() => run(reverseCost(c.id, { id: crypto.randomUUID(), by: me, at: new Date().toISOString() }), "Not taken back")}>
+                  <button type="button" className={TEXT_BUTTON_UNDERLINED} onClick={() => run(reverseCost(c.id, { id: crypto.randomUUID(), by: me, at: new Date().toISOString() }), "Not taken back")}>
                     Take back
                   </button>
                 )}
@@ -216,8 +217,8 @@ function Money({ device, tripId, plan, handle }: { device: Device; tripId: strin
 
       <p className="hint pt-3 border-t border-line-soft text-14">Entries are never overwritten. A correction is added as a new line, so everyone can see what changed.</p>
 
-      <div className="stack">
-        <a className="button" href={costHref(tripId)}>
+      <div className={STACK}>
+        <a className={BUTTON} href={costHref(tripId)}>
           Add a cost
         </a>
       </div>
@@ -331,7 +332,7 @@ function PaidUp({ plan, me, debts, onMark }: { plan: PlanDoc; me: PersonId; debt
   }
   if (!asking) {
     return (
-      <button type="button" className="text-button wide underline" onClick={() => setAsking(true)}>
+      <button type="button" className={TEXT_BUTTON_LINK} onClick={() => setAsking(true)}>
         Mark {who} as paid up
       </button>
     )
@@ -341,11 +342,11 @@ function PaidUp({ plan, me, debts, onMark }: { plan: PlanDoc; me: PersonId; debt
       <p>
         {first.from === me ? "You paid" : `${nameOf(plan, first.from, me)} paid`} {what}?
       </p>
-      <div className="stack tight">
-        <button type="button" className="button" onClick={mark}>
+      <div className={STACK_TIGHT}>
+        <button type="button" className={BUTTON} onClick={mark}>
           Yes, mark as paid
         </button>
-        <button type="button" className="text-button wide underline" onClick={() => setAsking(false)}>
+        <button type="button" className={TEXT_BUTTON_LINK} onClick={() => setAsking(false)}>
           Not yet
         </button>
       </div>
@@ -403,7 +404,7 @@ export function CostView({ device, tripId, costId }: { device: Device; tripId: s
     return (
       <section aria-label="Correct a cost">
         <p className="empty">This cost has already been corrected, or isn’t in the trip.</p>
-        <a className="text-button wide underline" href={moneyHref(tripId)}>
+        <a className={TEXT_BUTTON_LINK} href={moneyHref(tripId)}>
           Back to money
         </a>
       </section>
@@ -567,16 +568,16 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
         )}
       </AnimatePresence>
 
-      <div className="stack">
-        <button className="button" disabled={busy}>
+      <div className={STACK}>
+        <button className={BUTTON} disabled={busy}>
           {busy ? "Adding…" : old ? "Save the correction" : "Add the cost"}
         </button>
         {old && (
-          <button type="button" className="button secondary" disabled={busy} onClick={takeOut}>
+          <button type="button" className={BUTTON_SECONDARY} disabled={busy} onClick={takeOut}>
             Take this cost out
           </button>
         )}
-        <a className="button secondary" href={moneyHref(tripId)}>
+        <a className={BUTTON_SECONDARY} href={moneyHref(tripId)}>
           Cancel
         </a>
       </div>

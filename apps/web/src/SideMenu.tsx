@@ -1,5 +1,6 @@
 // The name only: the rest of core brings Automerge, which waits for its WASM.
 import { APP_NAME } from "@hutbook/core/brand"
+import { BUTTON } from "./ui/classes.js"
 import { useState } from "react"
 import { addHere, addLabel, places, tabFor } from "./BottomNav.js"
 import { DownloadLine } from "./DownloadNotice.js"
@@ -42,7 +43,7 @@ export function SideMenu({ current }: { current: Screen }) {
             </a>
           )
         })}
-        <button type="button" className="button side-add" aria-label={sideAddLabel(current)} onClick={() => addHere(current)}>
+        <button type="button" className={`${BUTTON} side-add`} aria-label={sideAddLabel(current)} onClick={() => addHere(current)}>
           Add
         </button>
       </nav>

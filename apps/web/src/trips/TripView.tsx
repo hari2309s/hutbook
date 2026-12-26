@@ -32,6 +32,7 @@ import { tripPoints, tripStops } from "./points.js"
 import { useEmergencyLookup } from "../safety/numbers.js"
 import { buttonError, checkFields, DateFields, KindChoices, NameField, tripName, useTakenDays, WhereField, type TripFields } from "./NewTrip.js"
 import { Headline } from "../Headline.js"
+import { BUTTON, BUTTON_SECONDARY, OUTLINE_BUTTON, STACK, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { deviceWord } from "../deviceWord.js"
 
 // Design 12 (D31): the map, the trip's name, a strip of days and the picked
@@ -236,13 +237,13 @@ function DayPanel({ tripId, plan, me, day }: { tripId: string; plan: PlanDoc; me
         )}
       </motion.div>
       <nav className="day-buttons grid grid-cols-3 gap-[13px] mt-3 pt-6 border-t border-line-soft" aria-label="This day and trip">
-        <a className="button secondary" href={tripHref(tripId, day ?? "none")}>
+        <a className={BUTTON_SECONDARY} href={tripHref(tripId, day ?? "none")}>
           Day
         </a>
-        <a className="button secondary" href={moneyHref(tripId)}>
+        <a className={BUTTON_SECONDARY} href={moneyHref(tripId)}>
           Money
         </a>
-        <a className="button secondary" href={peopleHref(tripId)}>
+        <a className={BUTTON_SECONDARY} href={peopleHref(tripId)}>
           People
         </a>
       </nav>
@@ -314,7 +315,7 @@ function TripDetails({ device, tripId, handle, plan }: { device: Device; tripId:
 
   return (
     <details className="trip-details mt-6" open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
-      <summary className="outline-button list-none w-full flex items-center justify-center select-none [&::-webkit-details-marker]:hidden">Change trip details</summary>
+      <summary className={`${OUTLINE_BUTTON} list-none w-full flex items-center justify-center select-none [&::-webkit-details-marker]:hidden`}>Change trip details</summary>
       {open && (
         <motion.form className="mt-4" onSubmit={save} noValidate {...expand} style={{ overflow: "hidden" }}>
           <NameField f={f} set={set} />
@@ -326,12 +327,12 @@ function TripDetails({ device, tripId, handle, plan }: { device: Device; tripId:
               {buttonError(error, f, taken)}
             </p>
           )}
-          <div className="stack">
-            <button className="button">Save changes</button>
+          <div className={STACK}>
+            <button className={BUTTON}>Save changes</button>
           </div>
           <button
             type="button"
-            className="text-button wide underline"
+            className={TEXT_BUTTON_LINK}
             onClick={async () => {
               setError("")
               if (await keep(archiveTrip(device, tripId, true), setError, `${couldntStore()} The trip is still in your list.`)) goTo("trips")

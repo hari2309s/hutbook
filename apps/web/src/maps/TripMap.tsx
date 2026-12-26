@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react"
+import { BUTTON, BUTTON_SECONDARY } from "../ui/classes.js"
 import { hrefFor, saveMapHref } from "../nav.js"
 import { useNetwork } from "../platform/network.js"
 import type { Device } from "../sync/device.js"
@@ -95,7 +96,7 @@ export function TripMap({
               <p className="row-name">What still works</p>
               <p>Your plan, stops and notes. Roads, paths, rivers and heights are missing, so don’t find your way by that part alone.</p>
             </div>
-            <a className="button secondary" href={saveMapHref(tripId)}>
+            <a className={BUTTON_SECONDARY} href={saveMapHref(tripId)}>
               Save this part when I’m online
             </a>
           </div>
@@ -128,10 +129,10 @@ export function TripMap({
             <p>Your plan, stops and notes live on this {deviceWord()}, so they always show first. Only the background is still coming.</p>
           </div>
           {!running && <p className={TEXT}>The rest need internet. Once the whole area is saved, the map opens straight away, with or without signal.</p>}
-          <a className="button" href={saveMapHref(tripId)}>
+          <a className={BUTTON} href={saveMapHref(tripId)}>
             {running ? "See the download" : "Save this area"}
           </a>
-          <button type="button" className="button secondary" onClick={() => setPlain(true)}>
+          <button type="button" className={BUTTON_SECONDARY} onClick={() => setPlain(true)}>
             Carry on without the background
           </button>
         </div>
@@ -180,7 +181,7 @@ export function TripMap({
               ? "It can’t be used offline until every part is checked."
             : "Roads, paths, water and places around this trip, from OpenStreetMap. Needs internet once."}
         </p>
-        <a className="button" href={saveMapHref(tripId)}>
+        <a className={BUTTON} href={saveMapHref(tripId)}>
           {saving ? "See the download" : started ? "Carry on with the map" : "Save the map for this trip"}
         </a>
       </div>

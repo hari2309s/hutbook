@@ -30,6 +30,7 @@ import { changePlan, createTrip, useDoc, usePlan } from "../sync/trips.js"
 import { formatDay, formatDayNumber, formatMidDay, formatWeekday } from "./format.js"
 import { listWords } from "./money.js"
 import { Headline } from "../Headline.js"
+import { BUTTON, BUTTON_SECONDARY } from "../ui/classes.js"
 import { useLyingDown } from "../lyingDown.js"
 import { Overview } from "../maps/Overview.js"
 import { tripPoints, tripStops } from "./points.js"
@@ -109,7 +110,7 @@ function Story({ device, tripId, plan, book, handle }: { device: Device; tripId:
     <div className="grid grid-cols-2 gap-2.5">
       <motion.button
         type="button"
-        className={`button secondary m-0 ${full ? "border-dashed" : ""}`}
+        className={`${BUTTON_SECONDARY} m-0`}
         disabled={full || photos.status !== undefined}
         aria-describedby="story-room"
         onClick={() => photos.pick()}
@@ -117,7 +118,7 @@ function Story({ device, tripId, plan, book, handle }: { device: Device; tripId:
       >
         Add photos
       </motion.button>
-      <motion.a className="button m-0 no-underline" href={storyBookHref(tripId)} {...press}>
+      <motion.a className={`${BUTTON} m-0`} href={storyBookHref(tripId)} {...press}>
         Read the book
       </motion.a>
     </div>
@@ -317,7 +318,7 @@ function LineEditor({ day, plan, me, onSave }: { day: string; plan: PlanDoc; me:
           <span className="block text-15 text-muted">People on this trip still see it here.</span>
         </span>
       </label>
-      <button className="button">{text.trim() ? "Keep this line" : mine ? "Take my line away" : "Keep this line"}</button>
+      <button className={BUTTON}>{text.trim() ? "Keep this line" : mine ? "Take my line away" : "Keep this line"}</button>
     </motion.form>
   )
 }

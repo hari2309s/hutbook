@@ -1,4 +1,5 @@
 import { APP_NAME } from "@hutbook/core"
+import { BUTTON, BUTTON_SECONDARY, OUTLINE_BUTTON, STACK, TEXT_BUTTON_LINK, TEXT_BUTTON_WIDE } from "./ui/classes.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useRef, useState } from "react"
 import { appear, expand, quick, settle } from "./motion.js"
@@ -143,8 +144,8 @@ export function PairPanel() {
             {shown}
           </p>
         )}
-        <div className="stack">
-          <button className="button secondary" onClick={stopHere}>
+        <div className={STACK}>
+          <button className={BUTTON_SECONDARY} onClick={stopHere}>
             Stop here
           </button>
         </div>
@@ -158,8 +159,8 @@ export function PairPanel() {
         {idle && stretch && (
           <motion.div key="stretch" {...appear}>
             <p className="lead">Stretch mode is on, so syncing waits until you turn it off.</p>
-            <div className="stack">
-              <button className="button" onClick={() => setStretch(false)}>
+            <div className={STACK}>
+              <button className={BUTTON} onClick={() => setStretch(false)}>
                 Turn off stretch mode
               </button>
             </div>
@@ -168,16 +169,16 @@ export function PairPanel() {
         {idle && !stretch && (
           <motion.div key="idle" {...appear}>
             <Steps steps={["Both join the same hotspot or Wi-Fi", "One phone taps Start and shows a code. The other taps Join and scans it"]} />
-            <div className="stack">
-              <button className="button" onClick={start}>
+            <div className={STACK}>
+              <button className={BUTTON} onClick={start}>
                 Start
               </button>
             </div>
             <div className="button-pair">
-              <button className="button secondary" onClick={() => (setError(undefined), setPhase({ kind: "joining", scanning: true }))}>
+              <button className={BUTTON_SECONDARY} onClick={() => (setError(undefined), setPhase({ kind: "joining", scanning: true }))}>
                 Join
               </button>
-              <button className="button secondary" onClick={() => setPhase({ kind: "help" })}>
+              <button className={BUTTON_SECONDARY} onClick={() => setPhase({ kind: "help" })}>
                 It doesn’t work
               </button>
             </div>
@@ -193,11 +194,11 @@ export function PairPanel() {
               steps={["Both on the same hotspot or Wi-Fi", `${APP_NAME} is open on both screens`, `If your ${deviceWord()} asks to find nearby devices, choose Allow`, "Stand close, within a few metres"]}
             />
             <p className="hint">Some public Wi-Fi blocks phones from seeing each other. A phone’s own hotspot usually works.</p>
-            <div className="stack">
-              <button className="button" onClick={() => (setError(undefined), setPhase({ kind: "idle" }))}>
+            <div className={STACK}>
+              <button className={BUTTON} onClick={() => (setError(undefined), setPhase({ kind: "idle" }))}>
                 Try again
               </button>
-              <a className="button secondary" href={hrefFor("file")}>
+              <a className={BUTTON_SECONDARY} href={hrefFor("file")}>
                 Send a trip file instead
               </a>
             </div>
@@ -220,7 +221,7 @@ export function PairPanel() {
             {phase.scanning ? (
               <Scanner onCode={acceptReply} onCancel={() => setPhase({ ...phase, scanning: false })} />
             ) : (
-              <button className="button mt-3" onClick={() => setPhase({ ...phase, scanning: true })}>
+              <button className={`${BUTTON} mt-3`} onClick={() => setPhase({ ...phase, scanning: true })}>
                 Scan their code
               </button>
             )}
@@ -234,7 +235,7 @@ export function PairPanel() {
             {phase.scanning ? (
               <Scanner onCode={join} onCancel={() => setPhase({ kind: "joining", scanning: false })} />
             ) : (
-              <button className="button mt-3" onClick={() => setPhase({ kind: "joining", scanning: true })}>
+              <button className={`${BUTTON} mt-3`} onClick={() => setPhase({ kind: "joining", scanning: true })}>
                 Scan their code
               </button>
             )}
@@ -266,12 +267,12 @@ export function PairPanel() {
       </AnimatePresence>
 
       {!idle && phase.kind !== "working" && phase.kind !== "help" && (
-        <button className="text-button wide" onClick={() => setPhase({ kind: "idle" })}>
+        <button className={TEXT_BUTTON_WIDE} onClick={() => setPhase({ kind: "idle" })}>
           Start over
         </button>
       )}
       {phase.kind !== "help" && (
-        <a className="text-button wide underline" href={hrefFor("file")}>
+        <a className={TEXT_BUTTON_LINK} href={hrefFor("file")}>
           Send a trip file instead
         </a>
       )}
@@ -413,7 +414,7 @@ function CopyFallback({ label, code }: { label: string; code: string }) {
       </label>
       <div className="mt-2 flex items-center gap-3 text-15">
         <button
-          className="outline-button"
+          className={OUTLINE_BUTTON}
           onClick={() =>
             void navigator.clipboard.writeText(code).then(
               () => setCopied("Copied"),
@@ -439,7 +440,7 @@ function PasteFallback(props: { label: string; button: string; onCode: (code: st
         <span className="field-label">{props.label}</span>
         <textarea className="textarea" rows={3} value={text} onChange={(e) => setText(e.target.value)} />
       </label>
-      <button className="outline-button mt-2" onClick={() => props.onCode(text)}>
+      <button className={`${OUTLINE_BUTTON} mt-2`} onClick={() => props.onCode(text)}>
         {props.button}
       </button>
     </Fallback>

@@ -22,7 +22,7 @@ import { SaveFacts } from "./SaveFacts.js"
 import { Squares } from "./Squares.js"
 import { AreaTooBig, MAX_TILES, planArea, setRemoveAfter, type AreaPlan } from "./tripArea.js"
 import { deviceWord } from "../deviceWord.js"
-import { DOWNLOAD_ABOUT, DOWNLOAD_HEADING, DOWNLOAD_NAME, DOWNLOAD_TEXT } from "../ui/classes.js"
+import { BUTTON, BUTTON_SECONDARY, DOWNLOAD_ABOUT, DOWNLOAD_HEADING, DOWNLOAD_NAME, DOWNLOAD_TEXT } from "../ui/classes.js"
 import { words } from "../errorWords.js"
 
 // Designs 47 to 52: saving a trip's map. Choose how much (47), a word about
@@ -157,7 +157,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
           </div>
         )}
         <div className="mt-7 grid gap-2">
-          <a className="button" href={tripHref(tripId)}>
+          <a className={BUTTON} href={tripHref(tripId)}>
             Back to the trip
           </a>
         </div>
@@ -180,10 +180,10 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
         <p className={`${DOWNLOAD_TEXT} text-red`}>Don’t set off yet. The map has {n === 1 ? "a hole" : "holes"} where {n === 1 ? "that part is" : "those parts are"}.</p>
         {errorLine}
         <div className="mt-7 grid gap-2">
-          <button type="button" className="button" onClick={() => void run(() => mapJobs(device).fixDamaged(id))}>
+          <button type="button" className={BUTTON} onClick={() => void run(() => mapJobs(device).fixDamaged(id))}>
             Fetch {n === 1 ? "that one" : `those ${n}`} again
           </button>
-          <a className="button secondary" href={tripHref(tripId)}>
+          <a className={BUTTON_SECONDARY} href={tripHref(tripId)}>
             Finish later
           </a>
         </div>
@@ -225,7 +225,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
         {errorLine}
         {job && (lineAction(job) === "carryOn" || job.state === "failed") && (
           <div className="mt-7 grid gap-2">
-            <button type="button" className="button" onClick={() => void run(() => mapJobs(device).carryOn(id).then(() => undefined))}>
+            <button type="button" className={BUTTON} onClick={() => void run(() => mapJobs(device).carryOn(id).then(() => undefined))}>
               {job.state === "failed" ? "Try again now" : "Carry on"}
             </button>
           </div>
@@ -282,15 +282,15 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
         {errorLine}
         <div className="mt-7 grid gap-2">
           {canPause ? (
-            <button type="button" className="button" onClick={() => void mapJobs(device).pause(id)}>
+            <button type="button" className={BUTTON} onClick={() => void mapJobs(device).pause(id)}>
               Pause
             </button>
           ) : (
-            <button type="button" className="button" onClick={() => void run(() => mapJobs(device).carryOn(id).then(() => undefined))}>
+            <button type="button" className={BUTTON} onClick={() => void run(() => mapJobs(device).carryOn(id).then(() => undefined))}>
               {failed ? "Try again now" : "Carry on"}
             </button>
           )}
-          <a className="button secondary" href={tripHref(tripId)}>
+          <a className={BUTTON_SECONDARY} href={tripHref(tripId)}>
             Finish later
           </a>
         </div>
@@ -337,10 +337,10 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
         </ol>
         {errorLine}
         <div className="mt-7 grid gap-2">
-          <button type="button" className="button" onClick={() => void start()}>
+          <button type="button" className={BUTTON} onClick={() => void start()}>
             Yes, download now
           </button>
-          <button type="button" className="button secondary" onClick={() => setAsking(false)}>
+          <button type="button" className={BUTTON_SECONDARY} onClick={() => setAsking(false)}>
             Not now
           </button>
         </div>
@@ -398,7 +398,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
       <SaveFacts remaining={picked?.estimate ?? 0} from="OpenStreetMap" />
       {errorLine}
       <div className="mt-7 grid gap-2">
-        <button type="button" className="button" disabled={!picked || tooBig} onClick={() => (picked && picked.estimate > BIG ? setAsking(true) : void start())}>
+        <button type="button" className={BUTTON} disabled={!picked || tooBig} onClick={() => (picked && picked.estimate > BIG ? setAsking(true) : void start())}>
           {!picked ? "Tick a place to save its map" : tooBig ? "Too big for one map" : `Download about ${MB(picked.estimate)}`}
         </button>
       </div>

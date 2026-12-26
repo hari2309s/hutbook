@@ -12,6 +12,7 @@ import { formatDay, formatDayNumber, formatMidDay, formatWeekday } from "../trip
 import { clearPicked, pickedFor, type PickedPhoto } from "./picked.js"
 import { clearPickProblems, lastPickProblems, numberWord, useHikeDays } from "./photoParts.js"
 import { useLyingDown } from "../lyingDown.js"
+import { BUTTON } from "../ui/classes.js"
 
 // Design 81 (D51): the photos just picked, by the day each was taken, before
 // anything is kept. A photo taken outside the trip, or that doesn't say when,
@@ -44,7 +45,7 @@ function Picked({ device, tripId, plan, book }: { device: Device; tripId: string
       <motion.section aria-label="New photos" {...appear}>
         <Headline text="No new|photos" />
         <p className="m-0 text-17 leading-[1.4]">The photos picked before aren’t here any more. Pick them again from the trip’s book.</p>
-        <a className="button wide mt-6" href={storyHref(tripId)}>
+        <a className={`${BUTTON} wide mt-6`} href={storyHref(tripId)}>
           Back to the book
         </a>
       </motion.section>
@@ -90,7 +91,7 @@ function Picked({ device, tripId, plan, book }: { device: Device; tripId: string
           {error}
         </p>
       )}
-      <motion.button type="button" className="button m-0" disabled={keeping} onClick={() => void keep()} {...press}>
+      <motion.button type="button" className={`${BUTTON} m-0`} disabled={keeping} onClick={() => void keep()} {...press}>
         {keeping ? "Keeping them…" : n === 1 ? "Keep it" : "Keep them"}
       </motion.button>
     </>

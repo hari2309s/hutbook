@@ -354,7 +354,12 @@
 
 /* ---------------------------------------------------------------- buttons */
 
-.button {
+/* Buttons are utilities from src/ui/classes.ts (BUTTON and the rest), with
+   their old class names kept as markers. These rules are only for the
+   emergency screen and the emergency card, which keep their look exactly
+   (src/safety, rule 4). :where() keeps each rule's weight as it was. */
+
+:where(.emergency, .card) .button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -371,8 +376,7 @@
   cursor: pointer;
 }
 
-/* The quieter button under the main one: outlined, a little shorter. */
-.button.secondary {
+:where(.emergency, .card) .button.secondary {
   min-height: 48px;
   border: 1px solid var(--line);
   background: var(--page);
@@ -380,19 +384,18 @@
   font-size: 16px;
 }
 
-.button:disabled {
+:where(.emergency, .card) .button:disabled {
   opacity: 0.5;
   cursor: default;
 }
 
-.stack {
+:where(.emergency, .card) .stack {
   display: grid;
   gap: 12px;
   margin-top: 24px;
 }
 
-/* Small outlined button, as in design/29-History. */
-.outline-button {
+:where(.emergency, .card) .outline-button {
   min-height: var(--touch);
   min-width: 76px;
   padding: var(--nudge) 14px 0;
@@ -405,13 +408,13 @@
   cursor: pointer;
 }
 
-.outline-button:disabled {
+:where(.emergency, .card) .outline-button:disabled {
   border-color: var(--line);
   color: var(--muted);
   cursor: default;
 }
 
-.text-button {
+:where(.emergency, .card) .text-button {
   min-height: var(--touch);
   padding: var(--nudge) 4px 0;
   background: none;
@@ -422,8 +425,7 @@
   cursor: pointer;
 }
 
-/* Full-width quiet action under the main ones, as in design/05-Sync. */
-.text-button.wide {
+:where(.emergency, .card) .text-button.wide {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -431,10 +433,6 @@
   min-height: 48px;
   color: var(--ink);
   text-decoration: none;
-}
-
-.text-button.underline {
-  text-decoration: underline;
 }
 
 /* ---------------------------------------------------------------- forms */
@@ -1141,10 +1139,6 @@
   font-weight: 400;
 }
 
-.outline-button.wide {
-  width: 100%;
-}
-
 /* ---------------------------------------------------------------- places */
 
 /* Beats .hint's margin. The rest is in PlaceInput.tsx. */
@@ -1830,10 +1824,6 @@
 }
 
 /* ---------------------------------------------------------------- account (D21) */
-
-.stack.tight {
-  margin-top: 0;
-}
 
 /* ---------------------------------------------------------------- money (designs 11, 28) */
 
@@ -2638,10 +2628,15 @@
 }
 
 .button-pair > * {
-  min-height: 56px;
   padding: var(--nudge) 6px 0;
   line-height: 1.2;
   text-align: center;
+}
+
+/* A secondary button in a pair stays its own height, 48 px, as when its own
+   rule outweighed this one. :where() keeps the weight it had. */
+.button-pair > :where(:not(.button.secondary)) {
+  min-height: 56px;
 }
 
 .button-pair .file-pick {

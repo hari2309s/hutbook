@@ -1,4 +1,5 @@
 import type { PlanDoc } from "@hutbook/core"
+import { OUTLINE_BUTTON } from "./ui/classes.js"
 import { useEffect, useState } from "react"
 import { useArrivals } from "./sync/arrivals.js"
 import { useAttempts } from "./sync/attempts.js"
@@ -51,7 +52,7 @@ function GivenNotice({ device, trip, from }: { device: Device; trip: string; fro
       <span>
         {giver} gave you {plan.name || "a trip"}.
       </span>
-      <button type="button" className="outline-button" onClick={() => dismissReceived(trip)}>
+      <button type="button" className={OUTLINE_BUTTON} onClick={() => dismissReceived(trip)}>
         OK
       </button>
     </p>

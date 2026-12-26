@@ -18,6 +18,7 @@ import {
 import type { TripHandle } from "../sync/trips.js"
 import { useId, useRef, useState } from "react"
 import { Headline } from "../Headline.js"
+import { BUTTON, BUTTON_SECONDARY, OUTLINE_BUTTON, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { drawMap } from "../safety/latePage.js"
 import type { Device } from "../sync/device.js"
 import { sendFile, sendText } from "../sync/tripFile.js"
@@ -230,15 +231,15 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
 
       <div className="stop-end">
         {r.noReply.length > 0 && (
-          <button type="button" className="button" onClick={() => void remind()}>
+          <button type="button" className={BUTTON} onClick={() => void remind()}>
             Remind the {r.noReply.length} without a reply
           </button>
         )}
         <div className="button-pair">
-          <button type="button" className="button secondary" onClick={() => void kitchen()}>
+          <button type="button" className={BUTTON_SECONDARY} onClick={() => void kitchen()}>
             Kitchen list
           </button>
-          <button type="button" className="button secondary" aria-expanded={show === "names"} onClick={() => setShow(show === "names" ? "none" : "names")}>
+          <button type="button" className={BUTTON_SECONDARY} aria-expanded={show === "names"} onClick={() => setShow(show === "names" ? "none" : "names")}>
             Everyone by name
           </button>
         </div>
@@ -253,10 +254,10 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
                 <span className="row-sub">{answerWords(plan, g)}</span>
               </span>
               <span className="flex flex-none gap-2">
-                <button type="button" className="outline-button flex-none whitespace-nowrap" disabled={parts.length === 0} onClick={() => void sendPage(g)}>
+                <button type="button" className={`${OUTLINE_BUTTON} flex-none whitespace-nowrap`} disabled={parts.length === 0} onClick={() => void sendPage(g)}>
                   Send page
                 </button>
-                <button type="button" className="outline-button flex-none whitespace-nowrap" onClick={() => archive(g, true)}>
+                <button type="button" className={`${OUTLINE_BUTTON} flex-none whitespace-nowrap`} onClick={() => archive(g, true)}>
                   Archive
                 </button>
               </span>
@@ -272,7 +273,7 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
             {archived.map((g) => (
               <li key={g.id} className="archived-row">
                 <span>{g.name}</span>
-                <button type="button" className="outline-button" onClick={() => archive(g, false)}>
+                <button type="button" className={OUTLINE_BUTTON} onClick={() => archive(g, false)}>
                   Bring back
                 </button>
               </li>
@@ -293,7 +294,7 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
         aria-describedby={pasteWrong && error && at === "paste" ? errorId : undefined}
         onChange={(e) => setPasted(e.target.value)}
       />
-      <button type="button" className="button secondary" disabled={!pasted.trim()} onClick={putReply}>
+      <button type="button" className={BUTTON_SECONDARY} disabled={!pasted.trim()} onClick={putReply}>
         Put the reply in
       </button>
       {at === "paste" && messages}
@@ -313,12 +314,12 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
         }}
       >
         <input className="input" aria-label="Guest’s name" placeholder="Nora" value={name} onChange={(e) => setName(e.target.value)} />
-        <button className="outline-button" disabled={!name.trim()}>
+        <button className={OUTLINE_BUTTON} disabled={!name.trim()}>
           Add
         </button>
       </form>
 
-      <button type="button" className="text-button wide underline" aria-expanded={show === "parts"} onClick={() => setShow(show === "parts" ? "none" : "parts")}>
+      <button type="button" className={TEXT_BUTTON_LINK} aria-expanded={show === "parts"} onClick={() => setShow(show === "parts" ? "none" : "parts")}>
         Which parts guests are invited to
       </button>
       {show === "parts" && (

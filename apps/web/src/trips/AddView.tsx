@@ -1,4 +1,5 @@
 import { addPlanItem, itemsOn, straightKm, tripDays, type Place, type PlanDoc } from "@hutbook/core"
+import { BUTTON, BUTTON_SECONDARY } from "../ui/classes.js"
 import type { TripHandle } from "../sync/trips.js"
 import { useEffect, useState } from "react"
 import { Headline } from "../Headline.js"
@@ -154,10 +155,10 @@ function AddBody({ device, tripId, from, handle }: { device: Device; tripId: str
         </p>
       )}
       <div className="stop-end">
-        <button className="button" disabled={!text.trim()}>
+        <button className={BUTTON} disabled={!text.trim()}>
           Add to trip
         </button>
-        <a className="button secondary" href={back}>
+        <a className={BUTTON_SECONDARY} href={back}>
           Cancel
         </a>
       </div>

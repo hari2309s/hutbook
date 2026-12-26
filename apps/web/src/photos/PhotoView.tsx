@@ -9,6 +9,7 @@ import { changePhotoBook, usePhotoBook, usePhotoUrl } from "../platform/photoSto
 import type { Device } from "../sync/device.js"
 import { useDoc, usePlan } from "../sync/trips.js"
 import { formatDayNumber, formatMidDay, formatWeekday } from "../trips/format.js"
+import { BUTTON, OUTLINE_BUTTON } from "../ui/classes.js"
 import { bookOrder, numberWord, personName, useHikeDays } from "./photoParts.js"
 
 // Designs 82, 82b and 82c (D51): one photo of this phone's book (D52). Its
@@ -30,7 +31,7 @@ export function PhotoView({ device, tripId, photoId }: { device: Device; tripId:
       <motion.section aria-label="Photo" {...appear}>
         <Headline text="No such|photo" />
         <p className="m-0 text-17 leading-[1.4]">This photo isn’t in the trip’s book.</p>
-        <a className="button wide mt-6" href={storyHref(tripId)}>
+        <a className={`${BUTTON} wide mt-6`} href={storyHref(tripId)}>
           Back to the book
         </a>
       </motion.section>
@@ -109,7 +110,7 @@ function Photo({ device, tripId, plan, book, photo }: { device: Device; tripId: 
                   It isn’t deleted. It’s kept on this phone, out of the book.
                   {room > 0 ? ` There’s room for ${numberWord(room).toLowerCase()} more now.` : " The book is full, so take another out to put this one back."}
                 </p>
-                <motion.button type="button" className="outline-button mt-3.5 bg-page px-4" disabled={room === 0} onClick={() => void run(setPhotoArchived(photo.id, false))} {...press}>
+                <motion.button type="button" className={`${OUTLINE_BUTTON} mt-3.5`} disabled={room === 0} onClick={() => void run(setPhotoArchived(photo.id, false))} {...press}>
                   Put it back
                 </motion.button>
               </motion.div>
@@ -174,12 +175,12 @@ function Photo({ device, tripId, plan, book, photo }: { device: Device; tripId: 
                 </AnimatePresence>
 
                 <div className="mt-6 grid grid-cols-2 gap-2.5 tablet:mt-5">
-                  <motion.button type="button" className="outline-button col-span-2 m-0" aria-expanded={moving} disabled={days.length === 0} onClick={() => setMoving(!moving)} {...press}>
+                  <motion.button type="button" className={`${OUTLINE_BUTTON} col-span-2 m-0`} aria-expanded={moving} disabled={days.length === 0} onClick={() => setMoving(!moving)} {...press}>
                     Move to another day
                   </motion.button>
                   <motion.button
                     type="button"
-                    className={`outline-button m-0 motion-safe:transition-colors ${cover ? "bg-highlight" : ""}`}
+                    className={`${OUTLINE_BUTTON} m-0 motion-safe:transition-colors`}
                     aria-pressed={cover}
                     disabled={!dayOk && !cover}
                     onClick={() => void run(setCoverPhoto(cover ? null : photo.id))}
@@ -189,7 +190,7 @@ function Photo({ device, tripId, plan, book, photo }: { device: Device; tripId: 
                   </motion.button>
                   <motion.button
                     type="button"
-                    className="outline-button m-0"
+                    className={`${OUTLINE_BUTTON} m-0`}
                     onClick={() => {
                       setMoving(false)
                       void run(setPhotoArchived(photo.id, true))

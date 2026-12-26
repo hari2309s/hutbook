@@ -1,4 +1,5 @@
 import { words } from "../errorWords.js"
+import { BUTTON, STACK } from "../ui/classes.js"
 import { isRemoved, type PlanDoc } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useState } from "react"
@@ -131,8 +132,8 @@ function Invite({ device, tripId, plan }: { device: Device; tripId: string; plan
           {error}
         </p>
       )}
-      <div className="stack">
-        <button type="button" className="button" disabled={busy} onClick={() => void send()}>
+      <div className={STACK}>
+        <button type="button" className={BUTTON} disabled={busy} onClick={() => void send()}>
           {mode === "plan" ? "Send the trip file" : "Send a page to look at"}
         </button>
       </div>

@@ -1,4 +1,5 @@
 import { itemFiles, setFileArchived, type Attachment, type PlanDoc, type PlanItem } from "@hutbook/core"
+import { BUTTON, OUTLINE_BUTTON, STACK, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import type { TripHandle } from "../sync/trips.js"
 import { motion } from "motion/react"
 import { useState } from "react"
@@ -59,7 +60,7 @@ function TicketBody({ device, handle, itemId }: { device: Device; handle: TripHa
             {archived.map((f) => (
               <li key={f.id} className="archived-row">
                 <span>{f.name}</span>
-                <button type="button" className="outline-button" onClick={() => archive(f.id, false)}>
+                <button type="button" className={OUTLINE_BUTTON} onClick={() => archive(f.id, false)}>
                   Bring back
                 </button>
               </li>
@@ -142,18 +143,18 @@ function TicketFile({
         </div>
       </dl>
 
-      <div className="stack">
+      <div className={STACK}>
         {stored.state === "here" && isImage && (
-          <button type="button" className="button" onClick={() => setBig(!big)}>
+          <button type="button" className={BUTTON} onClick={() => setBig(!big)}>
             {big ? "Make the code smaller" : "Make the code bigger"}
           </button>
         )}
         {stored.state === "here" && (
-          <a className={isImage ? "text-button wide underline" : "button"} href={stored.url} target="_blank" rel="noopener" download={isImage ? undefined : file.name}>
+          <a className={isImage ? TEXT_BUTTON_LINK : BUTTON} href={stored.url} target="_blank" rel="noopener" download={isImage ? undefined : file.name}>
             {file.type === "application/pdf" ? "Open the original PDF" : "Open the original file"}
           </a>
         )}
-        <button type="button" className="text-button wide underline" onClick={onArchive}>
+        <button type="button" className={TEXT_BUTTON_LINK} onClick={onArchive}>
           Archive this file
         </button>
       </div>

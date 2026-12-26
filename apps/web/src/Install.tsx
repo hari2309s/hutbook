@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from "motion/react"
+import { BUTTON, BUTTON_SECONDARY } from "./ui/classes.js"
 import { useState } from "react"
 import { appear, quick } from "./motion.js"
 import { goTo } from "./nav.js"
@@ -61,10 +62,10 @@ export function Install() {
       <p className="setup-text small">Still keep a recovery file. A home screen icon isn’t a backup.</p>
 
       <div className="grid gap-3 mt-auto pt-6">
-        <button className="button" onClick={() => goTo("settings")}>
+        <button className={BUTTON} onClick={() => goTo("settings")}>
           I’ve done this
         </button>
-        <button className="button secondary" onClick={() => goTo("trips")}>
+        <button className={BUTTON_SECONDARY} onClick={() => goTo("trips")}>
           Continue in the browser
         </button>
       </div>

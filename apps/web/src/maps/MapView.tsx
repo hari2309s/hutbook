@@ -1,4 +1,5 @@
 import type { Position } from "@hutbook/core"
+import { OUTLINE_BUTTON } from "../ui/classes.js"
 import { addProtocol, LngLatBounds, Map as MapLibre, setWorkerUrl, type GeoJSONSource, type Marker, type StyleSpecification } from "maplibre-gl"
 // MapLibre 6 runs its tile work in a separate file; Vite bundles it and gives its address.
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
@@ -615,7 +616,7 @@ export default function MapView({
         {line.length > 1 && " Lines between stops are straight, not the route."}
       </figcaption>
       {showFindMe && <div className="map-here mt-2.5 grid gap-1.5">
-        <button type="button" className="outline-button" disabled={looking} onClick={findMe}>
+        <button type="button" className={OUTLINE_BUTTON} disabled={looking} onClick={findMe}>
           {looking ? "Looking for satellites…" : "Where am I"}
         </button>
         <p className="hint" role="status">

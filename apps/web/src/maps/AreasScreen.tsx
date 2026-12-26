@@ -14,7 +14,7 @@ import { useMapJob, useMapJobs } from "./jobs/state.js"
 import { endingWords, lineAction, lineWords } from "./jobs/words.js"
 import { TabletMap } from "./TabletMap.js"
 import { deviceWord } from "../deviceWord.js"
-import { DOWNLOAD_ABOUT, DOWNLOAD_HEADING, DOWNLOAD_NAME, DOWNLOAD_TEXT } from "../ui/classes.js"
+import { BUTTON, DOWNLOAD_ABOUT, DOWNLOAD_HEADING, DOWNLOAD_NAME, DOWNLOAD_TEXT, OUTLINE_BUTTON, STACK } from "../ui/classes.js"
 import { words } from "../errorWords.js"
 
 // Designs 35 (areas), 34, 48 and 49 (downloads): the map areas saved on this phone, and
@@ -87,8 +87,8 @@ function Progress({ device, info, saved }: { device: Device; info: AreaInfo; sav
             </li>
           ))}
         </ol>
-        <div className="stack">
-          <button className="button" onClick={() => (setAsked(true), start())}>
+        <div className={STACK}>
+          <button className={BUTTON} onClick={() => (setAsked(true), start())}>
             Yes, download now
           </button>
         </div>
@@ -129,13 +129,13 @@ function Progress({ device, info, saved }: { device: Device; info: AreaInfo; sav
               : "This map isn’t ready to use yet. Don’t leave without finishing it."}
       </p>
       <SaveFacts remaining={info.bytes - stored} from={`${info.source}, ${builtOn(info.builtAt)}`} />
-      <div className="stack">
+      <div className={STACK}>
         {running || waiting ? (
-          <button className="button" onClick={() => void mapJobs(device).pause(info.id)}>
+          <button className={BUTTON} onClick={() => void mapJobs(device).pause(info.id)}>
             Pause
           </button>
         ) : (
-          <button className="button" onClick={start}>
+          <button className={BUTTON} onClick={start}>
             {failed ? "Try again now" : stored > 0 ? "Carry on" : "Download"}
           </button>
         )}
@@ -223,7 +223,7 @@ export function Areas({ device }: { device: Device }) {
                 <span className="flex flex-none flex-wrap justify-end gap-2">
                   {carry && (
                     <button
-                      className="outline-button"
+                      className={OUTLINE_BUTTON}
                       onClick={() =>
                         void mapJobs(device)
                           .carryOn(a.id)
@@ -240,7 +240,7 @@ export function Areas({ device }: { device: Device }) {
                     </button>
                   )}
                   {(a.complete || a.tiles) && (
-                    <button className="outline-button" onClick={() => void mapJobs(device).removeMap(a.id)}>
+                    <button className={OUTLINE_BUTTON} onClick={() => void mapJobs(device).removeMap(a.id)}>
                       Remove
                     </button>
                   )}
@@ -255,8 +255,8 @@ export function Areas({ device }: { device: Device }) {
       {info ? (
         <Progress device={device} info={info} saved={saved.find((a) => a.id === info.id)} />
       ) : (
-        <div className="stack">
-          <button className="button" onClick={loadCatalogue} disabled={catalogue === "loading"}>
+        <div className={STACK}>
+          <button className={BUTTON} onClick={loadCatalogue} disabled={catalogue === "loading"}>
             {catalogue === "loading" ? "Getting the list…" : "Save another area"}
           </button>
         </div>

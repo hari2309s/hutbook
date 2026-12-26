@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { BUTTON, STACK } from "./classes.js"
 
 // Passphrase fields for locked recovery files and the online copy (D40).
 // Hidden as typed, with a choice to show it, in the monospace font codes use,
@@ -69,8 +70,8 @@ export function AskPassphrase({ busy, onOpen, cta = "Open" }: { busy?: boolean; 
         <input type="checkbox" checked={shown} onChange={(e) => setShown(e.target.checked)} />
         <span>Show what I type</span>
       </label>
-      <div className="stack">
-        <button className="button" disabled={busy || !value}>
+      <div className={STACK}>
+        <button className={BUTTON} disabled={busy || !value}>
           {busy ? "Opening…" : cta}
         </button>
       </div>

@@ -1,4 +1,5 @@
 import { addPlanItem, itemsOn, moveToSlot, setVote, type PlanDoc, type PlanItem } from "@hutbook/core"
+import { BUTTON, OUTLINE_BUTTON_WIDE } from "../ui/classes.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useState } from "react"
 import { Headline } from "../Headline.js"
@@ -33,7 +34,7 @@ export function PlaceFound({ device, tripId, day }: { device: Device; tripId: st
       <section aria-label="Place found">
         <Headline text="No place|picked" />
         <p className="mt-3 text-17 leading-[1.4]">Go back to the day and look the place up again.</p>
-        <a className="button wide mt-6" href={tripHref(tripId, day)}>
+        <a className={`${BUTTON} wide mt-6`} href={tripHref(tripId, day)}>
           Back to the day
         </a>
       </section>
@@ -149,10 +150,10 @@ function Found({ device, tripId, day, handle, picked }: { device: Device; tripId
         </motion.p>
       </AnimatePresence>
 
-      <motion.button type="button" className="button wide mt-8" disabled={busy} onClick={() => void add(false)} {...press}>
+      <motion.button type="button" className={`${BUTTON} wide mt-8`} disabled={busy} onClick={() => void add(false)} {...press}>
         Add at {planClock(time)}
       </motion.button>
-      <motion.button type="button" className="outline-button wide mt-[10px]" disabled={busy} onClick={() => void add(true)} {...press}>
+      <motion.button type="button" className={`${OUTLINE_BUTTON_WIDE} mt-[10px]`} disabled={busy} onClick={() => void add(true)} {...press}>
         Keep it as an idea instead
       </motion.button>
       {error && (

@@ -5,6 +5,7 @@ import { hrefFor, saveMapHref, tripHref, useRoute, type Route } from "./nav.js"
 import { deviceSlot } from "./platform/slot.js"
 import { jobActions, useJobsSummary, type JobSnapshot, type JobsSummary } from "./maps/jobs/state.js"
 import { endingWords, isWarning, lineAction, lineWords, nextWords, seeLabel } from "./maps/jobs/words.js"
+import { OUTLINE_BUTTON } from "./ui/classes.js"
 
 // Map downloads in the app frame (D37, plan sections 3.1 and 6): a quiet
 // progress line, and a notice when a download ends. On a phone or a tablet
@@ -37,7 +38,7 @@ const swap = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity
 const NOTICE = "frame-notice py-2.5 px-3 border rounded bg-highlight text-ink text-15 leading-[1.35] tabular-nums pointer-events-auto"
 
 /** Links that look like the buttons beside them. */
-const ACT = "outline-button flex-none inline-flex items-center justify-center no-underline"
+const ACT = `${OUTLINE_BUTTON} flex-none inline-flex items-center justify-center no-underline`
 
 /** The screen that already shows this job in full. */
 function onOwnScreen(job: JobSnapshot, route: Route): boolean {

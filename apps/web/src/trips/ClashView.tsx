@@ -1,4 +1,5 @@
 import { words } from "../errorWords.js"
+import { BUTTON, STACK, TEXT_BUTTON_WIDE } from "../ui/classes.js"
 import { bookedStays, setItemArchived, type PlanDoc, type PlanItem } from "@hutbook/core"
 import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
@@ -35,8 +36,8 @@ function Clash({ device, tripId, day, plan, handle }: { device: Device; tripId: 
       <motion.section aria-label="Two bookings" {...appear}>
         <h2 className="title large">Settled</h2>
         <p className="lead">There’s only one booked stay for {when} now.</p>
-        <div className="stack">
-          <a className="button" href={tripHref(tripId)}>
+        <div className={STACK}>
+          <a className={BUTTON} href={tripHref(tripId)}>
             Back to the trip
           </a>
         </div>
@@ -102,12 +103,12 @@ function Clash({ device, tripId, day, plan, handle }: { device: Device; tripId: 
           {error}
         </p>
       )}
-      <div className="stack">
-        <button type="button" className="button" disabled={!kept || busy} onClick={() => void decide()}>
+      <div className={STACK}>
+        <button type="button" className={BUTTON} disabled={!kept || busy} onClick={() => void decide()}>
           {kept ? `Keep “${title(kept)}”` : "Pick the one to keep"}
         </button>
       </div>
-      <a className="text-button wide clash-later" href={tripHref(tripId)}>
+      <a className={`${TEXT_BUTTON_WIDE} clash-later`} href={tripHref(tripId)}>
         Decide later
       </a>
     </motion.section>

@@ -1,4 +1,5 @@
 import { words } from "../errorWords.js"
+import { BUTTON, BUTTON_SECONDARY, OUTLINE_BUTTON, STACK } from "../ui/classes.js"
 import { addBookPage, archivedBookPages, bookPages, setBookPageArchived, type PlanDoc, type PlanItem } from "@hutbook/core"
 import type { TripHandle } from "../sync/trips.js"
 import { motion } from "motion/react"
@@ -27,8 +28,8 @@ export function BookView({ device, tripId, itemId }: { device: Device; tripId: s
     return (
       <motion.section aria-label="Hut book" {...appear}>
         <p className="lead">This hut isn’t in the trip on this {deviceWord()}.</p>
-        <div className="stack">
-          <a className="button" href={tripHref(tripId)}>
+        <div className={STACK}>
+          <a className={BUTTON} href={tripHref(tripId)}>
             Back to the trip
           </a>
         </div>
@@ -84,7 +85,7 @@ function Book({ device, tripId, plan, item, handle }: { device: Device; tripId: 
                 <span className="text-17 font-normal wrap-anywhere whitespace-pre-line">{p.text}</span>
                 <span className="text-muted text-15">{nameOf(plan, p.by, me)}</span>
               </span>
-              <button type="button" className="outline-button self-center mt-2 mr-2 mb-2 ml-0" onClick={() => archive(p.id, true)}>
+              <button type="button" className={`${OUTLINE_BUTTON} self-center mt-2 mr-2 mb-2 ml-0`} onClick={() => archive(p.id, true)}>
                 Archive
               </button>
             </motion.li>
@@ -102,7 +103,7 @@ function Book({ device, tripId, plan, item, handle }: { device: Device; tripId: 
                 <span className="min-w-0 wrap-anywhere">
                   {formatDay(p.day)}, {nameOf(plan, p.by, me)}: {p.text}
                 </span>
-                <button type="button" className="outline-button" onClick={() => archive(p.id, false)}>
+                <button type="button" className={OUTLINE_BUTTON} onClick={() => archive(p.id, false)}>
                   Bring back
                 </button>
               </li>
@@ -150,11 +151,11 @@ function Book({ device, tripId, plan, item, handle }: { device: Device; tripId: 
             Added to the trip on this {deviceWord()}.
           </p>
         )}
-        <div className="stack">
-          <button className="button" disabled={busy || !text.trim()}>
+        <div className={STACK}>
+          <button className={BUTTON} disabled={busy || !text.trim()}>
             Add it to my trip
           </button>
-          <a className="button secondary" href={hutHref(tripId, item.id)}>
+          <a className={BUTTON_SECONDARY} href={hutHref(tripId, item.id)}>
             {added ? "Back to the hut" : "Cancel"}
           </a>
         </div>

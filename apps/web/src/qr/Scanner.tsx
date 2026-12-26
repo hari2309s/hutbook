@@ -1,4 +1,5 @@
 import { APP_NAME } from "@hutbook/core"
+import { BUTTON_SECONDARY } from "../ui/classes.js"
 import { motion } from "motion/react"
 import { useEffect, useRef, useState } from "react"
 import { appear } from "../motion.js"
@@ -168,7 +169,7 @@ export function Scanner({ onCode, onCancel }: { onCode: (code: string) => void; 
           </p>
         </>
       )}
-      <button className="button secondary mt-3" onClick={onCancel}>
+      <button className={`${BUTTON_SECONDARY} mt-3`} onClick={onCancel}>
         Stop scanning
       </button>
     </motion.div>

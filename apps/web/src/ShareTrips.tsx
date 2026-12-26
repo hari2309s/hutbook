@@ -1,4 +1,5 @@
 import { isRemoved } from "@hutbook/core"
+import { OUTLINE_BUTTON } from "./ui/classes.js"
 import { mayShare } from "./sync/access.js"
 import { useDevice, type Device } from "./sync/device.js"
 import { offerTrip, useGiven } from "./sync/offers.js"
@@ -44,7 +45,7 @@ function TripsToShare({ device, peer, name }: { device: Device; peer: string; na
                 </span>
               </span>
               {!shares && (
-                <button type="button" className="outline-button" aria-label={`Give ${tripName}`} onClick={() => offerTrip(device, id, peer)}>
+                <button type="button" className={OUTLINE_BUTTON} aria-label={`Give ${tripName}`} onClick={() => offerTrip(device, id, peer)}>
                   Give
                 </button>
               )}
