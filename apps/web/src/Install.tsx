@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react"
-import { BUTTON, BUTTON_SECONDARY, SEGMENT, SEGMENTED, SEGMENT_FILL, SEGMENT_LABEL } from "./ui/classes.js"
+import { BUTTON, BUTTON_SECONDARY, NUMBER, NUMBERED, NUMBERED_DETAIL, NUMBERED_TITLE, SEGMENT, SEGMENTED, SEGMENT_FILL, SEGMENT_LABEL } from "./ui/classes.js"
 import { useState } from "react"
 import { appear, quick } from "./motion.js"
 import { goTo } from "./nav.js"
@@ -44,15 +44,15 @@ export function Install() {
       </div>
 
       <AnimatePresence mode="wait" initial={false}>
-        <motion.ol key={phone} className="numbered" aria-label="Steps" {...appear}>
+        <motion.ol key={phone} className={NUMBERED} aria-label="Steps" {...appear}>
           {STEPS[phone].map(([title, detail], i) => (
             <li key={title}>
-              <span className="number" aria-hidden="true">
+              <span className={NUMBER} aria-hidden="true">
                 {i + 1}
               </span>
               <span>
-                <span className="numbered-title">{title}</span>
-                <span className="numbered-detail">{detail}</span>
+                <span className={NUMBERED_TITLE}>{title}</span>
+                <span className={NUMBERED_DETAIL}>{detail}</span>
               </span>
             </li>
           ))}

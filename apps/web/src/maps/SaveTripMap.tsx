@@ -22,7 +22,7 @@ import { SaveFacts } from "./SaveFacts.js"
 import { Squares } from "./Squares.js"
 import { AreaTooBig, MAX_TILES, planArea, setRemoveAfter, type AreaPlan } from "./tripArea.js"
 import { deviceWord } from "../deviceWord.js"
-import { ALERT, BUTTON, BUTTON_SECONDARY, DOWNLOAD_ABOUT, DOWNLOAD_HEADING, DOWNLOAD_NAME, DOWNLOAD_TEXT, FACTS, FIGURE, NOTICE, ROW_NAME, ROW_SUB, TICK_ROW_NAME, TICK_ROW_SHORT, TICK_ROW_SUB } from "../ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, DOWNLOAD_ABOUT, DOWNLOAD_HEADING, DOWNLOAD_NAME, DOWNLOAD_TEXT, FACTS, FIGURE, NOTICE, NUMBER, NUMBERED, NUMBERED_DETAIL, NUMBERED_TITLE, ROW_NAME, ROW_SUB, TICK_ROW_NAME, TICK_ROW_SHORT, TICK_ROW_SUB } from "../ui/classes.js"
 import { words } from "../errorWords.js"
 
 // Designs 47 to 52: saving a trip's map. Choose how much (47), a word about
@@ -322,15 +322,15 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
           <p>Some phones, iPhones included, don’t tell web apps which connection they’re using. Look for the Wi-Fi sign at the top of your screen.</p>
         </div>
         <p className={DOWNLOAD_HEADING}>Before you start</p>
-        <ol className="numbered download-steps" aria-label="Before you start">
+        <ol className={`${NUMBERED} download-steps`} aria-label="Before you start">
           {BEFORE.map(([title, detail], i) => (
             <li key={title}>
-              <span className="number" aria-hidden="true">
+              <span className={NUMBER} aria-hidden="true">
                 {i + 1}
               </span>
               <span>
-                <span className="numbered-title">{title}</span>
-                {detail && <span className="numbered-detail">{detail}</span>}
+                <span className={NUMBERED_TITLE}>{title}</span>
+                {detail && <span className={NUMBERED_DETAIL}>{detail}</span>}
               </span>
             </li>
           ))}

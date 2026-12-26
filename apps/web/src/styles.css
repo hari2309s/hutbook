@@ -629,14 +629,15 @@
   font-weight: 400;
 }
 
-.numbered {
+/* Numbered steps (design 04) are NUMBERED in ui/classes.ts. The emergency
+   screen keeps these rules (src/safety, rule 4); its own below change them. */
+:where(.emergency) .numbered {
   margin: 24px 0 0;
   padding: 0;
   list-style: none;
 }
 
-/* Numbered steps (design 04): a serif figure, then the step. */
-.numbered li {
+:where(.emergency) .numbered li {
   display: grid;
   grid-template-columns: 26px minmax(0, 1fr);
   gap: 0 12px;
@@ -645,11 +646,11 @@
   line-height: 1.35;
 }
 
-.numbered li:last-child {
+:where(.emergency) .numbered li:last-child {
   border-bottom: 1px solid var(--line-soft);
 }
 
-.numbered .number {
+:where(.emergency) .numbered .number {
   font-family: var(--serif-font);
   font-size: 32px;
   font-weight: 300;
@@ -658,13 +659,13 @@
   color: var(--figure);
 }
 
-.numbered-title {
+:where(.emergency) .numbered-title {
   display: block;
   padding-top: var(--nudge);
   font-size: 17px;
 }
 
-.numbered-detail {
+:where(.emergency) .numbered-detail {
   display: block;
   color: var(--muted);
   font-size: 15px;

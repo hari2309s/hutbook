@@ -14,7 +14,7 @@ import { useMapJob, useMapJobs } from "./jobs/state.js"
 import { endingWords, lineAction, lineWords } from "./jobs/words.js"
 import { TabletMap } from "./TabletMap.js"
 import { deviceWord } from "../deviceWord.js"
-import { ALERT, BUTTON, DOWNLOAD_ABOUT, DOWNLOAD_HEADING, DOWNLOAD_NAME, DOWNLOAD_TEXT, NOTICE, OUTLINE_BUTTON, ROW_NAME, ROW_SUB, STACK, WARNING_TEXT } from "../ui/classes.js"
+import { ALERT, BUTTON, DOWNLOAD_ABOUT, DOWNLOAD_HEADING, DOWNLOAD_NAME, DOWNLOAD_TEXT, NOTICE, NUMBER, NUMBERED, NUMBERED_DETAIL, NUMBERED_TITLE, OUTLINE_BUTTON, ROW_NAME, ROW_SUB, STACK, WARNING_TEXT } from "../ui/classes.js"
 import { words } from "../errorWords.js"
 
 // Designs 35 (areas), 34, 48 and 49 (downloads): the map areas saved on this phone, and
@@ -74,15 +74,15 @@ function Progress({ device, info, saved }: { device: Device; info: AreaInfo; sav
           <p>Some phones, iPhones included, don’t tell web apps which connection they’re using. Look for the Wi-Fi sign at the top of your screen.</p>
         </div>
         <p className={DOWNLOAD_HEADING}>Before you start</p>
-        <ol className="numbered download-steps" aria-label="Before you start">
+        <ol className={`${NUMBERED} download-steps`} aria-label="Before you start">
           {BEFORE.map(([title, detail], i) => (
             <li key={title}>
-              <span className="number" aria-hidden="true">
+              <span className={NUMBER} aria-hidden="true">
                 {i + 1}
               </span>
               <span>
-                <span className="numbered-title">{title}</span>
-                {detail && <span className="numbered-detail">{detail}</span>}
+                <span className={NUMBERED_TITLE}>{title}</span>
+                {detail && <span className={NUMBERED_DETAIL}>{detail}</span>}
               </span>
             </li>
           ))}

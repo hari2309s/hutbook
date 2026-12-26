@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react"
-import { BUTTON, BUTTON_SECONDARY, NOTICE, SEGMENT, SEGMENTED, SEGMENT_FILL, SEGMENT_LABEL } from "../ui/classes.js"
+import { BUTTON, BUTTON_SECONDARY, NOTICE, NUMBER, NUMBERED, NUMBERED_TITLE, SEGMENT, SEGMENTED, SEGMENT_FILL, SEGMENT_LABEL } from "../ui/classes.js"
 import { along, climbBetween, itemsOn, nearestPoint, straightKm, type PlanDoc } from "@hutbook/core"
 import { APP_NAME } from "@hutbook/core"
 import { lazy, Suspense, useMemo, useState } from "react"
@@ -190,13 +190,13 @@ function LocationOff({ device, last }: { device: Device; last?: { at: string; ac
           </button>
         ))}
       </div>
-      <ol className="numbered" aria-label="Steps">
+      <ol className={NUMBERED} aria-label="Steps">
         {SETTINGS_STEPS[phone].map(([a, b, c], i) => (
           <li key={b}>
-            <span className="number" aria-hidden="true">
+            <span className={NUMBER} aria-hidden="true">
               {i + 1}
             </span>
-            <span className="numbered-title">
+            <span className={NUMBERED_TITLE}>
               {a}
               <strong>{b}</strong>
               {c}

@@ -210,6 +210,14 @@ export const TICK_ROW_SHORT = `tick-row short ${TICK_ROW_BASE} min-h-[54px] pt-[
 export const TICK_ROW_NAME = "tick-row-name block pt-nudge text-17"
 export const TICK_ROW_SUB = "tick-row-sub block text-muted text-14"
 
+/** Numbered steps (design 04): a serif figure, then the step, a thin line between.
+    The emergency screen keeps its own rules (src/safety, rule 4). */
+export const NUMBERED =
+  "numbered mt-6 mx-0 mb-0 p-0 list-none [&>li]:grid [&>li]:grid-cols-[26px_minmax(0,1fr)] [&>li]:gap-x-3 [&>li]:gap-y-0 [&>li]:pt-3 [&>li]:pb-2.5 [&>li]:border-t [&>li]:border-line-soft [&>li]:leading-[1.35] [&>li:last-child]:border-b"
+export const NUMBER = "number font-serif text-32 font-light tracking-[-0.02em] leading-none text-figure"
+export const NUMBERED_TITLE = "numbered-title block pt-nudge text-17"
+export const NUMBERED_DETAIL = "numbered-detail block text-muted text-15"
+
 /** "or ...", between two thin lines: on the account screen and in setup. */
 export const OR_LINE =
   "flex items-center gap-3 mt-[18px] mb-3 text-muted text-15 before:flex-1 before:border-t before:border-line-soft after:flex-1 after:border-t after:border-line-soft"
