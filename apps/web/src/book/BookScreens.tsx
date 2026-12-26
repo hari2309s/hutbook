@@ -59,9 +59,14 @@ function usePlanDoc(device: Device, tripId: string) {
 
 const pagesWord = (n: number) => `${n} ${n === 1 ? "page" : "pages"}`
 
-/** "Two photos aren’t on this phone yet, so the book leaves them out." */
+/**
+ * "Two photos aren’t on this phone, so the book leaves them out." Pictures are
+ * never sent by themselves (D52), so they won't arrive later: no "yet".
+ */
 const missingLine = (n: number) =>
-  n === 0 ? "" : `${n === 1 ? "One photo isn’t" : `${numberWord(n)} photos aren’t`} on this ${deviceWord()} yet, so the book leaves ${n === 1 ? "it" : "them"} out.`
+  n === 0
+    ? ""
+    : `${n === 1 ? "One photo isn’t" : `${numberWord(n)} photos aren’t`} on this ${deviceWord()}, so the book leaves ${n === 1 ? "it" : "them"} out. Photos stay on the ${deviceWord()} they were added on.`
 
 /** Prints a page from a frame that runs no scripts, once its fonts and photos are ready. */
 async function printFrame(frame: HTMLIFrameElement): Promise<void> {

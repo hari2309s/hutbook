@@ -73,7 +73,7 @@ function Photo({ device, tripId, plan, photo, handle }: { device: Device; tripId
       {url ? (
         <img src={url} alt={photo.caption || `Photo${dayOk ? ` from ${formatMidDay(photo.day!)}` : ""}`} className="block h-full w-full object-contain" />
       ) : (
-        url === null && <p className="m-0 px-4 text-center text-15 text-muted">This photo isn’t on this phone.</p>
+        url === null && <p className="m-0 px-4 text-center text-15 text-muted">This photo isn’t on this phone. It stays on the phone it was added on.</p>
       )}
     </motion.div>
   )
@@ -81,8 +81,9 @@ function Photo({ device, tripId, plan, photo, handle }: { device: Device; tripId
   const rows: [string, React.ReactNode][] = [
     ["Day", dayOk ? formatMidDay(photo.day!) : "Waiting for a day"],
     ["Added by", personName(plan, photo.by)],
-    // Only what's true on this phone: nothing is sent to the trip's people yet (D51).
-    ["Sharing", "On this phone"],
+    // A picture is never sent by itself: it reaches people only inside a book
+    // someone shares (D52, the owner's call). Without it here, say so (rule 2).
+    ["Sharing", url === null ? "Not on this phone" : "Only inside the book you share"],
   ]
 
   return (
