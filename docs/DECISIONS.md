@@ -733,3 +733,14 @@ Recommended, 24 December 2026. Fixes a sharing hole found in review. Four follow
 - **Trips made before this:** a phone makes the missing empty lists when it opens the trip, and again when another phone brings a stay or day without them, only for a trip the screens can read. This is not a full fix: an entry two phones each add before either has opened the trip with this version can still be lost, as before.
 - **Nothing shows for it.** What changed and the syncing screen leave these changes out, since nobody did anything. A stay's Hut link still shows only on a remote trip or once a hut has details.
 - **Data:** only empty maps are added, under the names already used, so older versions read them as before. The schema version is the same.
+
+## D56. Leaving a trip, and taking someone off by file as well as by sync
+
+*26 December 2026. Finishes designs 19 and 20, which taking someone off (D33) had left part built.*
+
+- **Leave the trip** is on People, under Invite someone, once anyone else has joined. Leaving is taking yourself off: the others stop syncing the trip with you once they have the change, so it goes out at your next sync. Your copy stays on your phone, never deleted. The trip screen says "You left this trip". Until you sync, Undo puts it back; after that, someone on the trip brings you back on their People screen.
+- **Someone who left can't take others off or bring them back**, since their changes no longer reach anyone. The buttons go.
+- **Trip files follow the same rule.** Opening a trip file with new changes from someone off the trip changes nothing and says who. Someone who left on their own and pressed Undo is back if the file says so. Someone taken off by another person can't bring themselves back.
+- **What changed** names it: "Took Ben off the trip", "Left the trip", "Brought Ben back onto the trip".
+- **People** says "Ben removed. The others see this when you next sync." straight after, and Invite no longer lists people who are off the trip. On Ideas, "all of you" no longer waits for votes from people off the trip. Its warning now says "If you remove them later, new changes stop, but they still have what they already received."
+- **Not built:** removing someone from a trip's people without a phone (they are only names), and taking a trip back from a phone that already has it, which isn't possible.

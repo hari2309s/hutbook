@@ -24,7 +24,8 @@ export function IdeasView({ device, tripId }: { device: Device; tripId: string }
 
 function Ideas({ device, tripId, plan, handle }: { device: Device; tripId: string; plan: PlanDoc; handle: TripHandle }) {
   const me = device.identity.deviceId
-  const people = tripPeople(plan, me)
+  // People off the trip don't count towards "all of you" (D56).
+  const people = tripPeople(plan, me, { current: true })
   const ideas = itemsOn(plan, null)
   const days = tripDays(plan)
   const [text, setText] = useState("")

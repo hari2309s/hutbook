@@ -1,5 +1,5 @@
 import { words } from "../errorWords.js"
-import type { PlanDoc } from "@hutbook/core"
+import { isRemoved, type PlanDoc } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useState } from "react"
 import { appear, stagger } from "../motion.js"
@@ -22,7 +22,7 @@ const CHOICES: { mode: Mode; name: string; sub: string }[] = [
 ]
 
 const WARN: Record<Mode, string> = {
-  plan: "They keep their own copy. Their changes reach you when they send a trip file back.",
+  plan: "They keep their own copy. If you remove them later, new changes stop, but they still have what they already received.",
   look: "Anyone with this page can read it, so share it with care. It shows the trip as it is now. Send a new one after changes.",
 }
 
@@ -40,8 +40,9 @@ function Invite({ device, tripId, plan }: { device: Device; tripId: string; plan
   const [message, setMessage] = useState<string>()
   const [error, setError] = useState<string>()
   const [busy, setBusy] = useState(false)
+  // People taken off, or who left, aren't in the trip now (design 19).
   const others = Object.entries(plan.members)
-    .filter(([id, m]) => id !== me && m.name)
+    .filter(([id, m]) => id !== me && m.name && !isRemoved(plan, id))
     .map(([, m]) => m.name)
 
   const send = async () => {
