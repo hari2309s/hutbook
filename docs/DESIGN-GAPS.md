@@ -13,7 +13,7 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 | 08 Plan a trip | Each kind names the tools it adds | The same words, but some of those tools aren't built yet: trusted contact, charging stops, guest page and replies |
 | 26 Saving a map | Its own screen, with network, space left, map date and "opened once offline to prove it works" | Progress inside the trip's map box, with network, space left, and "OpenStreetMap, read on <date>" (the same facts as Offline maps). No "opened once offline" check: a web app can't turn the network off (D15) |
 | 27 Ticket | "Open the original PDF" link | Not checked for PDFs yet |
-| 07 Here | Position age ("Position is 2 minutes old"), forecast age, "Tell Clara you're OK" | Position time and accuracy only. Forecasts are built for a day's stops (`\weather`, D42), but not shown on Here yet |
+| 07 Here | Position age ("Position is 2 minutes old"), forecast age, "Tell Clara you're OK" | Position time and accuracy, and its age once it is 10 minutes old. The forecast for today's next stop as this phone saved it, for the place it is for, with its age and source (D57). "Tell someone you're OK" |
 | 38 to 43, dark | Where am I, the climb, the hut and the hut book in true black | The usual warm dark theme, as every other screen (D43). True black is only for stretch mode |
 | 57 \ commands | One line with a time and words; plain words stay a note | The same, with Note, Stay and Travel under plain words, because this line is now the only way to add a stay or travel. Place turns it into `\place` |
 | 59 Place found | Opening hours | Not shown: no source gives them yet |

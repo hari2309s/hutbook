@@ -744,3 +744,12 @@ Recommended, 24 December 2026. Fixes a sharing hole found in review. Four follow
 - **What changed** names it: "Took Ben off the trip", "Left the trip", "Brought Ben back onto the trip".
 - **People** says "Ben removed. The others see this when you next sync." straight after, and Invite no longer lists people who are off the trip. On Ideas, "all of you" no longer waits for votes from people off the trip. Its warning now says "If you remove them later, new changes stop, but they still have what they already received."
 - **Not built:** removing someone from a trip's people without a phone (they are only names), and taking a trip back from a phone that already has it, which isn't possible.
+
+## D57. Today's forecast on Here
+
+*26 December 2026. Design 38's "Forecast 3 days old", using the day's weather built in D42.*
+
+- **What it shows:** on a trip under way today, the forecast for the next stop with a time, as this phone saved it when the day's weather was last checked: "Ljubljana at 12:00: 11°, rain likely. Forecast 3 hours old, from MET Norway." It names the place the forecast is for, which is the trip's place when the stop has none of its own (rule 2). The age is from MET's model time, so it never looks newer than it is. A link opens the day's weather.
+- **When it is checked:** Here asks for a forecast only if the person chose to see the weather in today (or to have it checked when back online), and only when the saved one is over 3 hours old, once as Here opens, exactly as the day does (D42). Never on a timer (rule 6). Otherwise it shows what is saved, or "No forecast for today on this phone. Check the weather".
+- **Nothing to forecast, nothing said:** a day with no stop that has both a time and a place to read the weather at shows no forecast line.
+- Forecasts still stay on the phone, never in the trip.
