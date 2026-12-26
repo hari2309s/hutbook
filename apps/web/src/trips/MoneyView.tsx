@@ -366,13 +366,18 @@ function CurrencyPick({ plan, onPick }: { plan: PlanDoc; onPick: (code: string) 
   return (
     <label className="field spaced-top">
       <span className="field-label">Costs on this trip are in</span>
-      <select className="input" value={current} onChange={(e) => onPick(e.target.value)}>
-        {list.map((c) => (
-          <option key={c.code} value={c.code}>
-            {c.name}
-          </option>
-        ))}
-      </select>
+      <span className="relative block">
+        <select className="input cursor-pointer appearance-none pr-10 [font-family:inherit]" value={current} onChange={(e) => onPick(e.target.value)}>
+          {list.map((c) => (
+            <option key={c.code} value={c.code}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+        <svg aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-ink" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M2.5 4.5L6 8L9.5 4.5" />
+        </svg>
+      </span>
       <span className="field-hint">It can’t change once a cost is added.</span>
     </label>
   )
