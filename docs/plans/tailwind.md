@@ -49,9 +49,19 @@ Done, in this order: setup (#129), the frame, setup, lock, settings and account 
 - The one-line rules the area PRs left only because of the old globals are utilities now: paragraph margins, and the font, size and colour of plain buttons. That covers the trip tools, the trip and frame screens, sync, Here and the map download screens.
 - New in `src/ui/classes.ts`: named strings for the "or" line and the map download words.
 
-### Left for part 2
+### The final pass, part 2 (26 December 2026)
 
-- **The shared classes:** buttons (`button`, `secondary`, `danger`, `text-button`, `outline-button`, `icon-button`, `wide`, `stack`, `button-pair`, `button-row`), fields (`field`, `field-label`, `input`, `field-hint`, `inline-form`, `file-pick`), words and notices (`notice`, `banner`, `floating`, `alert`, `hint`, `lead`, `title`, `group-label`, `muted`, `empty`, `error-text`, `warning-text`), rows (`rows`, `row`, `row-*`, `link-rows`, `link-row*`, `archived`, `plain-list`), and `switch-block`, `toggle-row`, `segmented`, `numbered`, `choice`, `tick-row`, `facts`, `check-*`, `figure`, `pick-row`.
+- **Buttons:** `BUTTON`, `BUTTON_SECONDARY`, `OUTLINE_BUTTON`, `OUTLINE_BUTTON_WIDE`, `TEXT_BUTTON` and its underlined, wide and link forms, `STACK` and `STACK_TIGHT` are named strings in `ui/classes.ts`.
+- **Fields:** `FIELD`, `FIELD_LABEL`, `INPUT`, `TEXTAREA`, `INLINE_FORM` and `FILE_PICK`.
+- Each string starts with the old class name, kept as a marker: the press animation, the screen rules (`.button.danger`, `.button-pair`, `.setup .input`, `.cost-amount` and the like) and the tests select on it.
+- The emergency page and the card keep the old rules, scoped with `:where(.emergency, .card)` so their weight is the same. Nothing in `src/safety/` changed.
+- Utilities the old rules had always beaten were taken out, so nothing moved: the photo screen's `bg-page px-4` and cover-photo `bg-highlight`, the book's `border-dashed` when it's full, and the money screen's currency `pr-10`. If any of those was wanted, it's a design change for its own PR.
+- `underline` is still blocked, so `TEXT_BUTTON_UNDERLINED` uses `[text-decoration-line:underline]`. The `underline` classes still written in SaveTripMap, StoryView, DayLine and DayView do nothing, as before.
+- `styles.css` went from 4,089 lines to 4,041. Screenshots unchanged.
+
+### Left for part 3
+
+- **The shared classes still in CSS:** buttons (`danger`, `icon-button`, `button-pair`, `button-row`), `field-hint`, words and notices (`notice`, `banner`, `floating`, `alert`, `hint`, `lead`, `title`, `group-label`, `muted`, `empty`, `error-text`, `warning-text`), rows (`rows`, `row`, `row-*`, `link-rows`, `link-row*`, `archived`, `plain-list`), and `switch-block`, `toggle-row`, `segmented`, `numbered`, `choice`, `tick-row`, `facts`, `check-*`, `figure`, `pick-row`.
 - **Why they are harder:** many other rules select on them (`.map-offer .button`, `.button-pair > *`, the tablet layouts, the press animation), and the emergency and card screens use the same classes. Plan: a `ui/` string or component per family, keep the class name as a marker where CSS or a test selects on it, and keep the old rule only for the safety screens, scoped with `:where()` so its weight doesn't change.
 - **Rules that change a shared class** (`.money .lead`, `.packing .stack`, `.lock-emergency.button` and the like) go with their shared class.
 - **States no screenshot reaches** (the climb's profile, two bookings, "Check that it went", paid back): add a screenshot before converting.
