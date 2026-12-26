@@ -17,3 +17,13 @@ apps/web/public/maps/
 
 # Screen designs: reference HTML kept on this computer, not in the repo.
 design/
+# Design packs as downloaded, before they're unpacked into design/.
+hutbook-*.zip
+
+# Local notes, kept on this computer only: the pending list, and the
+# original step 1 brief.
+PENDING.md
+PROMPT.md
+
+# Claude Code's local settings and agent worktrees.
+.claude/
