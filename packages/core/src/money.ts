@@ -14,7 +14,7 @@ export type Cost = {
   what: string
   /** Integer cents. Negative only on an entry that reverses another. */
   cents: number
-  /** ISO 4217 code. Every entry is in euros for now. */
+  /** ISO 4217 code: the trip's currency when it was added (D54). */
   currency: string
   paidBy: PersonId
   /** Who shares it, split equally. A payment back names only who received it. */
@@ -90,6 +90,46 @@ export function correctCost(targetId: string, c: NewCost, r: { id: string; by: P
     d.costs![r.id] = copy({ ...t, id: r.id, cents: -t.cents, reverses: targetId, by: r.by, addedAt: r.at })
     d.costs![c.id] = copy({ ...c, corrects: r.id })
   }
+}
+
+// ---------------------------------------------------------------- currency
+
+/** A trip with no currency chosen is in euros. */
+export const DEFAULT_CURRENCY = "EUR"
+
+/**
+ * The trip's currency (D54). Every cost is typed in it. Once there are
+ * costs, it is that of the oldest one, the same on every phone, so a
+ * currency chosen on another phone while apart can't relabel costs already
+ * added.
+ */
+export function tripCurrency(d: PlanDoc): string {
+  return costLines(d)[0]?.currency ?? d.currency ?? DEFAULT_CURRENCY
+}
+
+/** Whether the trip's currency can still be changed: only while it has no costs. */
+export function canChangeCurrency(d: PlanDoc): boolean {
+  return Object.keys(d.costs ?? {}).length === 0
+}
+
+/** Chooses the trip's currency. Refused once there are costs: changing it would relabel them. */
+export function setTripCurrency(code: string): PlanChange {
+  if (!/^[A-Z]{3}$/.test(code)) throw new RangeError("That isn't a currency")
+  return (d) => {
+    if (!canChangeCurrency(d)) throw new RangeError("The currency can’t change once there are costs")
+    if (code === DEFAULT_CURRENCY && d.currency === undefined) return
+    d.currency = code
+  }
+}
+
+/**
+ * The currencies of the costs that count, if more than one. Only when two
+ * phones chose different currencies while apart: the totals then add them
+ * as they are, and the screen must say so (rule 2).
+ */
+export function mixedCurrencies(d: PlanDoc): string[] {
+  const seen = [...new Set(countedCosts(d).map((c) => c.currency))]
+  return seen.length > 1 ? seen : []
 }
 
 // ---------------------------------------------------------------- reading

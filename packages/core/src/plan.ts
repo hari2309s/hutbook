@@ -108,6 +108,12 @@ export type PlanDoc = {
   emergency?: Record<string, CountryNumbers>
   /** Money: entries only ever added, keyed by id. Balances are calculated (money.ts). */
   costs?: Record<string, Cost>
+  /**
+   * The trip's currency, an ISO 4217 code, chosen while it has no costs
+   * (D54). Absent means euros. Once there are costs, the trip's currency is
+   * that of its oldest cost (tripCurrency in money.ts).
+   */
+  currency?: string
   /** The packing list, keyed by id. Archived, never removed (packing.ts). */
   packing?: Record<string, PackItem>
   /** People on the trip without a phone, keyed by id. */

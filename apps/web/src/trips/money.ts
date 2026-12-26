@@ -3,6 +3,39 @@ import { MAX_CENTS, type PersonId, type PlanDoc } from "@hutbook/core"
 // Words and numbers for the money screens. Amounts stay integer cents until
 // they are shown; typed amounts are read as text, never through floats.
 
+/** "euros", "Danish kroner": the currency's name as amounts say it (D54). */
+export function currencyWords(code: string): string {
+  try {
+    const part = new Intl.NumberFormat("en-GB", { style: "currency", currency: code, currencyDisplay: "name" }).formatToParts(2).find((p) => p.type === "currency")
+    return part?.value ?? code
+  } catch {
+    return code
+  }
+}
+
+/** "Euros", for a heading. */
+export function currencyHeading(code: string): string {
+  const w = currencyWords(code)
+  return w.charAt(0).toUpperCase() + w.slice(1)
+}
+
+/** Used where the browser can't list its currencies. */
+const SOME = ["EUR", "USD", "GBP", "CHF", "SEK", "NOK", "DKK", "ISK", "PLN", "CZK", "HUF", "TRY", "EGP", "MAD", "ZAR", "JPY", "CNY", "INR", "THB", "AUD", "NZD", "CAD", "MXN", "BRL"]
+
+/** Every currency the browser knows, by name: "Australian Dollar (AUD)". */
+export function currencyChoices(): { code: string; name: string }[] {
+  const codes = (Intl as { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf?.("currency") ?? SOME
+  let names: Intl.DisplayNames | undefined
+  try {
+    names = new Intl.DisplayNames(["en-GB"], { type: "currency" })
+  } catch {
+    names = undefined
+  }
+  return codes
+    .map((code) => ({ code, name: `${names?.of(code) ?? code} (${code})` }))
+    .sort((a, b) => a.name.localeCompare(b.name))
+}
+
 /** "€20", or "€20.50" when there are cents. */
 export function money(cents: number, currency = "EUR"): string {
   const whole = cents % 100 === 0

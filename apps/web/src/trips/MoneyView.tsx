@@ -1,7 +1,11 @@
 import { words } from "../errorWords.js"
 import {
   addCost,
+  canChangeCurrency,
   correctCost,
+  mixedCurrencies,
+  setTripCurrency,
+  tripCurrency,
   costCounts,
   costLines,
   countedCosts,
@@ -25,7 +29,7 @@ import { appear, stagger } from "../motion.js"
 import { costHref, moneyHref, navigate } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
-import { amount, listWords, money, nameIn, nameOf, parseAmount, ways } from "./money.js"
+import { amount, currencyChoices, currencyHeading, currencyWords, listWords, money as moneyIn, nameIn, nameOf, parseAmount, ways } from "./money.js"
 import { Headline } from "../Headline.js"
 import { TickBox } from "../ui/Tick.js"
 import { addedWhen } from "./format.js"
@@ -95,6 +99,8 @@ function Money({ device, tripId, plan, handle }: { device: Device; tripId: strin
   const total = totalSpent(plan)
   const debts = settleUp(plan)
   const changed = lastLooked ? lines.filter((c) => c.by !== me && c.addedAt > lastLooked) : []
+  const currency = tripCurrency(plan)
+  const mixed = mixedCurrencies(plan)
 
   const run = (fn: PlanChange, failed: string) => {
     setError(undefined)
@@ -109,6 +115,12 @@ function Money({ device, tripId, plan, handle }: { device: Device; tripId: strin
       <motion.section aria-label="Money" {...appear}>
         <Headline text="No costs|yet" />
         <p className="lead">Add what you pay for on this trip. {APP_NAME} works out who owes what.</p>
+        <CurrencyPick plan={plan} onPick={(code) => run(setTripCurrency(code), "Not changed")} />
+        {error && (
+          <p className="alert" role="alert">
+            {error}
+          </p>
+        )}
         <div className="stack">
           <a className="button" href={costHref(tripId)}>
             Add a cost
@@ -121,6 +133,12 @@ function Money({ device, tripId, plan, handle }: { device: Device; tripId: strin
   return (
     <motion.section aria-label="Money" className="money" {...appear}>
       <MoneyHeadline plan={plan} me={me} people={people} debts={debts} total={total} />
+      {/* Two phones chose different currencies while apart (D54): never hide it (rule 2). */}
+      {mixed.length > 0 && (
+        <p className="alert" role="alert">
+          Costs here are in {listWords(mixed.map(currencyWords))}, chosen on different phones. The totals add them as they are, so they’re wrong. Correct the costs that aren’t in {currencyWords(currency)}.
+        </p>
+      )}
 
       {/* Design 21: what, who paid, and the amount in the serif. */}
       <table className="w-full mt-5 border-collapse text-17">
@@ -133,7 +151,7 @@ function Money({ device, tripId, plan, handle }: { device: Device; tripId: strin
               Paid by
             </th>
             <th scope="col" className={HEAD}>
-              Euros
+              {currencyHeading(currency)}
             </th>
           </tr>
         </thead>
@@ -160,7 +178,7 @@ function Money({ device, tripId, plan, handle }: { device: Device; tripId: strin
             {paidBack.map((c) => (
               <li key={c.id} className={counted.has(c.id) ? undefined : "not-counted"}>
                 {c.reverses ? "Taken back: " : ""}
-                {nameOf(plan, c.paidBy, me)} paid {nameIn(plan, c.split[0]!, me)} {money(Math.abs(c.cents), c.currency)}, {addedWhen(c.addedAt)}.
+                {nameOf(plan, c.paidBy, me)} paid {nameIn(plan, c.split[0]!, me)} {moneyIn(Math.abs(c.cents), c.currency)}, {addedWhen(c.addedAt)}.
                 {!counted.has(c.id) && " Not counted: already taken back on another phone."}
                 {counted.has(c.id) && !c.reverses && !reversalOf(plan, c.id) && (
                   <button type="button" className="text-button underline" onClick={() => run(reverseCost(c.id, { id: crypto.randomUUID(), by: me, at: new Date().toISOString() }), "Not taken back")}>
@@ -209,6 +227,7 @@ function Money({ device, tripId, plan, handle }: { device: Device; tripId: strin
 }
 
 function MoneyHeadline({ plan, me, people, debts, total }: { plan: PlanDoc; me: PersonId; people: PersonId[]; debts: Debt[]; total: number }) {
+  const money = (cents: number) => moneyIn(cents, tripCurrency(plan))
   if (people.length === 1) {
     return (
       <>
@@ -261,6 +280,7 @@ function splitLine(plan: PlanDoc, people: PersonId[], total: number): string | n
   const all = [...people].sort().join(",")
   if (!costs.every((c) => [...new Set(c.split)].sort().join(",") === all)) return null
   const each = total / people.length
+  const money = (cents: number) => moneyIn(cents, tripCurrency(plan))
   return Number.isInteger(each) ? `Everything is split ${ways(people.length)}, ${money(each)} each.` : `Everything is split ${ways(people.length)}, about ${money(Math.round(each))} each.`
 }
 
@@ -299,11 +319,12 @@ function PaidUp({ plan, me, debts, onMark }: { plan: PlanDoc; me: PersonId; debt
   const first = debtors(debts, me)[0]
   if (!first) return null
   const who = first.from === me ? "me" : nameOf(plan, first.from, me)
-  const what = listWords(first.to.map((d) => `${money(d.cents)} to ${nameIn(plan, d.to, me)}`))
+  const currency = tripCurrency(plan)
+  const what = listWords(first.to.map((d) => `${moneyIn(d.cents, currency)} to ${nameIn(plan, d.to, me)}`))
   const mark = () => {
     const at = new Date().toISOString()
     const changes = first.to.map((d) =>
-      addCost({ id: crypto.randomUUID(), what: "Paid back", cents: d.cents, currency: "EUR", paidBy: d.from, split: [d.to], kind: "payment", by: me, addedAt: at }),
+      addCost({ id: crypto.randomUUID(), what: "Paid back", cents: d.cents, currency, paidBy: d.from, split: [d.to], kind: "payment", by: me, addedAt: at }),
     )
     onMark((doc) => changes.forEach((fn) => fn(doc)))
     setAsking(false)
@@ -332,11 +353,41 @@ function PaidUp({ plan, me, debts, onMark }: { plan: PlanDoc; me: PersonId; debt
   )
 }
 
+/**
+ * The trip's currency, picked while it has no costs (D54). Euros unless
+ * changed. Once a cost is added it can't change, so costs are never
+ * relabelled.
+ */
+function CurrencyPick({ plan, onPick }: { plan: PlanDoc; onPick: (code: string) => void }) {
+  const [choices] = useState(currencyChoices)
+  if (!canChangeCurrency(plan)) return null
+  const current = tripCurrency(plan)
+  const list = choices.some((c) => c.code === current) ? choices : [{ code: current, name: current }, ...choices]
+  return (
+    <label className="field spaced-top">
+      <span className="field-label">Costs on this trip are in</span>
+      <span className="relative block">
+        <select className="input cursor-pointer appearance-none pr-10 [font-family:inherit]" value={current} onChange={(e) => onPick(e.target.value)}>
+          {list.map((c) => (
+            <option key={c.code} value={c.code}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+        <svg aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-ink" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M2.5 4.5L6 8L9.5 4.5" />
+        </svg>
+      </span>
+      <span className="field-hint">It can’t change once a cost is added.</span>
+    </label>
+  )
+}
+
 function changeWords(plan: PlanDoc, c: Cost, me: PersonId): string {
   const who = nameOf(plan, c.by, me)
-  if (c.kind === "payment") return `${who} marked ${nameIn(plan, c.paidBy, me)} as paying ${nameIn(plan, c.split[0]!, me)} ${money(Math.abs(c.cents), c.currency)}, ${addedWhen(c.addedAt)}.`
+  if (c.kind === "payment") return `${who} marked ${nameIn(plan, c.paidBy, me)} as paying ${nameIn(plan, c.split[0]!, me)} ${moneyIn(Math.abs(c.cents), c.currency)}, ${addedWhen(c.addedAt)}.`
   if (c.reverses) return `${who} corrected “${plan.costs?.[c.reverses]?.what || "a cost"}”, ${addedWhen(c.addedAt)}.`
-  return `${who} added “${c.what}”, ${money(c.cents, c.currency)}, ${addedWhen(c.addedAt)}.`
+  return `${who} added “${c.what}”, ${moneyIn(c.cents, c.currency)}, ${addedWhen(c.addedAt)}.`
 }
 
 /** "today 14:12" or "21 Dec 14:12", from the clock of the phone that added it. */
@@ -390,6 +441,9 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
   const cents = parseAmount(typed)
   const each = cents && split.length ? shares(cents, split) : undefined
   const payment = old?.kind === "payment"
+  // Every cost is typed in the trip's currency, a correction too (D54).
+  const currency = tripCurrency(plan)
+  const money = (c: number) => moneyIn(c, currency)
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -400,7 +454,7 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
     if (split.length === 0) return wrong("split", "Pick at least one person to split it between.")
     const at = new Date().toISOString()
     const id = crypto.randomUUID()
-    const cost = { id, what: what.trim(), cents, currency: "EUR", paidBy, split, by: me, addedAt: at, ...(payment ? { kind: "payment" as const } : {}) }
+    const cost = { id, what: what.trim(), cents, currency, paidBy, split, by: me, addedAt: at, ...(payment ? { kind: "payment" as const } : {}) }
     // A correction undoes the old line and adds this one, linked, in one
     // step. If the old line was undone meanwhile, neither is added.
     const fn: PlanChange = old ? correctCost(old.id, cost, { id: crypto.randomUUID(), by: me, at }) : addCost(cost)
@@ -454,7 +508,7 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
         />
       </label>
       <label className="field">
-        <span className="field-label">How much, in euros</span>
+        <span className="field-label">How much, in {currencyWords(currency)}</span>
         <input
           ref={amountRef}
           className="input cost-amount"

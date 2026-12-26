@@ -1,4 +1,4 @@
-import { balances, bringBackPerson, isRemoved, removePerson, type PlanDoc } from "@hutbook/core"
+import { balances, bringBackPerson, isRemoved, removePerson, tripCurrency, type PlanDoc } from "@hutbook/core"
 import type { TripHandle } from "../sync/trips.js"
 import { useMemo, useState } from "react"
 import { Headline } from "../Headline.js"
@@ -90,12 +90,12 @@ function People({ device, tripId, handle }: { device: Device; tripId: string; ha
           <p>What {nameOf(plan, asking, me)} added stays in the trip.</p>
           {(owed.get(asking) ?? 0) < 0 && (
             <p>
-              {nameOf(plan, asking, me)} still owes {money(-(owed.get(asking) ?? 0))}. That stays in Money.
+              {nameOf(plan, asking, me)} still owes {money(-(owed.get(asking) ?? 0), tripCurrency(plan))}. That stays in Money.
             </p>
           )}
           {(owed.get(asking) ?? 0) > 0 && (
             <p>
-              {nameOf(plan, asking, me)} is still owed {money(owed.get(asking) ?? 0)}. That stays in Money.
+              {nameOf(plan, asking, me)} is still owed {money(owed.get(asking) ?? 0, tripCurrency(plan))}. That stays in Money.
             </p>
           )}
           <div className="button-pair">
