@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="49 48.5 414 414">
+  <!-- The app icon (D19) without its clay square, for the browser tab. The
+       same drawing as the opening screen (src/Opening.tsx), standing still. -->
+  <path fill="#c7b8ac" d="M51 94h20v263H51zM441 94h20v263h-20z"/>
+  <path fill="#ded2c2" d="M51 94h13v248H51zM448 94h13v248h-13z"/>
+  <path fill="#e6ddd3" d="M71 81H240A16 16 0 0 1 256 97V357H71ZM256 97A16 16 0 0 1 272 81H441V357H256Z"/>
+  <path fill="#eee9e3" d="M229 357V97A16 16 0 0 0 213 81H240A16 16 0 0 1 256 97V357Z"/>
+  <path fill="#d8c8bb" d="M256 97A16 16 0 0 1 272 81H299A16 16 0 0 0 283 97V357H256Z"/>
+  <path fill="#464e57" d="M84 107.5h46V120H84zM84 127.5h33V140H84zM150 107.5h13V120h-13zM189.5 107.5h13V120h-13zM229 107.5h13V120h-13zM308.5 107.5h13V120h-13z"/>
+  <path fill="#b88e78" d="M348.5 107.5h13V120h-13zM388.5 107.5h13V120h-13z"/>
+  <path fill="#ffffff" fill-opacity="0.35" d="M136.6 173H334.6V133.4H413.8V331.4H136.6Z"/>
+  <path fill="#b88e78" d="M334.6 133.4H413.8V331.4H334.6Z"/>
+  <path fill="none" stroke="#464e57" stroke-width="3.2" stroke-linecap="square" d="M136.6 173V331.4M176.2 173V331.4M215.8 173V331.4M255.4 173V331.4M295 173V331.4M334.6 133.4V331.4M374.2 133.4V331.4M413.8 133.4V331.4M334.6 133.4H413.8M136.6 173H413.8M136.6 212.6H413.8M136.6 252.2H413.8M136.6 291.8H413.8M136.6 331.4H413.8"/>
+  <path fill="#464e57" d="M73 391.5L111 378V391.5ZM341 378h86v13.5h-86z"/>
+  <path fill="#2e3238" d="M73 391.5H111V405ZM341 391.5h86V405h-86zM425 378H428A13.5 13.5 0 0 1 428 405H425Z"/>
+  <path fill="#eee9e3" d="M111 378h230v13.5H111z"/>
+  <path fill="#c7b8ac" d="M111 391.5h230V405H111z"/>
+  <path fill="none" stroke="#464e57" stroke-width="12.5" stroke-linecap="round" d="M349.5 423.5H411A10 10 0 0 0 421 413.5V404"/>
+</svg>

@@ -45,7 +45,7 @@ export default defineConfig({
       // under someone mid-edit. Updates are checked on open, never polled.
       registerType: "prompt",
       injectRegister: false,
-      includeAssets: ["icons/favicon-32.png", "icons/apple-touch-icon.png"],
+      includeAssets: ["icons/favicon.svg", "icons/favicon-32.png", "icons/apple-touch-icon.png"],
       manifest: {
         name: APP_NAME,
         short_name: APP_NAME,
