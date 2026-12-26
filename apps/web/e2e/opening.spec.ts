@@ -145,6 +145,52 @@ test("the opening screen shows on a cold start, then goes", async ({ page }) => 
   expect(await page.evaluate(() => window.openingOverScreen)).toBe(false)
 })
 
+test("refreshing a first-run screen never shows the app's menus, not even for a frame", async ({ page }) => {
+  // Before setup, the account and log in screens (and the rest of first run)
+  // have no menus. They showed them for a moment on each refresh, until the
+  // trips had opened and the app knew this phone wasn't set up yet.
+  await page.addInitScript(() => {
+    ;(window as unknown as { menuSeen: string[] }).menuSeen = []
+    const frame = () => {
+      if (document.querySelector("nav")) (window as unknown as { menuSeen: string[] }).menuSeen.push(location.pathname)
+      requestAnimationFrame(frame)
+    }
+    requestAnimationFrame(frame)
+  })
+  await page.goto("/")
+  await expect(page).toHaveURL(/\/start$/)
+  for (const [path, heading] of [
+    ["/login", "Log in"],
+    ["/account", "Account"],
+    ["/name", /friends/],
+    ["/restore", /trips back/],
+    ["/start", /no signal/],
+  ] as const) {
+    await page.goto(path)
+    await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible()
+    expect(await page.evaluate(() => (window as unknown as { menuSeen: string[] }).menuSeen)).toEqual([])
+  }
+  // The welcome screen takes the place of Your trips' address, so Back goes
+  // to the screen before, not to the address that sent it on again.
+  await page.goto("/login")
+  await page.goto("/")
+  await expect(page).toHaveURL(/\/start$/)
+  await page.goBack()
+  await expect(page).toHaveURL(/\/login$/)
+  await expect(page.getByRole("heading", { level: 1, name: "Log in" })).toBeVisible()
+})
+
+test("a screen loaded later shows its own headline on a refresh, not a stand-in first", async ({ page }) => {
+  await watchOpening(page)
+  const trip = await newTrip(page)
+  await page.goto(`/${trip.replace("#trip/", "story/")}`)
+  await page.reload()
+  await expect(page.getByRole("heading", { level: 1, name: /one book/ })).toBeVisible()
+  await expect.poll(() => page.evaluate(() => window.painted.at(-1))).toMatch(/one book/)
+  // "The finished trip" was the stand-in while the screen's code loaded.
+  expect(await page.evaluate(() => window.painted)).not.toContain("The finished trip")
+})
+
 test("opening a trip's own address goes straight from the opening screen to the trip", async ({ page }) => {
   await watchOpening(page)
   const trip = await newTrip(page)
