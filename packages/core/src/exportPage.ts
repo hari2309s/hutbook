@@ -4,7 +4,7 @@ import {
   itemFiles,
   itemsOn,
   itemsOutsideDates,
-  memoriesOn,
+  bookMemoriesOn,
   tripDays,
   type PlanDoc,
   type PlanItem,
@@ -130,7 +130,7 @@ function tripHtml({ plan, archived }: ExportTrip, me: string): string {
   for (const day of tripDays(plan)) {
     const title = plan.dayTitles[day]
     out.push(`<h2>${longDay(day)}${title ? `: ${e(title)}` : ""}</h2>`, listHtml(plan, itemsOn(plan, day), me))
-    for (const m of memoriesOn(plan, day)) out.push(`<p class="r">“${e(m.text)}”, ${e(who(plan, m.person, me))}</p>`)
+    for (const m of bookMemoriesOn(plan, day)) out.push(`<p class="r">“${e(m.text)}”, ${e(who(plan, m.person, me))}</p>`)
   }
   const loose = itemsOn(plan, null)
   if (loose.length) out.push(`<h2>Not on a day yet</h2>`, listHtml(plan, loose, me))

@@ -114,9 +114,10 @@ export type PlanDoc = {
   companions?: Record<string, Companion>
   /**
    * A line to remember each day by (design 40), keyed by day, then by who
-   * wrote it. Each person writes only their own line.
+   * wrote it. Each person writes only their own line. `outOfBook`: still
+   * shared with the trip, but left out of every book and trip page (D53).
    */
-  memories?: Record<DateString, Record<PersonId, { text: string; at: string }>>
+  memories?: Record<DateString, Record<PersonId, DayLine>>
   /** Who drives into each stop, keyed by the stop's item id (drive.ts). */
   drives?: Record<string, DriveLeg>
   /** Hut details written by people on the trip, keyed by the stay's item id (hut.ts). */
@@ -510,8 +511,19 @@ export function isRemoved(doc: PlanDoc, person: PersonId): boolean {
   return !!r && !r.back
 }
 
-/** Your line for a day, replaced whole. Empty text takes it away. */
-export function setMemory(day: DateString, person: PersonId, text: string, at: string): PlanChange {
+/** One person's line for a day. */
+export type DayLine = {
+  text: string
+  at: string
+  /** Shared with the trip, but kept out of every book and trip page (D53). */
+  outOfBook?: true
+}
+
+/**
+ * Your line for a day, replaced whole with whether it stays out of the book.
+ * Empty text takes it away.
+ */
+export function setMemory(day: DateString, person: PersonId, text: string, at: string, outOfBook = false): PlanChange {
   return (d) => {
     const t = text.trim()
     if (!t) {
@@ -520,16 +532,22 @@ export function setMemory(day: DateString, person: PersonId, text: string, at: s
     }
     d.memories ??= {}
     d.memories[day] ??= {}
-    if (d.memories[day]![person]?.text === t) return
-    d.memories[day]![person] = { text: t, at }
+    const was = d.memories[day]![person]
+    if (was?.text === t && !!was.outOfBook === outOfBook) return
+    d.memories[day]![person] = { text: t, at, ...(outOfBook ? { outOfBook: true as const } : {}) }
   }
 }
 
-/** A day's lines to remember, oldest first. */
-export function memoriesOn(doc: PlanDoc, day: DateString): { person: PersonId; text: string; at: string }[] {
+/** A day's lines to remember, oldest first, as the trip shows them. */
+export function memoriesOn(doc: PlanDoc, day: DateString): { person: PersonId; text: string; at: string; outOfBook: boolean }[] {
   return Object.entries(doc.memories?.[day] ?? {})
-    .map(([person, m]) => ({ person, text: m.text, at: m.at }))
+    .map(([person, m]) => ({ person, text: m.text, at: m.at, outOfBook: m.outOfBook === true }))
     .sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : a.person < b.person ? -1 : 1))
+}
+
+/** A day's lines for a book or trip page: those kept out of the book are left out (D53). */
+export function bookMemoriesOn(doc: PlanDoc, day: DateString): { person: PersonId; text: string; at: string }[] {
+  return memoriesOn(doc, day).filter((m) => !m.outOfBook)
 }
 
 export function setPlanName(name: string): PlanChange {

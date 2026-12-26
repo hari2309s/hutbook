@@ -6,7 +6,7 @@ import {
   coverPhoto,
   isCelebrationDay,
   itemsOn,
-  memoriesOn,
+  bookMemoriesOn,
   photosOn,
   TAGLINE,
   tripDays,
@@ -250,7 +250,7 @@ export async function gatherBook(device: Device, tripId: string, plan: PlanDoc, 
       const right = i.note?.trim() || lasts(i.time, i.until)
       return { ...(i.time ? { time: planClock(i.time.local) } : {}), text: label(i) || "Something planned", ...(right ? { right } : {}) }
     })
-    const says = memoriesOn(plan, d)
+    const says = bookMemoriesOn(plan, d)
       .filter((m) => m.text.trim())
       .map((m) => ({ text: m.text.trim(), by: personName(plan, m.person) }))
     const photos: BookPhoto[] = []
