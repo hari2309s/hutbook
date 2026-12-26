@@ -1,4 +1,4 @@
-import { resample, type TrackPoint } from "@hutbook/core"
+import { resample, type Crossing, type TrackPoint } from "@hutbook/core"
 import { useEffect, useState } from "react"
 import { slotName } from "./slot.js"
 
@@ -23,7 +23,28 @@ export type SavedTrack = {
   heights?: number[]
   heightsAt?: string
   heightsSource?: string
+  /**
+   * Where the track crosses rivers, streams and canals on the maps saved on
+   * this phone (D58), as last read. `stamp` is the maps' `mapsStamp` then:
+   * when it differs, the maps have changed and this is read again.
+   */
+  crossings?: {
+    list: Crossing[]
+    cover: "all" | "part" | "none"
+    maps: { source: string; builtAt: string }[]
+    stamp: string
+    readAt: string
+  }
+  /** The person's own notes on the track (design 35), kept on this phone only. */
+  notes?: TrackNote[]
 }
+
+/**
+ * A note at a spot on the track. Its place is kept, not its distance, so it
+ * stays where it was put when another track is loaded. Archived, never
+ * deleted (data rule).
+ */
+export type TrackNote = { id: string; lat: number; lon: number; text: string; at: string; archived?: true }
 
 let db: Promise<IDBDatabase> | undefined
 function open(slot: string | undefined): Promise<IDBDatabase> {
@@ -58,6 +79,36 @@ export async function writeTrack(slot: string | undefined, track: SavedTrack): P
     tx.onabort = () => reject(tx.error ?? new Error("The track wasn’t stored"))
   })
   for (const l of [...listeners]) l()
+}
+
+/**
+ * Changes the stored track in one step, reading it and writing it back in
+ * the same transaction, so a change made meanwhile (heights arriving while
+ * crossings are read) is never lost. `change` gets the track as stored, and
+ * returns it changed, or undefined to leave it. Resolves to whether it was
+ * changed and really stored.
+ */
+export async function updateTrack(slot: string | undefined, key: string, change: (t: SavedTrack) => SavedTrack | undefined): Promise<boolean> {
+  const d = await open(slot)
+  const changed = await new Promise<boolean>((resolve, reject) => {
+    const tx = d.transaction("tracks", "readwrite")
+    const store = tx.objectStore("tracks")
+    let wrote = false
+    const req = store.get(key)
+    req.onsuccess = () => {
+      const now = req.result as SavedTrack | undefined
+      const next = now && change(now)
+      if (next) {
+        store.put(next)
+        wrote = true
+      }
+    }
+    tx.oncomplete = () => resolve(wrote)
+    tx.onerror = () => reject(tx.error ?? new Error("The track wasn’t stored"))
+    tx.onabort = () => reject(tx.error ?? new Error("The track wasn’t stored"))
+  })
+  if (changed) for (const l of [...listeners]) l()
+  return changed
 }
 
 /** The stored track for a day: undefined while reading, null when there's none. */

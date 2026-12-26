@@ -352,6 +352,19 @@ export function hasTileList(area: SavedArea): boolean {
   return area.tiles?.list !== undefined || !!area.tiles?.listed
 }
 
+/**
+ * Changes whenever a map that could be used changes: saved again, grown,
+ * checked, or built anew. Something read from the saved maps and kept, such
+ * as a track's river crossings (D58), is read again when this differs.
+ */
+export function mapsStamp(areas: SavedArea[]): string {
+  return areas
+    .filter(isUsable)
+    .map((a) => `${a.id}|${a.savedAt}|${a.tiles?.done ?? ""}|${a.tiles?.checkedAt ?? ""}|${a.builtAt}`)
+    .sort()
+    .join(",")
+}
+
 /** The first usable area that covers the point. */
 export function usableAt(areas: SavedArea[] | undefined, lat: number, lon: number): SavedArea | undefined {
   return areas?.find((a) => isUsable(a) && covers(a, lat, lon))
