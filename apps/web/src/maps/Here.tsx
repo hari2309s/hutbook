@@ -8,7 +8,10 @@ import { kmWords } from "../trips/format.js"
 import type { MapLine } from "./lines.js"
 import { Headline } from "../Headline.js"
 import { appear, quick } from "../motion.js"
-import { checkInHref, climbHref, emergencyHref, hrefFor } from "../nav.js"
+import { checkInHref, climbHref, emergencyHref, hrefFor, weatherHref } from "../nav.js"
+import { planClock } from "../trips/format.js"
+import { forecastStops, lineWords, stillPlanned, stopSpots, useDayWeather } from "../weather/dayWeather.js"
+import type { StopWeather } from "../weather/forecast.js"
 import { useNetwork } from "../platform/network.js"
 import type { Device } from "../sync/device.js"
 import { useMyTrips } from "../sync/trips.js"
@@ -135,6 +138,7 @@ export function Here({ device }: { device: Device }) {
       <p className="sr-only" role="status">
         {looking ? "Looking for satellites, this can take minutes" : p ? `From ${p.source} at ${clock(p.at)}, within ${Math.round(p.accuracy)} m.` : me.state === "failed" ? me.message : ""}
       </p>
+      {trip && <HereForecast device={device} trip={trip} today={today} />}
       <CheckInLink device={device} />
       <div className="mt-5 grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-2">
         <button type="button" className="button here-find only:col-span-full" aria-disabled={looking || undefined} onClick={() => !looking && void locate()}>
@@ -248,6 +252,54 @@ function aheadOf(p: { lat: number; lon: number }, plan: PlanDoc, day: string, tr
   }
   if (stay?.place) return { km: straightKm(p, stay.place), to, how: "In a straight line, not along the trail.", climb: false }
   return undefined
+}
+
+/** "under a minute", "1 minute", "5 hours", "3 days": how old a forecast is. */
+function forecastAge(iso: string, now = Date.now()): string {
+  const min = Math.floor((now - Date.parse(iso)) / 60_000)
+  if (min < 1) return "under a minute"
+  if (min < 60) return min === 1 ? "1 minute" : `${min} minutes`
+  const h = Math.floor(min / 60)
+  if (h < 48) return h === 1 ? "1 hour" : `${h} hours`
+  return `${Math.floor(h / 24)} days`
+}
+
+/**
+ * Design 38: the forecast for today's next stop, as this phone saved it when
+ * the day's weather was last checked (screens 60 to 63), with its age and
+ * source (rule 2). If the person chose to see the weather in today, a
+ * forecast over 3 hours old is checked again once as Here opens, as the day
+ * does; never on a timer (rule 6). Otherwise Here doesn't ask for one.
+ */
+function HereForecast({ device, trip, today }: { device: Device; trip: TripEntry; today: string }) {
+  const day = useDayWeather(device, trip.id, today, trip.plan, { auto: true })
+  const f = stillPlanned(day.forecast, trip.plan, today)
+  const weather = weatherHref(trip.id, today)
+  // Nothing to forecast: no stop today has both a time and a place to read the weather at.
+  if (forecastStops(trip.plan, today).length === 0) return null
+  if (!f || f.stops.length === 0) {
+    return (
+      <p className={SUB}>
+        {day.checking ? "Checking today’s weather…" : `No forecast for today on this ${deviceWord()}.`} <a href={weather}>Check the weather</a>
+      </p>
+    )
+  }
+  const when = (s: StopWeather) => Date.parse(s.at ?? s.time)
+  const stops = [...f.stops].sort((a, b) => when(a) - when(b))
+  const next = stops.find((s) => when(s) >= Date.now()) ?? stops.at(-1)!
+  const item = trip.plan.items[next.itemId]
+  // The place the forecast is for, which may be the trip's place, not the stop's own (rule 2).
+  const place = stopSpots(trip.plan, today).get(next.itemId)?.name ?? ""
+  const lead = place ? `${place}${item?.time ? ` at ${planClock(item.time.local)}` : ""}: ` : ""
+  return (
+    <p className={SUB}>
+      <span className="text-ink">
+        {lead}
+        {lineWords(next)}.
+      </span>{" "}
+      Forecast {forecastAge(f.updatedAt ?? f.checkedAt)} old, from {f.source}. <a href={weather}>Today’s weather</a>
+    </p>
+  )
 }
 
 /** A trip under way today, far from roads: a way to tell someone you're OK (design 07 and 32). */
