@@ -1,5 +1,5 @@
 import type { Position } from "@hutbook/core"
-import { HINT, OUTLINE_BUTTON } from "../ui/classes.js"
+import { HINT, ICON_BUTTON, OUTLINE_BUTTON } from "../ui/classes.js"
 import { addProtocol, LngLatBounds, Map as MapLibre, setWorkerUrl, type GeoJSONSource, type Marker, type StyleSpecification } from "maplibre-gl"
 // MapLibre 6 runs its tile work in a separate file; Vite bundles it and gives its address.
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
@@ -588,7 +588,7 @@ export default function MapView({
           )}
         </figcaption>
         {showFindMe && (
-          <button type="button" className="icon-button overview-locate absolute top-[calc(20px+env(safe-area-inset-top))] right-5 z-2" aria-label="Where am I" disabled={looking} onClick={findMe}>
+          <button type="button" className={`${ICON_BUTTON} overview-locate absolute top-[calc(20px+env(safe-area-inset-top))] right-5 z-2`} aria-label="Where am I" disabled={looking} onClick={findMe}>
             <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <circle cx="12" cy="12" r="6" />
               <path d="M12 2V6M12 18V22M2 12H6M18 12H22" />

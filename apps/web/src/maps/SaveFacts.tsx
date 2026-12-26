@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { storageEstimate } from "../platform/environment.js"
+import { FACTS } from "../ui/classes.js"
 
 // While a map saves (design 26): the network, the room left, and where the
 // map comes from. Each is read from the phone, never assumed.
@@ -17,7 +18,7 @@ export function SaveFacts({ remaining, from }: { remaining?: number; from: strin
   const net = (navigator as Navigator & { connection?: { type?: string } }).connection
   const network = !navigator.onLine ? "None" : net?.type === "wifi" ? "Wi-Fi" : net?.type === "cellular" ? "Mobile data" : "Connected"
   return (
-    <dl className="facts">
+    <dl className={FACTS}>
       <div>
         <dt>Network</dt>
         <dd>{network}</dd>

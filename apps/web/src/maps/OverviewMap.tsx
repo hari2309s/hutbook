@@ -8,6 +8,7 @@ import { mapColours, useMapTheme } from "./style.js"
 import { addLabels } from "./labels.js"
 import { moveTo, park, takeAway } from "./parking.js"
 import { clock, lastPosition, locate, useMyPosition } from "./myPosition.js"
+import { ICON_BUTTON } from "../ui/classes.js"
 
 // The world map at the top of Your trips and a trip (designs 01, 02, 21,
 // decision D17). Drawn from Natural Earth 1:50m, bundled with the app, so it
@@ -237,7 +238,7 @@ export default function OverviewMap({ places, stops = [], label, locate: canLoca
       {canLocate && (
         <button
           type="button"
-          className="icon-button overview-locate absolute top-[calc(20px+env(safe-area-inset-top))] right-5 z-2"
+          className={`${ICON_BUTTON} overview-locate absolute top-[calc(20px+env(safe-area-inset-top))] right-5 z-2`}
           aria-label={me.state === "looking" ? "Looking for your position" : here ? `You, found at ${clock(here.at)}. Tap to find again.` : "Where am I"}
           title={me.state === "failed" ? me.message : undefined}
           disabled={me.state === "looking"}

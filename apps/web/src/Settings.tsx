@@ -5,6 +5,7 @@ import {
   BUTTON_SECONDARY,
   FIELD,
   FIELD_LABEL,
+  FOOTER_NOTE,
   GROUP_LABEL_LATER,
   HINT,
   INLINE_FORM,
@@ -216,7 +217,7 @@ export function Settings({ device, visible }: { device: Device; visible: boolean
   )
   const footer = (
     <>
-      <p className="footer-note">
+      <p className={FOOTER_NOTE}>
         {APP_NAME}. {TAGLINE}
       </p>
     </>

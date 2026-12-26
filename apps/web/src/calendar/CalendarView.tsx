@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
-import { BUTTON, BUTTON_SECONDARY } from "../ui/classes.js"
+import { BUTTON, BUTTON_SECONDARY, ICON_BUTTON } from "../ui/classes.js"
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { PLAN_PICKED } from "../BottomNav.js"
 import { useLyingDown } from "../lyingDown.js"
@@ -335,12 +335,12 @@ function TabletCalendar({ look, status, words, open, clear, plan }: Shared) {
     <section aria-label="Your calendar" className="relative flex flex-col h-[calc(100dvh-22px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] min-h-[560px]">
       <Title />
       <div className="absolute top-2 right-0 flex gap-2">
-        <button type="button" className="icon-button" style={OUTLINED} aria-label="Earlier months" onClick={() => move(-1)}>
+        <button type="button" className={ICON_BUTTON} style={OUTLINED} aria-label="Earlier months" onClick={() => move(-1)}>
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
             <path d="M14 4L7 11L14 18" />
           </svg>
         </button>
-        <button type="button" className="icon-button" style={OUTLINED} aria-label="Later months" onClick={() => move(1)}>
+        <button type="button" className={ICON_BUTTON} style={OUTLINED} aria-label="Later months" onClick={() => move(1)}>
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
             <path d="M8 4L15 11L8 18" />
           </svg>

@@ -19,7 +19,7 @@ import {
 import type { TripHandle } from "../sync/trips.js"
 import { useMemo, useState } from "react"
 import { Headline } from "../Headline.js"
-import { ALERT, BUTTON, BUTTON_SECONDARY, EMPTY, ERROR_TEXT, FIELD, FIELD_LABEL, FILE_PICK, HINT, INPUT, OUTLINE_BUTTON, ROW_SUB } from "../ui/classes.js"
+import { ALERT, BUTTON, BUTTON_ROW, BUTTON_SECONDARY, EMPTY, ERROR_TEXT, FIELD, FIELD_LABEL, FILE_PICK, HINT, INPUT, OUTLINE_BUTTON, ROW_SUB } from "../ui/classes.js"
 import { tripHref, navigate } from "../nav.js"
 import { PlaceInput } from "../places/PlaceInput.js"
 import type { Device } from "../sync/device.js"
@@ -281,7 +281,7 @@ function StopForm({
       </p>
 
       {count > 1 && (
-        <div className="button-row stop-order">
+        <div className={`${BUTTON_ROW} stop-order`}>
           <button type="button" className={OUTLINE_BUTTON} disabled={index <= 0} onClick={() => tap(moveToSlot(item.id, item.slot.day, index - 1))}>
             Earlier in the day
           </button>

@@ -22,7 +22,7 @@ import { SaveFacts } from "./SaveFacts.js"
 import { Squares } from "./Squares.js"
 import { AreaTooBig, MAX_TILES, planArea, setRemoveAfter, type AreaPlan } from "./tripArea.js"
 import { deviceWord } from "../deviceWord.js"
-import { ALERT, BUTTON, BUTTON_SECONDARY, DOWNLOAD_ABOUT, DOWNLOAD_HEADING, DOWNLOAD_NAME, DOWNLOAD_TEXT, NOTICE, ROW_NAME, ROW_SUB } from "../ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, DOWNLOAD_ABOUT, DOWNLOAD_HEADING, DOWNLOAD_NAME, DOWNLOAD_TEXT, FACTS, FIGURE, NOTICE, ROW_NAME, ROW_SUB } from "../ui/classes.js"
 import { words } from "../errorWords.js"
 
 // Designs 47 to 52: saving a trip's map. Choose how much (47), a word about
@@ -128,7 +128,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
         <Headline text="Map|is ready" />
         <Squares done={1} total={1} label="Map saved" />
         <p className={DOWNLOAD_TEXT}>Every part read back from this {deviceWord()} and matched what arrived, {when(area.tiles.checkedAt)}.</p>
-        <dl className="facts savemap-facts">
+        <dl className={`${FACTS} savemap-facts`}>
           <div>
             <dt>Covers</dt>
             <dd>{area.about}</dd>
@@ -367,7 +367,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
               <span className="choice-name">{k === "strip" ? (tracks.length > 0 ? "Along the trail" : "Along the route") : "The whole area"}</span>
               <span className="choice-sub">{k === "strip" ? (tracks.length > 0 ? "A strip either side of your tracks" : "A strip either side of the line between stops") : "Room for a detour"}</span>
             </span>
-            <span className="figure text-19 whitespace-nowrap">{!plans ? "" : plans[k].tiles.length > MAX_TILES ? "Too big" : `about ${MB(plans[k].estimate)}`}</span>
+            <span className={`${FIGURE} text-19 whitespace-nowrap`}>{!plans ? "" : plans[k].tiles.length > MAX_TILES ? "Too big" : `about ${MB(plans[k].estimate)}`}</span>
           </label>
         ))}
       </div>
@@ -385,7 +385,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
         }
       />
       <p className={DOWNLOAD_HEADING}>In both</p>
-      <dl className="facts savemap-facts">
+      <dl className={`${FACTS} savemap-facts`}>
         <div>
           <dt>Included</dt>
           <dd>Roads, paths, water and places, from OpenStreetMap</dd>

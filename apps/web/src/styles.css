@@ -195,21 +195,6 @@
    Tailwind utilities in App.tsx. Their class names stay for the screens
    below that change them. */
 
-.icon-button {
-  width: var(--touch);
-  height: var(--touch);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--page);
-  border: 0;
-  border-radius: var(--radius);
-  color: var(--ink);
-  text-decoration: none;
-  cursor: pointer;
-  flex: none;
-}
-
 .page {
   position: relative;
   z-index: 1;
@@ -285,15 +270,6 @@
   color: inherit;
 }
 
-/* Dates, times and prices. */
-.figure {
-  font-family: var(--serif-font);
-  font-weight: 300;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  color: var(--figure);
-}
-
 /* The bottom menu (.bottom-nav) is Tailwind utilities in BottomNav.tsx. */
 
 /* ---------------------------------------------------------------- type */
@@ -302,13 +278,6 @@
    (TITLE, HINT, ALERT and the rest), with their old class names kept as
    markers. Only the emergency screen and the card keep .hint and .alert
    here, so their look doesn't change (rule 4). */
-
-.subtitle {
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.35;
-}
 
 .step {
   margin-top: 20px;
@@ -319,19 +288,6 @@
 :where(.emergency, .card) .hint {
   margin-top: 12px;
   color: var(--muted);
-}
-
-.meta {
-  margin-top: 12px;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.footer-note {
-  margin-top: 24px;
-  color: var(--muted);
-  font-size: 15px;
-  text-align: center;
 }
 
 /* ---------------------------------------------------------------- buttons */
@@ -671,19 +627,6 @@
   margin: 28px 0 0;
   font-size: 18px;
   font-weight: 400;
-}
-
-.button-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 16px;
-}
-
-/* ---------------------------------------------------------------- spacing helpers */
-
-.subtitle.first {
-  margin-top: 0;
 }
 
 /* Side-by-side choices (design 04): separate outlined buttons, the chosen one ink. */
@@ -1049,33 +992,6 @@
 
 .file-pick.outline {
   min-height: var(--touch);
-  font-size: 16px;
-}
-
-.facts {
-  margin: 16px 0 0;
-}
-
-.facts > div {
-  display: grid;
-  grid-template-columns: 110px 1fr;
-  gap: 0;
-  padding: 12px 0 9px;
-  line-height: 1.35;
-  border-top: 1px solid var(--line-soft);
-}
-
-.facts > div:last-child {
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.facts dt {
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.facts dd {
-  margin: 0;
   font-size: 16px;
 }
 

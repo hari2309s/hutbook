@@ -157,6 +157,33 @@ export const PLAIN_LIST = "plain-list mt-2 mx-0 mb-0 p-0 list-none"
 /** The folded "Archived" group under a list. Its summary line stays in styles.css. */
 export const ARCHIVED = "archived mt-4"
 
+// ---------------------------------------------------------------- the rest
+//
+// Markers again, for the screens' own rules (.guests-stats .figure,
+// .overview-locate:disabled, .savemap-facts and the like).
+
+/** Dates, times and prices: the thin serif. Add the size. */
+export const FIGURE = "figure font-serif font-light tracking-[-0.02em] leading-none text-figure"
+
+/** A quieter line under a title, and the same with no space above. */
+export const SUBTITLE = "subtitle mt-1 text-muted text-15 leading-[1.35]"
+export const SUBTITLE_FIRST = "subtitle first mt-0 text-muted text-15 leading-[1.35]"
+
+/** Small print under something, and the centred note at a screen's end. */
+export const META = "meta mt-3 text-muted text-15"
+export const FOOTER_NOTE = "footer-note mt-6 text-muted text-15 text-center"
+
+/** Two buttons side by side, as wide as each other. */
+export const BUTTON_ROW = "button-row grid grid-cols-2 gap-3 mt-4"
+
+/** A square button with only an icon: a touch target each way. */
+export const ICON_BUTTON =
+  "icon-button inline-flex flex-none items-center justify-center w-touch h-touch border-0 rounded bg-page text-ink no-underline cursor-pointer"
+
+/** Name and value in two columns, a thin line between each pair. */
+export const FACTS =
+  "facts mt-4 mx-0 mb-0 [&>div]:grid [&>div]:grid-cols-[110px_1fr] [&>div]:gap-0 [&>div]:pt-3 [&>div]:pb-[9px] [&>div]:leading-[1.35] [&>div]:border-t [&>div]:border-line-soft [&>div:last-child]:border-b [&_dt]:text-muted [&_dt]:text-15 [&_dd]:m-0 [&_dd]:text-16"
+
 /** "or ...", between two thin lines: on the account screen and in setup. */
 export const OR_LINE =
   "flex items-center gap-3 mt-[18px] mb-3 text-muted text-15 before:flex-1 before:border-t before:border-line-soft after:flex-1 after:border-t after:border-line-soft"

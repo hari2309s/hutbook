@@ -1,5 +1,5 @@
 import { words } from "./errorWords.js"
-import { ALERT, ARCHIVED, EMPTY, FIELD, FIELD_LABEL, INLINE_FORM, INPUT, OUTLINE_BUTTON, ROW, ROWS, ROW_NAME, SAVING, TEXT_BUTTON, TITLE } from "./ui/classes.js"
+import { ALERT, ARCHIVED, EMPTY, FIELD, FIELD_LABEL, FOOTER_NOTE, INLINE_FORM, INPUT, META, OUTLINE_BUTTON, ROW, ROWS, ROW_NAME, SAVING, SUBTITLE, TEXT_BUTTON, TITLE } from "./ui/classes.js"
 import type { ListItem } from "@hutbook/core"
 import { AnimatePresence, Reorder, motion, useDragControls } from "motion/react"
 import { useEffect, useRef, useState } from "react"
@@ -39,7 +39,7 @@ export function ListView({ device }: { device: Device }) {
     <section aria-label="Shared list">
       {/* As in design/12-Packing: the count is the title, the list's name below it. */}
       <h2 className={TITLE}>{list.items.length === 0 ? "Nothing on the list yet" : `${done} of ${list.items.length} ticked`}</h2>
-      <p className="subtitle">Shared list</p>
+      <p className={SUBTITLE}>Shared list</p>
 
       <Items list={list} save={save} open={open} setOpen={setOpen} />
       {list.items.length === 0 && <p className={EMPTY}>Add the first thing below. It works without internet.</p>}
@@ -74,13 +74,13 @@ export function ListView({ device }: { device: Device }) {
         </details>
       )}
 
-      <p className="meta" aria-label="People on this list">
+      <p className={META} aria-label="People on this list">
         On this list: {people || "only you so far"}
       </p>
-      <p className="meta">
+      <p className={META}>
         List version <code aria-label="List version">{list.version}</code>
       </p>
-      <p className="footer-note">Works offline. Ticks reach the other phone when you next sync.</p>
+      <p className={FOOTER_NOTE}>Works offline. Ticks reach the other phone when you next sync.</p>
     </section>
   )
 }

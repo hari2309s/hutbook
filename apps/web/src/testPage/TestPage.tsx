@@ -1,5 +1,5 @@
 import { APP_NAME } from "@hutbook/core"
-import { BUTTON, BUTTON_SECONDARY, ERROR_TEXT, NOTICE } from "../ui/classes.js"
+import { BUTTON, BUTTON_ROW, BUTTON_SECONDARY, ERROR_TEXT, META, NOTICE, SUBTITLE_FIRST } from "../ui/classes.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useReducer, useState } from "react"
 import { appear } from "../motion.js"
@@ -97,10 +97,10 @@ export function TestPage({ device }: { device: Device }) {
 
   return (
     <section aria-label="Test page">
-      <p className="subtitle first">
+      <p className={SUBTITLE_FIRST}>
         What happened on each try, in plain words. Nothing here leaves this phone unless you copy it.
       </p>
-      <div className="button-row">
+      <div className={BUTTON_ROW}>
         <button className={BUTTON} onClick={() => void copy()}>
           Copy report
         </button>
@@ -122,7 +122,7 @@ export function TestPage({ device }: { device: Device }) {
       <p aria-label="Same version" className="status">
         {sameVersion(input)}
       </p>
-      <p className="meta">
+      <p className={META}>
         This phone: list {input.listVersion}, {input.itemCount} items, app build {input.build}
       </p>
 
