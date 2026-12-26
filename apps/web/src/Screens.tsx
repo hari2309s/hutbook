@@ -1,11 +1,11 @@
 import { APP_NAME, dayNumber, type PlanDoc } from "@hutbook/core"
 import { motion } from "motion/react"
-import { lazy, Suspense, useEffect } from "react"
+import { createElement, lazy, Suspense, useEffect, useLayoutEffect, useState, type ComponentType } from "react"
 import { Headline } from "./Headline.js"
 import { NightColours } from "./NightColours.js"
 import { ListView } from "./ListView.js"
 import { appear, screen as screenMotion } from "./motion.js"
-import { goTo, type Route, type Screen } from "./nav.js"
+import { hrefFor, navigate, routeFor, type Route, type Screen } from "./nav.js"
 import { PairPanel } from "./PairPanel.js"
 import { Settings } from "./Settings.js"
 import { TripFilePanel } from "./TripFilePanel.js"
@@ -55,20 +55,86 @@ export { GivenNotices } from "./GivenNotice.js"
 // Map downloads run outside the screens, from the moment the device opens (D37).
 export { startMapJobs } from "./maps/jobs/runner.js"
 
-// Screens few people open, each loaded the first time it is opened. Their
-// headline shows while they load (see `later`), so the page is never blank.
-const AccountScreen = lazy(() => import("./AccountScreen.js").then((m) => ({ default: m.AccountScreen })))
-const Install = lazy(() => import("./Install.js").then((m) => ({ default: m.Install })))
-const TestPage = lazy(() => import("./testPage/TestPage.js").then((m) => ({ default: m.TestPage })))
-const GuestsView = lazy(() => import("./trips/GuestsView.js").then((m) => ({ default: m.GuestsView })))
-const HistoryView = lazy(() => import("./trips/HistoryView.js").then((m) => ({ default: m.HistoryView })))
-const StoryView = lazy(() => import("./trips/StoryView.js").then((m) => ({ default: m.StoryView })))
-const PickedPhotos = lazy(() => import("./photos/PickedPhotos.js").then((m) => ({ default: m.PickedPhotos })))
-const PhotoView = lazy(() => import("./photos/PhotoView.js").then((m) => ({ default: m.PhotoView })))
-const BookPreview = lazy(() => import("./book/BookScreens.js").then((m) => ({ default: m.BookPreview })))
-const SaveBook = lazy(() => import("./book/BookScreens.js").then((m) => ({ default: m.SaveBook })))
-const PlaceFound = lazy(() => import("./trips/PlaceFound.js").then((m) => ({ default: m.PlaceFound })))
-const WeatherView = lazy(() => import("./weather/WeatherView.js").then((m) => ({ default: m.WeatherView })))
+/**
+ * A screen few people open, kept out of the code the app starts with. Until
+ * it is here, its headline stands in (see `Later`). But some screens write
+ * their own headline from the trip ("Four days, one book" for the finished
+ * trip), so the stand-in flashed the wrong words first. `preload` fetches it
+ * ahead, and once it is here the screen draws at once, with no stand-in.
+ */
+function later<P extends object>(load: () => Promise<ComponentType<P>>) {
+  let loaded: ComponentType<P> | undefined
+  let loading: Promise<void> | undefined
+  const preload = (): Promise<void> =>
+    (loading ??= load().then(
+      (screen) => {
+        loaded = screen
+      },
+      (e: unknown) => {
+        // Not fetched (an update on its way, say): try again when it's shown.
+        loading = undefined
+        throw e
+      },
+    ))
+  const Lazy = lazy(async () => {
+    await preload()
+    return { default: loaded! }
+  }) as unknown as ComponentType<P>
+  function LaterScreen(props: P) {
+    // Picked once for each screen shown: changing from one to the other
+    // would draw the screen afresh and lose what was typed.
+    const [screen] = useState(() => loaded ?? Lazy)
+    return createElement(screen, props)
+  }
+  return Object.assign(LaterScreen, { preload })
+}
+
+const AccountScreen = later(() => import("./AccountScreen.js").then((m) => m.AccountScreen))
+const Install = later(() => import("./Install.js").then((m) => m.Install))
+const TestPage = later(() => import("./testPage/TestPage.js").then((m) => m.TestPage))
+const GuestsView = later(() => import("./trips/GuestsView.js").then((m) => m.GuestsView))
+const HistoryView = later(() => import("./trips/HistoryView.js").then((m) => m.HistoryView))
+const StoryView = later(() => import("./trips/StoryView.js").then((m) => m.StoryView))
+const PickedPhotos = later(() => import("./photos/PickedPhotos.js").then((m) => m.PickedPhotos))
+const PhotoView = later(() => import("./photos/PhotoView.js").then((m) => m.PhotoView))
+const BookPreview = later(() => import("./book/BookScreens.js").then((m) => m.BookPreview))
+const SaveBook = later(() => import("./book/BookScreens.js").then((m) => m.SaveBook))
+const PlaceFound = later(() => import("./trips/PlaceFound.js").then((m) => m.PlaceFound))
+const WeatherView = later(() => import("./weather/WeatherView.js").then((m) => m.WeatherView))
+
+const LATER: Partial<Record<Screen, { preload(): Promise<void> }>> = {
+  account: AccountScreen,
+  login: AccountScreen,
+  install: Install,
+  test: TestPage,
+  guests: GuestsView,
+  history: HistoryView,
+  story: StoryView,
+  storyPicked: PickedPhotos,
+  storyPhoto: PhotoView,
+  storyBook: BookPreview,
+  storySave: SaveBook,
+  place: PlaceFound,
+  weather: WeatherView,
+}
+
+/**
+ * The screen at this address, fetched while the trips open (loading.ts), so
+ * a refresh draws it straight away. Never fails: a screen that couldn't be
+ * fetched now is fetched again when it's shown.
+ */
+export function preloadScreen(path: string): Promise<void> {
+  return LATER[routeFor(path).screen]?.preload().catch(() => undefined) ?? Promise.resolve()
+}
+
+/** The rest, from this phone's own copy, once the first screen is up: when the phone is next idle, where it can say so. */
+function preloadLaterScreens() {
+  const fetchAll = () => {
+    for (const s of new Set(Object.values(LATER))) void s.preload().catch(() => undefined)
+  }
+  if (typeof requestIdleCallback === "function") requestIdleCallback(fetchAll)
+  else fetchAll()
+}
 
 /** Screens that draw their own headline, under a map or in their own words. */
 const OWN_HEADLINE = new Set<Screen>(["calendar", "guests","people", "stop", "add", "savemap", "welcome", "trips", "trip", "day", "drive", "ticket", "money", "story", "storyPicked", "storyPhoto", "storyBook", "packing", "battery", "here", "checkin", "climb", "place", "weather", ...(__SHOW_DRAFTS__ ? (["emergency"] as const) : [])])
@@ -148,11 +214,17 @@ export function Screens({ device, route, setupDone }: { device: Device; route: R
   const peerName = usePeerName()
   const { screen } = route
 
-  // First open: welcome, unless this phone already has trips.
-  useEffect(() => {
-    if (setupDone || screen !== "trips") return
-    if (!hasTrips(device)) goTo("welcome")
-  }, [device, setupDone, screen])
+  // First open: welcome, unless this phone already has trips. Decided here,
+  // so Your trips is never drawn on the way, and moved before the frame is
+  // painted. In place of the address, so Back doesn't land on it and bounce.
+  const toWelcome = !setupDone && screen === "trips" && !hasTrips(device)
+  useLayoutEffect(() => {
+    if (toWelcome) navigate(hrefFor("welcome"), { replace: true })
+  }, [toWelcome])
+
+  // Once the first screen is up, the screens loaded later are fetched from
+  // this phone, so opening one never shows a stand-in headline first.
+  useEffect(() => preloadLaterScreens(), [])
 
   return (
     <>
@@ -205,7 +277,7 @@ export function Screens({ device, route, setupDone }: { device: Device; route: R
           <Restore device={device} />
         </Screen>
       )}
-      {screen === "trips" && (
+      {screen === "trips" && !toWelcome && (
         <Screen key="trips">
           <Home device={device} />
         </Screen>

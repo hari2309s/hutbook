@@ -18,7 +18,10 @@ let loaded: Opening<Loaded> | undefined
 /** Starts loading, once. Called before the first frame, so it runs while React draws. */
 export function load(): Promise<Loaded> {
   loading ??= import("./Screens.js").then(async (ui) => {
-    const value = { device: await ui.getDevice(), ui }
+    // The screen at this address too, if it's one loaded later, so a refresh
+    // shows it straight after the opening screen, with no stand-in first.
+    const [device] = await Promise.all([ui.getDevice(), ui.preloadScreen(location.pathname)])
+    const value = { device, ui }
     // Map downloads belong to the app, not a screen: they carry on across
     // screens and while the app is locked (D37).
     ui.startMapJobs(value.device)
