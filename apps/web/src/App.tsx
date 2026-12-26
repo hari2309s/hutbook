@@ -62,10 +62,10 @@ function useScrollPerScreen(screen: Screen) {
  * as they come and go, never guessed. Set as `--notice-room` on the frame.
  * Driven by the notices' own changes, never a timer (rule 6).
  */
-function useNoticeRoom(stack: RefObject<HTMLDivElement | null>, frame: RefObject<HTMLDivElement | null>) {
+function useNoticeRoom(stack: RefObject<HTMLDivElement | null>, frame: RefObject<HTMLDivElement | null>, shown: boolean) {
   useLayoutEffect(() => {
     const el = stack.current
-    if (!el || typeof ResizeObserver !== "function") return
+    if (!shown || !el || typeof ResizeObserver !== "function") return
     let last = -1
     const measure = () => {
       // Only notices that show: a tablet lying down moves the line to the side menu.
@@ -86,8 +86,13 @@ function useNoticeRoom(stack: RefObject<HTMLDivElement | null>, frame: RefObject
       resized.disconnect()
       changed.disconnect()
     }
-  }, [stack, frame])
+    // `shown`: the notices aren't on the page while the app is locked or
+    // still finding out whether it's set up. Measure again once they are.
+  }, [stack, frame, shown])
 }
+
+/** First run's screens: no menus, and their back buttons lead through setup. */
+const FIRST_RUN: ReadonlySet<Screen> = new Set<Screen>(["welcome", "name", "recovery", "restore", "account", "login"])
 
 export function App() {
   const opening = useLoaded()
@@ -102,7 +107,7 @@ export function App() {
   const demo = isDemo()
   const frame = useRef<HTMLDivElement>(null)
   const notices = useRef<HTMLDivElement>(null)
-  useNoticeRoom(notices, frame)
+  useNoticeRoom(notices, frame, setup.known && !lock.locked)
 
   // An account, only if someone is signed in or just came back from signing
   // in (D21). Then go where the sign-in started.
@@ -111,7 +116,10 @@ export function App() {
       if (after) navigate(after, { replace: true })
     })
   }, [])
-  const firstRun = !setup.done && (screen === "welcome" || screen === "name" || screen === "recovery" || screen === "restore" || screen === "account" || screen === "login")
+  // A new phone opening Your trips' address goes on to the welcome screen as
+  // soon as its trips are open (Screens.tsx), so it looks like first run
+  // while they open. A phone with trips but no setup gets its menus then.
+  const firstRun = !setup.done && (FIRST_RUN.has(screen) || (screen === "trips" && opening.state !== "open"))
   const failed = opening.state === "failed" && (
     <p role="alert" className={ALERT}>
       This {deviceWord()} could not open its storage: {opening.error}
@@ -132,12 +140,22 @@ export function App() {
     )
   }
 
+  // Until this phone says whether it's set up (`known`), nothing that depends
+  // on it: no menus, no back button, no first-run look, no notices. Only the
+  // fade and the opening screen (which shows only if opening is slow). Only
+  // on a phone's first start, for a frame or two: after that a copy is kept
+  // for the first frame (platform/setup.ts). The same frame throughout, with
+  // parts left out, not a different one: the opening screen must stay the
+  // same element, or its delay would start again and a slow phone would see
+  // it go and come back.
+  const known = setup.known
+
   return (
     // The screen's name lets the tablet layouts pick a shape per screen.
-    <div ref={frame} className={`app${firstRun ? " first-run" : ""}${TWO_COLUMNS.has(screen) ? " two-columns" : ""}`} data-screen={screen}>
+    <div ref={frame} className={`app${known && firstRun ? " first-run" : ""}${TWO_COLUMNS.has(screen) ? " two-columns" : ""}`} data-screen={screen}>
       <div className={FADE} aria-hidden="true" />
       <div className={TOP_BAR}>
-        {back ? (
+        {!known ? null : back ? (
           <a className={ICON_BUTTON} href={back.href} aria-label={back.label}>
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
               <path d="M14 4L7 11L14 18" />
@@ -152,7 +170,7 @@ export function App() {
           </div>
         )}
         {/* A tablet lying down has Settings in the side menu instead. */}
-        {!back && !firstRun && MENU_PLACES.has(screen) && (
+        {known && !back && !firstRun && MENU_PLACES.has(screen) && (
           <a className={`${ICON_BUTTON} top-settings mr-1 tablet:hidden`} href={hrefFor("settings")} aria-label="Settings">
             <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
               <path d="M3 7H11M17 7H19M3 15H5M11 15H19" />
@@ -172,11 +190,13 @@ export function App() {
           ref={notices}
           className="frame-notices fixed z-4 inset-x-0 bottom-[calc(16px+60px+10px+env(safe-area-inset-bottom))] w-[calc(100%-32px)] max-w-[448px] mx-auto flex flex-col gap-2 pointer-events-none tablet:left-(--side) tablet:bottom-[calc(24px+env(safe-area-inset-bottom))]"
         >
-          {opening.state === "open" && !firstRun && screen !== "emergency" && <opening.value.ui.GivenNotices device={opening.value.device} />}
-          <LayoutGroup>
-            <UpdateBanner />
-            <DownloadNotice firstRun={firstRun} />
-          </LayoutGroup>
+          {known && opening.state === "open" && !firstRun && screen !== "emergency" && <opening.value.ui.GivenNotices device={opening.value.device} />}
+          {known && (
+            <LayoutGroup>
+              <UpdateBanner />
+              <DownloadNotice firstRun={firstRun} />
+            </LayoutGroup>
+          )}
         </div>
         {/* Only while this phone's storage opens, and gone the moment it has:
             fading out, it sat over the first screen and pushed it down. */}
@@ -186,7 +206,7 @@ export function App() {
       </main>
 
       {/* Design 46 has no menu: nothing to tap by mistake. */}
-      {!firstRun && screen !== "emergency" && (
+      {known && !firstRun && screen !== "emergency" && (
         <>
           <BottomNav current={screen} />
           <SideMenu current={screen} />
