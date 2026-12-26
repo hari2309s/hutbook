@@ -32,7 +32,7 @@ import { tripPoints, tripStops } from "./points.js"
 import { useEmergencyLookup } from "../safety/numbers.js"
 import { buttonError, checkFields, DateFields, KindChoices, NameField, tripName, useTakenDays, WhereField, type TripFields } from "./NewTrip.js"
 import { Headline } from "../Headline.js"
-import { ALERT, BUTTON, BUTTON_SECONDARY, ERROR_TEXT, HINT, LINK_ROW, LINK_ROWS, LINK_ROW_NAME, LINK_ROW_VALUE, NOTICE, OUTLINE_BUTTON, PLAIN_LIST, ROW_NAME, STACK, TEXT_BUTTON_LINK } from "../ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, ERROR_TEXT, FIGURE, HINT, LINK_ROW, LINK_ROWS, LINK_ROW_NAME, LINK_ROW_VALUE, NOTICE, OUTLINE_BUTTON, PLAIN_LIST, ROW_NAME, STACK, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { deviceWord } from "../deviceWord.js"
 
 // Design 12 (D31): the map, the trip's name, a strip of days and the picked
@@ -229,7 +229,7 @@ function DayPanel({ tripId, plan, me, day }: { tripId: string; plan: PlanDoc; me
           <ul className="day-panel-items hidden" aria-label="The whole day">
             {items.map((i) => (
               <li key={i.id}>
-                <span className="day-panel-time figure">{i.time && <PlanTime local={i.time.local} />}</span>
+                <span className={`day-panel-time ${FIGURE}`}>{i.time && <PlanTime local={i.time.local} />}</span>
                 <span className="day-panel-what">{i.text || i.place?.name || "(no words)"}</span>
               </li>
             ))}

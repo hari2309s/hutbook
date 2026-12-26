@@ -28,7 +28,7 @@ import { Overview } from "../maps/Overview.js"
 import { addHref, costHref, hutHref, navigate, placeHref, stopHref, ticketHref, weatherHref } from "../nav.js"
 import { nameOf } from "./money.js"
 import { Headline } from "../Headline.js"
-import { ALERT, ARCHIVED, BUTTON, EMPTY, ERROR_TEXT, FIELD, FIELD_LABEL, INLINE_FORM, INPUT, NOTICE, OUTLINE_BUTTON, OUTLINE_BUTTON_WIDE, PLAIN_LIST, SAVING, TEXT_BUTTON_LINK } from "../ui/classes.js"
+import { ALERT, ARCHIVED, BUTTON, BUTTON_ROW, EMPTY, ERROR_TEXT, FIELD, FIELD_LABEL, FIGURE, INLINE_FORM, INPUT, NOTICE, OUTLINE_BUTTON, OUTLINE_BUTTON_WIDE, PLAIN_LIST, SAVING, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { TripTabletMap } from "../maps/TabletMap.js"
 import { deviceWord } from "../deviceWord.js"
 import { useLyingDown } from "../lyingDown.js"
@@ -262,7 +262,7 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
               <motion.li key={item.id} layout {...appear} className="border-t border-line-soft">
                 {/* Design 03: planned time on the left, each item in a box, who on the right. Design 61: the row most likely to get wet is highlighted. */}
                 <div className={`grid grid-cols-[70px_minmax(0,1fr)] items-center gap-0 min-h-[68px] py-1 rounded motion-safe:transition-[background-color,margin,padding] motion-safe:duration-300 ${risky ? "-mx-2 px-2 bg-highlight" : ""}`}>
-                  <span className="figure self-start pt-[21px] text-26">{item.time && <PlanTime local={item.time.local} />}</span>
+                  <span className={`${FIGURE} self-start pt-[21px] text-26`}>{item.time && <PlanTime local={item.time.local} />}</span>
                   {/* A ticket sits in a highlighted box, a little wider (design 13). */}
                   <span className={`flex items-center justify-between gap-3 pt-nudge rounded ${itemFiles(item).length > 0 && !risky ? "min-h-[80px] my-2 px-4 bg-highlight" : "min-h-[68px] ml-4"}`}>
                     <span className="block flex-1 min-w-0">
@@ -413,7 +413,7 @@ function DayTitle({ title, onSave }: { title: string; onSave: (t: string) => voi
         <span className={FIELD_LABEL}>Title for this day</span>
         <input className={INPUT} autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Ljubljana to Trieste" />
       </label>
-      <div className="button-row">
+      <div className={BUTTON_ROW}>
         <button className={BUTTON}>Save title</button>
         <button type="button" className={OUTLINE_BUTTON} onClick={() => setEditing(false)}>
           Cancel

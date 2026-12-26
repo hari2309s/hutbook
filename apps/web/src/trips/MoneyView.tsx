@@ -1,5 +1,5 @@
 import { words } from "../errorWords.js"
-import { ALERT, BUTTON, BUTTON_SECONDARY, EMPTY, FIELD, FIELD_LABEL, HINT, INPUT, LEAD, NOTICE, PLAIN_LIST, ROW_SUB, STACK, STACK_TIGHT, TEXT_BUTTON_LINK, TEXT_BUTTON_UNDERLINED } from "../ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, EMPTY, FIELD, FIELD_LABEL, HINT, INPUT, LEAD, NOTICE, PICK, PICK_ROW, PLAIN_LIST, ROW_SUB, SEGMENT_LABEL, STACK, STACK_TIGHT, TEXT_BUTTON_LINK, TEXT_BUTTON_UNDERLINED, TICK_ROW_NAME, TICK_ROW_SHORT, TICK_ROW_SUB } from "../ui/classes.js"
 import {
   addCost,
   canChangeCurrency,
@@ -525,10 +525,10 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
 
       <fieldset className="mt-3 mb-0 mx-0 p-0 border-0">
         <legend className={`${FIELD_LABEL} p-0`}>Who paid?</legend>
-        <div className="pick-row grid grid-cols-[repeat(auto-fit,minmax(96px,1fr))] gap-2 mt-px">
+        <div className={PICK_ROW}>
           {people.map((p) => (
-            <button key={p} type="button" aria-pressed={paidBy === p} onClick={() => setPaidBy(p)}>
-              <span className="segment-label">{nameOf(plan, p, me)}</span>
+            <button key={p} type="button" className={PICK} aria-pressed={paidBy === p} onClick={() => setPaidBy(p)}>
+              <span className={SEGMENT_LABEL}>{nameOf(plan, p, me)}</span>
             </button>
           ))}
         </div>
@@ -538,10 +538,10 @@ function CostForm({ device, tripId, plan, handle, old }: { device: Device; tripI
         <legend className={`${FIELD_LABEL} p-0`}>Split between</legend>
         <div className="kinds-list">
           {people.map((p) => (
-            <button key={p} type="button" role="checkbox" aria-checked={split.includes(p)} aria-invalid={wrongHere("split") || undefined} className="tick-row short" onClick={() => toggle(p)}>
+            <button key={p} type="button" role="checkbox" aria-checked={split.includes(p)} aria-invalid={wrongHere("split") || undefined} className={TICK_ROW_SHORT} onClick={() => toggle(p)}>
               <span>
-                <span className="tick-row-name">{nameOf(plan, p, me)}</span>
-                <span className="tick-row-sub">{!split.includes(p) ? "Not sharing" : each ? money(each.get(p) ?? 0) : "Their share shows here"}</span>
+                <span className={TICK_ROW_NAME}>{nameOf(plan, p, me)}</span>
+                <span className={TICK_ROW_SUB}>{!split.includes(p) ? "Not sharing" : each ? money(each.get(p) ?? 0) : "Their share shows here"}</span>
               </span>
               <TickBox on={split.includes(p)} />
             </button>

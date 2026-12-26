@@ -1,5 +1,5 @@
 import { words } from "./errorWords.js"
-import { ALERT, BUTTON, FILE_PICK, HINT, NOTICE, STACK } from "./ui/classes.js"
+import { ALERT, BUTTON, FILE_PICK, HINT, NOTICE, STACK, SUBTITLE } from "./ui/classes.js"
 import { TripFileError } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useRef, useState } from "react"
@@ -51,7 +51,7 @@ export function TripFilePanel() {
 
   return (
     <section aria-label="Trip file">
-      <p className="subtitle">For when the phones can't connect. Send it by AirDrop, Nearby Share or a message.</p>
+      <p className={SUBTITLE}>For when the phones can't connect. Send it by AirDrop, Nearby Share or a message.</p>
       <div className={STACK}>
         <button className={BUTTON} onClick={() => void send()}>
           Save or share trip file

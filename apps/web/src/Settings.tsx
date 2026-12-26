@@ -5,6 +5,7 @@ import {
   BUTTON_SECONDARY,
   FIELD,
   FIELD_LABEL,
+  FOOTER_NOTE,
   GROUP_LABEL_LATER,
   HINT,
   INLINE_FORM,
@@ -23,6 +24,10 @@ import {
   ROW_SUB,
   ROW_VALUE,
   SAVING,
+  SEGMENT,
+  SEGMENTED_THREE,
+  SEGMENT_FILL,
+  SEGMENT_LABEL,
 } from "./ui/classes.js"
 import { APP_NAME, TAGLINE } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
@@ -58,11 +63,11 @@ function ColourChoice() {
   return (
     <>
       <p className={GROUP_LABEL_LATER}>Colours</p>
-      <div className="segmented three" role="group" aria-label="Colours">
+      <div className={SEGMENTED_THREE} role="group" aria-label="Colours">
         {(["phone", "light", "dark"] as const).map((c) => (
-          <button key={c} type="button" aria-pressed={choice === c} onClick={() => setThemeChoice(c)}>
-            {choice === c && <motion.span className="segment-fill" layoutId="colour-choice" transition={quick} />}
-            <span className="segment-label">{labels[c]}</span>
+          <button key={c} type="button" className={SEGMENT} aria-pressed={choice === c} onClick={() => setThemeChoice(c)}>
+            {choice === c && <motion.span className={SEGMENT_FILL} layoutId="colour-choice" transition={quick} />}
+            <span className={SEGMENT_LABEL}>{labels[c]}</span>
           </button>
         ))}
       </div>
@@ -216,7 +221,7 @@ export function Settings({ device, visible }: { device: Device; visible: boolean
   )
   const footer = (
     <>
-      <p className="footer-note">
+      <p className={FOOTER_NOTE}>
         {APP_NAME}. {TAGLINE}
       </p>
     </>

@@ -1,5 +1,5 @@
 import { words } from "../errorWords.js"
-import { ALERT, BUTTON, EMPTY, HINT, LEAD, NOTICE, PLAIN_LIST, STACK, TEXT_BUTTON_LINK, TITLE_LARGE } from "../ui/classes.js"
+import { ALERT, BUTTON, EMPTY, HINT, LEAD, NOTICE, PLAIN_LIST, STACK, SUBTITLE, TEXT_BUTTON_LINK, TITLE_LARGE } from "../ui/classes.js"
 import { bookedStays, itemsOn, totalSpent, tripCurrency, tripDays, undoStep, type PlanDoc } from "@hutbook/core"
 import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
@@ -248,7 +248,7 @@ function AsItWas({ device, tripId, plan, handle, when }: { device: Device; tripI
         {time ? `, ${new Date(time).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}` : ""}. Nothing here can be changed.
       </p>
       <h2 className={TITLE_LARGE}>{old.name}</h2>
-      <p className="subtitle">{formatRange(old.dates)}</p>
+      <p className={SUBTITLE}>{formatRange(old.dates)}</p>
       {days.map((d) => {
         const items = itemsOn(old, d)
         return (

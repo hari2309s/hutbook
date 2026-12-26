@@ -124,8 +124,8 @@ export const SAVING = "saving min-h-5 mt-2 text-muted text-15"
 //
 // Markers again: the screens change rows inside them (.area-row .row-name,
 // .switch-block .row-sub, .link-rows.plain .link-row and the like), and the
-// press animation selects on .row.link. Switch rows, ticks and choice boxes
-// stay in styles.css: their looks follow the input inside them.
+// press animation selects on .row.link. Switch rows and choice boxes stay in
+// styles.css: their looks follow the input inside them.
 
 /** A list of rows, with no bullets. */
 export const ROWS = "rows m-0 p-0 list-none"
@@ -156,6 +156,67 @@ export const PLAIN_LIST = "plain-list mt-2 mx-0 mb-0 p-0 list-none"
 
 /** The folded "Archived" group under a list. Its summary line stays in styles.css. */
 export const ARCHIVED = "archived mt-4"
+
+// ---------------------------------------------------------------- the rest
+//
+// Markers again, for the screens' own rules (.guests-stats .figure,
+// .overview-locate:disabled, .savemap-facts and the like).
+
+/** Dates, times and prices: the thin serif. Add the size. */
+export const FIGURE = "figure font-serif font-light tracking-[-0.02em] leading-none text-figure"
+
+/** A quieter line under a title, and the same with no space above. */
+export const SUBTITLE = "subtitle mt-1 text-muted text-15 leading-[1.35]"
+export const SUBTITLE_FIRST = "subtitle first mt-0 text-muted text-15 leading-[1.35]"
+
+/** Small print under something, and the centred note at a screen's end. */
+export const META = "meta mt-3 text-muted text-15"
+export const FOOTER_NOTE = "footer-note mt-6 text-muted text-15 text-center"
+
+/** Two buttons side by side, as wide as each other. */
+export const BUTTON_ROW = "button-row grid grid-cols-2 gap-3 mt-4"
+
+/** A square button with only an icon: a touch target each way. */
+export const ICON_BUTTON =
+  "icon-button inline-flex flex-none items-center justify-center w-touch h-touch border-0 rounded bg-page text-ink no-underline cursor-pointer"
+
+/** Name and value in two columns, a thin line between each pair. */
+export const FACTS =
+  "facts mt-4 mx-0 mb-0 [&>div]:grid [&>div]:grid-cols-[110px_1fr] [&>div]:gap-0 [&>div]:pt-3 [&>div]:pb-[9px] [&>div]:leading-[1.35] [&>div]:border-t [&>div]:border-line-soft [&>div:last-child]:border-b [&_dt]:text-muted [&_dt]:text-15 [&_dd]:m-0 [&_dd]:text-16"
+
+// ---------------------------------------------------------------- choices and ticks
+
+/** Side-by-side choices (design 04): outlined buttons, the chosen one filled. */
+export const SEGMENTED = "segmented grid grid-cols-2 gap-2 mt-5"
+export const SEGMENTED_THREE = "segmented three grid grid-cols-3 gap-2 mt-0"
+/** One of those buttons, its moving fill, and its words over the fill. */
+export const SEGMENT =
+  "relative h-12 pt-nudge px-0 pb-0 border border-line rounded overflow-hidden bg-page text-ink text-16 font-normal cursor-pointer aria-pressed:text-on-day-picked"
+export const SEGMENT_FILL = "segment-fill absolute inset-0 bg-day-picked"
+export const SEGMENT_LABEL = "segment-label relative"
+
+/** Names to pick from, as many to a line as fit, and one of them. */
+export const PICK_ROW = "pick-row grid grid-cols-[repeat(auto-fit,minmax(96px,1fr))] gap-2 mt-px"
+export const PICK =
+  "min-h-12 pt-nudge px-2 pb-0 border border-line rounded bg-light text-ink text-16 font-normal cursor-pointer aria-pressed:border-day-picked aria-pressed:bg-day-picked aria-pressed:text-on-day-picked"
+
+const TICK_ROW_BASE =
+  "flex items-center justify-between gap-3 w-full border-x-0 border-b-0 border-t border-line-soft bg-transparent text-ink text-left leading-[1.3] cursor-pointer"
+
+/** A row you tick: words on the left, the box (ui/Tick.tsx) on the right (designs 11, 22). */
+export const TICK_ROW = `tick-row ${TICK_ROW_BASE} min-h-[66px] p-0`
+/** The same, shorter. */
+export const TICK_ROW_SHORT = `tick-row short ${TICK_ROW_BASE} min-h-[54px] pt-[5px] px-0 pb-1`
+export const TICK_ROW_NAME = "tick-row-name block pt-nudge text-17"
+export const TICK_ROW_SUB = "tick-row-sub block text-muted text-14"
+
+/** Numbered steps (design 04): a serif figure, then the step, a thin line between.
+    The emergency screen keeps its own rules (src/safety, rule 4). */
+export const NUMBERED =
+  "numbered mt-6 mx-0 mb-0 p-0 list-none [&>li]:grid [&>li]:grid-cols-[26px_minmax(0,1fr)] [&>li]:gap-x-3 [&>li]:gap-y-0 [&>li]:pt-3 [&>li]:pb-2.5 [&>li]:border-t [&>li]:border-line-soft [&>li]:leading-[1.35] [&>li:last-child]:border-b"
+export const NUMBER = "number font-serif text-32 font-light tracking-[-0.02em] leading-none text-figure"
+export const NUMBERED_TITLE = "numbered-title block pt-nudge text-17"
+export const NUMBERED_DETAIL = "numbered-detail block text-muted text-15"
 
 /** "or ...", between two thin lines: on the account screen and in setup. */
 export const OR_LINE =

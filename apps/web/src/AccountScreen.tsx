@@ -23,7 +23,7 @@ import {
 import { useNetwork } from "./platform/network.js"
 import { isDemo } from "./platform/slot.js"
 import { finishSetup, useSetup } from "./platform/setup.js"
-import { ALERT, BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, GROUP_LABEL, HINT, INPUT, LEAD, NOTICE, OR_LINE, STACK, TEXT_BUTTON_LINK, TITLE_LARGE } from "./ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, GROUP_LABEL, HINT, INPUT, LEAD, NOTICE, OR_LINE, SEGMENT, SEGMENTED, SEGMENT_FILL, SEGMENT_LABEL, STACK, TEXT_BUTTON_LINK, TITLE_LARGE } from "./ui/classes.js"
 import type { Device } from "./sync/device.js"
 import { makeRecoveryFile, needsPassphrase, restoreFromFile } from "./sync/recovery.js"
 import { passphraseProblem } from "./sync/passphraseRules.js"
@@ -280,11 +280,11 @@ function SignInForm({ startMode }: { startMode: AccountMode }) {
         Optional. {APP_NAME} works without an account. With one, a copy of your trips is kept online, so a new phone can get them back.
       </p>
 
-      <div className="segmented" role="group" aria-label="Sign up or log in">
+      <div className={SEGMENTED} role="group" aria-label="Sign up or log in">
         {(["signup", "login"] as const).map((m) => (
-          <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}>
-            {mode === m && <motion.span className="segment-fill" layoutId="account-mode" transition={quick} />}
-            <span className="segment-label">{m === "signup" ? "Sign up" : "Log in"}</span>
+          <button key={m} type="button" className={SEGMENT} aria-pressed={mode === m} onClick={() => setMode(m)}>
+            {mode === m && <motion.span className={SEGMENT_FILL} layoutId="account-mode" transition={quick} />}
+            <span className={SEGMENT_LABEL}>{m === "signup" ? "Sign up" : "Log in"}</span>
           </button>
         ))}
       </div>

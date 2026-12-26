@@ -20,7 +20,7 @@ import { deviceSlot, isDemo } from "./platform/slot.js"
 import { LeaveDemo } from "./LeaveDemo.js"
 import { deviceWord } from "./deviceWord.js"
 import { useScreenFocus, useScreenTitle } from "./screenFocus.js"
-import { ALERT } from "./ui/classes.js"
+import { ALERT, ICON_BUTTON } from "./ui/classes.js"
 
 /** Screens about lists, forms or codes: two columns on a tablet (the
  *  `two-columns` rules in styles.css). Clashes get the wide page there too,
@@ -138,7 +138,7 @@ export function App() {
       <div className={FADE} aria-hidden="true" />
       <div className={TOP_BAR}>
         {back ? (
-          <a className="icon-button" href={back.href} aria-label={back.label}>
+          <a className={ICON_BUTTON} href={back.href} aria-label={back.label}>
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
               <path d="M14 4L7 11L14 18" />
             </svg>
@@ -153,7 +153,7 @@ export function App() {
         )}
         {/* A tablet lying down has Settings in the side menu instead. */}
         {!back && !firstRun && MENU_PLACES.has(screen) && (
-          <a className="icon-button top-settings mr-1 tablet:hidden" href={hrefFor("settings")} aria-label="Settings">
+          <a className={`${ICON_BUTTON} top-settings mr-1 tablet:hidden`} href={hrefFor("settings")} aria-label="Settings">
             <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
               <path d="M3 7H11M17 7H19M3 15H5M11 15H19" />
               <circle cx="14" cy="7" r="2.6" />

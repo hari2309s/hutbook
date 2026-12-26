@@ -195,21 +195,6 @@
    Tailwind utilities in App.tsx. Their class names stay for the screens
    below that change them. */
 
-.icon-button {
-  width: var(--touch);
-  height: var(--touch);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--page);
-  border: 0;
-  border-radius: var(--radius);
-  color: var(--ink);
-  text-decoration: none;
-  cursor: pointer;
-  flex: none;
-}
-
 .page {
   position: relative;
   z-index: 1;
@@ -285,15 +270,6 @@
   color: inherit;
 }
 
-/* Dates, times and prices. */
-.figure {
-  font-family: var(--serif-font);
-  font-weight: 300;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  color: var(--figure);
-}
-
 /* The bottom menu (.bottom-nav) is Tailwind utilities in BottomNav.tsx. */
 
 /* ---------------------------------------------------------------- type */
@@ -302,13 +278,6 @@
    (TITLE, HINT, ALERT and the rest), with their old class names kept as
    markers. Only the emergency screen and the card keep .hint and .alert
    here, so their look doesn't change (rule 4). */
-
-.subtitle {
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.35;
-}
 
 .step {
   margin-top: 20px;
@@ -319,19 +288,6 @@
 :where(.emergency, .card) .hint {
   margin-top: 12px;
   color: var(--muted);
-}
-
-.meta {
-  margin-top: 12px;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.footer-note {
-  margin-top: 24px;
-  color: var(--muted);
-  font-size: 15px;
-  text-align: center;
 }
 
 /* ---------------------------------------------------------------- buttons */
@@ -673,68 +629,15 @@
   font-weight: 400;
 }
 
-.button-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 16px;
-}
-
-/* ---------------------------------------------------------------- spacing helpers */
-
-.subtitle.first {
-  margin-top: 0;
-}
-
-/* Side-by-side choices (design 04): separate outlined buttons, the chosen one ink. */
-.segmented {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 20px;
-}
-
-.segmented button {
-  position: relative;
-  height: 48px;
-  padding: var(--nudge) 0 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  overflow: hidden;
-  background: var(--page);
-  color: var(--ink);
-  font-size: 16px;
-  font-weight: 400;
-  cursor: pointer;
-}
-
-.segmented button[aria-pressed="true"] {
-  color: var(--on-day-picked);
-}
-
-.segment-fill {
-  position: absolute;
-  inset: 0;
-  background: var(--day-picked);
-}
-
-.segmented.three {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 0;
-}
-
-.segment-label {
-  position: relative;
-}
-
-.numbered {
+/* Numbered steps (design 04) are NUMBERED in ui/classes.ts. The emergency
+   screen keeps these rules (src/safety, rule 4); its own below change them. */
+:where(.emergency) .numbered {
   margin: 24px 0 0;
   padding: 0;
   list-style: none;
 }
 
-/* Numbered steps (design 04): a serif figure, then the step. */
-.numbered li {
+:where(.emergency) .numbered li {
   display: grid;
   grid-template-columns: 26px minmax(0, 1fr);
   gap: 0 12px;
@@ -743,11 +646,11 @@
   line-height: 1.35;
 }
 
-.numbered li:last-child {
+:where(.emergency) .numbered li:last-child {
   border-bottom: 1px solid var(--line-soft);
 }
 
-.numbered .number {
+:where(.emergency) .numbered .number {
   font-family: var(--serif-font);
   font-size: 32px;
   font-weight: 300;
@@ -756,13 +659,13 @@
   color: var(--figure);
 }
 
-.numbered-title {
+:where(.emergency) .numbered-title {
   display: block;
   padding-top: var(--nudge);
   font-size: 17px;
 }
 
-.numbered-detail {
+:where(.emergency) .numbered-detail {
   display: block;
   color: var(--muted);
   font-size: 15px;
@@ -827,42 +730,6 @@
 .kinds-list {
   margin-top: 12px;
   border-bottom: 1px solid var(--line-soft);
-}
-
-.row.choice {
-  position: relative;
-  min-height: 52px;
-  cursor: pointer;
-}
-
-.row.choice input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.check-box {
-  flex: none;
-  width: 26px;
-  height: 26px;
-  border: 1.5px solid var(--ink);
-  border-radius: var(--radius);
-  background: var(--page);
-}
-
-.row.choice input:checked + .check-box {
-  background: var(--action)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M7 13.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-    center / 22px no-repeat;
-}
-
-.row.choice input:focus-visible + .check-box {
-  outline: 3px solid var(--ink);
-  outline-offset: 2px;
 }
 
 .day-strip {
@@ -1009,24 +876,6 @@
   margin-top: 20px;
 }
 
-.row.tall {
-  min-height: 72px;
-  padding: 10px 0;
-}
-
-.row.not-ready {
-  opacity: 0.55;
-}
-
-.check-box.round {
-  border-radius: 50%;
-}
-
-.row.choice input:checked + .check-box.round {
-  background: var(--light);
-  box-shadow: inset 0 0 0 5px var(--light), inset 0 0 0 13px var(--action);
-}
-
 .file-row {
   position: relative;
   cursor: pointer;
@@ -1049,33 +898,6 @@
 
 .file-pick.outline {
   min-height: var(--touch);
-  font-size: 16px;
-}
-
-.facts {
-  margin: 16px 0 0;
-}
-
-.facts > div {
-  display: grid;
-  grid-template-columns: 110px 1fr;
-  gap: 0;
-  padding: 12px 0 9px;
-  line-height: 1.35;
-  border-top: 1px solid var(--line-soft);
-}
-
-.facts > div:last-child {
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.facts dt {
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.facts dd {
-  margin: 0;
   font-size: 16px;
 }
 
@@ -1383,15 +1205,6 @@
   margin: 0;
 }
 
-/* 08: the box first, then the kind and what it adds. */
-.row.choice.box-first {
-  display: grid;
-  grid-template-columns: 38px minmax(0, 1fr);
-  justify-content: start;
-  min-height: 66px;
-  line-height: 1.25;
-}
-
 /* Here (designs 38 to 40) */
 .here .position-big {
   margin: 0;
@@ -1512,22 +1325,6 @@
   .row.link:active {
     background-color: var(--light);
   }
-
-  .check-box {
-    transition:
-      background-color 0.15s ease,
-      transform 0.15s cubic-bezier(0.2, 0, 0, 1);
-  }
-
-  .row.choice input:checked + .check-box {
-    animation: tick-pop 0.22s cubic-bezier(0.2, 0, 0, 1);
-  }
-}
-
-@keyframes tick-pop {
-  0% { transform: scale(0.8); }
-  60% { transform: scale(1.08); }
-  100% { transform: scale(1); }
 }
 
 /* ---------------------------------------------------------------- trip groups and labels */
@@ -1536,7 +1333,6 @@
   display: block;
   margin-top: 6px;
 }
-
 
 .trip-group-title {
   margin: 24px 0 6px;
@@ -1711,32 +1507,6 @@
   height: 50px;
   font-size: 26px;
   font-weight: 400;
-}
-
-/* The choices' buttons (the row itself is utilities): the global button
-   rule would beat a utility's size and colour. */
-.pick-row button {
-  min-height: 48px;
-  padding: var(--nudge) 8px 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--light);
-  color: var(--ink);
-  font: inherit;
-  font-size: 16px;
-  font-weight: 400;
-  cursor: pointer;
-}
-
-.pick-row button[aria-pressed="true"] {
-  border-color: var(--day-picked);
-  background: var(--day-picked);
-  color: var(--on-day-picked);
-}
-
-.tick-row.short {
-  min-height: 54px;
-  padding: 5px 0 4px;
 }
 
 /* ---------------------------------------------------------------- trip screen (design 02) */
@@ -2531,63 +2301,6 @@
 
 .new-trip .field + .field {
   margin-top: 13px;
-}
-
-/* A row you tick: words on the left, the box on the right (designs 11, 22). */
-.tick-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  min-height: 66px;
-  padding: 0;
-  border: 0;
-  border-top: 1px solid var(--line-soft);
-  background: none;
-  color: var(--ink);
-  text-align: left;
-  line-height: 1.3;
-  cursor: pointer;
-}
-
-.tick-row-name {
-  display: block;
-  padding-top: var(--nudge);
-  font-size: 17px;
-}
-
-.tick-row-sub {
-  display: block;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.tick-box {
-  flex: none;
-  width: 26px;
-  height: 26px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1.5px solid var(--ink);
-  border-radius: var(--radius);
-  background: var(--page);
-  transition: background 0.15s;
-}
-
-.tick-box svg {
-  stroke: transparent;
-}
-
-/* Ticked: ink in light, paper in dark (designs 11, 22). */
-.tick-box.on {
-  background: var(--day-picked);
-  border-color: var(--day-picked);
-}
-
-.tick-box.on svg {
-  stroke: var(--on-day-picked);
 }
 
 /* ---------------------------------------------------------------- one day (design 13) */

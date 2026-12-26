@@ -18,7 +18,7 @@ import {
 import type { TripHandle } from "../sync/trips.js"
 import { useId, useRef, useState } from "react"
 import { Headline } from "../Headline.js"
-import { ALERT, ARCHIVED, BUTTON, BUTTON_SECONDARY, ERROR_TEXT, HINT, INPUT, NOTICE, OUTLINE_BUTTON, PLAIN_LIST, ROW_NAME, ROW_SUB, TEXT_BUTTON_LINK } from "../ui/classes.js"
+import { ALERT, ARCHIVED, BUTTON, BUTTON_SECONDARY, ERROR_TEXT, FIGURE, HINT, INPUT, NOTICE, OUTLINE_BUTTON, PLAIN_LIST, ROW_NAME, ROW_SUB, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { drawMap } from "../safety/latePage.js"
 import type { Device } from "../sync/device.js"
 import { sendFile, sendText } from "../sync/tripFile.js"
@@ -184,13 +184,13 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
 
       <div className="guests-stats grid grid-cols-[repeat(3,1fr)] gap-2 pt-3.5 px-3 pb-3 rounded bg-highlight" role="group" aria-label="Replies so far">
         <p className="text-14">
-          <span className="figure">{r.coming}</span> Coming
+          <span className={FIGURE}>{r.coming}</span> Coming
         </p>
         <p className="text-14">
-          <span className="figure">{r.cantCome}</span> Can’t come
+          <span className={FIGURE}>{r.cantCome}</span> Can’t come
         </p>
         <p className="text-14">
-          <span className="figure">{r.noReply.length}</span> No reply yet
+          <span className={FIGURE}>{r.noReply.length}</span> No reply yet
         </p>
       </div>
 
@@ -204,7 +204,7 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
                   {p.item.text}
                   {p.item.time ? `, ${planClock(p.item.time.local)}` : ""}
                 </span>
-                <span className="figure text-26">{p.yes}</span>
+                <span className={`${FIGURE} text-26`}>{p.yes}</span>
               </li>
             ))}
           </ul>
@@ -216,7 +216,7 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
         {(Object.keys(FOOD) as (keyof typeof FOOD)[]).map((k) => (
           <li key={k} className={ROW}>
             <span>{FOOD[k]}</span>
-            <span className="figure text-26">{r.food[k]}</span>
+            <span className={`${FIGURE} text-26`}>{r.food[k]}</span>
           </li>
         ))}
       </ul>

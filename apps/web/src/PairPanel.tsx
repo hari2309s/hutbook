@@ -1,5 +1,5 @@
 import { APP_NAME } from "@hutbook/core"
-import { ALERT, BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, GROUP_LABEL_LATER, HINT, LEAD, OUTLINE_BUTTON, ROW_NAME, ROW_SUB, STACK, TEXTAREA, TEXT_BUTTON_LINK, TEXT_BUTTON_WIDE } from "./ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, GROUP_LABEL_LATER, HINT, LEAD, NUMBER, NUMBERED, NUMBERED_TITLE, OUTLINE_BUTTON, ROW_NAME, ROW_SUB, STACK, TEXTAREA, TEXT_BUTTON_LINK, TEXT_BUTTON_WIDE } from "./ui/classes.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useRef, useState } from "react"
 import { appear, expand, quick, settle } from "./motion.js"
@@ -346,13 +346,13 @@ function SyncingView({ arrivals, peer }: { arrivals: Syncing; peer: string }) {
 /** When a change was made, by the clock of the phone that made it. */
 function Steps({ steps }: { steps: string[] }) {
   return (
-    <ol className="numbered sync-steps" aria-label="Steps">
+    <ol className={`${NUMBERED} sync-steps`} aria-label="Steps">
       {steps.map((step, i) => (
         <li key={step}>
-          <span className="number" aria-hidden="true">
+          <span className={NUMBER} aria-hidden="true">
             {i + 1}
           </span>
-          <span className="numbered-title">{step}</span>
+          <span className={NUMBERED_TITLE}>{step}</span>
         </li>
       ))}
     </ol>
