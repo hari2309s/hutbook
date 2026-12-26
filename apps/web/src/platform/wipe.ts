@@ -2,11 +2,12 @@
 // the device key and every setting kept here. The app itself stays, so it
 // still opens offline afterwards, as a new phone would.
 
+import { HEIGHT_CACHE } from "./heightTiles.js"
 import { slotName } from "./slot.js"
 import { forgetTrack } from "./track.js"
 import { localStore, sessionStore } from "./local.js"
 
-const STORES = ["hutbook-documents", "hutbook-tracks", "hutbook-maps", "hutbook-map-jobs", "hutbook-files", "hutbook-device"]
+const STORES = ["hutbook-documents", "hutbook-tracks", "hutbook-maps", "hutbook-map-jobs", "hutbook-files", "hutbook-photos", "hutbook-device"]
 
 export async function deleteEverything(slot: string | undefined): Promise<void> {
   // Every database this site keeps, where the browser can list them; else the ones the app makes.
@@ -27,6 +28,8 @@ export async function deleteEverything(slot: string | undefined): Promise<void> 
   // The recorded track waits in memory between writes: drop it too, or it
   // would be written back as the page closes.
   forgetTrack()
+  // The heights kept for the book's maps say where the trips went (D52).
+  await globalThis.caches?.delete(HEIGHT_CACHE).catch(() => false)
   localStore.clear()
   sessionStore.clear()
 }

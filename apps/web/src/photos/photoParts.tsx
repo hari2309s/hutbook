@@ -1,4 +1,4 @@
-import { dayForPhoto, photoRoom, photosOn, type DateString, type PlanDoc, type StoryPhoto } from "@hutbook/core"
+import { dayForPhoto, photoRoom, photosOn, type DateString, type PhotoBook, type PlanDoc, type StoryPhoto } from "@hutbook/core"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { navigate, storyPhotoHref, storyPickedHref } from "../nav.js"
 import { usePhotoUrl } from "../platform/photoStore.js"
@@ -20,8 +20,8 @@ export function personName(plan: PlanDoc, id: string): string {
 }
 
 /** The book's photos in the order its pages show them: day by day, then those waiting for a day. */
-export function bookOrder(plan: PlanDoc): StoryPhoto[] {
-  return [...tripDays(plan).flatMap((d) => photosOn(plan, d)), ...photosOn(plan, null)]
+export function bookOrder(plan: PlanDoc, book: PhotoBook): StoryPhoto[] {
+  return [...tripDays(plan).flatMap((d) => photosOn(plan, book, d)), ...photosOn(plan, book, null)]
 }
 
 const dayMonth = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", day: "numeric", month: "long" })
@@ -84,12 +84,12 @@ export function PhotoLink({ device, tripId, photo, height, label }: { device: De
  * day before anything is kept (design 81). More than there's room for: the
  * first ones taken are kept, and one line says so.
  */
-export function usePickPhotos(device: Device, tripId: string, plan: PlanDoc, hikeDays: ReadonlySet<DateString>) {
+export function usePickPhotos(device: Device, tripId: string, plan: PlanDoc, book: PhotoBook, hikeDays: ReadonlySet<DateString>) {
   const input = useRef<HTMLInputElement>(null)
   const forDay = useRef<DateString | null>(null)
   const [status, setStatus] = useState<string>()
   const [error, setError] = useState<string>()
-  const room = photoRoom(plan, hikeDays)
+  const room = photoRoom(plan, book, hikeDays)
 
   const pick = (day: DateString | null = null) => {
     setError(undefined)

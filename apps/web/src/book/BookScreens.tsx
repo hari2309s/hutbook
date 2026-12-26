@@ -1,4 +1,4 @@
-import type { PlanDoc } from "@hutbook/core"
+import type { PhotoBook, PlanDoc } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { deviceWord } from "../deviceWord.js"
@@ -8,6 +8,7 @@ import { useLyingDown } from "../lyingDown.js"
 import { appear, press } from "../motion.js"
 import { navigate, storySaveHref } from "../nav.js"
 import { numberWord } from "../photos/photoParts.js"
+import { usePhotoBook } from "../platform/photoStore.js"
 import type { Device } from "../sync/device.js"
 import { useDoc, usePlan } from "../sync/trips.js"
 import { bookFile, bookFileName, makeBook, type Book } from "./makeBook.js"
@@ -20,18 +21,18 @@ import { bookFile, bookFileName, makeBook, type Book } from "./makeBook.js"
 // handed over as a file, never opened in a tab of the app (see
 // sync/exportPage.ts).
 
-/** The book last made, kept while its trip doesn't change, so the save screen doesn't make it again. */
+/** The book last made, kept while its trip and photos don't change, so the save screen doesn't make it again. */
 let made: { tripId: string; key: string; book: Promise<Book> } | undefined
 
-function useBook(device: Device, tripId: string, plan: PlanDoc | undefined): { book?: Book; error?: string } {
+function useBook(device: Device, tripId: string, plan: PlanDoc | undefined, photos: PhotoBook | undefined): { book?: Book; error?: string } {
   const [state, setState] = useState<{ book?: Book; error?: string }>({})
-  const key = plan ? JSON.stringify(plan) : ""
+  const key = plan && photos ? JSON.stringify([plan, photos]) : ""
   useEffect(() => {
-    if (!plan) return
+    if (!plan || !photos) return
     let live = true
     if (!made || made.tripId !== tripId || made.key !== key) {
       const old = made
-      made = { tripId, key, book: makeBook(device, tripId, plan) }
+      made = { tripId, key, book: makeBook(device, tripId, plan, photos) }
       void old?.book.then((b) => b.release(), () => undefined)
     }
     const mine = made
@@ -46,27 +47,28 @@ function useBook(device: Device, tripId: string, plan: PlanDoc | undefined): { b
     return () => {
       live = false
     }
-    // The key stands for the plan.
+    // The key stands for the plan and the photos.
   }, [device, tripId, key])
   return state
 }
 
+/** The trip, and this phone's own photos for its book (D52). */
 function usePlanDoc(device: Device, tripId: string) {
   const opening = usePlan(device, tripId)
-  const plan = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
-  return { plan: opening.state === "open" ? plan : undefined, failed: opening.state === "failed" ? opening.error : undefined }
+  const doc = useDoc<PlanDoc>(opening.state === "open" ? opening.value : undefined)
+  const plan = opening.state === "open" ? doc : undefined
+  const { book: photos, failed: photosFailed } = usePhotoBook(device.slot, tripId, plan)
+  return { plan, photos, failed: opening.state === "failed" ? opening.error : photosFailed }
 }
 
 const pagesWord = (n: number) => `${n} ${n === 1 ? "page" : "pages"}`
 
 /**
- * "Two photos aren’t on this phone, so the book leaves them out." Pictures are
- * never sent by themselves (D52), so they won't arrive later: no "yet".
+ * "Two photos aren’t on this phone any more, so the book leaves them out."
+ * Each phone keeps its own photos (D52), so a missing one won't arrive later.
  */
 const missingLine = (n: number) =>
-  n === 0
-    ? ""
-    : `${n === 1 ? "One photo isn’t" : `${numberWord(n)} photos aren’t`} on this ${deviceWord()}, so the book leaves ${n === 1 ? "it" : "them"} out. Photos stay on the ${deviceWord()} they were added on.`
+  n === 0 ? "" : `${n === 1 ? "One photo isn’t" : `${numberWord(n)} photos aren’t`} on this ${deviceWord()} any more, so the book leaves ${n === 1 ? "it" : "them"} out.`
 
 /** Prints a page from a frame that runs no scripts, once its fonts and photos are ready. */
 async function printFrame(frame: HTMLIFrameElement): Promise<void> {
@@ -101,8 +103,8 @@ async function printBook(html: string): Promise<void> {
 // ---------------------------------------------------------------- 83: read it first
 
 export function BookPreview({ device, tripId }: { device: Device; tripId: string }) {
-  const { plan, failed } = usePlanDoc(device, tripId)
-  const { book, error } = useBook(device, tripId, plan)
+  const { plan, photos, failed } = usePlanDoc(device, tripId)
+  const { book, error } = useBook(device, tripId, plan, photos)
   const wide = useLyingDown()
   const frame = useRef<HTMLIFrameElement>(null)
   const [printError, setPrintError] = useState<string>()
@@ -227,8 +229,8 @@ function sizeWords(bytes: number): string {
 }
 
 export function SaveBook({ device, tripId }: { device: Device; tripId: string }) {
-  const { plan, failed } = usePlanDoc(device, tripId)
-  const { book, error } = useBook(device, tripId, plan)
+  const { plan, photos, failed } = usePlanDoc(device, tripId)
+  const { book, error } = useBook(device, tripId, plan, photos)
   const [file, setFile] = useState<File>()
   const [fileError, setFileError] = useState<string>()
   const [downloading, setDownloading] = useState(false)

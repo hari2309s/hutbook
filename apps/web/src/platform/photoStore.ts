@@ -1,10 +1,13 @@
-import { useEffect, useState } from "react"
+import { emptyPhotoBook, fromTrip, type PhotoBook, type PhotoChange, type PlanDoc } from "@hutbook/core"
+import { useEffect, useRef, useState } from "react"
 import { slotName } from "./slot.js"
 
-// Story photos (D51), kept on this phone in their own IndexedDB database,
-// never in a trip: the plan only says what each photo is and where it goes.
-// Each photo is a smaller copy (about 1600 px) and a thumbnail, both made on
-// the phone with the photo's hidden details left out (photos/prepare.ts).
+// Story photos (D51, D52), kept on this phone in their own IndexedDB
+// database, never in a trip. Each phone makes its own book: the pictures and
+// this phone's notes about them (day, caption, cover, taken out) live here
+// together, and reach other people only inside a book someone shares. Each
+// picture is a smaller copy (about 1600 px) and a thumbnail, both made on the
+// phone with the photo's hidden details left out (photos/prepare.ts).
 
 export type StoredPhoto = {
   id: string
@@ -16,8 +19,12 @@ export type StoredPhoto = {
 let db: Promise<IDBDatabase> | undefined
 function open(slot: string | undefined): Promise<IDBDatabase> {
   db ??= new Promise((resolve, reject) => {
-    const req = indexedDB.open(slotName("hutbook-photos", slot), 1)
-    req.onupgradeneeded = () => req.result.createObjectStore("photos", { keyPath: "id" })
+    const req = indexedDB.open(slotName("hutbook-photos", slot), 2)
+    req.onupgradeneeded = (e) => {
+      if (e.oldVersion < 1) req.result.createObjectStore("photos", { keyPath: "id" })
+      // Version 2 (D52): each trip's photo book on this phone.
+      if (e.oldVersion < 2) req.result.createObjectStore("books", { keyPath: "tripId" })
+    }
     req.onsuccess = () => resolve(req.result)
     req.onerror = () => reject(req.error ?? new Error("Could not open photo storage"))
   })
@@ -25,23 +32,100 @@ function open(slot: string | undefined): Promise<IDBDatabase> {
 }
 
 const listeners = new Set<() => void>()
+const bookListeners = new Set<() => void>()
 
 /** As stored: bytes plus type, as in files.ts, because Safari can't always store a Blob. */
 type Row = { id: string; tripId: string; type: string; full: ArrayBuffer; thumb: ArrayBuffer }
+type BookRow = { tripId: string; book: PhotoBook }
 
-/** Resolves once every photo is really stored. */
-export async function writePhotos(slot: string | undefined, photos: StoredPhoto[]): Promise<void> {
-  // Read before the transaction opens: it closes itself while anything else is awaited.
-  const rows: Row[] = await Promise.all(photos.map(async (p) => ({ id: p.id, tripId: p.tripId, type: p.full.type || "image/jpeg", full: await p.full.arrayBuffer(), thumb: await p.thumb.arrayBuffer() })))
-  const d = await open(slot)
-  await new Promise<void>((resolve, reject) => {
-    const tx = d.transaction("photos", "readwrite")
-    for (const r of rows) tx.objectStore("photos").put(r)
-    tx.oncomplete = () => resolve()
-    tx.onerror = () => reject(tx.error ?? new Error("The photos weren’t stored"))
-    tx.onabort = () => reject(tx.error ?? new Error("The photos weren’t stored"))
+/** A plain copy, safe to store: never a live trip object. */
+const plain = (b: PhotoBook): PhotoBook => JSON.parse(JSON.stringify(b)) as PhotoBook
+
+/**
+ * In transaction `t`, this phone's photo book for a trip, then `then(book)`.
+ * The first time, it is made from the photos this phone noted in the trip
+ * before they moved here (D52), and kept.
+ */
+function bookIn(t: IDBTransaction, tripId: string, plan: PlanDoc, then: (book: PhotoBook) => void) {
+  const get = t.objectStore("books").get(tripId)
+  get.onsuccess = () => {
+    const row = get.result as BookRow | undefined
+    if (row) return then(row.book)
+    const keys = t.objectStore("photos").getAllKeys()
+    keys.onsuccess = () => {
+      const here = new Set(keys.result as IDBValidKey[])
+      const book = plain(fromTrip(plan, (id) => here.has(id)))
+      t.objectStore("books").put({ tripId, book } satisfies BookRow)
+      then(book)
+    }
+  }
+}
+
+function done(t: IDBTransaction, what: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    t.oncomplete = () => resolve()
+    t.onerror = () => reject(t.error ?? new Error(what))
+    t.onabort = () => reject(t.error ?? new Error(what))
   })
-  for (const l of [...listeners]) l()
+}
+
+/** This phone's photo book for a trip. */
+export async function readPhotoBook(slot: string | undefined, tripId: string, plan: PlanDoc): Promise<PhotoBook> {
+  const d = await open(slot)
+  const t = d.transaction(["books", "photos"], "readwrite")
+  let found: PhotoBook = emptyPhotoBook()
+  bookIn(t, tripId, plan, (b) => (found = b))
+  await done(t, "Could not read the photos")
+  return found
+}
+
+/**
+ * Changes this phone's photo book for a trip, and stores any new pictures in
+ * the same step, so a note never points at a picture that isn't here.
+ * Resolves once it is really stored.
+ */
+export async function changePhotoBook(slot: string | undefined, tripId: string, plan: PlanDoc, fn: PhotoChange, pictures: StoredPhoto[] = []): Promise<void> {
+  // Read before the transaction opens: it closes itself while anything else is awaited.
+  const rows: Row[] = await Promise.all(pictures.map(async (p) => ({ id: p.id, tripId: p.tripId, type: p.full.type || "image/jpeg", full: await p.full.arrayBuffer(), thumb: await p.thumb.arrayBuffer() })))
+  const d = await open(slot)
+  const t = d.transaction(["books", "photos"], "readwrite")
+  for (const r of rows) t.objectStore("photos").put(r)
+  bookIn(t, tripId, plan, (b) => {
+    const book = plain(b)
+    fn(book)
+    t.objectStore("books").put({ tripId, book } satisfies BookRow)
+  })
+  await done(t, rows.length > 0 ? "The photos weren’t stored" : "Not stored")
+  if (rows.length > 0) for (const l of [...listeners]) l()
+  for (const l of [...bookListeners]) l()
+}
+
+/**
+ * This phone's photo book for a trip, kept up to date: undefined while
+ * reading. Reads again whenever this window changes it.
+ */
+export function usePhotoBook(slot: string | undefined, tripId: string, plan: PlanDoc | undefined): { book?: PhotoBook; failed?: string } {
+  const [state, setState] = useState<{ book?: PhotoBook; failed?: string }>({})
+  // Only needed the first time, to copy across; a newer trip changes nothing.
+  const planNow = useRef(plan)
+  planNow.current = plan
+  const ready = plan !== undefined
+  useEffect(() => {
+    if (!ready) return
+    let live = true
+    const load = () =>
+      void readPhotoBook(slot, tripId, planNow.current!).then(
+        (book) => live && setState({ book }),
+        (e: unknown) => live && setState({ failed: e instanceof Error ? e.message : "Could not read the photos" }),
+      )
+    load()
+    bookListeners.add(load)
+    return () => {
+      live = false
+      bookListeners.delete(load)
+    }
+  }, [slot, tripId, ready])
+  return state
 }
 
 export async function readPhoto(slot: string | undefined, id: string): Promise<StoredPhoto | undefined> {

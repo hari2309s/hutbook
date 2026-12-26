@@ -7,7 +7,8 @@ import { deviceWord } from "../deviceWord.js"
 // with no signal still has its contours. They are only heights, nothing
 // about the trip, and never go into a trip.
 
-const CACHE = "hutbook-height-tiles-v1"
+export const HEIGHT_CACHE = "hutbook-height-tiles-v1"
+const CACHE = HEIGHT_CACHE
 
 async function cached(url: string): Promise<Blob | undefined> {
   if (typeof caches === "undefined") return undefined
