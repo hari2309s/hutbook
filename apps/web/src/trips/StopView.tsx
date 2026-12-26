@@ -19,7 +19,7 @@ import {
 import type { TripHandle } from "../sync/trips.js"
 import { useMemo, useState } from "react"
 import { Headline } from "../Headline.js"
-import { ALERT, BUTTON, BUTTON_SECONDARY, EMPTY, ERROR_TEXT, FIELD, FIELD_LABEL, FILE_PICK, HINT, INPUT, OUTLINE_BUTTON } from "../ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, EMPTY, ERROR_TEXT, FIELD, FIELD_LABEL, FILE_PICK, HINT, INPUT, OUTLINE_BUTTON, ROW_SUB } from "../ui/classes.js"
 import { tripHref, navigate } from "../nav.js"
 import { PlaceInput } from "../places/PlaceInput.js"
 import type { Device } from "../sync/device.js"
@@ -223,7 +223,7 @@ function StopForm({
         {ideas.map((o) => (
           <div key={o.id} className="stop-idea flex items-center justify-between gap-[10px] min-h-touch border-b border-line-soft text-16">
             <span>
-              {o.text} <span className="row-sub ml-[6px]">{nameOf(plan, o.by, me)}</span>
+              {o.text} <span className={`${ROW_SUB} ml-[6px]`}>{nameOf(plan, o.by, me)}</span>
             </span>
             <button type="button" className={OUTLINE_BUTTON} onClick={() => tap(setOptionArchived(item.id, o.id, true))}>
               Take off

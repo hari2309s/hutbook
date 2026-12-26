@@ -1,5 +1,5 @@
 import { archivedTrips, type PersonalDoc, type PlanDoc } from "@hutbook/core"
-import { ALERT, BUTTON, ERROR_TEXT, OUTLINE_BUTTON, STACK } from "../ui/classes.js"
+import { ALERT, ARCHIVED, BUTTON, ERROR_TEXT, OUTLINE_BUTTON, PLAIN_LIST, STACK } from "../ui/classes.js"
 import { motion } from "motion/react"
 import { useState } from "react"
 import { appear, stagger } from "../motion.js"
@@ -143,7 +143,7 @@ function UnreadableTrips({ count }: { count: number }) {
 function ArchivedTrips({ device, count }: { device: Device; count: number }) {
   const [open, setOpen] = useState(false)
   return (
-    <details className="archived" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+    <details className={ARCHIVED} open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>Archived trips ({count})</summary>
       {open && <ArchivedList device={device} />}
     </details>
@@ -168,7 +168,7 @@ function ArchivedList({ device }: { device: Device }) {
           {error}
         </p>
       )}
-      <ul className="plain-list">
+      <ul className={PLAIN_LIST}>
         {archivedTrips(personal).map(({ id }) => (
           <li key={id} className="archived-row">
             {/* Archived trips are quiet: the name and dates in the quieter colour (D49). */}

@@ -22,7 +22,7 @@ import { SaveFacts } from "./SaveFacts.js"
 import { Squares } from "./Squares.js"
 import { AreaTooBig, MAX_TILES, planArea, setRemoveAfter, type AreaPlan } from "./tripArea.js"
 import { deviceWord } from "../deviceWord.js"
-import { ALERT, BUTTON, BUTTON_SECONDARY, DOWNLOAD_ABOUT, DOWNLOAD_HEADING, DOWNLOAD_NAME, DOWNLOAD_TEXT, NOTICE } from "../ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, DOWNLOAD_ABOUT, DOWNLOAD_HEADING, DOWNLOAD_NAME, DOWNLOAD_TEXT, NOTICE, ROW_NAME, ROW_SUB } from "../ui/classes.js"
 import { words } from "../errorWords.js"
 
 // Designs 47 to 52: saving a trip's map. Choose how much (47), a word about
@@ -148,8 +148,8 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
           <div className="switch-block savemap-remind">
             <label className="toggle-row">
               <span>
-                <span className="row-name">Remind me to remove it</span>
-                <span className="row-sub">After the trip, in Offline maps, to free up space</span>
+                <span className={ROW_NAME}>Remind me to remove it</span>
+                <span className={ROW_SUB}>After the trip, in Offline maps, to free up space</span>
               </span>
               <input type="checkbox" role="switch" checked={area.removeAfter === end} onChange={(e) => void setRemoveAfter(device, id, e.target.checked ? end : undefined)} />
               <Switch on={area.removeAfter === end} />
@@ -205,15 +205,15 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
         <ul className="check-lines savemap-checks">
           <li>
             <span>
-              <span className="row-name">All {total} parts arrived</span>
-              <span className="row-sub">{MB(area.bytes)}</span>
+              <span className={ROW_NAME}>All {total} parts arrived</span>
+              <span className={ROW_SUB}>{MB(area.bytes)}</span>
             </span>
             <Tick on />
           </li>
           <li>
             <span>
-              <span className="row-name">No part is damaged</span>
-              <span className="row-sub">
+              <span className={ROW_NAME}>No part is damaged</span>
+              <span className={ROW_SUB}>
                 {done} of {total} compared with the original
               </span>
             </span>
@@ -266,14 +266,14 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
           <ul className="check-lines savemap-checks">
             <li>
               <span>
-                <span className="row-name">Never from zero</span>
-                <span className="row-sub">Only the {total - done} missing parts are fetched.</span>
+                <span className={ROW_NAME}>Never from zero</span>
+                <span className={ROW_SUB}>Only the {total - done} missing parts are fetched.</span>
               </span>
             </li>
             <li>
               <span>
-                <span className="row-name">With {APP_NAME} closed or locked</span>
-                <span className="row-sub">It waits, and carries on when you open {APP_NAME} again.</span>
+                <span className={ROW_NAME}>With {APP_NAME} closed or locked</span>
+                <span className={ROW_SUB}>It waits, and carries on when you open {APP_NAME} again.</span>
               </span>
             </li>
           </ul>
@@ -318,7 +318,7 @@ function Flow({ device, tripId, plan }: { device: Device; tripId: string; plan: 
         <Headline text="Are you|on Wi-Fi?" />
         <p className={DOWNLOAD_TEXT}>This map is about {MB(picked.estimate)}. That’s a lot on mobile data, and it can cost extra abroad.</p>
         <div className={`${NOTICE} download-why`}>
-          <p className="row-name">Why we ask</p>
+          <p className={ROW_NAME}>Why we ask</p>
           <p>Some phones, iPhones included, don’t tell web apps which connection they’re using. Look for the Wi-Fi sign at the top of your screen.</p>
         </div>
         <p className={DOWNLOAD_HEADING}>Before you start</p>

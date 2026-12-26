@@ -1,5 +1,5 @@
 import { addPlanItem, itemsOn, straightKm, tripDays, type Place, type PlanDoc } from "@hutbook/core"
-import { ALERT, BUTTON, BUTTON_SECONDARY, ERROR_TEXT, FIELD, FIELD_LABEL, HINT, INPUT } from "../ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, ERROR_TEXT, FIELD, FIELD_LABEL, HINT, INPUT, ROW_NAME, ROW_SUB } from "../ui/classes.js"
 import type { TripHandle } from "../sync/trips.js"
 import { useEffect, useState } from "react"
 import { Headline } from "../Headline.js"
@@ -128,8 +128,8 @@ function AddBody({ device, tripId, from, handle }: { device: Device; tripId: str
               <li key={r.key} className="border-t border-line-soft last:border-b">
                 <label className="flex items-center justify-between gap-3 min-h-[62px] cursor-pointer">
                   <span>
-                    <span className="row-name">{r.name}</span>
-                    <span className="row-sub">{r.sub}</span>
+                    <span className={ROW_NAME}>{r.name}</span>
+                    <span className={ROW_SUB}>{r.sub}</span>
                   </span>
                   <span className="tick">
                     <input type="checkbox" checked={on(r.key)} onChange={(e) => setOff({ ...off, [r.key]: !e.target.checked })} aria-label={`Use ${r.name}`} />

@@ -14,7 +14,7 @@ import { useMapJob, useMapJobs } from "./jobs/state.js"
 import { endingWords, lineAction, lineWords } from "./jobs/words.js"
 import { TabletMap } from "./TabletMap.js"
 import { deviceWord } from "../deviceWord.js"
-import { ALERT, BUTTON, DOWNLOAD_ABOUT, DOWNLOAD_HEADING, DOWNLOAD_NAME, DOWNLOAD_TEXT, NOTICE, OUTLINE_BUTTON, STACK, WARNING_TEXT } from "../ui/classes.js"
+import { ALERT, BUTTON, DOWNLOAD_ABOUT, DOWNLOAD_HEADING, DOWNLOAD_NAME, DOWNLOAD_TEXT, NOTICE, OUTLINE_BUTTON, ROW_NAME, ROW_SUB, STACK, WARNING_TEXT } from "../ui/classes.js"
 import { words } from "../errorWords.js"
 
 // Designs 35 (areas), 34, 48 and 49 (downloads): the map areas saved on this phone, and
@@ -70,7 +70,7 @@ function Progress({ device, info, saved }: { device: Device; info: AreaInfo; sav
         </h3>
         <p className={DOWNLOAD_TEXT}>This map is {MB(info.bytes)}. That’s a lot on mobile data, and it can cost extra abroad.</p>
         <div className={`${NOTICE} download-why`}>
-          <p className="row-name">Why we ask</p>
+          <p className={ROW_NAME}>Why we ask</p>
           <p>Some phones, iPhones included, don’t tell web apps which connection they’re using. Look for the Wi-Fi sign at the top of your screen.</p>
         </div>
         <p className={DOWNLOAD_HEADING}>Before you start</p>
@@ -201,8 +201,8 @@ export function Areas({ device }: { device: Device }) {
             return (
               <li key={a.id} className={ROW}>
                 <span>
-                  <span className="row-name">{a.name}</span>
-                  <span className={isUsable(a) || (live && job.state !== "failed" && job.state !== "full") ? "row-sub" : "row-sub warn"}>
+                  <span className={ROW_NAME}>{a.name}</span>
+                  <span className={isUsable(a) || (live && job.state !== "failed" && job.state !== "full") ? ROW_SUB : `${ROW_SUB} warn`}>
                     {live
                       ? job.state === "failed" || job.state === "full"
                         ? endingWords(job)
@@ -273,8 +273,8 @@ export function Areas({ device }: { device: Device }) {
             <li key={a.id}>
               <button type="button" className={`${ROW} cursor-pointer`} onClick={() => setPicked(a.id)}>
                 <span>
-                  <span className="row-name">{a.name}</span>
-                  <span className="row-sub">
+                  <span className={ROW_NAME}>{a.name}</span>
+                  <span className={ROW_SUB}>
                     {a.about}. {MB(a.bytes)}, built {builtOn(a.builtAt)}
                   </span>
                 </span>

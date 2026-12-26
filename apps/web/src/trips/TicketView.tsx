@@ -1,5 +1,5 @@
 import { itemFiles, setFileArchived, type Attachment, type PlanDoc, type PlanItem } from "@hutbook/core"
-import { ALERT, BUTTON, EMPTY, ERROR_TEXT, HINT, OUTLINE_BUTTON, STACK, TEXT_BUTTON_LINK } from "../ui/classes.js"
+import { ALERT, ARCHIVED, BUTTON, EMPTY, ERROR_TEXT, HINT, OUTLINE_BUTTON, PLAIN_LIST, STACK, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import type { TripHandle } from "../sync/trips.js"
 import { motion } from "motion/react"
 import { useState } from "react"
@@ -54,9 +54,9 @@ function TicketBody({ device, handle, itemId }: { device: Device; handle: TripHa
         </p>
       )}
       {archived.length > 0 && (
-        <details className="archived">
+        <details className={ARCHIVED}>
           <summary>Archived files ({archived.length})</summary>
-          <ul className="plain-list">
+          <ul className={PLAIN_LIST}>
             {archived.map((f) => (
               <li key={f.id} className="archived-row">
                 <span>{f.name}</span>

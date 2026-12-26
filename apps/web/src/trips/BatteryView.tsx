@@ -1,5 +1,5 @@
 import { drainPerHour, eveningLevels, placedStops, tripDays, type BatteryState, type PlanDoc } from "@hutbook/core"
-import { ALERT, BUTTON } from "../ui/classes.js"
+import { ALERT, BUTTON, ROW_NAME, ROW_SUB } from "../ui/classes.js"
 import { motion } from "motion/react"
 import { useEffect, useState } from "react"
 import { appear, stagger } from "../motion.js"
@@ -158,8 +158,8 @@ function Battery({ plan }: { plan?: PlanDoc }) {
       <div className="switch-block">
         <label className="toggle-row">
           <span>
-            <span className="row-name">Stretch mode</span>
-            <span className="row-sub">{stretchWords(withStretch?.perHour, without?.perHour)}</span>
+            <span className={ROW_NAME}>Stretch mode</span>
+            <span className={ROW_SUB}>{stretchWords(withStretch?.perHour, without?.perHour)}</span>
           </span>
           <input type="checkbox" role="switch" checked={stretch} onChange={(e) => setStretch(e.target.checked)} />
           <Switch on={stretch} />
@@ -168,8 +168,8 @@ function Battery({ plan }: { plan?: PlanDoc }) {
       <div className="switch-block">
         <label className="toggle-row">
           <span>
-            <span className="row-name">Location only when I tap</span>
-            <span className="row-sub">{tapOnly ? "Off records a track while the app is open" : "Recording a track while the app is open"}</span>
+            <span className={ROW_NAME}>Location only when I tap</span>
+            <span className={ROW_SUB}>{tapOnly ? "Off records a track while the app is open" : "Recording a track while the app is open"}</span>
           </span>
           <input type="checkbox" role="switch" checked={tapOnly} onChange={(e) => setOnlyWhenTapped(e.target.checked)} />
           <Switch on={tapOnly} />

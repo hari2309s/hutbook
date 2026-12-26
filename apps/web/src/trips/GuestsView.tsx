@@ -18,7 +18,7 @@ import {
 import type { TripHandle } from "../sync/trips.js"
 import { useId, useRef, useState } from "react"
 import { Headline } from "../Headline.js"
-import { ALERT, BUTTON, BUTTON_SECONDARY, ERROR_TEXT, HINT, INPUT, NOTICE, OUTLINE_BUTTON, TEXT_BUTTON_LINK } from "../ui/classes.js"
+import { ALERT, ARCHIVED, BUTTON, BUTTON_SECONDARY, ERROR_TEXT, HINT, INPUT, NOTICE, OUTLINE_BUTTON, PLAIN_LIST, ROW_NAME, ROW_SUB, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { drawMap } from "../safety/latePage.js"
 import type { Device } from "../sync/device.js"
 import { sendFile, sendText } from "../sync/tripFile.js"
@@ -250,8 +250,8 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
           {list.map((g) => (
             <li key={g.id} className={ROW}>
               <span>
-                <span className="row-name">{g.name}</span>
-                <span className="row-sub">{answerWords(plan, g)}</span>
+                <span className={ROW_NAME}>{g.name}</span>
+                <span className={ROW_SUB}>{answerWords(plan, g)}</span>
               </span>
               <span className="flex flex-none gap-2">
                 <button type="button" className={`${OUTLINE_BUTTON} flex-none whitespace-nowrap`} disabled={parts.length === 0} onClick={() => void sendPage(g)}>
@@ -267,9 +267,9 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
         </ul>
       )}
       {show === "names" && archived.length > 0 && (
-        <details className="archived">
+        <details className={ARCHIVED}>
           <summary>Archived guests ({archived.length})</summary>
-          <ul className="plain-list">
+          <ul className={PLAIN_LIST}>
             {archived.map((g) => (
               <li key={g.id} className="archived-row">
                 <span>{g.name}</span>
@@ -330,8 +330,8 @@ function Guests({ device, tripId, handle }: { device: Device; tripId: string; ha
                 <label className="flex items-center gap-3 min-h-13 w-full cursor-pointer">
                   <input type="checkbox" className="w-[22px] h-[22px] accent-action" checked={!!i.forGuests} onChange={(e) => void changePlan(handle, setForGuests(i.id, e.target.checked)).catch(fail("Nothing changed."))} />
                   <span>
-                    <span className="row-name">{i.text}</span>
-                    <span className="row-sub">
+                    <span className={ROW_NAME}>{i.text}</span>
+                    <span className={ROW_SUB}>
                       {formatDay(d)}
                       {i.time ? `, ${planClock(i.time.local)}` : ""}
                     </span>

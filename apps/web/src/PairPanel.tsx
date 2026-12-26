@@ -1,5 +1,5 @@
 import { APP_NAME } from "@hutbook/core"
-import { ALERT, BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, GROUP_LABEL_LATER, HINT, LEAD, OUTLINE_BUTTON, STACK, TEXTAREA, TEXT_BUTTON_LINK, TEXT_BUTTON_WIDE } from "./ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, GROUP_LABEL_LATER, HINT, LEAD, OUTLINE_BUTTON, ROW_NAME, ROW_SUB, STACK, TEXTAREA, TEXT_BUTTON_LINK, TEXT_BUTTON_WIDE } from "./ui/classes.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useRef, useState } from "react"
 import { appear, expand, quick, settle } from "./motion.js"
@@ -282,8 +282,8 @@ export function PairPanel() {
       </p>
       <label className="toggle-row">
         <span>
-          <span className="row-name">Camera on while finding addresses</span>
-          <span className="row-sub">Some phones find more addresses this way</span>
+          <span className={ROW_NAME}>Camera on while finding addresses</span>
+          <span className={ROW_SUB}>Some phones find more addresses this way</span>
         </span>
         <input type="checkbox" role="switch" checked={cameraFirst} onChange={(e) => setCameraFirst(e.target.checked)} />
         <Switch on={cameraFirst} />
@@ -311,8 +311,8 @@ function SyncingView({ arrivals, peer }: { arrivals: Syncing; peer: string }) {
             {recent.map((a) => (
               <li key={a.key}>
                 <span>
-                  <span className="row-name">{a.text}</span>
-                  <span className="row-sub">
+                  <span className={ROW_NAME}>{a.text}</span>
+                  <span className={ROW_SUB}>
                     {a.who}, {arrivedWhen(a.time)}
                     {!oneTrip && a.trip ? `, ${a.trip}` : ""}
                   </span>
@@ -333,8 +333,8 @@ function SyncingView({ arrivals, peer }: { arrivals: Syncing; peer: string }) {
         const name = arrivals.recent.find((a) => a.tripId === id)?.trip
         return (
           <a key={id} className="check-link mt-4" href={gettingHref(id)}>
-            <span className="row-name">{name ? `${name} is new to this ${deviceWord()}` : `A trip new to this ${deviceWord()} is arriving`}</span>
-            <span className="row-sub">See it arrive, step by step</span>
+            <span className={ROW_NAME}>{name ? `${name} is new to this ${deviceWord()}` : `A trip new to this ${deviceWord()} is arriving`}</span>
+            <span className={ROW_SUB}>See it arrive, step by step</span>
           </a>
         )
       })}

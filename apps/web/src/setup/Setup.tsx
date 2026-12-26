@@ -6,7 +6,7 @@ import { appear } from "../motion.js"
 import { goTo, navigate } from "../nav.js"
 import { accountsOn } from "../platform/account.js"
 import { canLock, LockError, turnOffLock, turnOnLock, useLock } from "../platform/lock.js"
-import { ALERT, BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, FILE_PICK, INPUT, NOTICE, OR_LINE, STACK, STACK_TIGHT, TEXT_BUTTON_LINK, WARNING_TEXT } from "../ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, FILE_PICK, INPUT, NOTICE, OR_LINE, ROW_NAME, ROW_SUB, STACK, STACK_TIGHT, TEXT_BUTTON_LINK, WARNING_TEXT } from "../ui/classes.js"
 import { Switch } from "../ui/Switch.js"
 import { finishSetup, noteRecoverySaved, useSetup } from "../platform/setup.js"
 import { setDisplayName, type Device } from "../sync/device.js"
@@ -143,8 +143,8 @@ export function LockSwitch({ device, name }: { device: Device; name: string }) {
       <div className="switch-block lock-block">
         <label className="toggle-row">
           <span>
-            <span className="row-name">Lock the app</span>
-            <span className="row-sub">{able ? "Ask for your face, fingerprint or phone code" : `This ${deviceWord()} can’t lock web apps`}</span>
+            <span className={ROW_NAME}>Lock the app</span>
+            <span className={ROW_SUB}>{able ? "Ask for your face, fingerprint or phone code" : `This ${deviceWord()} can’t lock web apps`}</span>
           </span>
           <input type="checkbox" role="switch" checked={lock.on} disabled={!able || busy} onChange={(e) => void flip(e.target.checked)} />
           <Switch on={lock.on} />
@@ -313,8 +313,8 @@ export function Recovery({ device }: { device: Device }) {
         <div className="switch-block">
           <label className="toggle-row">
             <span>
-              <span className="row-name">Lock it with a passphrase</span>
-              <span className="row-sub">Recommended. A few words only you know.</span>
+              <span className={ROW_NAME}>Lock it with a passphrase</span>
+              <span className={ROW_SUB}>Recommended. A few words only you know.</span>
             </span>
             <input type="checkbox" role="switch" checked={locked} disabled={busy} onChange={(e) => setLocked(e.target.checked)} />
             <Switch on={locked} />

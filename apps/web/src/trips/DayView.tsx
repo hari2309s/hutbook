@@ -28,7 +28,7 @@ import { Overview } from "../maps/Overview.js"
 import { addHref, costHref, hutHref, navigate, placeHref, stopHref, ticketHref, weatherHref } from "../nav.js"
 import { nameOf } from "./money.js"
 import { Headline } from "../Headline.js"
-import { ALERT, BUTTON, EMPTY, ERROR_TEXT, FIELD, FIELD_LABEL, INLINE_FORM, INPUT, NOTICE, OUTLINE_BUTTON, OUTLINE_BUTTON_WIDE, SAVING, TEXT_BUTTON_LINK } from "../ui/classes.js"
+import { ALERT, ARCHIVED, BUTTON, EMPTY, ERROR_TEXT, FIELD, FIELD_LABEL, INLINE_FORM, INPUT, NOTICE, OUTLINE_BUTTON, OUTLINE_BUTTON_WIDE, PLAIN_LIST, SAVING, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { TripTabletMap } from "../maps/TabletMap.js"
 import { deviceWord } from "../deviceWord.js"
 import { useLyingDown } from "../lyingDown.js"
@@ -362,9 +362,9 @@ function DayBody({ device, tripId, handle, day }: { device: Device; tripId: stri
       {!finding && <p className="mt-[18px] text-muted text-14 leading-[1.35]">Times are your plan, not a live timetable.</p>}
 
       {archived.length > 0 && (
-        <details className="archived">
+        <details className={ARCHIVED}>
           <summary>Archived ({archived.length})</summary>
-          <ul className="plain-list">
+          <ul className={PLAIN_LIST}>
             {archived.map((item) => (
               <li key={item.id} className="archived-row">
                 <span>{item.text || "(no words)"}</span>

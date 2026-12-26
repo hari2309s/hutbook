@@ -1,5 +1,5 @@
 import { itemFiles, type PlanDoc } from "@hutbook/core"
-import { ALERT, BUTTON, BUTTON_SECONDARY, HINT, TEXT_BUTTON_UNDERLINED } from "../ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, HINT, ROW_NAME, ROW_SUB, TEXT_BUTTON_UNDERLINED } from "../ui/classes.js"
 import type { TripHandle } from "../sync/trips.js"
 import { motion } from "motion/react"
 import { useEffect, useState } from "react"
@@ -130,8 +130,8 @@ export function GettingView({ device, tripId }: { device: Device; tripId: string
         {steps.map((s) => (
           <li key={s.name} className="grid grid-cols-[minmax(0,1fr)_26px] gap-3 items-center min-h-[68px] pt-[calc(10px+var(--nudge))] pb-[10px] border-t border-line-soft">
             <span>
-              <span className="row-name text-19">{s.name}</span>
-              <span className="row-sub">{s.sub}</span>
+              <span className={`${ROW_NAME} text-19`}>{s.name}</span>
+              <span className={ROW_SUB}>{s.sub}</span>
             </span>
             <StepIcon step={s.step} />
           </li>

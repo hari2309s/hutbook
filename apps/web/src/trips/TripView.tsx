@@ -32,7 +32,7 @@ import { tripPoints, tripStops } from "./points.js"
 import { useEmergencyLookup } from "../safety/numbers.js"
 import { buttonError, checkFields, DateFields, KindChoices, NameField, tripName, useTakenDays, WhereField, type TripFields } from "./NewTrip.js"
 import { Headline } from "../Headline.js"
-import { ALERT, BUTTON, BUTTON_SECONDARY, ERROR_TEXT, HINT, NOTICE, OUTLINE_BUTTON, STACK, TEXT_BUTTON_LINK } from "../ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, ERROR_TEXT, HINT, LINK_ROW, LINK_ROWS, LINK_ROW_NAME, LINK_ROW_VALUE, NOTICE, OUTLINE_BUTTON, PLAIN_LIST, ROW_NAME, STACK, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { deviceWord } from "../deviceWord.js"
 
 // Design 12 (D31): the map, the trip's name, a strip of days and the picked
@@ -87,12 +87,12 @@ function TripContent({ device, tripId, handle, plan }: { device: Device; tripId:
       )}
       {days.length > 0 ? <DayStrip days={days} picked={picked} onPick={pick} titles={plan.dayTitles} /> : <p className="mt-3 text-muted text-15">No dates yet</p>}
       <DayPanel tripId={tripId} plan={plan} me={me} day={days.length > 0 ? picked : null} />
-      <ul className="link-rows trip-more" aria-label="More for this trip">
+      <ul className={`${LINK_ROWS} trip-more`} aria-label="More for this trip">
         {more.map(([href, name, value]) => (
           <li key={name}>
-            <a className="link-row" href={href}>
-              <span className="link-row-name">{name}</span>
-              <span className="link-row-value">{value}</span>
+            <a className={LINK_ROW} href={href}>
+              <span className={LINK_ROW_NAME}>{name}</span>
+              <span className={LINK_ROW_VALUE}>{value}</span>
               <Chevron />
             </a>
           </li>
@@ -109,11 +109,11 @@ function TripContent({ device, tripId, handle, plan }: { device: Device; tripId:
 
       {outside.length > 0 && (
         <div className={NOTICE} role="note">
-          <p className="row-name">Outside the trip dates</p>
+          <p className={ROW_NAME}>Outside the trip dates</p>
           <p>
             {outside.length === 1 ? "1 thing is" : `${outside.length} things are`} on days no longer in this trip. They’re kept. Open one to move it.
           </p>
-          <ul className="plain-list">
+          <ul className={PLAIN_LIST}>
             {outside.map((i) => (
               <li key={i.id}>
                 <a href={tripHref(tripId, i.slot.day!)}>

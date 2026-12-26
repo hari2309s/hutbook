@@ -1,5 +1,5 @@
 import { words } from "../errorWords.js"
-import { ALERT, BUTTON, FIELD, FIELD_LABEL, HINT, INPUT, OUTLINE_BUTTON, STACK, TEXT_BUTTON_LINK } from "../ui/classes.js"
+import { ALERT, ARCHIVED, BUTTON, FIELD, FIELD_LABEL, HINT, INPUT, OUTLINE_BUTTON, PLAIN_LIST, STACK, TEXT_BUTTON_LINK } from "../ui/classes.js"
 import { addCompanion, addPackItem, tripPeople, companions, packItems, setPackArchived, setPacked, type PackItem, type PlanChange, type PlanDoc } from "@hutbook/core"
 import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
@@ -135,9 +135,9 @@ function Packing({ device, plan, handle }: { device: Device; plan: PlanDoc; hand
         </button>
       )}
       {archived.length > 0 && (
-        <details className="archived">
+        <details className={ARCHIVED}>
           <summary>Taken off the list ({archived.length})</summary>
-          <ul className="plain-list">
+          <ul className={PLAIN_LIST}>
             {archived.map((i) => (
               <li key={i.id} className="archived-row">
                 <span>{i.text || "(no words)"}</span>

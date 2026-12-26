@@ -1,5 +1,5 @@
 import { words } from "../errorWords.js"
-import { ALERT, BUTTON, EMPTY, HINT, LEAD, NOTICE, STACK, TEXT_BUTTON_LINK, TITLE_LARGE } from "../ui/classes.js"
+import { ALERT, BUTTON, EMPTY, HINT, LEAD, NOTICE, PLAIN_LIST, STACK, TEXT_BUTTON_LINK, TITLE_LARGE } from "../ui/classes.js"
 import { bookedStays, itemsOn, totalSpent, tripCurrency, tripDays, undoStep, type PlanDoc } from "@hutbook/core"
 import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
@@ -260,7 +260,7 @@ function AsItWas({ device, tripId, plan, handle, when }: { device: Device; tripI
             {items.length === 0 ? (
               <p className={HINT}>Nothing planned</p>
             ) : (
-              <ul className="plain-list">
+              <ul className={PLAIN_LIST}>
                 {items.map((i) => (
                   <li key={i.id}>
                     {i.text || i.place?.name || "(no words)"}
@@ -275,7 +275,7 @@ function AsItWas({ device, tripId, plan, handle, when }: { device: Device; tripI
       {ideas.length > 0 && (
         <div className="mt-2">
           <h3 className="heading">Ideas</h3>
-          <ul className="plain-list">
+          <ul className={PLAIN_LIST}>
             {ideas.map((i) => (
               <li key={i.id}>{i.text || "(no words)"}</li>
             ))}

@@ -1,5 +1,5 @@
 import { words } from "../errorWords.js"
-import { ALERT, BUTTON, BUTTON_SECONDARY, HINT, LEAD, OUTLINE_BUTTON, STACK } from "../ui/classes.js"
+import { ALERT, ARCHIVED, BUTTON, BUTTON_SECONDARY, HINT, LEAD, OUTLINE_BUTTON, PLAIN_LIST, ROW_NAME, ROW_SUB, STACK } from "../ui/classes.js"
 import { addBookPage, archivedBookPages, bookPages, setBookPageArchived, type PlanDoc, type PlanItem } from "@hutbook/core"
 import type { TripHandle } from "../sync/trips.js"
 import { motion } from "motion/react"
@@ -95,9 +95,9 @@ function Book({ device, tripId, plan, item, handle }: { device: Device; tripId: 
         <p className="text-muted text-16 leading-page">Nobody on this trip has written in it yet.</p>
       )}
       {archived.length > 0 && (
-        <details className="archived">
+        <details className={ARCHIVED}>
           <summary>Archived pages ({archived.length})</summary>
-          <ul className="plain-list">
+          <ul className={PLAIN_LIST}>
             {archived.map((p) => (
               <li key={p.id} className="archived-row">
                 <span className="min-w-0 wrap-anywhere">
@@ -136,8 +136,8 @@ function Book({ device, tripId, plan, item, handle }: { device: Device; tripId: 
 
         <h2 className="mt-4 mb-2.5 text-ink text-18 font-normal leading-page">Who can read it?</h2>
         <div className="min-h-16 pt-[calc(9px+var(--nudge))] px-3.5 pb-[9px] border border-line rounded bg-light text-ink text-17 leading-page">
-          <span className="row-name">Only people on this trip</span>
-          <span className="row-sub">It stays in your own trip</span>
+          <span className={ROW_NAME}>Only people on this trip</span>
+          <span className={ROW_SUB}>It stays in your own trip</span>
         </div>
         <p className="mt-3.5 mb-3 text-muted text-15 leading-page">It goes only to the people on this trip, when your phones next sync.</p>
 

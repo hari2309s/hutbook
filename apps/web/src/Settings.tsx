@@ -1,5 +1,29 @@
 import { words } from "./errorWords.js"
-import { ALERT, BUTTON, BUTTON_SECONDARY, FIELD, FIELD_LABEL, GROUP_LABEL_LATER, HINT, INLINE_FORM, INPUT, NOTICE, OUTLINE_BUTTON, SAVING } from "./ui/classes.js"
+import {
+  ALERT,
+  BUTTON,
+  BUTTON_SECONDARY,
+  FIELD,
+  FIELD_LABEL,
+  GROUP_LABEL_LATER,
+  HINT,
+  INLINE_FORM,
+  INPUT,
+  LINK_ROW,
+  LINK_ROWS,
+  LINK_ROW_NAME,
+  LINK_ROW_NOTE,
+  LINK_ROW_VALUE,
+  NOTICE,
+  OUTLINE_BUTTON,
+  ROW,
+  ROWS,
+  ROW_LINK,
+  ROW_NAME,
+  ROW_SUB,
+  ROW_VALUE,
+  SAVING,
+} from "./ui/classes.js"
 import { APP_NAME, TAGLINE } from "@hutbook/core"
 import { AnimatePresence, motion } from "motion/react"
 import { useId, useState } from "react"
@@ -51,9 +75,9 @@ function ColourChoice() {
 function AccountRow() {
   const account = useAccount()
   return (
-    <a className="row link" href={hrefFor("account")}>
-      <span className="row-name">Online copy</span>
-      <span className="row-value">{account.state === "signed-in" ? (account.user.email ?? "Signed in") : account.state === "opening" ? "Checking…" : "No account"}</span>
+    <a className={ROW_LINK} href={hrefFor("account")}>
+      <span className={ROW_NAME}>Online copy</span>
+      <span className={ROW_VALUE}>{account.state === "signed-in" ? (account.user.email ?? "Signed in") : account.state === "opening" ? "Checking…" : "No account"}</span>
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M7 4L12 9L7 14" />
       </svg>
@@ -84,12 +108,12 @@ export function Settings({ device, visible }: { device: Device; visible: boolean
   // On a phone, these rows come first, then the switches.
   const topRows = (
     <>
-      <ul className={wide ? "link-rows plain" : "link-rows plain -order-2"}>
+      <ul className={wide ? `${LINK_ROWS} plain` : `${LINK_ROWS} plain -order-2`}>
         {top.map(([label, value, href]) => (
           <li key={label}>
-            <a className="link-row" href={href}>
-              <span className="link-row-name">{label}</span>
-              <span className="link-row-value">{value}</span>
+            <a className={LINK_ROW} href={href}>
+              <span className={LINK_ROW_NAME}>{label}</span>
+              <span className={LINK_ROW_VALUE}>{value}</span>
             </a>
           </li>
         ))}
@@ -101,24 +125,24 @@ export function Settings({ device, visible }: { device: Device; visible: boolean
       <div className={wide ? "switch-block" : "switch-block -order-1"}>
         <label className="toggle-row">
           <span>
-            <span className="row-name">Location only when I tap</span>
-            <span className="row-sub">{trackError ?? (tapOnly ? "Off records a track while the app is open" : "Recording a track while the app is open")}</span>
+            <span className={ROW_NAME}>Location only when I tap</span>
+            <span className={ROW_SUB}>{trackError ?? (tapOnly ? "Off records a track while the app is open" : "Recording a track while the app is open")}</span>
           </span>
           <input type="checkbox" role="switch" checked={tapOnly} onChange={(e) => setOnlyWhenTapped(e.target.checked)} />
           <Switch on={tapOnly} />
         </label>
         <label className="toggle-row">
           <span>
-            <span className="row-name">Sync only when I ask</span>
-            <span className="row-sub">This version never syncs by itself</span>
+            <span className={ROW_NAME}>Sync only when I ask</span>
+            <span className={ROW_SUB}>This version never syncs by itself</span>
           </span>
           <input type="checkbox" role="switch" checked disabled />
           <Switch on />
         </label>
         <label className="toggle-row">
           <span>
-            <span className="row-name">Night colours after sunset</span>
-            <span className="row-sub">{nightWords(night)}</span>
+            <span className={ROW_NAME}>Night colours after sunset</span>
+            <span className={ROW_SUB}>{nightWords(night)}</span>
           </span>
           <input type="checkbox" role="switch" checked={night.on} onChange={(e) => setNightColours(e.target.checked)} />
           <Switch on={night.on} />
@@ -128,26 +152,26 @@ export function Settings({ device, visible }: { device: Device; visible: boolean
   )
   const moreRows = (
     <>
-      <ul className="link-rows plain settings-more">
+      <ul className={`${LINK_ROWS} plain settings-more`}>
         <li>
-          <a className="link-row" href={hrefFor("maps")}>
-            <span className="link-row-name">Offline maps</span>
-            <span className="link-row-value">{saved.length === 0 ? "None saved" : `${size(bytes)}, ${saved.length} ${saved.length === 1 ? "area" : "areas"}`}</span>
+          <a className={LINK_ROW} href={hrefFor("maps")}>
+            <span className={LINK_ROW_NAME}>Offline maps</span>
+            <span className={LINK_ROW_VALUE}>{saved.length === 0 ? "None saved" : `${size(bytes)}, ${saved.length} ${saved.length === 1 ? "area" : "areas"}`}</span>
           </a>
         </li>
         <li>
-          <a className="link-row" href={batteryHref()}>
-            <span className="link-row-name">Battery plan</span>
-            <span className="link-row-value">How long it lasts</span>
+          <a className={LINK_ROW} href={batteryHref()}>
+            <span className={LINK_ROW_NAME}>Battery plan</span>
+            <span className={LINK_ROW_VALUE}>How long it lasts</span>
           </a>
         </li>
         <li>
           <ExportEverything device={device} />
         </li>
         <li>
-          <div className="link-row">
-            <span className="link-row-name">Units</span>
-            <span className="link-row-value">Kilometres, metres</span>
+          <div className={LINK_ROW}>
+            <span className={LINK_ROW_NAME}>Units</span>
+            <span className={LINK_ROW_VALUE}>Kilometres, metres</span>
           </div>
         </li>
       </ul>
@@ -156,7 +180,7 @@ export function Settings({ device, visible }: { device: Device; visible: boolean
   const accountRow = (
     <>
       {accountsOn && (
-        <ul className="link-rows plain spaced">
+        <ul className={`${LINK_ROWS} plain spaced`}>
           <li>
             <AccountRow />
           </li>
@@ -174,17 +198,17 @@ export function Settings({ device, visible }: { device: Device; visible: boolean
   const testing = (
     <>
       <p className={GROUP_LABEL_LATER}>For testing</p>
-      <ul className="link-rows plain">
+      <ul className={`${LINK_ROWS} plain`}>
         <li>
-          <a className="link-row" href={hrefFor("test")}>
-            <span className="link-row-name">Sync test</span>
-            <span className="link-row-value">Steps and a report</span>
+          <a className={LINK_ROW} href={hrefFor("test")}>
+            <span className={LINK_ROW_NAME}>Sync test</span>
+            <span className={LINK_ROW_VALUE}>Steps and a report</span>
           </a>
         </li>
         <li>
-          <a className="link-row" href={hrefFor("list")}>
-            <span className="link-row-name">Sync test list</span>
-            <span className="link-row-value">A list two phones share</span>
+          <a className={LINK_ROW} href={hrefFor("list")}>
+            <span className={LINK_ROW_NAME}>Sync test list</span>
+            <span className={LINK_ROW_VALUE}>A list two phones share</span>
           </a>
         </li>
       </ul>
@@ -261,12 +285,12 @@ function ExportEverything({ device }: { device: Device }) {
   }
   return (
     <>
-      <button type="button" className="link-row" onClick={() => void save()}>
-        <span className="link-row-name">Export everything</span>
-        <span className="link-row-value">One file</span>
+      <button type="button" className={LINK_ROW} onClick={() => void save()}>
+        <span className={LINK_ROW_NAME}>Export everything</span>
+        <span className={LINK_ROW_VALUE}>One file</span>
       </button>
       {message && (
-        <p className="link-row-note" role="status">
+        <p className={LINK_ROW_NOTE} role="status">
           {message}
         </p>
       )}
@@ -299,7 +323,7 @@ function DeleteEverything({ device }: { device: Device }) {
         </button>
       ) : (
         <motion.div className={NOTICE} role="group" aria-label="Delete everything" {...appear}>
-          <p className="row-name">Delete everything on this {deviceWord()}?</p>
+          <p className={ROW_NAME}>Delete everything on this {deviceWord()}?</p>
           <p>Your trips, your key and your settings go from this {deviceWord()}. Trips you shared stay with the others. Without a recovery file, nobody can bring the rest back.</p>
           {error && (
             <p className={ALERT} role="alert">
@@ -332,30 +356,30 @@ function PhoneFacts({ device }: { device: Device }) {
   const installed = isInstalled()
   return (
     <>
-      <dl className="rows">
+      <dl className={ROWS}>
         {facts.map(([name, value]) => (
-        <div className="row" key={name}>
-          <dt className="row-name">{name}</dt>
+        <div className={ROW} key={name}>
+          <dt className={ROW_NAME}>{name}</dt>
           {name === "This device" ? (
-            <dd className="row-value">
+            <dd className={ROW_VALUE}>
               <code aria-label="Device ID">{value}</code>
             </dd>
           ) : (
-            <dd className="row-value">{value}</dd>
+            <dd className={ROW_VALUE}>{value}</dd>
           )}
         </div>
         ))}
       </dl>
-      <div className="rows">
+      <div className={ROWS}>
         {installed ? (
-          <div className="row">
-            <span className="row-name">On the home screen</span>
-            <span className="row-value">Yes</span>
+          <div className={ROW}>
+            <span className={ROW_NAME}>On the home screen</span>
+            <span className={ROW_VALUE}>Yes</span>
           </div>
         ) : (
-          <a className="row link" href={hrefFor("install")}>
-            <span className="row-name">On the home screen</span>
-            <span className="row-value">Not yet. How to</span>
+          <a className={ROW_LINK} href={hrefFor("install")}>
+            <span className={ROW_NAME}>On the home screen</span>
+            <span className={ROW_VALUE}>Not yet. How to</span>
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M7 4L12 9L7 14" />
             </svg>

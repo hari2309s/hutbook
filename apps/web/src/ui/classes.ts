@@ -120,6 +120,43 @@ export const GROUP_LABEL_LATER = "group-label later mt-5 mb-2 text-muted text-15
 /** "Saving…" and "Saved on this phone", kept a line high so nothing jumps. */
 export const SAVING = "saving min-h-5 mt-2 text-muted text-15"
 
+// ---------------------------------------------------------------- rows
+//
+// Markers again: the screens change rows inside them (.area-row .row-name,
+// .switch-block .row-sub, .link-rows.plain .link-row and the like), and the
+// press animation selects on .row.link. Switch rows, ticks and choice boxes
+// stay in styles.css: their looks follow the input inside them.
+
+/** A list of rows, with no bullets. */
+export const ROWS = "rows m-0 p-0 list-none"
+
+/** Name on the left, value on the right, as in design 22. */
+export const ROW =
+  "row flex items-center justify-between gap-3 min-h-[46px] m-0 border-t border-line-soft last:border-b text-ink text-17 no-underline"
+
+/** The same row as a link: a touch target high, with a quiet chevron. */
+export const ROW_LINK =
+  "row link flex items-center justify-between gap-3 min-h-touch m-0 border-t border-line-soft last:border-b text-ink text-17 font-normal no-underline [&_svg]:flex-none [&_svg]:text-muted"
+
+/** A row's name, its quiet value on the right, and the quiet line under the name. */
+export const ROW_NAME = "row-name block"
+export const ROW_VALUE = "row-value my-0 mr-0 ml-auto text-muted text-15 text-right"
+export const ROW_SUB = "row-sub block text-muted text-15"
+
+/** Rows that open another screen: name, a quiet value, a chevron. */
+export const LINK_ROWS = "link-rows m-0 p-0 list-none border-b border-line-soft"
+export const LINK_ROW =
+  "link-row grid grid-cols-[minmax(0,1fr)_auto_18px] items-center gap-2.5 min-h-[45px] pt-nudge border-t border-line-soft text-ink no-underline"
+export const LINK_ROW_NAME = "link-row-name text-17"
+export const LINK_ROW_VALUE = "link-row-value text-muted text-15 text-right"
+export const LINK_ROW_NOTE = "link-row-note mt-0 mx-0 mb-2 text-muted text-15"
+
+/** A list with no bullets and a little space above. */
+export const PLAIN_LIST = "plain-list mt-2 mx-0 mb-0 p-0 list-none"
+
+/** The folded "Archived" group under a list. Its summary line stays in styles.css. */
+export const ARCHIVED = "archived mt-4"
+
 /** "or ...", between two thin lines: on the account screen and in setup. */
 export const OR_LINE =
   "flex items-center gap-3 mt-[18px] mb-3 text-muted text-15 before:flex-1 before:border-t before:border-line-soft after:flex-1 after:border-t after:border-line-soft"

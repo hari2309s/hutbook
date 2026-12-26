@@ -1,5 +1,5 @@
 import { isRemoved } from "@hutbook/core"
-import { HINT, OUTLINE_BUTTON } from "./ui/classes.js"
+import { HINT, OUTLINE_BUTTON, ROW_NAME, ROW_SUB } from "./ui/classes.js"
 import { mayShare } from "./sync/access.js"
 import { useDevice, type Device } from "./sync/device.js"
 import { offerTrip, useGiven } from "./sync/offers.js"
@@ -35,8 +35,8 @@ function TripsToShare({ device, peer, name }: { device: Device; peer: string; na
           return (
             <li key={id}>
               <span>
-                <span className="row-name">{tripName}</span>
-                <span className="row-sub">
+                <span className={ROW_NAME}>{tripName}</span>
+                <span className={ROW_SUB}>
                   {given(id, peer)
                     ? "Given. It comes over while both stay open."
                     : shares

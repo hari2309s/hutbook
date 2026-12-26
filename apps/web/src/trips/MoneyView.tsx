@@ -1,5 +1,5 @@
 import { words } from "../errorWords.js"
-import { ALERT, BUTTON, BUTTON_SECONDARY, EMPTY, FIELD, FIELD_LABEL, HINT, INPUT, LEAD, NOTICE, STACK, STACK_TIGHT, TEXT_BUTTON_LINK, TEXT_BUTTON_UNDERLINED } from "../ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, EMPTY, FIELD, FIELD_LABEL, HINT, INPUT, LEAD, NOTICE, PLAIN_LIST, ROW_SUB, STACK, STACK_TIGHT, TEXT_BUTTON_LINK, TEXT_BUTTON_UNDERLINED } from "../ui/classes.js"
 import {
   addCost,
   canChangeCurrency,
@@ -175,7 +175,7 @@ function Money({ device, tripId, plan, handle }: { device: Device; tripId: strin
       {paidBack.length > 0 && (
         <>
           <h3 className="heading spaced-top">Paid back</h3>
-          <ul className="plain-list money-paid">
+          <ul className={`${PLAIN_LIST} money-paid`}>
             {paidBack.map((c) => (
               <li key={c.id} className={counted.has(c.id) ? undefined : "not-counted"}>
                 {c.reverses ? "Taken back: " : ""}
@@ -299,8 +299,8 @@ function CostRow({ c, n, plan, me, tripId, counted }: { c: Cost; n: number; plan
         ) : (
           what
         )}
-        {!counted && <span className="row-sub">Not counted: already corrected on another phone.</span>}
-        {undone && <span className="row-sub">Corrected below</span>}
+        {!counted && <span className={ROW_SUB}>Not counted: already corrected on another phone.</span>}
+        {undone && <span className={ROW_SUB}>Corrected below</span>}
       </th>
       <td className="pt-[18px] pb-3 px-0 border-t border-line-soft text-left align-top leading-[1.35] text-muted text-15">{nameOf(plan, c.paidBy, me)}</td>
       {/* Taken out on another phone: struck through. Corrected: quieter. */}

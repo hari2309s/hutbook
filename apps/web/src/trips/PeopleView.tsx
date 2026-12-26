@@ -1,5 +1,5 @@
 import { balances, bringBackPerson, isRemoved, removePerson, tripCurrency, type PlanDoc } from "@hutbook/core"
-import { ALERT, BUTTON, BUTTON_SECONDARY, ERROR_TEXT, HINT, NOTICE, OUTLINE_BUTTON } from "../ui/classes.js"
+import { ALERT, BUTTON, BUTTON_SECONDARY, ERROR_TEXT, HINT, NOTICE, OUTLINE_BUTTON, ROW_NAME, ROW_SUB } from "../ui/classes.js"
 import type { TripHandle } from "../sync/trips.js"
 import { useMemo, useState } from "react"
 import { Headline } from "../Headline.js"
@@ -77,8 +77,8 @@ function People({ device, tripId, handle }: { device: Device; tripId: string; ha
       <ul className="list-none m-0 p-0">
         <li className="flex items-center justify-between gap-3 min-h-16 py-2 border-t border-line-soft">
           <span>
-            <span className="row-name">You</span>
-            <span className="row-sub">{iLeft ? "Left this trip" : starter === me ? "Started this trip" : "Can edit"}</span>
+            <span className={ROW_NAME}>You</span>
+            <span className={ROW_SUB}>{iLeft ? "Left this trip" : starter === me ? "Started this trip" : "Can edit"}</span>
           </span>
         </li>
         {on.map((p) => {
@@ -87,8 +87,8 @@ function People({ device, tripId, handle }: { device: Device; tripId: string; ha
           return (
             <li key={p} className="flex items-center justify-between gap-3 min-h-16 py-2 border-t border-line-soft">
               <span>
-                <span className="row-name">{name}</span>
-                <span className="row-sub">
+                <span className={ROW_NAME}>{name}</span>
+                <span className={ROW_SUB}>
                   {starter === p ? "Started this trip. " : "Can edit. "}
                   {last ? `Last change ${rowWhen(last)}` : "No changes yet"}
                 </span>
@@ -149,8 +149,8 @@ function People({ device, tripId, handle }: { device: Device; tripId: string; ha
             {off.map((p) => (
               <li key={p} className="flex items-center justify-between gap-3 min-h-16 py-2 border-t border-line-soft">
                 <span>
-                  <span className="row-name">{nameOf(plan, p, me)}</span>
-                  <span className="row-sub">
+                  <span className={ROW_NAME}>{nameOf(plan, p, me)}</span>
+                  <span className={ROW_SUB}>
                     {plan.removed![p]!.by === p ? "Left the trip" : `Taken off by ${nameOf(plan, plan.removed![p]!.by, me)}`}, {rowWhen(plan.removed![p]!.at)}
                   </span>
                 </span>

@@ -1,5 +1,5 @@
 import { words } from "./errorWords.js"
-import { ALERT, EMPTY, FIELD, FIELD_LABEL, INLINE_FORM, INPUT, OUTLINE_BUTTON, SAVING, TEXT_BUTTON, TITLE } from "./ui/classes.js"
+import { ALERT, ARCHIVED, EMPTY, FIELD, FIELD_LABEL, INLINE_FORM, INPUT, OUTLINE_BUTTON, ROW, ROWS, ROW_NAME, SAVING, TEXT_BUTTON, TITLE } from "./ui/classes.js"
 import type { ListItem } from "@hutbook/core"
 import { AnimatePresence, Reorder, motion, useDragControls } from "motion/react"
 import { useEffect, useRef, useState } from "react"
@@ -57,13 +57,13 @@ export function ListView({ device }: { device: Device }) {
       </AnimatePresence>
 
       {list.archived.length > 0 && (
-        <details className="archived">
+        <details className={ARCHIVED}>
           <summary>Archived ({list.archived.length})</summary>
-          <ul aria-label="Archived items" className="rows">
+          <ul aria-label="Archived items" className={ROWS}>
             <AnimatePresence initial={false}>
               {list.archived.map((item) => (
-                <motion.li key={item.id} className="row" {...expand}>
-                  <span className="row-name">{item.text}</span>
+                <motion.li key={item.id} className={ROW} {...expand}>
+                  <span className={ROW_NAME}>{item.text}</span>
                   <button className={TEXT_BUTTON} onClick={() => void save(list.restore(item.id))} aria-label={`Restore ${item.text}`}>
                     Restore
                   </button>
