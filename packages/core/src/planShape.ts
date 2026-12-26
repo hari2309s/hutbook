@@ -60,6 +60,7 @@ export function checkPlanShape(doc: unknown): doc is PlanDoc {
   if (doc.costs !== undefined && !(isObject(doc.costs) && Object.values(doc.costs).every(costLooksRight))) return false
   if (doc.photos !== undefined && !(isObject(doc.photos) && Object.values(doc.photos).every(photoLooksRight))) return false
   if (doc.coverPhoto !== undefined && !isString(doc.coverPhoto)) return false
+  if (doc.currency !== undefined && !(isString(doc.currency) && /^[A-Z]{3}$/.test(doc.currency))) return false
   return Object.values(doc.items).every(
     (i) =>
       isObject(i) &&

@@ -712,3 +712,14 @@ Recommended, 24 December 2026. Fixes a sharing hole found in review. Four follow
 - **Left out of every book and trip page.** No one's book prints it (D52), and neither does the trip page (D12), which can be sent to people outside the trip.
 - **Data:** each line gains `outOfBook`, kept inside the line's one value and replaced whole with it (data rules). Older lines have no field and are in the book, as before. A field was only added; the schema version is the same.
 - **Not private from the trip:** a line only you can see isn't built. Photos and their captions already stay on your phone (D52).
+
+## D54. One currency for each trip
+
+*26 December 2026. The owner asked for it kept very simple, and agreed to this.*
+
+- **Each trip has one currency**, euros unless someone picks another. Every cost on it is typed in that currency, and balances are worked out in it. No exchange rates, no online lookups, no mixed currencies.
+- **Picked on Money while there are no costs:** "Costs on this trip are in", with every currency the browser knows, by name. Once a cost is added the picker goes, and the trip can't change currency, so costs are never relabelled. Undo in What changed doesn't touch it.
+- **Data:** the trip gains `currency`, an ISO 4217 code; without it, a trip is in euros, so older trips are unchanged. Each cost already kept its own currency. A field was only added; the schema version is the same.
+- **Two phones apart:** if one picks a currency while the other adds a cost, the trip follows its oldest cost, the same on every phone. If costs in two currencies count, Money says the totals mix them and are wrong, and asks for the odd ones to be corrected (rule 2).
+- **The words follow it:** "How much, in Danish kroner", "DKK 240 spent", and What changed says "Set the costs to Danish kroner".
+- **Currencies without cents** (yen, for example) are still kept in hundredths. A split can show "¥333.33".

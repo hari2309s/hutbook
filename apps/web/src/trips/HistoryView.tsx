@@ -1,5 +1,5 @@
 import { words } from "../errorWords.js"
-import { bookedStays, itemsOn, totalSpent, tripDays, undoStep, type PlanDoc } from "@hutbook/core"
+import { bookedStays, itemsOn, totalSpent, tripCurrency, tripDays, undoStep, type PlanDoc } from "@hutbook/core"
 import type { TripHandle } from "../sync/trips.js"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useMemo, useState } from "react"
@@ -281,7 +281,7 @@ function AsItWas({ device, tripId, plan, handle, when }: { device: Device; tripI
           </ul>
         </div>
       )}
-      {spent > 0 && <p className="lead spaced-top">{money(spent)} spent by then.</p>}
+      {spent > 0 && <p className="lead spaced-top">{money(spent, tripCurrency(old))} spent by then.</p>}
       <p className="hint">{Object.keys(old.members).length > 0 ? `People then: ${Object.keys(old.members).map((p) => nameOf(old, p, me)).join(", ")}.` : ""}</p>
       <div className="stack">
         <a className="button" href={tripHref(tripId)}>

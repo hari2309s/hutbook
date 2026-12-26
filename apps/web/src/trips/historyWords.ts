@@ -1,6 +1,6 @@
 import type { PlanDoc, PlanItem } from "@hutbook/core"
 import { formatDay, formatRange, planWhen } from "./format.js"
-import { money } from "./money.js"
+import { currencyWords, money } from "./money.js"
 
 // What a change did, in plain words, found by comparing the trip just
 // before and just after it. One line per thing that changed.
@@ -24,6 +24,7 @@ export function describe(before: Some, after: Some, personName: (id: string) => 
   if (!same(before.dates, after.dates)) out.push(after.dates ? `Changed the dates to ${formatRange(after.dates)}` : "Took the dates off")
   if (!same(before.where, after.where)) out.push(after.where ? `Set the main place to ${after.where.name.split(",")[0]}` : "Took the main place off")
   if (!same(before.kinds, after.kinds)) out.push("Changed what kind of trip it is")
+  if (!same(before.currency, after.currency)) out.push(`Set the costs to ${currencyWords(after.currency ?? "EUR")}`)
 
   for (const day of changedKeys(before.dayTitles, after.dayTitles)) {
     const t = after.dayTitles?.[day]
