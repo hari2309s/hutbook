@@ -1,4 +1,6 @@
-// Makes every icon size from public/icons/icon-512.png, the app icon (D19).
+// Makes every icon size from public/icons/icon-512.png, the app icon (D19),
+// and the browser tab's from public/icons/favicon.svg, the same picture
+// without its clay square.
 // Run with: node scripts/make-icons.mjs
 // Draws in a headless browser (Playwright, already used for tests), so no
 // image library is needed.
@@ -9,22 +11,23 @@ import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), "..", "public", "icons")
-const src = "data:image/png;base64," + readFileSync(join(dir, "icon-512.png")).toString("base64")
+const icon = "data:image/png;base64," + readFileSync(join(dir, "icon-512.png")).toString("base64")
+const tab = "data:image/svg+xml;base64," + readFileSync(join(dir, "favicon.svg")).toString("base64")
 
-// File, size in px, share of the square the picture fills, background.
+// File, size in px, share of the square the picture fills, background, source.
 // Phones cut maskable icons into circles, and iPhones fill see-through
 // corners with black, so those two get white and room around the picture.
+// The tab's has no background at all.
 const JOBS = [
-  ["icon-192.png", 192, 1, null],
-  ["maskable-512.png", 512, 0.72, "#FFFFFF"],
-  ["apple-touch-icon.png", 180, 0.84, "#FFFFFF"],
-  ["favicon-32.png", 32, 1, null],
-  ["favicon-16.png", 16, 1, null],
+  ["icon-192.png", 192, 1, null, icon],
+  ["maskable-512.png", 512, 0.72, "#FFFFFF", icon],
+  ["apple-touch-icon.png", 180, 0.84, "#FFFFFF", icon],
+  ["favicon-32.png", 32, 1, null, tab],
 ]
 
 const browser = await chromium.launch()
 const page = await browser.newPage()
-for (const [file, size, share, bg] of JOBS) {
+for (const [file, size, share, bg, src] of JOBS) {
   const data = await page.evaluate(
     async ({ src, size, share, bg }) => {
       const img = new Image()

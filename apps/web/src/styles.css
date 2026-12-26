@@ -53,6 +53,17 @@
   --on-day-picked: #fcfaf7;
   --keys: #e6ddd3; /* the command bar on the phone's keyboard (design 57) */
   --trip-band: #e6ddd3; /* a trip's bar on the calendar (design 74) */
+  /* The app icon's own colours (D19), drawn on the opening screen. The same
+     in every theme, as the icon is on the home screen. */
+  --icon-cover: #ded2c2;
+  --icon-cover-shade: #c7b8ac;
+  --icon-page: #e6ddd3;
+  --icon-page-light: #eee9e3;
+  --icon-page-shade: #d8c8bb;
+  --icon-slate: #464e57;
+  --icon-slate-dark: #2e3238;
+  --icon-clay: #b88e78;
+  --icon-square: #ffffff; /* over the page at 35%, for the squares */
 
   --touch: 44px;
   --radius: 4px;
@@ -589,13 +600,20 @@
 
 /* ---------------------------------------------------------------- opening */
 
-/* Design 07: the headline low in a taller fade, and the trips table
-   drawn empty below it. */
+/* The app's icon alone in the middle of the screen, its squares filling
+   and emptying (Opening.tsx). A little above the middle, where the eye
+   puts it. */
 /* The opening screen waits before it shows: storage usually opens well
    within this, so a refresh goes straight to the page. Only a slow open
    (a first start, a slow phone) ever sees it. A CSS delay, not a timer. */
 .opening {
-  animation: opening-show 0.2s ease-out 0.7s both;
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-bottom: 8dvh;
+  pointer-events: none;
+  animation: opening-show 0.35s ease-out 0.7s both;
 }
 
 @keyframes opening-show {
@@ -607,9 +625,124 @@
   }
 }
 
-.opening-title {
-  margin: 178px 0 0;
-  font-size: 42px;
+.opening-icon {
+  width: 160px;
+  height: auto;
+  overflow: visible;
+}
+
+/* A tablet lying down: in the middle of the page beside the side menu. */
+@media (min-width: 1000px) and (orientation: landscape) {
+  .app:has(.side-menu) .opening {
+    left: var(--side);
+  }
+}
+
+.opening-icon .i-cover {
+  fill: var(--icon-cover);
+}
+
+.opening-icon .i-cover-shade {
+  fill: var(--icon-cover-shade);
+}
+
+.opening-icon .i-page {
+  fill: var(--icon-page);
+}
+
+.opening-icon .i-page-light {
+  fill: var(--icon-page-light);
+}
+
+.opening-icon .i-page-shade {
+  fill: var(--icon-page-shade);
+}
+
+.opening-icon .i-slate {
+  fill: var(--icon-slate);
+}
+
+.opening-icon .i-slate-dark {
+  fill: var(--icon-slate-dark);
+}
+
+.opening-icon .i-clay {
+  fill: var(--icon-clay);
+}
+
+/* The squares lighten the page under them, as in the icon. */
+.opening-icon .i-square {
+  fill: var(--icon-square);
+  fill-opacity: 0.35;
+}
+
+.opening-icon .i-grid {
+  fill: none;
+  stroke: var(--icon-slate);
+  stroke-width: 3.2;
+  stroke-linecap: square;
+}
+
+.opening-icon .i-clip {
+  fill: none;
+  stroke: var(--icon-slate);
+  stroke-width: 12.5;
+  stroke-linecap: round;
+}
+
+/* Standing still, the squares are as on the home screen: the last two
+   columns filled. */
+.opening-icon .i-fill {
+  fill: var(--icon-clay);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.opening-icon .i-fill.filled {
+  opacity: 1;
+}
+
+/* Moving: one square starts filling every 160 ms, in a scattered order,
+   so about twelve of the thirty are filled at any moment. Each grows in
+   softly, stays, and fades. The delays are negative, so the squares are
+   already mid-way when the screen first shows. */
+@media (prefers-reduced-motion: no-preference) {
+  .opening-icon {
+    animation: opening-icon-in 0.6s cubic-bezier(0.2, 0, 0, 1) 0.7s both;
+  }
+
+  .opening-icon .i-fill,
+  .opening-icon .i-fill.filled {
+    animation: square-fill 4.8s calc(var(--o) * -160ms) infinite;
+  }
+}
+
+@keyframes opening-icon-in {
+  from {
+    transform: scale(0.94);
+  }
+}
+
+@keyframes square-fill {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+    animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+  16% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  38% {
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  56%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
 }
 
 /* ---------------------------------------------------------------- test page */

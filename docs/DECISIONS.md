@@ -764,3 +764,12 @@ Recommended, 24 December 2026. Fixes a sharing hole found in review. Four follow
 - **Notes on the track:** "Add a note" on a crossing, or "Add a note to the track" at a distance along it. A note within 200 m of a crossing shows on its row, and others get their own row; each shows as a small square on the profile. Notes are kept with the track on this phone, not in the trip, and the screen says nobody else sees them. A note keeps its place, not its distance, so loading another track keeps the notes it passes within 100 m of. Taking a note off archives it.
 - **Walking time:** "About 3 hours 20 minutes from here, without stops", by Naismith's rule (5 km an hour, and an hour more for each 600 m up), to the nearest 10 minutes. The note under the climb says how it is counted and that people, loads and ground differ.
 - **Not built, for the owner:** design 35's "so there's time" beside the sunset. Saying whether someone will make it before dark is advice about their safety (rule 4), so the climb gives the walking time and the sunset side by side and leaves the judgment to the person.
+
+## D59. The opening screen is the app's icon, its squares filling
+
+*26 December 2026. Asked for by the owner, in place of design 07's "Opening your trips" with an empty trips table.*
+
+- **What:** while the trips open, the app's icon (D19) alone in the middle of the screen, without its clay square. The planner's 30 squares fill with clay and empty again in a scattered order, like a map's squares while it loads (design 53). About a third are filled at any moment. Each one grows in softly, stays and fades.
+- **Only a look:** it says nothing about how much has opened (rule 2). Screen readers still hear "Opening your trips" and "From this phone, no internet needed".
+- **When:** unchanged. Only if opening takes longer than 0.7 s, and never again once the trips are open. CSS animations only, no timers (rule 6). With "reduce motion" on, the icon stands still as it looks on the home screen.
+- **Drawing:** redrawn as a vector from `icons/icon-512.png`, so the squares can move. Its colours are named theme values (`--icon-*`), the same in every theme, as the icon is on the home screen. The icon stays the only illustration (D19).
