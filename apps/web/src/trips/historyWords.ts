@@ -120,6 +120,14 @@ export function describe(before: Some, after: Some, personName: (id: string) => 
     }
   }
 
+  for (const id of changedKeys(before.removed, after.removed)) {
+    const b = before.removed?.[id]
+    const a = after.removed?.[id]
+    if (!a) continue
+    if (!b || (b.back && !a.back)) out.push(a.by === id ? "Left the trip" : `Took ${personName(id)} off the trip`)
+    else if (a.back && !b.back) out.push(`Brought ${personName(id)} back onto the trip`)
+  }
+
   // An empty map made up front (D55) is no change anyone made.
   if (changedKeys(before.emergency, after.emergency).length > 0) out.push("Saved emergency numbers")
   return out

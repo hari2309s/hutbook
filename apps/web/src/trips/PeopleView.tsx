@@ -6,13 +6,14 @@ import { inviteHref } from "../nav.js"
 import type { Device } from "../sync/device.js"
 import { planAt, planSteps } from "../sync/history.js"
 import { changePlan, useDoc, usePlan } from "../sync/trips.js"
-import { money, nameOf } from "./money.js"
+import { listWords, money, nameOf } from "./money.js"
 import { deviceWord } from "../deviceWord.js"
 import { rowWhen } from "./format.js"
 
-// Design 19: who is on the trip, and taking someone off. Taking someone off
-// stops phones that have the change from syncing the trip with them. It
-// can't reach into their phone: their copy stays as it is.
+// Design 19: who is on the trip, taking someone off, and leaving. Taking
+// someone off stops phones that have the change from syncing the trip with
+// them. It can't reach into their phone: their copy stays as it is. Leaving
+// is taking yourself off; trips are never deleted, so your copy stays.
 
 export function PeopleView({ device, tripId }: { device: Device; tripId: string }) {
   const opening = usePlan(device, tripId)
@@ -26,6 +27,8 @@ function People({ device, tripId, handle }: { device: Device; tripId: string; ha
   const me = device.identity.deviceId
   const [asking, setAsking] = useState<string>()
   const [error, setError] = useState("")
+  // People taken off on this screen just now, for the line saying so.
+  const [takenOff, setTakenOff] = useState<string[]>([])
 
   // Who started the trip, and when each person last changed it.
   const { starter, lastBy } = useMemo(() => {
@@ -44,12 +47,28 @@ function People({ device, tripId, handle }: { device: Device; tripId: string; ha
   const on = everyone.filter((p) => !isRemoved(plan, p))
   const off = everyone.filter((p) => isRemoved(plan, p))
   const owed = balances(plan)
+  const iLeft = isRemoved(plan, me)
+  const tripName = plan.name || "this trip"
 
   const take = (person: string) =>
     changePlan(handle, removePerson(person, me, new Date().toISOString())).then(
-      () => setAsking(undefined),
+      () => {
+        setAsking(undefined)
+        setTakenOff((t) => [...t.filter((p) => p !== person), person])
+      },
       () => setError(`This ${deviceWord()} couldn’t store that. Nobody was taken off.`),
     )
+
+  // Leaving is taking yourself off (design 19): the others stop syncing the
+  // trip with you once they have the change, so it goes out at your next sync.
+  const leave = (going: boolean) => {
+    setError("")
+    const at = new Date().toISOString()
+    changePlan(handle, going ? removePerson(me, me, at) : bringBackPerson(me, at)).catch(() =>
+      setError(`This ${deviceWord()} couldn’t store that. ${going ? "You’re still on the trip." : "You’re still off the trip."}`),
+    )
+  }
+  const shownOff = takenOff.filter((p) => isRemoved(plan, p))
 
   return (
     <section className="people" aria-label="Your people">
@@ -58,7 +77,7 @@ function People({ device, tripId, handle }: { device: Device; tripId: string; ha
         <li className="flex items-center justify-between gap-3 min-h-16 py-2 border-t border-line-soft">
           <span>
             <span className="row-name">You</span>
-            <span className="row-sub">{starter === me ? "Started this trip" : "Can edit"}</span>
+            <span className="row-sub">{iLeft ? "Left this trip" : starter === me ? "Started this trip" : "Can edit"}</span>
           </span>
         </li>
         {on.map((p) => {
@@ -73,14 +92,22 @@ function People({ device, tripId, handle }: { device: Device; tripId: string; ha
                   {last ? `Last change ${rowWhen(last)}` : "No changes yet"}
                 </span>
               </span>
-              <button type="button" className="outline-button" aria-expanded={asking === p} onClick={() => setAsking(asking === p ? undefined : p)}>
-                Remove
-              </button>
+              {/* Someone who left can't take others off: their changes no longer reach anyone. */}
+              {!iLeft && (
+                <button type="button" className="outline-button" aria-expanded={asking === p} onClick={() => setAsking(asking === p ? undefined : p)}>
+                  Remove
+                </button>
+              )}
             </li>
           )
         })}
       </ul>
-      {on.length === 0 && <p className="hint">Nobody else has opened this trip yet.</p>}
+      {on.length === 0 && <p className="hint">{off.length > 0 ? "Nobody else is on this trip now." : "Nobody else has opened this trip yet."}</p>}
+      {shownOff.length > 0 && !asking && (
+        <p className="notice" role="status">
+          {listWords(shownOff.map((p) => nameOf(plan, p, me)))} removed. The others see this when you next sync.
+        </p>
+      )}
 
       {asking && (
         <div className="people-ask mt-4 pt-4 px-[14px] pb-[14px] rounded bg-highlight" role="group" aria-label={`Remove ${nameOf(plan, asking, me)}`}>
@@ -122,20 +149,49 @@ function People({ device, tripId, handle }: { device: Device; tripId: string; ha
               <li key={p} className="flex items-center justify-between gap-3 min-h-16 py-2 border-t border-line-soft">
                 <span>
                   <span className="row-name">{nameOf(plan, p, me)}</span>
-                  <span className="row-sub">Taken off by {nameOf(plan, plan.removed![p]!.by, me)}, {rowWhen(plan.removed![p]!.at)}</span>
+                  <span className="row-sub">
+                    {plan.removed![p]!.by === p ? "Left the trip" : `Taken off by ${nameOf(plan, plan.removed![p]!.by, me)}`}, {rowWhen(plan.removed![p]!.at)}
+                  </span>
                 </span>
-                <button type="button" className="outline-button" onClick={() => void changePlan(handle, bringBackPerson(p, new Date().toISOString())).catch(() => setError(`This ${deviceWord()} couldn’t store that.`))}>
-                  Bring back
-                </button>
+                {!iLeft && (
+                  <button type="button" className="outline-button" onClick={() => void changePlan(handle, bringBackPerson(p, new Date().toISOString())).catch(() => setError(`This ${deviceWord()} couldn’t store that.`))}>
+                    Bring back
+                  </button>
+                )}
               </li>
             ))}
           </ul>
         </>
       )}
 
-      <a className="button secondary mt-6" href={inviteHref(tripId)}>
-        Invite someone
-      </a>
+      {iLeft ? (
+        <div className="mt-6 pt-[18px] border-t border-line-soft" role="group" aria-label="You left this trip">
+          <h2 className="m-0 mb-[10px] text-24 font-light">You left this trip</h2>
+          <p className="mt-0 mb-2">
+            {on.length > 0 ? `${listWords(on.map((p) => nameOf(plan, p, me)))} ${on.length === 1 ? "sees" : "see"} this` : "The others see this"} when you next sync. After that, changes stop coming to you and going from you. Your copy stays on
+            this {deviceWord()}.
+          </p>
+          <p className="mt-0 mb-2">To join again, someone on the trip brings you back on their People screen.</p>
+          <button type="button" className="button secondary w-full mt-[10px]" onClick={() => leave(false)}>
+            Undo
+          </button>
+        </div>
+      ) : (
+        <>
+          <a className="button secondary mt-6" href={inviteHref(tripId)}>
+            Invite someone
+          </a>
+          {/* Leaving a trip nobody else has joined would change nothing for anyone. */}
+          {everyone.length > 0 && (
+            <>
+              <p className="hint mt-4">If you leave, you stop getting changes. Your copy stays on this {deviceWord()}, and the others carry on without you.</p>
+              <button type="button" className="button secondary w-full mt-[6px]" onClick={() => leave(true)}>
+                Leave {tripName}
+              </button>
+            </>
+          )}
+        </>
+      )}
     </section>
   )
 }

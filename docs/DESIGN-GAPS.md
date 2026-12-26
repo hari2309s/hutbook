@@ -13,7 +13,6 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 | 08 Plan a trip | Each kind names the tools it adds | The same words, but some of those tools aren't built yet: trusted contact, charging stops, guest page and replies |
 | 26 Saving a map | Its own screen, with network, space left, map date and "opened once offline to prove it works" | Progress inside the trip's map box, with network, space left, and "OpenStreetMap, read on <date>" (the same facts as Offline maps). No "opened once offline" check: a web app can't turn the network off (D15) |
 | 27 Ticket | "Open the original PDF" link | Not checked for PDFs yet |
-| 03 Day | Two ideas side by side to pick one ("Dinner, two ideas") | Not built (votes) |
 | 07 Here | Position age ("Position is 2 minutes old"), forecast age, "Tell Clara you're OK" | Position time and accuracy only. Forecasts are built for a day's stops (`\weather`, D42), but not shown on Here yet |
 | 38 to 43, dark | Where am I, the climb, the hut and the hut book in true black | The usual warm dark theme, as every other screen (D43). True black is only for stretch mode |
 | 57 \ commands | One line with a time and words; plain words stay a note | The same, with Note, Stay and Travel under plain words, because this line is now the only way to add a stay or travel. Place turns it into `\place` |
@@ -55,7 +54,9 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 | 39 Emergency card | "Example details for this design." | The person's own details. With none, "No emergency card yet" and "Fill in the card" |
 | 09 Invite | "Share a link" | "Send the trip file" (Plan with us) or "Send a page to look at" (Just look), through the phone's share sheet. There's no server to hold a link (D30) |
 | 09 Invite | "They're next to me, use a code" | Not shown. Syncing a trip side by side isn't tested on two phones yet (only the sync test list is). The hint suggests AirDrop or Nearby Share for the file |
-| 09 Invite | "If you remove them later, new changes stop" | "Their changes reach you when they send a trip file back." Removing someone isn't built |
+| 19 People | "Can edit. Synced today 14:12" | "Can edit. Last change today 14:12". The app doesn't record when it last synced with each person |
+| 19 People | "Your copy stays on this phone until you delete it" | "Your copy stays on this phone". Trips are archived, never deleted |
+| 19 People | "You left this trip … it won't change any more" and "you need a new invite" | "After that, changes stop coming to you and going from you", and "someone on the trip brings you back on their People screen". Until your next sync, nothing has gone out, so Undo puts it back. Leave shows only once someone else has joined (D56) |
 | 09 Invite | "You can switch the link off later" | "It shows the trip as it is now. Send a new one after changes." A page file can't be switched off |
 | 09 Invite | "You: Started the trip" | "You: Plans". The plan doesn't record who started it |
 | 09 Invite | "Gets the full trip, including offline maps" | "Gets their own copy of the trip in the app." Maps aren't in the trip file; they save their own |

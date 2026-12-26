@@ -1,5 +1,6 @@
 import {
   activeKinds,
+  isRemoved,
   replies,
   dayLegs,
   itemsOn,
@@ -78,6 +79,11 @@ function TripContent({ device, tripId, handle, plan }: { device: Device; tripId:
   const between = (
     <>
       <Headline text={plan.name || "This trip"} scroll />
+      {isRemoved(plan, me) && (
+        <p className="mt-3 text-15 leading-page">
+          You left this trip. <a href={peopleHref(tripId)}>See People</a>
+        </p>
+      )}
       {days.length > 0 ? <DayStrip days={days} picked={picked} onPick={pick} titles={plan.dayTitles} /> : <p className="mt-3 text-muted text-15">No dates yet</p>}
       <DayPanel tripId={tripId} plan={plan} me={me} day={days.length > 0 ? picked : null} />
       <ul className="link-rows trip-more" aria-label="More for this trip">

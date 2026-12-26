@@ -1,6 +1,7 @@
 import * as A from "@automerge/automerge"
 import type { DocumentId } from "@automerge/automerge-repo"
-import { addTrip, APP_NAME, decodePlanFile, encodeTripFile, myTrips, setTripArchived, TRIP_FILE_EXTENSION, TripFileError, type PlanDoc } from "@hutbook/core"
+import { addTrip, APP_NAME, decodePlanFile, encodeTripFile, isRemoved, myTrips, setTripArchived, TRIP_FILE_EXTENSION, TripFileError, type PlanDoc } from "@hutbook/core"
+import { listWords } from "../trips/money.js"
 import type { Device } from "./device.js"
 import { trackSave } from "./saving.js"
 import { SHARED_LIST_ID } from "./sharedList.js"
@@ -54,6 +55,29 @@ function sharesHistory(doc: A.Doc<unknown>, file: A.Doc<unknown>): boolean {
   return roots.some((c) => A.hasHeads(doc, [c.hash]))
 }
 
+/**
+ * People off the trip, in this phone's copy and in the file's, who made
+ * changes in the file this phone doesn't have. Once someone is taken off,
+ * their new changes stop (designs 19 and 20), by file as by sync. Someone
+ * who left on their own and changed their mind (Undo) is back if the file
+ * says so; someone taken off by another person can't bring themselves back.
+ */
+function changesFromPeopleOff(doc: A.Doc<PlanDoc>, file: A.Doc<PlanDoc>): string[] {
+  const off = new Set<string>()
+  for (const c of A.getChangesMetaSince(file, [])) {
+    if (A.hasHeads(doc, [c.hash])) continue
+    let by: unknown
+    try {
+      by = c.message ? (JSON.parse(c.message) as { by?: unknown }).by : undefined
+    } catch {
+      // Not one of ours: no name.
+    }
+    if (typeof by !== "string" || !isRemoved(doc, by)) continue
+    if (isRemoved(file, by) || doc.removed?.[by]?.by !== by) off.add(by)
+  }
+  return [...off]
+}
+
 /** Checks the file, then merges the trip in and lists it in your trips. */
 export async function importPlanFile(device: Device, file: Blob): Promise<PlanImport> {
   const { header, document, name } = decodePlanFile(new Uint8Array(await file.arrayBuffer()))
@@ -75,8 +99,15 @@ export async function importPlanFile(device: Device, file: Blob): Promise<PlanIm
     if (h) {
       // A file claiming to be this trip but with none of its history is
       // another document under the same name: merging it could overwrite it.
-      if (!sharesHistory(h.doc() as A.Doc<unknown>, A.load(document))) {
-        throw new TripFileError(`This file doesn’t match the copy of this trip on this ${deviceWord()}. Nothing was changed.`)
+      const fileDoc = A.load<PlanDoc>(document)
+      if (!sharesHistory(h.doc() as A.Doc<unknown>, fileDoc)) {
+        // Every screen that opens a file adds "Nothing was changed."
+        throw new TripFileError(`This file doesn’t match the copy of this trip on this ${deviceWord()}.`)
+      }
+      const off = changesFromPeopleOff(h.doc() as A.Doc<PlanDoc>, fileDoc)
+      if (off.length > 0) {
+        const names = listWords(off.map((p) => h.doc().members[p]?.name || "someone"))
+        throw new TripFileError(`This file has new changes from ${names}, who ${off.length === 1 ? "is" : "are"} off this trip.`)
       }
       before = h.doc()
       headsBefore = [...h.heads()].sort().join()
