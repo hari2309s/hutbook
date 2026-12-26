@@ -259,7 +259,7 @@ Your trips, a trip without a saved map, and the empty trips screen all open with
 
 - **No hut database.** A stay on a trip marked Far from roads has "Hut details": sleeps, water, heat, toilet and phone signal, written by anyone on the trip. Each detail is one value with who wrote it and when, replaced whole, so two people changing different details both keep theirs. Added to the plan as `huts`, keyed by the stay. Undo and What changed cover it.
 - **How far:** a straight line from where the phone last was, found only when tapped (rule 6), with the time and accuracy. It says "not along the trail": there's no trail to measure along (rule 3). No walking time or climbing.
-- **Not yet:** a hut book shared beyond the trip (D27).
+- **Never:** a hut book shared beyond the trip. Strangers never read it (D27, the owner's call, 26 December 2026).
 
 ## D25. The climb: a GPX track, with heights saved while online
 
@@ -290,7 +290,7 @@ Your trips, a trip without a saved map, and the empty trips screen all open with
 - **Only people on this trip read it.** Each stay on the trip has its own hut book: pages with the text, who wrote it, when, and the day. Added to the plan as `hutBook`, keyed by the stay, then by page. It syncs like the rest of the trip.
 - **Pages are only added.** Undo in What changed archives a page; nothing is deleted.
 - **The hut screen** shows the newest page under "Latest in the hut book", with a button to read or write in the book.
-- **Not built:** "Anyone who saves this hut". It needs a hut document shared beyond the trip, moderation, and a privacy decision (what a first name reveals, and how a page is taken back once others have it). Waiting for the owner.
+- **Strangers never read it** (the owner's call, 26 December 2026: "this is not something strangers can read, it's as simple as that"). Design 34's "Anyone who saves this hut" and pages from strangers who stayed before won't be built, so no hut document outside a trip, no moderation and no server are needed. The screen keeps its one fixed card, "Only people on this trip".
 
 ## D28. The emergency card stays on this phone
 
@@ -703,3 +703,12 @@ Recommended, 24 December 2026. Fixes a sharing hole found in review. Four follow
   - "Delete everything on this phone" now also deletes the photo storage where the browser can't list its databases, and the heights kept for the book's maps, which show where the trips went.
   - A recovery file doesn't carry the photos or their captions, as it didn't carry the pictures before.
 - **Not checked:** a real phone, in particular the download and share sheet on iPhone and Android, and printing from Safari on iPhone, which may print the app instead of the frame. Not checked either: a book with a saved trip map (the water), very long trips, and books over about 20 MB.
+
+## D53. A day's line can be kept out of the book
+
+*26 December 2026. The owner's call, for design 40's "Notes marked private stay out of the book": a line shared with the trip but left out of every book.*
+
+- **"Keep it out of the book"** is a tick box under your line for a day, on the finished trip's screen. The line is still shared with the trip, so everyone on it sees it there, marked "not in the book".
+- **Left out of every book and trip page.** No one's book prints it (D52), and neither does the trip page (D12), which can be sent to people outside the trip.
+- **Data:** each line gains `outOfBook`, kept inside the line's one value and replaced whole with it (data rules). Older lines have no field and are in the book, as before. A field was only added; the schema version is the same.
+- **Not private from the trip:** a line only you can see isn't built. Photos and their captions already stay on your phone (D52).

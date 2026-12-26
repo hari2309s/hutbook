@@ -30,7 +30,6 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 | 29 What changed | Undo on every row | Undo shows only when it can be done safely: not if the same thing was changed again since, not for corrections in Money, and not for "Started the trip" or people joining |
 | 40 The finished trip | "960 km by train, written by all three of you" | Only who wrote it. The app doesn't know how far you travelled or how (rule 3) |
 | 40 The finished trip | "Everyone keeps a full copy on their own phone." | "Each phone it's shared with keeps its own copy." A phone that hasn't synced lately has an older copy, so "full" would overstate it |
-| 40 The finished trip | "Notes marked private stay out of the book." | "The book is saved as a page, to print or keep." Notes can't be marked private yet |
 | 40 The finished trip | Each day's line | Everyone can write their own line for a day. The row shows the newest, and tapping it shows the rest. The printed book has all of them |
 | 13 Drive | A road route drawn on the map; "About 300 km by road"; "Main roads only" | Dashed straight lines between the day's stops, labelled "Straight lines, not the route", and "About 240 km in straight lines. Roads are longer." There's no road data, so no route or road distance (rule 3) |
 | 13 Drive | Map with roads | The world map (Natural Earth), which has no roads. A saved trip map isn't shown here yet |
@@ -42,8 +41,8 @@ Found on 23 December 2026 by comparing each built screen side by side with its d
 | 33 Hut | "7.5 km ahead. About 3 hours along the trail, 60 m of climbing" | "8.1 km away. In a straight line, not along the trail", from the last position found, with its time and accuracy. No trail, time or climbing yet (rule 3) |
 | 33 Hut | "Last checked: By a hiker" | "Last changed: By Mira, Sun 20 Dec". Writing a detail isn't checking the hut, so it doesn't say "checked" |
 | 33 Hut | "Latest in the hut book" and "Read the hut book" | The newest page of the trip's own hut book (34), and "Read the hut book" ("Write in the hut book" when it's empty) under "Change the details" |
-| 34 Hut book | Pages from strangers who stayed before | Only pages written by people on this trip. A book shared with everyone who saves the hut isn't built (D27) |
-| 34 Hut book | "Who can read it?": Anyone who saves this hut, or Only people on my trip | One fixed card, "Only people on this trip". The shared choice waits for a decision (D27) |
+| 34 Hut book | Pages from strangers who stayed before | Only pages written by people on this trip. Strangers never read it (D27, the owner's call) |
+| 34 Hut book | "Who can read it?": Anyone who saves this hut, or Only people on my trip | One fixed card, "Only people on this trip". There is no other choice (D27) |
 | 34 Hut book | "Leave it in the book" | "Add it to my trip". When it's added, "Added to the trip on this phone", never "sent" |
 | 33 Hut | "Saved on this phone on Sat 14 Aug" | "Written by people on this trip, and kept on this phone" |
 | 35 Climb | "Placeholder terrain, not real Greenland" | Real heights from Terrain Tiles along a GPX track the person loads, read once while online (D25). Without a track it asks for one |

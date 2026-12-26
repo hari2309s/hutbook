@@ -106,6 +106,13 @@ test("photos in a finished trip's book", async ({ page }) => {
   await page.getByRole("link", { name: "Back to the book" }).click()
   await expect(page.getByRole("link", { name: /Photo 1 of 1, Wed 15 April/ })).toBeVisible()
 
+  // A line kept out of the book (D53): shown here, never in the book.
+  await page.getByRole("button", { name: /: add a line$/ }).first().click()
+  await page.getByRole("textbox", { name: /^Your line for/ }).fill("Only for the two of us")
+  await page.getByRole("checkbox", { name: /Keep it out of the book/ }).check()
+  await page.getByRole("button", { name: "Keep this line" }).click()
+  await expect(page.getByText(", not in the book")).toBeVisible()
+
   // The book (D52): read it first, then download it as one file. Never "saved".
   await page.getByRole("link", { name: "Read the book" }).click()
   await expect(page.locator("iframe[title='The book, as it will be saved']")).toBeVisible({ timeout: 60_000 })
@@ -121,6 +128,7 @@ test("photos in a finished trip's book", async ({ page }) => {
   expect(html.match(/<img [^>]*src="data:image\/(jpeg|webp|png);base64,/g)?.length).toBe(2)
   expect(html).not.toContain("blob:")
   expect(html).toContain("img-src data:")
+  expect(html).not.toContain("Only for the two of us")
   await expect(page.getByText("Downloading.")).toBeVisible()
   await expect(page.getByRole("button", { name: "Download again" })).toBeVisible()
 })

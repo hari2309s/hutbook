@@ -184,6 +184,7 @@ function Story({ device, tripId, plan, book, handle }: { device: Device; tripId:
                         lines.map((l) => (
                           <span key={l.person} className="block text-15 leading-[1.35] text-muted">
                             {l.text} <span className="text-14">{personName(plan, l.person)}</span>
+                            {l.outOfBook && <span className="text-14">, not in the book</span>}
                           </span>
                         ))
                       ) : (
@@ -191,7 +192,9 @@ function Story({ device, tripId, plan, book, handle }: { device: Device; tripId:
                       )}
                     </button>
                     <AnimatePresence initial={false}>
-                      {editing === d && <LineEditor key="edit" day={d} plan={plan} me={me} onSave={(text) => void run(setMemory(d, me, text, new Date().toISOString())).then(() => setEditing(undefined))} />}
+                      {editing === d && (
+                        <LineEditor key="edit" day={d} plan={plan} me={me} onSave={(text, outOfBook) => void run(setMemory(d, me, text, new Date().toISOString(), outOfBook)).then(() => setEditing(undefined))} />
+                      )}
                     </AnimatePresence>
                     {(onDay.length > 0 || !full) && <Thumbs device={device} tripId={tripId} day={d} photos={onDay} shown={shown} full={full} onAdd={() => photos.pick(d)} />}
                   </div>
@@ -287,10 +290,12 @@ function Thumbs({ device, tripId, day, photos, shown, full, onAdd }: { device: D
   )
 }
 
-function LineEditor({ day, plan, me, onSave }: { day: string; plan: PlanDoc; me: string; onSave: (text: string) => void }) {
+function LineEditor({ day, plan, me, onSave }: { day: string; plan: PlanDoc; me: string; onSave: (text: string, outOfBook: boolean) => void }) {
   const lines = memoriesOn(plan, day)
   const mine = lines.find((l) => l.person === me)
   const [text, setText] = useState(mine?.text ?? "")
+  // Shared with the trip either way: this only keeps it out of the books (D53).
+  const [outOfBook, setOutOfBook] = useState(mine?.outOfBook ?? false)
   return (
     <motion.form
       className="grid gap-3 pt-2"
@@ -298,12 +303,19 @@ function LineEditor({ day, plan, me, onSave }: { day: string; plan: PlanDoc; me:
       style={{ overflow: "hidden" }}
       onSubmit={(e) => {
         e.preventDefault()
-        onSave(text)
+        onSave(text, outOfBook)
       }}
     >
       <label className="field">
         <span className="field-label">Your line for {formatDay(day)}</span>
         <input className="input" value={text} placeholder="Dinner by the river, in the rain" onChange={(e) => setText(e.target.value)} autoFocus enterKeyHint="done" maxLength={140} />
+      </label>
+      <label className="flex min-h-touch w-full cursor-pointer items-center gap-3">
+        <input type="checkbox" className="h-[22px] w-[22px] flex-none accent-action" checked={outOfBook} onChange={(e) => setOutOfBook(e.target.checked)} />
+        <span className="leading-[1.3]">
+          <span className="block text-16">Keep it out of the book</span>
+          <span className="block text-15 text-muted">People on this trip still see it here.</span>
+        </span>
       </label>
       <button className="button">{text.trim() ? "Keep this line" : mine ? "Take my line away" : "Keep this line"}</button>
     </motion.form>
