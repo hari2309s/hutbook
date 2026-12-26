@@ -113,7 +113,8 @@ test("photos in a finished trip's book", async ({ page }) => {
   await expect(page.getByText(/^One file, /)).toBeVisible({ timeout: 60_000 })
   const download = page.waitForEvent("download")
   await page.getByRole("button", { name: "Download the book" }).click()
-  expect((await download).suggestedFilename()).toBe("Amsterdam, tulips and windmills.html")
+  // WebKit on Linux turns the spaces into underscores when it saves a download.
+  expect((await download).suggestedFilename().replaceAll("_", " ")).toBe("Amsterdam, tulips and windmills.html")
   // The photos go to people only inside the book (D52): each is in the file
   // itself, and nothing points back to this phone.
   const html = await readFile(await (await download).path(), "utf8")
